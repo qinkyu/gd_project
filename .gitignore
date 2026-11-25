@@ -1,0 +1,40 @@
+# ===== Godot 4 =====
+# 에디터 캐시 / 임포트 결과 (프로젝트 열면 자동 재생성)
+.godot/
+.import/
+# 내보내기(빌드) 결과물
+export/
+build/
+*.translation
+# 내보내기 프리셋에 인증서·비밀번호가 들어갈 수 있음
+export_credentials.cfg
+# Mono(C#) 사용 시
+.mono/
+data_*/
+mono_crash.*.json
+
+# ===== 비밀 정보 (절대 커밋 금지) =====
+# 구글 서비스 계정 키
+googlesheet/*.json
+*.pem
+*.key
+.env
+.env.*
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ===== Claude Code 개인 설정 =====
+.claude/settings.local.json
+
+# ===== OS / 에디터 =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~

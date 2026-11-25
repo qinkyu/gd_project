@@ -1,0 +1,27 @@
+목차,장소,,,,,
+num,place,id,parent,owner,placeID,place_eng
+num,장소,아이디,상위,소유주,위치ID,장소 영어
+0,숙소1,lodg_rm1,숙소복도,,,Lodging Room 1
+1,숙소2,lodg_rm2,숙소복도,,,Lodging Room 2
+2,숙소3,lodg_rm3,숙소복도,,,Lodging Room 3
+3,숙소4,lodg_rm4,숙소복도,,,Lodging Room 4
+4,숙소복도,lodg_hall,숙소로비,,,Lodging Hallway
+5,숙소로비,lodg_lobby,,,,Lodging Lobby
+6,숙소식당,lodg_dining,숙소로비,,,Lodging Dining Area
+7,주인집,house_owner,,,,Owner's House
+8,피아노학원,piano_acad,,,,Piano Academy
+9,낸시집,house_nancy,,,,Nancy's House
+10,프랭크집,house_frank,,,,Frank's House
+11,광장,town_square,,,,Town Square
+12,공원,park,,,,Park
+13,식당,restaurant,,,,Restaurant
+14,병원,hospital,,,,Hospital
+15,술집,bar,,,,Bar / Pub
+16,정신과,psych_clinic,,,,Psychiatric Clinic
+17,프레드집,house_fred,,,,Fred's House
+18,클레어집,house_claire,,,,Claire's House
+19,경찰서,police_station,,,,Police Station
+20,유치장,holding_cell,,,,Holding Cell
+21,네드집,house_ned,,,,Ned's House
+22,절벽,cliff,,,,Cliff
+23,거지구역,slum_area,,,,Slum Quarter
