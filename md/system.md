@@ -22,6 +22,8 @@
 | 2026-11-25 | 문서 생성, 데이터 시트 공통 규칙(안), 캐릭터 테이블 분석 |
 | 2026-11-25 | CSV 우선 원칙, 구글 시트 + 파이썬 파이프라인 결정, 캐릭터 테이블 구조 확정(안), `character_draft.csv` 작성 |
 | 2026-11-25 | `csv_edited/` 폴더 규칙, `sheet_num` 고유값 확정, 마못 값 확정, 캐릭터 테이블 확정 |
+| 2026-11-25 | 장소 테이블 분석, `csv_edited/place.csv` 작성, 캐릭터 `home`을 장소 id로 교체 |
+| 2026-11-25 | 장소: parent=출구, owner·place_id 용도, 잠금 권한 방식 결정 / 건물 앞 공간·마을밖 출구 추가 |
 |  |  |
 
 ---
@@ -46,7 +48,7 @@
 - [ ] 1~3행 헤더 규칙 확인 (1.2)
 - [ ] 타입 검사: `int` 칸에 숫자가 아닌 값, `enum` 칸에 정의되지 않은 값
 - [ ] `id` 중복 검사, `sheet_num` 중복 검사
-- [ ] 참조 검사: `ref:location` 값이 장소 테이블에 실제로 있는지
+- [ ] 참조 검사: `ref:place` 같은 참조 값이 해당 테이블에 실제로 있는지
 - [ ] 문제가 있으면 **저장하지 않고** 시트명·행·컬럼을 출력
 
 > ⏸ 보류: 구글 시트 다운로드 방식(공개 링크 / Google Sheets API)과 파이썬 스크립트는 **사용자 지시가 있을 때 진행**.
@@ -68,7 +70,7 @@
 | `int` / `float` / `bool` | 숫자 / 참거짓 | `35`, `TRUE` |
 | `string` | 문자열 | `필` |
 | `enum:a\|b\|c` | 정해진 값 중 하나 | `enum:m\|f\|none` |
-| `ref:테이블` | 다른 테이블의 `id` 참조 | `ref:location` |
+| `ref:테이블` | 다른 테이블의 `id` 참조 | `ref:place` |
 
 **기타 규칙**
 - `_`로 시작하는 컬럼 = **메모 컬럼**. 파이썬은 검증하지 않고, 게임은 무시한다. (출력에서 아예 뺄지는 ❓)
@@ -111,7 +113,7 @@
 | `age` | int | 나이 | |
 | `sex` | enum: `m` `f` `none` | 성별 | 라디오·마못 = `none` |
 | `occupation` | string | 직업 | |
-| `home` | ref:location | 사는 곳 | 장소 테이블 `id` (2.4 참고) |
+| `home` | ref:place | 사는 곳 | 장소 테이블 `id` (2.4 참고) |
 | `sheet_num` | int | 행동 루틴 문서 번호 | **고유값 (중복 금지)** |
 | `name_eng` | string | 이름 영문 | 1.5 참고 |
 | `occupation_eng` | string | 직업 영문 | 1.5 참고 |
@@ -135,23 +137,25 @@
 | 10 | 마못 추가 | `marmot`, 이름 `필`, 나이 3, 사는 곳 `marmot_burrow`, `sheet_num` 18 ✅ |
 | 11 | 줄바꿈 | CRLF → LF |
 
-### 2.4 장소 ID 임시 매핑 (💬 장소 테이블 논의 때 확정)
+### 2.4 `home` 값 ✅
+- 장소 테이블(`place.csv`)의 `id`를 그대로 사용한다. 임시로 만들었던 id(`inn_room_1` 등)는 사용자가 만든 장소 id로 교체 완료.
+- 타입은 `ref:place`.
 
-| CSV 원래 값 | 임시 id | 사용 인물 |
-|---|---|---|
-| 숙소1 | `inn_room_1` | 필, 라디오 |
-| 숙소2 | `inn_room_2` | 노라 |
-| 숙소3 | `inn_room_3` | 루시 |
-| 숙소4 | `inn_room_4` | 리타 |
-| 주인집 | `host_house` | 아서, 마사 |
-| 네드집 | `ned_house` | 네드 |
-| 프랭크집 | `frank_house` | 프랭크 |
-| 거지구역 | `beggar_zone` | 바니 |
-| 피아노학원 | `piano_academy` | 토미, 브루스, 마리아 |
-| 프레드집 | `fred_house` | 프레드, 데비 |
-| 클레어집 | `claire_house` | 클레어 |
-| 낸시집 | `nancy_house` | 낸시 |
-| (없음) | `marmot_burrow` | 마못 ✅ |
+| 인물 | home |
+|---|---|
+| 필, 라디오 | `lodg_rm1` |
+| 노라 | `lodg_rm2` |
+| 루시 | `lodg_rm3` |
+| 리타 | `lodg_rm4` |
+| 아서, 마사 | `house_owner` |
+| 네드 | `house_ned` |
+| 프랭크 | `house_frank` |
+| 바니 | `slum_area` |
+| 토미, 브루스, 마리아 | `piano_acad` |
+| 프레드, 데비 | `house_fred` |
+| 클레어 | `house_claire` |
+| 낸시 | `house_nancy` |
+| 마못 | `marmot_burrow` |
 
 ### 2.5 남은 미정 ❓
 - [x] ~~`sheet_num` 중복 수정이 맞는지~~ → 고유값 확정
@@ -163,9 +167,98 @@
 
 ---
 
-## 3. 다음에 논의할 시스템
+## 3. 장소 테이블 (`place`)
 
-- [ ] 장소 테이블 (`location`) — 2.4 매핑 확정
+원본 `csv/place.csv` + 임시 배치도 `map/map.png` → 정리본 `csv_edited/place.csv`
+
+> `map/map.png`는 **임시 지도**. 색(초록·빨강)·선(파랑·회색)은 의미 없음.
+
+### 3.1 결정 사항 ✅
+
+| 항목 | 결정 |
+|---|---|
+| `parent` | **나가면 도착하는 곳** (출구). 건물 → 그 건물의 `(장소)앞`, 방 → 바깥 방/복도 |
+| `owner` | 장소의 **소유주**. 거주자(캐릭터 `home`)와 다를 수 있음 |
+| `place_id` | **Godot의 장소 아이디**로 사용 |
+| 영업시간·출입 제한 | 별도 컬럼 없음. **잠금 권한을 가진 자가 열고 잠그는 방식**으로 제어 (3.4) |
+| 건물 앞 공간 | **모든 건물**은 `(장소)앞` 공간을 가진다 — id 규칙 `{건물 id}_front` (숙소만 기존 `lodg_front` 유지) |
+| 마을밖 출구 | `town_exit` 추가. 지도에는 추후 표시 |
+| 마못굴 | `marmot_burrow`. 지도에는 추후 표시 |
+
+### 3.2 컬럼 정의
+
+| 키 | 타입 | 설명 | 비고 |
+|---|---|---|---|
+| `num` | int | 순번 | 참조 금지 |
+| `id` | string | 고유 키 | 사용자 id 유지 |
+| `kind` | enum: `room` `building` `outdoor` | 방 / 건물 / 야외 | `(장소)앞`은 `outdoor` |
+| `name` | string | 장소 이름 | 원본 `place` |
+| `parent` | ref:place | 나가면 도착하는 곳 | 야외 장소는 비어 있음 (이동은 3.3) |
+| `owner` | ref:character | 소유주 | 아직 모두 비어 있음 |
+| `place_id` | string | Godot 장소 아이디 | 아직 모두 비어 있음 |
+| `name_eng` | string | 장소 영어 | 원본 `place_eng` |
+| `_note` | (메모) | 메모 | |
+
+### 3.3 구조 — 출구(`parent`) 흐름
+
+```
+[방]      숙소1·2·3·4 → 숙소복도 → 숙소로비 → 숙소앞
+          숙소식당 → 숙소로비
+          유치장 → 경찰서
+[건물]    주인집 → 주인집앞,  낸시집 → 낸시집앞,  식당 → 식당앞 …
+[야외]    광장, 공원, 절벽, 거지구역, 중계차앞, 마못굴, 마을밖 출구, 모든 (장소)앞
+          → parent 없음. 야외끼리의 이동은 연결 테이블이 담당
+```
+
+### 3.4 잠금 권한 (💬 논의)
+- 영업시간·출입 제한은 **잠금 권한을 가진 인물이 직접 열고 잠근다** → NPC 루틴의 행동으로 처리 (예: 09:00 마리아가 피아노학원을 연다).
+- ❓ 잠금 권한을 누가 가지는지 표현 방법:
+  - (가) `owner` = 잠금 권한자로 본다 → 컬럼 추가 없음. 단, 권한자가 여러 명이면 표현 불가 (예: 경찰서)
+  - (나) 열쇠 테이블 `place_key.csv` (`place`, `character`) → 여러 명 가능
+- ❓ 잠금 상태는 루프마다 초기값으로 돌아가는가? (초기 잠금 상태 컬럼 필요 여부)
+
+### 3.5 정리본에서 바꾼 것
+
+| # | 변경 | 내용 |
+|---|---|---|
+| 1 | 헤더 | `목차` 행 삭제, 타입 행 추가 |
+| 2 | `parent` | 한글 → 장소 id. 유치장 → `police_station` |
+| 3 | `parent` | 숙소로비 → `lodg_front`, 모든 건물 → `{id}_front` |
+| 4 | 장소 추가 | `van_front`(중계차앞), `marmot_burrow`(마못굴), `town_exit`(마을밖 출구) |
+| 5 | 장소 추가 | 건물 앞 13곳: `lodg_front` + `house_owner_front`, `piano_acad_front`, `house_nancy_front`, `house_frank_front`, `restaurant_front`, `hospital_front`, `bar_front`, `psych_clinic_front`, `house_fred_front`, `house_claire_front`, `police_station_front`, `house_ned_front` |
+| 6 | 컬럼 | `kind`, `_note` 추가 / `place`→`name`, `placeID`→`place_id`, `place_eng`→`name_eng` |
+| 7 | 캐릭터 연동 | `character.csv`의 `home`을 장소 id로 교체 |
+| 8 | 검증 | 40개 장소, id 중복 없음, `parent`·`home` 참조 전부 유효 |
+
+### 3.6 🔴 다음 단계 — 장소 간 연결(이동)
+
+`parent`로 건물 안 → 건물 앞까지는 나갈 수 있지만, **야외끼리(숙소앞 → 낸시집앞 → 광장) 어떻게 이어지고 얼마나 걸리는지**가 없다. NPC 루틴과 시간 계산에 필요.
+
+**제안: `place_link.csv`**
+```csv
+from,to,minutes,_note
+ref:place,ref:place,int,string
+출발,도착,이동시간(분),메모
+lodg_front,slum_area,3,
+slum_area,piano_acad_front,2,
+...
+```
+- 한 줄 = 양방향
+- 방 ↔ 출구 이동 시간도 여기에 둘지, 고정값(예: 1분)으로 할지 ❓
+
+### 3.7 남은 미정 ❓
+- [ ] 잠금 권한 표현 방식 (3.4 가/나), 초기 잠금 상태
+- [ ] 각 장소의 `owner` 채우기
+- [ ] `place_id` 값 규칙 (id와 같게? Godot 씬 경로?)
+- [ ] 장소 연결 테이블(`place_link`) 채택 여부
+- [ ] 거리(길) 구역이 `(장소)앞` 외에 더 필요한지 — 현금 수송차, 차에 뛰어들기, 나무에서 떨어지는 아이
+- [ ] 시계탑, 숙소거실 (plan.md에는 있었음) 추가 여부
+
+---
+
+## 4. 다음에 논의할 시스템
+
+- [x] ~~장소 테이블~~ → 3장 (연결 테이블·잠금 권한 남음)
 - [ ] NPC 루틴 테이블 — `sheet_num`과 연결, 시간 흐름 + 난입/연행/명령/실행
 - [ ] 대화 테이블
 - [ ] 기억 시스템 테이블
