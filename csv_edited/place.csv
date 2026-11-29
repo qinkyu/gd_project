@@ -1,43 +1,43 @@
-num,id,kind,name,parent,owner,place_id,name_eng,_note
-int,string,enum:room|building|outdoor,string,ref:place,ref:character,string,string,string
-순번,아이디,종류,장소,상위(나가면 도착하는 곳),소유주,위치ID(Godot),장소 영어,메모
-0,lodg_rm1,room,숙소1,lodg_hall,,,Lodging Room 1,필·라디오
-1,lodg_rm2,room,숙소2,lodg_hall,,,Lodging Room 2,노라
-2,lodg_rm3,room,숙소3,lodg_hall,,,Lodging Room 3,루시
-3,lodg_rm4,room,숙소4,lodg_hall,,,Lodging Room 4,리타
-4,lodg_hall,room,숙소복도,lodg_lobby,,,Lodging Hallway,
-5,lodg_lobby,room,숙소로비,lodg_front,,,Lodging Lobby,숙소 입구
-6,lodg_dining,room,숙소식당,lodg_lobby,,,Lodging Dining Area,
-7,house_owner,building,주인집,house_owner_front,,,Owner's House,아서·마사
-8,piano_acad,building,피아노학원,piano_acad_front,,,Piano Academy,마리아·브루스·토미
-9,house_nancy,building,낸시집,house_nancy_front,,,Nancy's House,
-10,house_frank,building,프랭크집,house_frank_front,,,Frank's House,
-11,town_square,outdoor,광장,,,,Town Square,
-12,park,outdoor,공원,,,,Park,
-13,restaurant,building,식당,restaurant_front,,,Restaurant,
-14,hospital,building,병원,hospital_front,,,Hospital,
-15,bar,building,술집,bar_front,,,Bar / Pub,
-16,psych_clinic,building,정신과,psych_clinic_front,,,Psychiatric Clinic,
-17,house_fred,building,프레드집,house_fred_front,,,Fred's House,프레드·데비
-18,house_claire,building,클레어집,house_claire_front,,,Claire's House,
-19,police_station,building,경찰서,police_station_front,,,Police Station,
-20,holding_cell,room,유치장,police_station,,,Holding Cell,
-21,house_ned,building,네드집,house_ned_front,,,Ned's House,
-22,cliff,outdoor,절벽,,,,Cliff,
-23,slum_area,outdoor,거지구역,,,,Slum Quarter,바니
-24,lodg_front,outdoor,숙소앞,,,,Lodging Front,건물 앞
-25,van_front,outdoor,중계차앞,,,,Broadcast Van,
-26,marmot_burrow,outdoor,마못굴,,,,Marmot Burrow,마못 home / 지도에 추가 예정
-27,house_owner_front,outdoor,주인집앞,,,,Owner's House Front,건물 앞
-28,piano_acad_front,outdoor,피아노학원앞,,,,Piano Academy Front,건물 앞
-29,house_nancy_front,outdoor,낸시집앞,,,,Nancy's House Front,건물 앞
-30,house_frank_front,outdoor,프랭크집앞,,,,Frank's House Front,건물 앞
-31,restaurant_front,outdoor,식당앞,,,,Restaurant Front,건물 앞
-32,hospital_front,outdoor,병원앞,,,,Hospital Front,건물 앞
-33,bar_front,outdoor,술집앞,,,,Bar Front,건물 앞
-34,psych_clinic_front,outdoor,정신과앞,,,,Psychiatric Clinic Front,건물 앞
-35,house_fred_front,outdoor,프레드집앞,,,,Fred's House Front,건물 앞
-36,house_claire_front,outdoor,클레어집앞,,,,Claire's House Front,건물 앞
-37,police_station_front,outdoor,경찰서앞,,,,Police Station Front,건물 앞
-38,house_ned_front,outdoor,네드집앞,,,,Ned's House Front,건물 앞
-39,town_exit,outdoor,마을밖 출구,,,,Town Exit,중계차 폭설 귀환 / 지도에 추가 예정
+num,id,kind,name,parent,owner,lock_init,place_id,name_eng,_note
+int,string,enum:room|building|outdoor,string,ref:place,ref:character,enum:open|locked|sealed,string,string,string
+순번,아이디,종류,장소,상위(나가면 도착하는 곳),소유주,초기 문 상태(비우면 open),위치ID(Godot),장소 영어,메모
+0,lodg_rm1,room,숙소1,lodg_hall,,,,Lodging Room 1,필·라디오
+1,lodg_rm2,room,숙소2,lodg_hall,,,,Lodging Room 2,노라
+2,lodg_rm3,room,숙소3,lodg_hall,,,,Lodging Room 3,루시
+3,lodg_rm4,room,숙소4,lodg_hall,,,,Lodging Room 4,리타
+4,lodg_hall,room,숙소복도,lodg_lobby,,,,Lodging Hallway,
+5,lodg_lobby,room,숙소로비,lodg_front,,,,Lodging Lobby,숙소 입구
+6,lodg_dining,room,숙소식당,lodg_lobby,,,,Lodging Dining Area,
+7,house_owner,building,주인집,house_owner_front,,,,Owner's House,아서·마사
+8,piano_acad,building,피아노학원,piano_acad_front,,,,Piano Academy,마리아·브루스·토미
+9,house_nancy,building,낸시집,house_nancy_front,,,,Nancy's House,
+10,house_frank,building,프랭크집,house_frank_front,,,,Frank's House,
+11,town_square,outdoor,광장,,,,,Town Square,
+12,park,outdoor,공원,,,,,Park,
+13,restaurant,building,식당,restaurant_front,,,,Restaurant,
+14,hospital,building,병원,hospital_front,,,,Hospital,
+15,bar,building,술집,bar_front,,,,Bar / Pub,
+16,psych_clinic,building,정신과,psych_clinic_front,,,,Psychiatric Clinic,
+17,house_fred,building,프레드집,house_fred_front,,,,Fred's House,프레드·데비
+18,house_claire,building,클레어집,house_claire_front,,,,Claire's House,
+19,police_station,building,경찰서,police_station_front,,,,Police Station,
+20,holding_cell,room,유치장,police_station,,sealed,,Holding Cell,
+21,house_ned,building,네드집,house_ned_front,,,,Ned's House,
+22,cliff,outdoor,절벽,,,,,Cliff,
+23,slum_area,outdoor,거지구역,,,,,Slum Quarter,바니
+24,lodg_front,outdoor,숙소앞,,,,,Lodging Front,건물 앞
+25,van_front,outdoor,중계차앞,,,,,Broadcast Van,
+26,marmot_burrow,outdoor,마못굴,,,,,Marmot Burrow,마못 home / 지도에 추가 예정
+27,house_owner_front,outdoor,주인집앞,,,,,Owner's House Front,건물 앞
+28,piano_acad_front,outdoor,피아노학원앞,,,,,Piano Academy Front,건물 앞
+29,house_nancy_front,outdoor,낸시집앞,,,,,Nancy's House Front,건물 앞
+30,house_frank_front,outdoor,프랭크집앞,,,,,Frank's House Front,건물 앞
+31,restaurant_front,outdoor,식당앞,,,,,Restaurant Front,건물 앞
+32,hospital_front,outdoor,병원앞,,,,,Hospital Front,건물 앞
+33,bar_front,outdoor,술집앞,,,,,Bar Front,건물 앞
+34,psych_clinic_front,outdoor,정신과앞,,,,,Psychiatric Clinic Front,건물 앞
+35,house_fred_front,outdoor,프레드집앞,,,,,Fred's House Front,건물 앞
+36,house_claire_front,outdoor,클레어집앞,,,,,Claire's House Front,건물 앞
+37,police_station_front,outdoor,경찰서앞,,,,,Police Station Front,건물 앞
+38,house_ned_front,outdoor,네드집앞,,,,,Ned's House Front,건물 앞
+39,town_exit,outdoor,마을밖 출구,,,,,Town Exit,중계차 폭설 귀환 / 지도에 추가 예정

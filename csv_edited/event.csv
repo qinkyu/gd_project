@@ -1,0 +1,4 @@
+num,id,name,place,sheet_num,name_eng,_note
+int,string,string,ref:place,int,string,string
+순번,아이디,이벤트 이름,시작 장소,루틴문서번호,이벤트 이름 영문,특이사항(메모)
+0,ceremony,마못 행사,town_square,1,Groundhog Ceremony,아침 마못 예언 행사 / 방송
