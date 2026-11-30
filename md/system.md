@@ -346,9 +346,12 @@ lodg_hall,lodg_lobby,1,,FALSE,
 | `acted(행동, 대상)` / `acted(행동)` | 필이 그 행동을 했는가 — 일어난 **다음 1분 동안만** 참. 대상 생략 = 누구에게든 (4.20 PA3) |
 | `fighting(a)` | a가 전투 중인가 (4.21 CB9) |
 | `asleep(a)` | a가 자는 중인가 (필·NPC 모두, 4.24 SL9) |
-| `has(a, 아이템)` | a(인물·장소·보관함)가 그 아이템을 가졌는가 (4.23) |
+| `has(a, 아이템)` / `has(a, 아이템, n)` | a(인물·장소·보관함)가 그 아이템을 가졌는가 / n개 이상 가졌는가 (4.23) |
 | `equipped(a, 아이템)` | a가 그 아이템을 장착 중인가 (4.23 IA8) |
 | `gifted(아이템, 대상)` | 필이 그 아이템을 대상에게 선물했는가 — 다음 1분 동안만 참 (4.23 PI5) |
+| `ever_talked(대화 id)` | **지금까지 어느 루프에서든** 그 대화를 했는가 (4.25 LP3) |
+| `ever_chose(대화 id, 선택지)` | 지금까지 어느 루프에서든 그 선택지를 골랐는가 (4.25 LP3) |
+| `ends(reason)` | 지금까지 그 방식으로 끝난 루프 수 (예: `ends(suicide) >= 3`, 4.25 LP4) |
 
 **예시**
 ```
@@ -1352,7 +1355,7 @@ label | cond      | action | target    | param
 
 | 값 | 의미 |
 |---|---|
-| `end.reason` | `died`(사망 `situation`) · `slept`(`30:00`에 자는 중) · `passed_out`(`30:00`에 기절·`situation` 중) · `stayed_up`(`30:00`에 깨어 있음) |
+| `end.reason` | `died`(사고·싸움 등 사망 `situation`) · `suicide`(스스로 고른 죽음, 4.24 SD) · `slept`(`30:00`에 자는 중) · `passed_out`(`30:00`에 기절·`situation` 중) · `stayed_up`(`30:00`에 깨어 있음) |
 | `end.time` | 끝난 시각 (사망이 아니면 항상 `day_end`) |
 | `end.sleep` | 이번 루프에서 잔 시간 합계 (분) |
 | `end.스탯` | 루프가 끝난 순간 필의 최종값 |
@@ -1428,7 +1431,7 @@ label | cond      | action | target    | param
 **플레이어 행동 테이블 — `player_action.csv`** ✅
 | # | 규칙 |
 |---|---|
-| PA1 | 컬럼 `id, kind, name, target, cond, minutes, effect, damage, bark, react_anim, anim, range, priority, show_locked, journal, ends_loop, _note` / `kind` = `interact`(버튼, ②) · `strike`(타격 판정, ③) · `situation`(조작을 빼앗음, ④ — NPC의 `execute`가 발동) / `target` = `character`·`place`·`item`·`none` / `damage` = TRUE면 맞았을 때 CB5 피해 공식으로 건강 감소 (건강 피해는 `effect`에 쓰지 않음) / `react_anim` = 대상의 즉각 반응 (연출) / `range` = 버튼 안내 거리(m, 비우면 `interact_range`, 연출) / `ends_loop` = `died`면 그 상황으로 루프가 끝남 (`situation`만, 4.24 LE3) |
+| PA1 | 컬럼 `id, kind, name, target, item, cond, minutes, effect, damage, bark, react_anim, anim, range, priority, show_locked, journal, ends_loop, _note` / `kind` = `interact`(버튼, ②) · `strike`(타격 판정, ③) · `situation`(조작을 빼앗음, ④ — NPC의 `execute`가 발동) / `target` = `character`·`place`·`item`·`none` / `damage` = TRUE면 맞았을 때 CB5 피해 공식으로 건강 감소 (건강 피해는 `effect`에 쓰지 않음) / `react_anim` = 대상의 즉각 반응 (연출) / `range` = 버튼 안내 거리(m, 비우면 `interact_range`, 연출) / `ends_loop` = 루프를 끝냄: `died`(`situation`만, 사고) · `suicide`(`interact`만, 스스로 고름) (4.24 LE3·SD1) / `item` = 이 아이템을 가졌을 때만 가능, 소지품 화면 [사용] 아래에도 나옴 (4.24 SD4) |
 | PA2 | `effect` = 한 칸에 ` / `로 나열, `set`과 같은 표기 (`rel(target, phil, fear) +10 / target.anger +10`). 대화 효과도 같은 표기. 플레이어 행동은 남의 스탯을 바꿀 수 있음 (R3) |
 | PA3 | `acted(행동, 대상)` / `acted(행동)` = 일어난 **다음 1분 동안만** 참 → 트리거는 한 번 반응 |
 | PA4 | `interact` = 3D `range` 안 **그리고** `cond` 참일 때 안내 / `strike` = 언제든 휘두르고, 맞혔을 때만 사건. `cond`는 "이 대상에게 효과가 있는가" |
@@ -1676,7 +1679,7 @@ label | action | target                  | param        | fail
 | # | 조작 | 방식 |
 |---|---|---|
 | PI1 | 줍기 | 바닥 아이템 근처 `[E] 줍기` (대표 순위 `prio_pickup`, 0분). 여럿이면 바라보는 방향의 가장 가까운 것 |
-| PI2 | 소지품 화면 | 단축키, 열려 있는 동안 시간 정지 (TS3), 전투 중 금지. 아이템마다 [장착/해제] [사용] [버리기] |
+| PI2 | 소지품 화면 | 단축키, 열려 있는 동안 시간 정지 (TS3), 전투 중 금지. 아이템마다 [장착/해제] [사용] [버리기]. [사용]은 `use_effect` + 그 아이템을 `item` 칸에 쓴 `player_action` 행(조건이 맞을 때만)을 함께 보여 줌 (4.24 SD4) |
 | PI3 | 사용 | 화면을 닫으면 `use_minutes`분 경과 + `use_anim`. 0분 아이템은 즉시 |
 | PI4 | 버리기 | 필의 발밑 실제 위치 (P8-4) |
 | PI5 | **보이게 선물하기** | 거래 모드 이동 목록에서 아이템마다 **[선물]** 표시 → 돈 없이 이동 + `gifted(아이템, 대상)` → 트리거로 반응 (호감 등). `no_sell` 아이템은 선물도 불가 → 몰래 넣기만 (TD3) |
@@ -1739,8 +1742,8 @@ label | action | target                  | param        | fail
 
 - 밸런스 감각: 게임 초반 필 능력 (30 + 30) ÷ 2 = 30 → 거의 불가능 / 손재주·은신 70 + 장갑 +10 → 75 → 가능
 
-### 4.24 루프의 끝·잠·침대 ✅
-루프 시스템 ① (남는 것·해금 아이템·시작 연출은 7장 루프 시스템 ②~④)
+### 4.24 루프의 끝·잠·침대·스스로 죽음 ✅
+루프 시스템 ① (남는 것은 4.25, 해금 아이템·시작 연출은 7장 루프 시스템 ③~④)
 
 **루프가 끝나는 조건 (LE)**
 
@@ -1748,14 +1751,15 @@ label | action | target                  | param        | fail
 |---|---|
 | LE1 | 루프는 06:00에 시작해 **`day_end`(`30:00` = 다음 날 06:00)에 반드시 끝남**. 예외는 사망뿐. 잠으로 하루를 끝내는 버튼은 없음 |
 | LE2 | **마감**: `day_end`가 되면 필이 무엇을 하고 있든 **갑자기 끊는 연출** (화면이 끊기고 라디오 음악 → 숙소 침대에서 06:00, 원작 연출) |
-| LE3 | **사망**: `player_action`의 `situation` 중 `ends_loop` = `died`인 것만 (예: `fall_death`). 그 자리에서 끝남 → 사망 연출 후 바로 06:00, 남은 시간은 진행하지 않음 |
+| LE3 | **사망**: `player_action`의 `ends_loop`가 `died`(사고 `situation`, 예: `fall_death`) 또는 `suicide`(스스로 고른 `interact`, 아래 SD)인 행. 그 자리에서 끝남 → 사망 연출 후 바로 06:00, 남은 시간은 진행하지 않음 |
 | LE4 | **기절은 사망이 아님**: 건강 0(`punched`) 등은 기절 후 깨어남, 루프 계속 |
-| LE5 | **결정성**: 판정은 분 경계에서만. 같은 분에 겹치면 `died` 우선 |
+| LE5 | **결정성**: 판정은 분 경계에서만. 같은 분에 겹치면 사망(`suicide`·`died`) 우선 |
 | LE6 | 순서: 끝 판정 → NPC 로직 정지 → 연출 → `end.` 값 확정 → `phil_wake` 적용 (4.18) → 초기화 → 06:00 |
 
 | `end.reason` | 조건 |
 |---|---|
-| `died` | LE3 |
+| `died` | LE3 사고·싸움 등 (`situation`) |
+| `suicide` | LE3 스스로 고른 죽음 (`interact`, SD) |
 | `slept` | `day_end`에 자는 중 (`.sleeping`) |
 | `passed_out` | `day_end`에 기절·`situation` 중 (취해 쓰러진 채 아침 등) |
 | `stayed_up` | `day_end`에 깨어 있음 (이전 이름 `timeout` → 실패 코드 `timeout`과 헷갈려서 바꿈) |
@@ -1798,7 +1802,52 @@ label | cond                    | action | target   | spot     | _note
 | SL10 | 자는 중에 `day_end` → `slept`로 끝남 (깨우지 않음) |
 
 - 상수 (`config.csv`): `day_end` · `sleep_max_min` · `sleep_step_min` · `sleep_fatigue_per_h` · `sleep_drunk_per_h` · `sleep_rough_pct` · `sleeper_anger` · `sleeper_alert`
-- 파일: `action.csv`(`sleep`) · `player_action.csv`(`sleep`, `fall_death`, `ends_loop` 컬럼) · `character.csv`(`bed`) · `tpl.csv`(`go_home`)
+- 파일: `action.csv`(`sleep`) · `player_action.csv`(`sleep`, `fall_death`, `shoot_self`, `jump_cliff`, `overdose`, `ends_loop`·`item` 컬럼) · `item.csv`·`item_init.csv`(`pistol`) · `character.csv`(`bed`) · `tpl.csv`(`go_home`)
+
+**스스로 죽음 (SD)** — "오늘 포기" 메뉴 대신. 원작에 가깝고, 방법을 **플레이어가 찾아내는** 재미
+
+| # | 규칙 |
+|---|---|
+| SD1 | `player_action`의 **`interact`** 행에 `ends_loop` = **`suicide`** → `end.reason` = `suicide` (사고·싸움 사망 `died`와 따로 기록). 파이썬 검사: `interact` + `died`, `situation` + `suicide` → 오류 |
+| SD2 | **실수 방지**: 대표 행동(짧게 누르기)이 될 수 없음 → **원형 메뉴에서만**. 고르면 확인 창 한 번 |
+| SD3 | `show_locked`는 항상 FALSE (조건이 맞을 때만 보임, TRUE면 파이썬 오류). 방법은 아이템·장소·상태 등으로 숨겨 둠 |
+| SD4 | **아이템으로 하는 방법**: `player_action`의 `item` 컬럼 = 그 아이템을 가졌을 때만 가능 + 소지품 화면 [사용] 아래에도 나옴 (PI2). 아이템 `use_effect`로 처리하지 않음 (일반 사용과 분리, 확인 창 적용) |
+| SD5 | **연출 수위**: 행동 직전에 화면을 끊고 소리만 → 06:00 연출 (직접 묘사 없음) |
+| SD6 | 그 자리에서 끝남 (LE3). `phil_wake`·`ends()`에서 `suicide`를 따로 쓸 수 있음 |
+| SD7 | 행동 행의 `journal` → 끝난 루프의 일지 탭 마지막 줄 |
+
+| id | 이름 | 조건 | `item` | 비고 |
+|---|---|---|---|---|
+| `shoot_self` | 권총 | | `pistol` | 경찰서 책상 보관함(`box_police_station_desk`)의 권총을 훔쳐야 함 |
+| `jump_cliff` | 절벽에서 뛰어내리기 | `phil.place == cliff` | | 절벽까지 가야 보임 |
+| `overdose` | 약을 한꺼번에 삼키기 | `has(phil, medicine, 3)` | `medicine` | 약 3개를 모아야 보임 |
+
+- `pistol` (`item.csv`): 슬롯 없음(장착·전투에 안 씀), `no_sell`, 처음 위치 `box_police_station_desk`
+
+### 4.25 루프를 넘어 남는 것 ✅
+루프 시스템 ②
+
+| 구분 | 대상 | 다음 루프 | 근거 |
+|---|---|---|---|
+| **필의 기억** | `mem` 변수 · 일지 | **남음** | 4.19 · J7 |
+| **필의 몸** | 스탯 기본값 | **남음** + `phil_wake` 조정 | R1 |
+| | `health`·`drunk`·`fatigue`·`money`·`alert` | 초기화 | 4.18 |
+| | 소지품·장착품 | 초기화 (빈손, 해금 예외는 루프 시스템 ③) | IN2 |
+| | 위치 | 06:00 `lodg_rm1`의 `bed_` | LE2 |
+| **NPC** | 스탯·관계(NPC → 필 포함)·루틴·노드·실패 정보·상태값·소지품 | 초기화 (루틴 처음부터, `item_init.csv`대로) | R1 · IN2 |
+| **세상** | `loop` 범위 변수 · 문 · 보관함 · 바닥 아이템(P8-4 위치 포함) · 트리거 소모 · 이벤트 진행 | 초기화 | 4.19 · 3.1 · BX9 · IN2 |
+| **오늘 기록** | `met`·`talked`·`chose`·`acted`·`gifted` | 초기화 | 4.5 |
+| **지난 루프 기록** | `ever_talked`·`ever_chose`·`ends()` | **남음** | LP3 · LP4 |
+| **내장 값** | `loop` | +1 | LP1 |
+
+| # | 규칙 |
+|---|---|
+| LP1 | `loop`는 **첫 루프가 1**, 06:00 새 루프 시작 때 +1. 사망으로 끝난 루프도 한 번으로 셈 |
+| LP2 | 루프 도중 얻은 `mem`·스탯 성장은 **끝난 방식과 관계없이 남음** (죽어도 남음). 대가는 `phil_wake`로만 |
+| LP3 | **지난 루프 기록** `ever_talked(대화 id)` · `ever_chose(대화 id, 선택지)` → ① UI: 읽은 대사 빨리 넘기기, 선택지에 "고른 적 있음" 표시 ② 조건식 ("처음 들을 때만 놀람" 등). 남는 것은 **기록뿐**, 세상은 그대로 → `mem`과 역할이 겹치지 않음 |
+| LP4 | **끝난 방식 횟수** `ends(reason)` → 루프 시작 연출(루프 시스템 ④), 라디오·NPC 반응 변화 |
+| LP5 | `mem` · 일지 · 필 스탯 기본값 · LP3·LP4 기록 = **세이브의 핵심** (루프 도중 세이브는 세이브/로드에서) |
+| LP6 | NPC 루틴·트리거에서 `ever_…`·`ends()` 사용은 허용 (NPC의 기억이 아니라, 필의 경험에 따른 연출 변화). **보고서에 따로 모아** 루프 사이 의존을 추적 |
 
 ---
 
@@ -2104,7 +2153,9 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
 - [ ] 세이브/로드 데이터 구조
 - [ ] **루프 시스템** (💬 진행 중)
   - ✅ ① 끝나는 조건·`end.reason`·잠·침대 → 4.24 (LE·BD·SL). 마감 `day_end` 30:00, `timeout` → `stayed_up`, `passed_out` 추가
-  - 남은 것: ② 넘어갈 때 남는 것·초기화되는 것 정리 (`mem`, 일지, 필 스탯 `phil_wake`, 아이템·소지금, NPC 상태, `loop` 횟수) ③ 해금으로 아이템을 가지고 다음 루프로 가는 기능의 자리 ④ 루프 시작 연출 (06:00 라디오, 루프 횟수에 따른 변화)
+  - ✅ 스스로 죽음 → 4.24 SD (`end.reason` = `suicide`, "오늘 포기" 메뉴는 없음)
+  - ✅ ② 남는 것·초기화되는 것 → 4.25 (LP1~LP6, `ever_talked`·`ever_chose`·`ends()`)
+  - 남은 것: ③ 해금으로 아이템을 가지고 다음 루프로 가는 기능의 자리 ④ 루프 시작 연출 (06:00 라디오, 루프 횟수에 따른 변화)
 - [ ] 파이썬 변환 스크립트 — ⏸ 지시 대기
 
 ---
