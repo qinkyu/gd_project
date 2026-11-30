@@ -408,3 +408,52 @@ NPC는 시간대별 루틴을 가지고, 조건에 따라 플레이어를 제어
 > 자유롭게 기록하는 공간.
 
 -
+
+---
+
+## 부록. 작업 인계 메모 (2026-12-01)
+
+> 새 세션·새 모델이 `md/system.md`를 검수하고 다음 작업을 시작하기 위한 요약. **설계 결정 자체는 모두 `md/system.md`와 `csv_edited/`에 있음** — 여기는 작업 방식·현황·주의점만.
+
+### 1. 파일 지도
+| 경로 | 역할 |
+|---|---|
+| `md/system.md` | **시스템 설계 주 문서** (0~7장 + 부록 A·B·C). 약 2,500줄 |
+| `md/plan.md` | 기획(스토리·인물·장소). **보류 중** — CSV·system.md와 다르면 그쪽이 우선. 차이는 system.md 부록 A |
+| `csv/` | 사용자 원본 CSV — **수정 금지** |
+| `csv_edited/` | 수정·신규 CSV (원본과 같은 파일 이름). 헤더 3행(이름·타입·설명), `_` 메모 컬럼, `#` 주석 행 |
+| `map/map.png` | 마을 배치도 (`place_link.csv` 임시값의 근거) |
+| `googlesheet/*.json` | 서비스 계정 키로 보임 — **읽지 말 것, 커밋 금지** (gitignore됨) |
+
+`csv_edited/` 목록: action · character · config · container · dlg_001 · dlg_012 · dlg_015 · ending · event · item · item_init · npc_stat · place · place_link · player_action · relation · shop · shop_item · stat · stat_mod · tpl · variable
+
+### 2. 사용자 작업 규칙
+- 응답·문서·커밋 메시지는 **한국어**. 사용자는 they/them으로 지칭. 이메일 등 개인정보 비공개
+- 진행 방식: **추천안 제시 → 사용자 결정 → system.md 기록 + CSV 반영**. 사용자는 보통 "추천대로 확정하고 system.md에 정리해줘"로 확정
+- "질문에 답만 해줘"면 답만 (파일 수정 없음)
+- **CSV > plan.md** (plan.md 보류). 수정 CSV는 `csv_edited/`에 같은 이름
+- `sheet_num`은 테이블 안에서 고유, 시트 이름 번호는 **세 자리** (`npc_015`, `dlg_015`, `dlg_e001`)
+- 추가가 필요한 인물 → system.md **부록 B**, 이야기에서 채울 내용 → **부록 C** (plan.md 정리 때 반영)
+- 플레이하며 조절할 숫자 → `config.csv` (문서에는 숫자 대신 상수 이름, CF4)
+- **로컬라이징은 사용자가 다시 꺼낼 때까지 하지 않음** (`*_eng` 컬럼 확장·`text_eng` 등 제안 금지)
+- **구글 시트·파이썬 변환 스크립트 작업은 지시가 있을 때만**
+- 커밋·푸시는 요청할 때만
+
+### 3. 설계 현황
+- 7장 시스템 항목 **모두 완료**: 루틴·트리거·공동 행동·잠금·장소 연결·스탯·전투·아이템/거래/훔치기·대화(ctl·대사 시트)·일지·루프(끝·잠·침대·스스로 죽음·남는 것·`persist` 보관함·시작 연출)·세이브/책갈피·목격자 판정·엿듣기 들키기·성장 밸런스·이름 규칙·엔딩 틀
+- 최근 세션에 추가된 절: 4.24 루프의 끝·잠·침대·스스로 죽음 / 4.25 루프를 넘어 남는 것 / 4.26 루프 시작 연출 / 4.27 세이브·책갈피 / 4.28 목격자 판정 / 4.29 게임 엔딩 / 4.23 `persist` 보관함(PB) / 4.18 성장 밸런스(GR)·관계 종류(N3) / 3.1 K4·K5 자동 열쇠 / 4.15 spot 이름 규칙(N2) / 5.2 엿듣기 들키기(EV)
+- 커밋: 이번 세션 변경은 **아직 커밋 안 됨** (system.md + csv_edited 다수, 신규 `dlg_001.csv`·`ending.csv`)
+
+### 4. 검수 때 확인하면 좋은 점
+1. **규칙 번호 접두어 겹침**: `E`(4.10 이벤트 E1-1~ vs 5.9 편의 기능 E1~E6), `T`(4.7 시간 규칙 T1~T4 vs 4.13 트리거 T1~T13), `S`(3.1 교착 방지 S1~S4)와 `SL`·`SD`·`SV`·`SH`·`SP` 등 — 참조가 헷갈리지 않는지
+2. 이름을 바꾼 것의 잔재: `end.reason`의 `timeout` → `stayed_up`, `place_id` → `scene`, `npc_equip.csv` → `item_init.csv`, 아이템별 `keep`(폐기) → `persist` 보관함
+3. 4.5 조건식 함수 표에 새 함수가 모두 있는지: `asleep`, `has(a, item, n)`, `ever_talked`, `ever_chose`, `ends`, `tie`, `saw` / `target ==` id 비교
+4. 4.9 실패 코드 표 ↔ `action.csv` `fail_pre`·`fail_run` 값 (`occupied`, `overheard` 등)
+5. 각 절의 "파이썬 검사"가 흩어져 있음 → 나중에 스크립트 작성 때 목록화 필요
+6. 알려진 미완: `speed`·`agility` 기본값 50인데 `phil_cap` 60 (여유 10) / `character.csv` `bed` 값 비어 있음 / 라디오 루틴·트리거(`npc_002`, `npc_002_trg`) 없음 / `bar`의 `lock_init` 임시 `open` / `place_link.csv` 값 전부 임시
+7. CSV 열 개수·enum 값이 system.md 설명과 맞는지 (`player_action.csv` 19열: `item`·`witness`·`ends_loop` 추가됨)
+
+### 5. 다음 작업 (순서 제안)
+1. **system.md 검수** (위 4번)
+2. **plan.md 업데이트** — 장소·NPC·스토리를 종합해서 정리. 반영할 것: system.md 부록 A(차이) · 부록 B(술집 주인) · 부록 C(금고 비밀번호 단서, 금고 내용물 의미, 라디오 방송, 책갈피 튜토리얼, 엔딩 내용·조건) · 6장 장소 미정(거리 구역 `main_street` 후보 — 현금 수송차·차에 뛰어들기, 나무에서 떨어지는 아이는 `park` spot 후보 / 시계탑은 광장 볼거리 후보 / 숙소 거실 추가 안 함 후보 / 지도에 마못굴·마을 출구 표시). 이 후보들은 **제안만 하고 확정 안 됨**
+3. 그 뒤: NPC 루틴·대사 시트 작성, (지시 시) 파이썬 변환 스크립트·구글 시트
