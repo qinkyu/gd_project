@@ -1,0 +1,6 @@
+shop,item,price,stock,cond,_note
+ref:shop,ref:item,int,int,expr,string
+상점,아이템,가격(비우면 기준 가격),재고(비우면 무한),판매 조건(상점 조건과 함께 참),메모
+shop_restaurant,coffee,,,,
+shop_restaurant,whiskey,6,10,time >= 18:00,저녁에만 술 / 기준 가격보다 비쌈
+shop_hospital,medicine,,5,,약 / 영업 외에는 price_pct 150

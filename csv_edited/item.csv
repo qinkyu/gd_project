@@ -1,0 +1,18 @@
+id,kind,name,slot,bonus,key_for,stack,price,no_sell,alert_cost,use_effect,use_minutes,use_anim,model,attach,icon,name_eng,_desc
+string,enum:equip|key|consume|story|misc,string,enum:weapon|hand|head|body|foot|none,expr,list:place|container,int,int,bool,int,expr,int,string,string,string,string,string,string
+아이디,분류(UI),이름,장착 슬롯,장착 보너스,열 수 있는 장소,한 칸 최대 개수,기준 가격(1=1000원·비우면 거래 불가),필이 팔 수 없음,경계 상승량,사용 효과,사용 시간(분),사용 동작,3D 모델,붙일 뼈(비우면 슬롯 기본),아이콘,이름 영문,설명(메모)
+baseball_bat,equip,야구방망이,weapon,attack +15 / agility -5,,1,30,FALSE,35,,,,,,,Baseball Bat,크고 눈에 띔
+police_vest,equip,경찰 조끼,body,defense +20,,1,,FALSE,40,,,,,,,Police Vest,거래 불가 / 프랭크 장착
+suit,equip,정장,body,speech +10 / charm +15,,1,150,FALSE,40,,,,,,,Suit,
+sneakers,equip,운동화,foot,speed +25,,1,60,FALSE,30,,,,,,,Sneakers,speed 50 → 75 = 이동 시간 단축 (SP)
+glasses,equip,안경,head,perception +15,,1,40,FALSE,15,,,,,,,Glasses,
+work_gloves,equip,작업 장갑,hand,dexterity +10,,1,10,FALSE,10,,,,,,,Work Gloves,소매치기 능력에도 반영
+key_restaurant,key,식당 열쇠,none,,restaurant,1,,FALSE,15,,,,,,,Restaurant Key,거래 불가 · 훔치기만
+key_police,key,경찰서 열쇠,none,,police_station|holding_cell,1,,FALSE,25,,,,,,,Police Key,거래 불가 · 훔치기만
+key_hospital,key,병원 열쇠,none,,hospital|box_hospital_cabinet,1,,FALSE,25,,,,,,,Hospital Key,거래 불가 · 훔치기만 / 프레드 소지
+wallet,misc,지갑,none,,,1,10,FALSE,20,,,,,,,Wallet,
+whiskey,consume,위스키,none,,,5,5,FALSE,10,self.drunk +30 / self.mood +5,2,drink,,,,Whiskey,
+coffee,consume,커피,none,,,3,2,FALSE,5,self.fatigue -20,1,drink,,,,Coffee,
+medicine,consume,약,none,,,3,8,FALSE,10,self.health +30,1,drink,,,,Medicine,병원에서 판매
+poem_book,story,시집,none,,,1,12,TRUE,10,mem.rita_likes_poem = TRUE,30,read,,,,Poetry Book,리타에게는 몰래 넣기로만 / 읽으면 필의 기억
+love_letter,story,연애편지,none,,,1,,TRUE,5,,,,,,,Love Letter,필이 쓴 편지 / 거래 불가

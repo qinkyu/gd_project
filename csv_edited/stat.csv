@@ -1,11 +1,12 @@
 id,kind,group,name,min,max,default,phil_wake,name_eng,_desc
-string,enum:stat|relation,enum:mind|body|combat|skill|none,string,int,int,int,expr,string,string
+string,enum:stat|relation,enum:mind|body|combat|skill|asset|none,string,int,int,int,expr,string,string
 아이디,종류(개인/관계),그룹,이름,최소,최대,기본값,필이 깨어날 때(비우면 유지),이름 영문,설명(메모)
 mood,stat,mind,기분,-100,100,0,end.reason == died ? -20 / end.drunk >= 70 ? +5 / end.fatigue >= 70 && end.reason != slept ? -10,Mood,-100 슬픔 ~ 0 보통 ~ 100 기쁨
 anger,stat,mind,분노,0,100,0,end.reason == died ? +10,Anger,
 curiosity,stat,mind,호기심,0,100,50,,Curiosity,엿듣기·따라가기·새 장소 반응
 courage,stat,mind,용기,0,100,50,end.reason == died ? +3,Courage,결단 행동의 문턱값 / 항복 판정
 aggression,stat,mind,호전성,0,100,30,,Aggression,맞았을 때 반응 60↑ 싸움 · 30~59 도망 · 30↓ 웅크림
+alert,stat,mind,경계,0,100,20,reset,Alert,소매치기 경계 / 루프 안에서는 내려가지 않음 (ST6)
 drunk,stat,body,취기,0,100,0,reset,Drunk,50↑ drunk_mod
 fatigue,stat,body,피로,0,100,0,reset,Fatigue,잠·휴식 루틴 / 70↑ tired_mod
 health,stat,body,건강,0,100,100,reset,Health,0 = 쓰러짐 (트리거)
@@ -19,6 +20,7 @@ perception,stat,skill,관찰력,0,100,30,,Perception,숨은 단서·아이템 / 
 stealth,stat,skill,은신,0,100,30,,Stealth,훔치기·엿듣기 들키지 않음
 charm,stat,skill,매력,0,100,30,,Charm,호감도 상승량·첫인상
 strength,stat,skill,힘,0,100,30,,Strength,밀치기·문 부수기·옮기기
+money,stat,asset,소지금,0,99999,20,reset,Money,1 = 1000원 ($1) / 필도 매 루프 초기화 (M4)
 affinity,relation,none,호감도,-100,100,0,,Affinity,음수 = 싫어함
 love,relation,none,연애감정,0,100,0,,Love,
 kill,relation,none,살의,0,100,0,,Murderous Intent,싫어함(호감도 음수)과 별개

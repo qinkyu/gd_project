@@ -1,0 +1,44 @@
+from,to,auto,fixed,oneway,_note
+ref:place,ref:place,int,int,bool,string
+출발,도착,자동 계산(분·파이썬이 채움),확정(분·비우면 auto),한 방향만,메모
+lodg_rm1,lodg_hall,1,,FALSE,임시 / parent 연결
+lodg_rm2,lodg_hall,1,,FALSE,임시 / parent 연결
+lodg_rm3,lodg_hall,1,,FALSE,임시 / parent 연결
+lodg_rm4,lodg_hall,1,,FALSE,임시 / parent 연결
+lodg_hall,lodg_lobby,1,,FALSE,임시 / parent 연결
+lodg_dining,lodg_lobby,1,,FALSE,임시 / parent 연결
+lodg_lobby,lodg_front,1,,FALSE,임시 / parent 연결
+house_owner,house_owner_front,1,,FALSE,임시 / parent 연결
+piano_acad,piano_acad_front,1,,FALSE,임시 / parent 연결
+house_nancy,house_nancy_front,1,,FALSE,임시 / parent 연결
+house_frank,house_frank_front,1,,FALSE,임시 / parent 연결
+restaurant,restaurant_front,1,,FALSE,임시 / parent 연결
+hospital,hospital_front,1,,FALSE,임시 / parent 연결
+bar,bar_front,1,,FALSE,임시 / parent 연결
+psych_clinic,psych_clinic_front,1,,FALSE,임시 / parent 연결
+house_fred,house_fred_front,1,,FALSE,임시 / parent 연결
+house_claire,house_claire_front,1,,FALSE,임시 / parent 연결
+police_station,police_station_front,1,,FALSE,임시 / parent 연결
+holding_cell,police_station,1,,FALSE,임시 / parent 연결
+house_ned,house_ned_front,1,,FALSE,임시 / parent 연결
+van_front,house_frank_front,3,,FALSE,임시 / 윗길 (지도 배치 추측)
+house_frank_front,house_nancy_front,2,,FALSE,임시 / 윗길 (지도 배치 추측)
+house_nancy_front,piano_acad_front,2,,FALSE,임시 / 윗길 (지도 배치 추측)
+piano_acad_front,slum_area,2,,FALSE,임시 / 윗길 (지도 배치 추측)
+slum_area,house_owner_front,1,,FALSE,임시 / 윗길 (지도 배치 추측)
+house_owner_front,lodg_front,1,,FALSE,임시 / 윗길 (지도 배치 추측)
+lodg_front,house_ned_front,3,,FALSE,임시 / 윗길 (지도 배치 추측)
+psych_clinic_front,police_station_front,2,,FALSE,임시 / 아랫길 (지도 배치 추측)
+police_station_front,bar_front,2,,FALSE,임시 / 아랫길 (지도 배치 추측)
+bar_front,house_claire_front,2,,FALSE,임시 / 아랫길 (지도 배치 추측)
+house_claire_front,hospital_front,2,,FALSE,임시 / 아랫길 (지도 배치 추측)
+hospital_front,house_fred_front,2,,FALSE,임시 / 아랫길 (지도 배치 추측)
+van_front,restaurant_front,3,,FALSE,임시 / 왼쪽 길 (지도 배치 추측)
+restaurant_front,psych_clinic_front,3,,FALSE,임시 / 왼쪽 길 (지도 배치 추측)
+house_ned_front,cliff,3,,FALSE,임시 / 오른쪽 길 (지도 배치 추측)
+cliff,house_fred_front,4,,FALSE,임시 / 오른쪽 길 (지도 배치 추측)
+town_square,van_front,1,,FALSE,임시 / 기타 (지도 배치 추측)
+town_square,town_exit,3,,FALSE,임시 / 기타 (지도 배치 추측)
+town_square,marmot_burrow,2,,FALSE,임시 / 기타 (지도 배치 추측)
+park,slum_area,1,,FALSE,임시 / 기타 (지도 배치 추측)
+park,hospital_front,2,,FALSE,임시 / 기타 (지도 배치 추측)

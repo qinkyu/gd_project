@@ -85,10 +85,29 @@
 - 다른 테이블에서 참조할 때는 **`id`(문자열)** 를 쓴다.
 - `num`은 정렬·보기용. 참조에 쓰지 않는다.
 - `id`는 영문 소문자·숫자·`_`만, 테이블 안에서 중복 금지.
-- `character` · `event` · `place`의 `id`는 **세 테이블을 통틀어** 중복 금지 (4.10 E1-2).
+- `character` · `event` · `place` · `item` · `shop` · `container`의 `id`는 **모든 테이블을 통틀어** 중복 금지 (4.10 E1-2, 아이템·상점 4.23).
 
 ### 1.4 Godot 주의
 - 게임은 `data/`의 JSON만 읽으므로 CSV 임포트 문제는 없다. 단, `csv/` 폴더가 Godot 프로젝트 안에 있으면 Godot이 CSV를 번역 파일로 임포트하려 함 → 프로젝트 밖에 두거나 `.gdignore` 파일을 넣는다.
+
+
+### 1.5 조절 상수 — `config.csv` ✅
+플레이하며 조절할 **전역 숫자**를 한 장에 모은다 (분야는 `group` 컬럼으로 구분, 시트를 늘리지 않음).
+
+```
+id, group, type, value, unit, _desc
+string, enum:time|combat|move|trade|steal|ui, enum:int|float|bool, string, string, string
+```
+
+| # | 규칙 |
+|---|---|
+| CF1 | 조절이 필요한 전역 숫자만. 인물·아이템별 값은 원래 테이블 (스탯 기본값 `stat.csv`, 상태 보정 `stat_mod.csv`) |
+| CF2 | 조건식에서 `cfg.이름`으로 **읽기만** (`self.aggression >= cfg.fight_min`). `set`으로 바꾸면 오류 |
+| CF3 | 로직 배율은 **정수 퍼센트** (`75` = ×0.75) → 소수 오차 없이 결정성 유지. 실제 초·미터처럼 연출 전용 값만 `float` |
+| CF4 | `system.md` 규칙에는 숫자 대신 **상수 이름**을 적음 → 값을 바꿔도 문서는 그대로 |
+| CF5 | 파이썬 검사: 정의 안 된 `cfg.` → 오류 / 아무도 안 쓰는 상수 → 경고 |
+
+- 파일: `csv_edited/config.csv` (분야 `time·combat·move·trade·steal·item·ui`)
 
 ---
 
@@ -180,17 +199,46 @@ unlock | holding_cell   |              |           ← 석방
 ```
 - 필이 갇힌 동안: 기다림 / 열쇠 아이템으로 탈출(K3) / 대화로 설득 → 프랭크 시트 분기 / 루프 종료까지 갇힘
 
-### 3.2 장소 간 연결 (💬 다음 단계)
-야외끼리(숙소앞 → 낸시집앞 → 광장) 어떻게 이어지고 몇 분 걸리는지가 필요하다. NPC 루틴·시간 계산의 기반.
+### 3.2 장소 간 연결·이동 시간 — `place_link` ✅
+장소끼리 어떻게 이어지고 몇 분 걸리는지. NPC 루틴·시간 계산의 기반이며, **연결 테이블과 이동 시간 테이블을 하나로** 둔다 (같은 연결이 두 곳에 생기지 않게).
+
+**원칙: 자동 계산 + 확정 컬럼**
+- Godot 도구가 문·출구 마커로 **연결**을 찾고, 길찾기 경로 길이 ÷ `walk_speed` ÷ `sec_per_min`(4.22)으로 **분 값**을 계산
+- 루틴을 맞춘 구간은 사람이 `fixed`에 값을 넣어 고정 → 맵이 바뀌어도 그 구간은 흔들리지 않음
+
+**쓰는 주체 분리** (한 칸에 쓰는 주체는 하나)
+| 대상 | 쓰는 주체 |
+|---|---|
+| `travel_auto.csv` (생성 파일) | Godot 도구만. 사람이 고치지 않음 |
+| 시트의 `fixed` 칸 | 사람만 |
+| 시트의 `auto` 칸 | 파이썬만 (확인용 표시) |
+
+- 흐름: Godot → `travel_auto.csv` → 파이썬이 시트 `auto` 칸 갱신·`fixed` 우선 적용 → `data/` (구글 시트 작업은 지시 대기)
 
 ```csv
-from,to,minutes,_note
-ref:place,ref:place,int,string
-출발,도착,이동시간(분),메모
-lodg_front,slum_area,3,
+from,to,auto,fixed,oneway,_note
+ref:place,ref:place,int,int,bool,string
+출발,도착,자동 계산(분·파이썬이 채움),확정(분·비우면 auto),한 방향만,메모
+lodg_front,town_square,4,5,FALSE,아침 행사 루틴에 맞춰 확정
+lodg_hall,lodg_lobby,1,,FALSE,
 ```
-- 한 줄 = 양방향
-- 방 ↔ 출구 이동 시간도 여기에 둘지, 고정값으로 할지 ❓
+
+| # | 규칙 |
+|---|---|
+| TL1 | 사용 값 = `fixed`가 있으면 `fixed`, 없으면 `auto`. 정수 분, 최소 1, 올림 |
+| TL2 | 한 줄 = 양방향. 방향마다 다르면(계단·비탈) 반대 방향 줄을 따로 두고 `oneway` = TRUE로 덮어씀 |
+| TL3 | 붙어 있지 않은 장소 사이 = 로직이 **최단 경로의 합**. 같은 길이면 행 순서 (결정적) |
+| TL4 | 이동속도 단계(4.21 SP `speed_fast_pct` / `speed_slow_pct`)는 최종 사용 값에 적용 |
+| TL5 | 필은 3D에서 실제로 걸으므로 영향 없음 (필의 장소는 실제 위치로 바뀜) |
+| TL6 | 파이썬 검사·보고 — 아래 |
+
+**파이썬 검사·보고**
+- **차이 경고**: `fixed`와 `auto` 차이가 `link_warn_pct`% 또는 `link_warn_min`분 이상 → 경고 (NPC가 확정 시간에 맞춰 걷는 속도를 바꾸므로 3D에서 어색해짐 → 맵을 고칠지 확정 값을 고칠지 결정)
+- **변경 보고**: 지난번 대비 `auto` 변화 (`lodg_front ↔ town_square 4 → 6분`) + 그 구간을 지나는 NPC 노드 중 시각이 빠듯한 노드(`start`·`end` 마감)를 함께 표시
+- **일괄 확정**: 명령 하나로 비어 있는 `fixed`에 현재 `auto`를 복사 (출시 전 고정용)
+- 연결이 `place.csv`의 `parent` 구조와 맞지 않음 / 연결 없는 장소·고립된 장소 → 오류
+- 방 ↔ 출구 이동도 모든 연결을 측정하므로 함께 들어감 (기존 ❓ 해결)
+- **임시 데이터**: `csv_edited/place_link.csv` 41행 — 값은 `auto`에만 (`fixed` 비움 → Godot 도구 첫 실행 때 덮어씀), `_note`에 `임시`. 방·건물 연결은 `parent` 그대로, 야외 연결은 `map/map.png` 배치를 보고 추측 (윗길·아랫길·왼쪽 길·오른쪽 길)
 
 ---
 
@@ -262,6 +310,7 @@ lodg_front,slum_area,3,
 | 플레이어 | `phil.place` `phil.moving` `phil.talking` `phil.fighting` | `.node` `.fail` `.action` `.joined`는 없음 (쓰면 오류) |
 | 이벤트 | `.place` `.node` `.moving` `.fail` 계열 `.active` | 4.10 E1-5 |
 | 장소 | `.state` | `open` / `locked` / `sealed` (3.1) |
+| 보관함 | `.state` | `open` / `locked` (4.23 BX2) |
 
 - 넣지 않음: `.spot`(표현 정보, P1) / `.reacting`(`.node`가 `on_`인지로 충분) / `.dest`(필요해지면 추가) / 소지품(아이템 시스템에서)
 - 스탯은 읽으면 **최종값**(기본값 + 장착 + 상태 보정, 4.21 CB4)
@@ -279,6 +328,9 @@ lodg_front,slum_area,3,
 | `chose(대화 id, 선택지)` | 그 대화에서 그 선택지를 골랐는가 |
 | `acted(행동, 대상)` / `acted(행동)` | 필이 그 행동을 했는가 — 일어난 **다음 1분 동안만** 참. 대상 생략 = 누구에게든 (4.20 PA3) |
 | `fighting(a)` | a가 전투 중인가 (4.21 CB9) |
+| `has(a, 아이템)` | a(인물·장소·보관함)가 그 아이템을 가졌는가 (4.23) |
+| `equipped(a, 아이템)` | a가 그 아이템을 장착 중인가 (4.23 IA8) |
+| `gifted(아이템, 대상)` | 필이 그 아이템을 대상에게 선물했는가 — 다음 1분 동안만 참 (4.23 PI5) |
 
 **예시**
 ```
@@ -395,6 +447,8 @@ knocked |       | wait       |                 | 60    |                        
 | `no_key` | A6 열쇠 없음 |
 | `lost` | 전투에서 짐 (4.21 CB6) |
 | `fled` | 전투 상대가 도망 (4.21 CB6) |
+| `no_item` | 아이템을 가지고 있지 않거나 거기에 없음 (4.23 IA2) |
+| `full` | 보관함 `capacity` 초과 (4.23 IA2) |
 | 대화 실패 코드 | D1 — 대화 CSV에서 정의 (예: `dlg_rejected`) |
 
 - 파이썬이 조건식의 실패 코드를 목록과 대조 (오타 방지)
@@ -1328,7 +1382,7 @@ label | cond      | action | target    | param
 - **성장 = 루프를 넘어 남는 것**: 레벨 대신 ① **필의 스탯**(기본값이 남음, 4.18 `phil_wake`) — 예: 샌드백 치기 → `phil.attack +1` ② **`mem`** — 스탯으로 나타내기 어려운 기술·지식 (`mem.piano`, `nancy_school`). `cond` 문턱으로 새 행동·대화 선택지가 열림 (영화의 피아노·얼음 조각·프랑스어)
 - **상호작용 선택 — 한 대상에 행동이 여럿일 때** ✅
   - 짧게 누르기 = **대표 행동** 즉시 실행 / 길게 누르기 = **원형 메뉴**에서 고름. 안내 표시는 `[E] 대화  +2` (대표 + 나머지 개수)
-  - 대표 = `player_action.csv`의 `priority`(int, 높을수록 대표, 같으면 행 순서). 내장 행동인 대화는 기본 50
+  - 대표 = `player_action.csv`의 `priority`(int, 높을수록 대표, 같으면 행 순서). 내장 행동: 대화 `prio_talk` / 거래 `prio_trade` / 훔치기 `prio_steal` (4.23)
   - 원형 메뉴가 열려 있는 동안 게임 시간 정지 (대화와 같음)
   - 근처 대상이 여럿이면 필이 **바라보는 방향에서 가장 가까운** 하나
   - `cond`가 거짓인 행동은 숨김. 단 `show_locked` = TRUE인 행은 회색으로 보여 줌 (예: "자물쇠 따기 (기술 부족)" → 성장 목표가 보임)
@@ -1336,7 +1390,7 @@ label | cond      | action | target    | param
 **플레이어 행동 테이블 — `player_action.csv`** ✅
 | # | 규칙 |
 |---|---|
-| PA1 | 컬럼 `id, kind, name, target, cond, minutes, effect, damage, bark, react_anim, anim, range, priority, show_locked, journal, _note` / `kind` = `interact`(버튼, ②) · `strike`(타격 판정, ③) · `situation`(조작을 빼앗음, ④ — NPC의 `execute`가 발동) / `target` = `character`·`place`·`item`·`none` / `damage` = TRUE면 맞았을 때 CB5 피해 공식으로 건강 감소 (건강 피해는 `effect`에 쓰지 않음) / `react_anim` = 대상의 즉각 반응 (연출) / `range` = 버튼 안내 거리(m, 비우면 1.5, 연출) |
+| PA1 | 컬럼 `id, kind, name, target, cond, minutes, effect, damage, bark, react_anim, anim, range, priority, show_locked, journal, _note` / `kind` = `interact`(버튼, ②) · `strike`(타격 판정, ③) · `situation`(조작을 빼앗음, ④ — NPC의 `execute`가 발동) / `target` = `character`·`place`·`item`·`none` / `damage` = TRUE면 맞았을 때 CB5 피해 공식으로 건강 감소 (건강 피해는 `effect`에 쓰지 않음) / `react_anim` = 대상의 즉각 반응 (연출) / `range` = 버튼 안내 거리(m, 비우면 `interact_range`, 연출) |
 | PA2 | `effect` = 한 칸에 ` / `로 나열, `set`과 같은 표기 (`rel(target, phil, fear) +10 / target.anger +10`). 대화 효과도 같은 표기. 플레이어 행동은 남의 스탯을 바꿀 수 있음 (R3) |
 | PA3 | `acted(행동, 대상)` / `acted(행동)` = 일어난 **다음 1분 동안만** 참 → 트리거는 한 번 반응 |
 | PA4 | `interact` = 3D `range` 안 **그리고** `cond` 참일 때 안내 / `strike` = 언제든 휘두르고, 맞혔을 때만 사건. `cond`는 "이 대상에게 효과가 있는가" |
@@ -1346,7 +1400,7 @@ label | cond      | action | target    | param
 | PA8 | `journal`에 `{target}` 자리 표시. `bark`도 `{target}` 치환 (`{target}_hit` → `ned_hit`), 없으면 생략 + 파이썬 경고 |
 
 - 반응 순서: 효과 적용 → 대상 `bark` → 다음 분 트리거 판정
-- 대화·엿듣기는 내장(5장)이라 테이블에 넣지 않음 (대표 행동 기본 priority 50). 건네기·훔치기·줍기는 아이템 시스템에서
+- 대화·엿듣기는 내장(5장)이라 테이블에 넣지 않음 (대표 순위 `prio_talk`). 거래·훔치기·몰래 넣기는 내장 교환 화면 (4.23). 줍기·떨어뜨리기는 아이템 행동에서
 
 ```
 id      | kind      | target    | cond                | minutes | effect                                          | bark         | react_anim | anim
@@ -1355,25 +1409,26 @@ pick_lock | interact | place    | phil.dexterity >= 60 | 5      | target.state =
 arrest  | situation | none      |                     | 10      | phil.place = holding_cell                        |              |            |
 ```
 
-- 남은 것: 시간 비율(게임 1분 = 실제 몇 초, 5.7) — 실시간 액션의 손맛과 직결되므로 앞당겨 정함
+- 시간 비율 → 4.22
 
 ### 4.21 전투·스탯·장착 ✅
 **스탯 구성** — `stat.csv`에 `group` 컬럼
 
 | group | 스탯 |
 |---|---|
-| `mind` 마음 | `mood` 기분, `anger` 분노, `curiosity` 호기심, `courage` 용기, `aggression` 호전성 |
+| `mind` 마음 | `mood` 기분, `anger` 분노, `curiosity` 호기심, `courage` 용기, `aggression` 호전성, `alert` 경계 (4.23) |
 | `body` 몸 | `health` 건강, `drunk` 취기, `fatigue` 피로 |
 | `combat` 전투 | `attack` 공격력, `defense` 방어력, `agility` 민첩 |
 | `skill` 능력 | `dexterity` 손재주, `speed` 이동속도, `speech` 화술, `perception` 관찰력, `stealth` 은신, `charm` 매력, `strength` 힘 |
+| `asset` 재산 | `money` 소지금 (4.23 M3) |
 
 - 능력 쓰임: 손재주 = 자물쇠 따기·소매치기·피아노·얼음 조각 / 화술 = 대화 선택지 / 관찰력 = 숨은 단서·아이템, 엿듣기 거리 / 은신 = 훔치기·엿듣기 들키지 않음 / 매력 = 호감도 상승량·첫인상 / 힘 = 밀치기·문 부수기·옮기기
 - **판정은 주사위가 아닌 문턱**(`cond`) → 결정적. `show_locked`로 "손재주 부족" 표시
 
 **CB1 전투 진입**
-- ① **기본 반응 = 최종 호전성**: 필의 `strike`에 맞았을 때 — **60 이상 `fight`** / **30~59 `flee`** / **30 미만 `cower`** (경계값은 테스트로 조정)
-  - 내장 반응이며 `call` 방식(priority 50). 같은 사건에 반응하는 트리거가 priority가 더 높으면 트리거가 이김
-  - `flee` = 다른 장소로 이동 (목적지는 `place_link`와 함께, 임시로 `home`) / `cower` = 그 자리에서 10분 웅크림 / 끝나면 `return` 규칙으로 복귀
+- ① **기본 반응 = 최종 호전성**: 필의 `strike`에 맞았을 때 — **`fight_min` 이상 `fight`** / **`flee_min` 이상 `flee`** / **그 미만 `cower`**
+  - 내장 반응이며 `call` 방식(priority `react_priority`). 같은 사건에 반응하는 트리거가 priority가 더 높으면 트리거가 이김
+  - `flee` = 다른 장소로 이동 (목적지는 `place_link`와 함께, 임시로 `home`) / `cower` = 그 자리에서 `cower_minutes`분 웅크림 / 끝나면 `return` 규칙으로 복귀
 - ② 트리거로 덮어쓰기 / ③ NPC가 먼저 싸움을 걸 수 있음 (예: `rel(ned, phil, anger) >= 80` → `fight phil`)
 - 호전성은 `set`(R2)·대화·공동 행동·플레이어 행동(R3)으로 바뀜 → 나비효과 (예: 아침에 네드를 놀림 → 호전성↑ → 오후에 맞섬)
 
@@ -1392,19 +1447,19 @@ arrest  | situation | none      |                     | 10      | phil.place = h
   - `drunk_mod`: `self.drunk >= 50` → `attack +10 / defense -10 / aggression +30 / speech -20`
   - `tired_mod`: `self.fatigue >= 70` → `agility -20 / speed -20`
 
-**CB5 피해 공식** (정수) — `피해 = max(1, 최종 공격력 − 최종 방어력 ÷ 2)` / 방어 중 = 피해 ÷ 4 (버림, 0 가능)
+**CB5 피해 공식** (정수) — `피해 = max(1, 최종 공격력 − 최종 방어력 ÷ def_div)` / 방어 중 = 피해 ÷ `guard_div` (버림, 0 가능)
 - 필의 스탯은 루프를 넘어 남음 (4.18 `phil_wake`) → 훈련으로 직접 성장
 
 **CB6 종료** — 결과는 NPC의 `fight` 노드 기준
 | 상황 | NPC 노드 결과 |
 |---|---|
 | NPC 건강 0 → 기절 (NPC 쪽은 트리거로 처리, 예: `self.health == 0` → `on_knocked_out` → `set ned_knocked_out`) | `lost` → `fail` |
-| NPC 건강 30 이하 + 최종 용기 50 미만 → 항복 | `lost` → `fail` |
+| NPC 건강 `surrender_health` 이하 + 최종 용기 `surrender_courage` 미만 → 항복 | `lost` → `fail` |
 | 필 건강 0 → `execute punched`(필 기절) | 성공 → `next` |
-| 필이 장소를 벗어나거나 일정 거리 밖 | `fled` → `fail` |
+| 필이 장소를 벗어나거나 `flee_distance`(m) 밖 | `fled` → `fail` |
 | duration 초과 / 다른 트리거가 끊음 (예: 프랭크 개입) | `timeout` → `fail` / 끊김 |
 
-**CB7 전투 중 시계** — 로직 시계를 느리게 (예: 평소의 1/5). 모든 대상에 똑같이 적용 → 결정성 유지. 값은 시간 비율(5.7)과 함께
+**CB7 전투 중 시계** — 로직 시계를 `combat_clock_pct`%로 느리게. 모든 대상에 똑같이 적용 → 결정성 유지
 
 **CB8 표시** — 체력 바는 맞는 즉시 줄어듦 / 로직 반영은 다음 분 시작 (T13)
 
@@ -1415,9 +1470,9 @@ arrest  | situation | none      |                     | 10      | phil.place = h
 **SP 이동속도 → NPC 로직 이동 시간** (단계만 둠, 루틴 작성자가 예측하기 쉽게)
 | 최종 `speed` | 이동 시간 |
 |---|---|
-| 70 이상 | ×0.75 (올림) |
-| 31~69 | 그대로 |
-| 30 이하 | ×1.5 (올림) |
+| `speed_fast` 이상 | × `speed_fast_pct`% (올림) |
+| 그 사이 | 그대로 |
+| `speed_slow` 이하 | × `speed_slow_pct`% (올림) |
 - 예: 네드에게 운동화 → 5분 일찍 도착 (나비효과). 시간이 달라지는 경우는 파이썬 보고서에 표시 / 필은 3D 걷기 속도에 반영
 
 **V 장착 3D 표시**
@@ -1432,6 +1487,219 @@ arrest  | situation | none      |                     | 10      | phil.place = h
 | V7 | 표시는 연출 전용 → 모델이 없거나 늦어도 판정 영향 없음. 모델 없음 = 파이썬 경고 |
 
 **필과 NPC의 아이템 규칙 차이** — 7장 아이템 시스템 메모 참고
+
+### 4.22 시간 비율 ✅
+| # | 규칙 |
+|---|---|
+| TS1 | **게임 1분 = 실제 `sec_per_min`초** (초기값 1.5 → 06:00~24:00 ≈ 27분). 테스트로 1~2초 사이 조정 |
+| TS2 | CSV에는 항상 **게임 분**만 씀 (실제 초 금지) → 비율을 바꿔도 루틴·대화·이동 시간과 결정성은 그대로 |
+| TS3 | 상황별 시계 속도: 평소 ×1 / 전투 `combat_clock_pct`% (CB7) / 대화·원형 메뉴·소지품 화면 = 정지 / 기다리기·잠자기 = 빨리 감기 × `fast_forward_mul`. 로직은 분만 세므로 결과 동일 |
+| TS4 | **기다리기**: 벤치·의자에서 "○시까지 기다리기" → 빨리 감기. NPC 로직은 정상 진행, 트리거가 필을 부르면(난입 등) 자동으로 멈춤 → 아는 구간을 건너뛰어 반복 피로를 줄임 |
+| TS5 | 이동 시간 = 3D 거리에서 자동 계산 + 확정 컬럼 `fixed` → 3.2 `place_link`. NPC의 3D 걷는 속도 = 거리 ÷ (분 × 비율) |
+| TS6 | 말풍선은 대화 노드 시간에 고르게 배치 (5.3). 한 줄이 `bubble_min_sec`초 미만이면 파이썬 경고 |
+
+### 4.23 아이템·거래·훔치기 ✅
+**아이템 테이블 — `item.csv`**
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| `id` | string | 아이디 (1.3 — `character`·`event`·`place`와도 겹치지 않음) |
+| `kind` | enum | **UI 분류만**: `equip` / `key` / `consume` / `story` / `misc` |
+| `name` | string | 이름 |
+| `slot` | enum | `weapon`·`hand`·`head`·`body`·`foot`·`none` |
+| `bonus` | expr | 장착 보너스 (PA2 표기, `body`·`asset` 그룹 스탯 금지) |
+| `key_for` | list:place\|container | 열 수 있는 장소·보관함 (3.1, BX3) |
+| `stack` | int | 한 칸 최대 개수 |
+| `price` | int | 기준 가격. 비우면 거래 불가 |
+| `no_sell` | bool | 필이 팔 수 없음 → 몰래 넣기로만 NPC에게 넘김 |
+| `alert_cost` | int | 훔치기·몰래 넣기 때 경계가 오르는 양 |
+| `use_effect` / `use_minutes` / `use_anim` | expr / int / string | 사용 효과 (`self` = 사용한 사람, `mem` 변경은 필이 쓸 때만) · 시간 · 동작 |
+| `model` / `attach` / `icon` | string | 3D 모델 · 붙일 뼈 · 아이콘 (V3) |
+| `name_eng` / `_desc` | string | 영문 이름 / 설명 |
+
+- **기능은 채워진 컬럼이 결정**: `slot` → 장착 / `key_for` → 열쇠 / `use_effect` → 사용 / `price` → 거래. `kind`는 소지품 탭 분류
+- 파이썬 검사: `equip`인데 `slot` = `none` → 경고 / `key`인데 `key_for` 빔 → 오류 / `bonus`에 `body`·`asset` 스탯 → 오류
+
+**화폐** ✅
+| # | 규칙 |
+|---|---|
+| M1 | 데이터 금액은 **정수 1 = 1,000원** (조건식도 숫자만: `phil.money >= 5`) |
+| M2 | 표시는 언어별: 한국어 `{n},000원` (3 → 3,000원) / 영어 `${n}` (3 → $3). 형식은 다국어 문자열에서 (6장) |
+| M3 | 소지금 = `money` 스탯 (`group` `asset`, 0~99999), 인물별 처음 금액은 `npc_stat.csv` |
+| M4 | 필의 소지금은 **매 루프 초기화** (`phil_wake` = `reset`) |
+| M5 | 돈 주고받기도 효과 표기 (뇌물: `phil.money -5 / target.money +5 / rel(target, phil, trust) +10`) |
+
+**상점 — `shop.csv` + `shop_item.csv`** ✅ (상점과 상품을 나눔 → 판매자·영업 조건을 한 곳에서 관리)
+
+```
+shop.csv       id, place, seller, cond, closed_talk, price_pct, name, name_eng, _note   ← 상점 하나 = 한 행
+shop_item.csv  shop, item, price, stock, cond, _note                                     ← 상점 × 아이템 = 한 행
+```
+| # | 규칙 |
+|---|---|
+| SH-ID1 | 상점 `id` = **`shop_{장소 id}`** (`shop_restaurant`, `shop_hospital`) |
+| SH-ID2 | 한 장소에 상점이 여럿이면 뒤에 이름을 붙임 (`shop_restaurant_souvenir`) |
+| SH-ID3 | 파이썬 검사: 접두어 뒤 장소 이름 ≠ `place` → 오류. 상점 `id`도 전역 중복 금지 (1.3) |
+| SH1 | `seller` = 루틴 NPC 목록. **한 명이라도 그 장소에 있으면** 영업 |
+| SH2 | 상품이 보이는 조건 = 상점 `cond` **그리고** 상품 `cond` |
+| SH4 | 같은 장소에 상점 여러 개 가능 (판매자에 따라 보이는 상품이 나뉨) |
+| SH5 | 상품 `price` 비우면 기준 가격 / `stock` 비우면 무한, 매 루프 초기화 |
+| SH6 | **거래 인터랙션은 항상 가능** — 개인 소지품은 언제든 (TD6 신뢰 조건은 그대로). 상점 칸만 영업 조건을 따름 |
+| SH7 | 거래 인터랙션을 누르면 **항상 교환 화면이 열림**. 판매자인데 상점 칸이 안 보이는 상황(영업 외·가게 밖)이면 상점 칸 자리에 **"영업 종료" + [협상하기] 버튼** (`closed_talk`가 비면 "영업 종료"만). [협상하기] → 교환 화면이 닫히고 협상 대화 시작 (시간은 계속 정지) |
+| SH7-1 | 대화 결과: **성공 + 판매자가 가게에 있음** → 교환 화면이 다시 열리고 상점 칸 표시 (`price_pct` 적용) / **성공 + 가게 밖** → 트리거로 판매자가 가게로 이동, 가게에서 다시 거래하면 열림 / **실패** → 교환 화면으로 돌아감 (개인 거래는 계속 가능) |
+| SH8 | 협상 결과는 **루프 변수**에 남기고 상점 `cond`에 넣음 (`… \|\| hospital_late_open`) → 따로 "상점 열기" 행동 없음 |
+| SH9 | 루틴 변화는 **트리거**가 담당 (판매자가 가게로 이동·문 열기·필 기다리기) |
+| SH10 | 상점 `price_pct` (식, 비우면 100) → 상품 가격에 곱함 (영업 외 할증) |
+| SH11 | 협상 실패 → `acted(trade_closed, 대상)` → 트리거로 짜증 bark·관계 변화 가능 |
+
+**예시: 밤 10시에 약이 급하게 필요함** (`csv_edited/shop.csv`·`shop_item.csv`·`variable.csv`에 반영)
+```
+id            | place    | seller     | cond                                                  | closed_talk      | price_pct
+shop_hospital | hospital | fred|nancy | (time >= 09:00 && time < 18:00) || hospital_late_open | fred_after_hours | hospital_late_open ? 150 : 100
+```
+1. 22:00 필이 프레드 집에서 프레드에게 거래 → 교환 화면 (프레드 개인 소지품 + "병원 (영업 종료) [협상하기]")
+2. [협상하기] → `fred_after_hours` 대화. 선택지: "급해요" (화술 60 이상 → 성공) / "돈을 더 드릴게요" (소지금 조건) / "그냥 갈게요" (교환 화면으로 돌아감) — 성공 효과 `hospital_late_open = TRUE`
+3. 프레드 트리거 `chose(fred_after_hours, urgent)` → `on_open_hospital`: `move hospital` → `unlock hospital` (프레드가 열쇠 소지, 3.1) → `wait_until phil.place == hospital` (제한 60분) → `return`
+4. 병원에서 프레드에게 거래 → 상점 칸이 열림, 약값 1.5배
+
+**처음 소지품·배치 — `item_init.csv`** ✅
+```
+holder, item, count, equipped, spot, cond, _note
+frank,           police_vest, 1, TRUE,  ,        ,            경찰 조끼 착용
+park,            baseball_bat,1, FALSE, i_bench, ,            공원 벤치 옆
+lodg_rm1,        glasses,     1, FALSE, ,        loop >= 3,   3번째 루프부터
+box_piano_acad_shelf, poem_book,   1, FALSE, ,        ,            보관함 속
+```
+| # | 규칙 |
+|---|---|
+| IN1 | `holder` = 인물(소지품) / 장소(놓인 아이템) / 보관함(내용물). `id` 전역 중복 금지라 한 칸으로 구분 |
+| IN2 | **매 루프 06:00에 모든 아이템을 이 표대로 되돌림** (거래·떨어뜨림·이동 모두). 해금으로 가져가는 기능은 이 단계의 예외로 나중에 |
+| IN3 | `equipped` = TRUE는 인물만. 슬롯마다 하나, `slot` = `none` 아이템 장착 → 오류 |
+| IN4 | `spot`은 장소일 때만 (`i_` spot, 비우면 `i_entry`, P8). 보관함은 보관함 자체의 spot |
+| IN5 | `cond`는 **루프 시작 때 한 번만** 판정 (결정성). 비우면 항상 배치 |
+| IN6 | 필의 처음 소지품도 `holder` = `phil`로. **기본은 빈손** (매일 같은 아침 · 아이템 모으기가 매 루프의 공략). 소지금은 `money` 스탯 |
+| IN7 | 파이썬 검사: 없는 id·슬롯 겹침·`count` < 1 → 오류 / **잠긴 장소·보관함인데 열쇠가 어디에도 없음**(보관함은 `lock_level`도 없음) → 경고 (막다른 상태 방지) |
+
+**보관함 — `container.csv`** ✅ (서랍·금고·책장처럼 장소 안의 물건 담는 곳)
+```
+id, place, spot, name, owner, lock_init, lock_level, capacity, model, name_eng, _note
+box_hospital_cabinet, hospital,       i_cabinet, 약장,        fred,  locked, 50, , , Medicine Cabinet,
+box_police_station_desk,       police_station, i_desk,    프랭크 책상, frank, locked, 70, , , Frank's Desk,
+box_piano_acad_shelf,      piano_acad,     i_shelf,   마리아 책장, maria, open,     , , , Maria's Shelf,
+```
+| # | 규칙 |
+|---|---|
+| BX1 | **보관함은 장소가 아님** — 사람이 들어갈 수 없고 `place_link`에 없음. 로직은 내용물과 잠금 상태만. 3D 위치 = `spot` (`i_`, P8) → P1 원칙 유지 |
+| BX2 | `id`는 **`box_` 접두어**, 전역 중복 금지. 상태 `box_x.state` (`open`/`locked`), 내용물 `has(box_x, item)` |
+| BX2-1 | `id` = **`box_{place}_{spot에서 i_를 뺀 이름}`** (`place` = police_station, `spot` = i_desk → `box_police_station_desk`) → 상점 `shop_{장소}_{이름}`·아이템 spot `i_`와 같은 모양. 주인은 `owner` 칸 (주인이 없거나 바뀌어도 id 그대로) |
+| BX2-2 | 한 spot에 보관함 하나. 같은 장소에 같은 종류가 여럿이면 spot부터 다르게 (`i_desk_frank`, `i_desk_2`) / 파이썬 검사: 규칙과 다른 id·한 spot에 보관함 둘 → 오류 |
+| BX3 | 열쇠: `item.csv` `key_for`에 보관함 id도 (`key_hospital` → `hospital\|box_hospital_cabinet`) |
+| BX4 | `lock`/`unlock` 대상으로 보관함 가능. `far` 판정 = **같은 장소**여야 함 (장소는 바로 붙은 장소까지). `seal`은 보관함에 쓰지 않음 |
+| BX5 | **열기** = 내장 인터랙션 → **교환 화면 보관함 모드** (왼쪽 필 · 오른쪽 보관함 / 보관함 아이템 선택 = 꺼내기, 필 아이템 선택 = 넣기). 돈 없음, `box_minutes`분 경과 |
+| BX6 | 잠겨 있음: 열쇠 있으면 바로 열림 / 없으면 "잠김" + **[자물쇠 따기]** (필 최종 손재주 ≥ `lock_level`, `pick_minutes`분). 모자라면 회색 "손재주 부족" / `lock_level` 비면 못 땀 |
+| BX7 | **주인이 같은 장소에 있으면 훔치기 판정** — 꺼내기 = 주인의 경계 게이지 (ST5~ST8), 넣기 = 몰래 넣기. 주인이 없으면 자유. 나중에 트리거로 알아챌 수 있음 (`!has(box_piano_acad_shelf, poem_book)` → 마리아 소란). 다른 목격자는 ST11과 함께 나중에 |
+| BX8 | NPC도 루틴에서 넣기·꺼내기 (아이템 행동에서), 열쇠가 있으면 `lock`/`unlock` (예: 프랭크가 퇴근 때 열쇠를 책상에 넣고 잠금 → 필이 훔칠 기회) |
+| BX9 | 루프 초기화: 내용물 = `item_init.csv` (`holder` = 보관함), 잠금 = `lock_init` |
+| BX10 | 파이썬 검사: 없는 장소·`i_` 아닌 spot → 오류 / 잠겼는데 열쇠도 `lock_level`도 없음 → 경고 / `capacity` 초과로 넣기 → 확정 버튼 꺼짐 |
+
+**NPC 아이템 행동 — `action.csv` 분류 `item`** ✅
+| 행동 | target | param | 하는 일 | 시간 |
+|---|---|---|---|---|
+| `take` | 비움 = 바닥 / 보관함 | 아이템 | 현재 장소 바닥에서 줍기 / 보관함에서 꺼내기 | `item_act_minutes` |
+| `drop` | 비움 = 바닥 / 보관함 | 아이템 | 바닥에 내려놓기 (`spot` = `i_` spot, 비우면 `i_entry`) / 보관함에 넣기 | `item_act_minutes` |
+| `give` | 인물 (NPC·필) | 아이템 | 같은 장소의 상대에게 건넴 | `item_act_minutes` |
+| `equip` / `unequip` | 비움 | 아이템 | 장착 (같은 슬롯 장비는 소지품으로) / 해제 | `item_act_minutes` |
+| `use` | 비움 | 아이템 | `use_effect`를 자신에게, 1개 소모 | `use_minutes` |
+
+| # | 규칙 |
+|---|---|
+| IA1 | `param` 종류 `item`, `target` 종류 `container`, 고유 시간 `item_act`(= `item_act_minutes`) / `item_use`(= 아이템의 `use_minutes`) 추가 |
+| IA2 | 실패 코드: `no_item`(없음) · `full`(보관함 가득) · `locked`(보관함 잠김) · `far`(보관함이 같은 장소에 없음) · `absent`(`give` 대상 없음) |
+| IA3 | **나비효과**: 필이 먼저 가져간 아이템을 NPC가 `take` → `no_item` → `fail` 분기 (예: 브루스가 벤치의 방망이를 못 찾고 맨손으로 술집에) |
+| IA4 | 잠긴 보관함은 저절로 안 열림 → 앞 노드에 `unlock`을 명시 (루틴에서 추적 가능) |
+| IA5 | `give`는 받는 쪽 동의 없이 이동 (공동 행동 아님), 받는 쪽은 앎 (몰래 넣기와 다름). 필이 가득 차 있으면 필의 발밑에 떨어짐 |
+| IA6 | NPC `use`의 `mem` 효과 → 오류 (4.19) |
+| IA7 | 받음·주움 전용 사건은 두지 않음 → 트리거는 `has()`의 거짓→참으로 충분 |
+| IA8 | 조건식 `equipped(a, 아이템)` 추가 (4.5) |
+| IA9 | `take`·`drop`·`give`·`equip`·`unequip` = `item_act_minutes`분 (장소 안 이동은 이 안에 흡수, P5). `lock`·`unlock`은 0분 그대로 → "열기 → 넣기 → 잠그기" = 1분 |
+| IA10 | **아이템은 행동이 끝나는 순간 이동** (그 전까지는 원래 자리) |
+| IA11 | **필이 먼저 하면 필이 이김** — 그 사이 필이 줍거나 훔치면 NPC 행동은 끝나는 순간 `no_item`. 필 입력은 그 분 안에 반영, NPC 완료는 그 분 끝 → 결정성 유지 |
+| IA12 | 3D: 시간 안에 spot까지 못 가면 걸음을 빠르게 하거나 위치 보정 (4.4 따라잡기) |
+
+```
+label | action | target                  | param        | fail
+      | unlock | box_police_station_desk |              |
+      | drop   | box_police_station_desk | key_police   | full      ← 퇴근할 때 열쇠를 책상에
+      | lock   | box_police_station_desk |              |
+      | take   |                         | baseball_bat | no_bat    ← 필이 먼저 가져가면 no_bat
+      | equip  |                         | baseball_bat |
+```
+
+**필의 아이템 조작** ✅
+| # | 조작 | 방식 |
+|---|---|---|
+| PI1 | 줍기 | 바닥 아이템 근처 `[E] 줍기` (대표 순위 `prio_pickup`, 0분). 여럿이면 바라보는 방향의 가장 가까운 것 |
+| PI2 | 소지품 화면 | 단축키, 열려 있는 동안 시간 정지 (TS3), 전투 중 금지. 아이템마다 [장착/해제] [사용] [버리기] |
+| PI3 | 사용 | 화면을 닫으면 `use_minutes`분 경과 + `use_anim`. 0분 아이템은 즉시 |
+| PI4 | 버리기 | 필의 발밑 실제 위치 (P8-4) |
+| PI5 | **보이게 선물하기** | 거래 모드 이동 목록에서 아이템마다 **[선물]** 표시 → 돈 없이 이동 + `gifted(아이템, 대상)` → 트리거로 반응 (호감 등). `no_sell` 아이템은 선물도 불가 → 몰래 넣기만 (TD3) |
+
+**필의 소지 한도 — 칸 수** ✅
+- `phil_slots`칸 (config). 아이템마다 `stack`까지 한 칸에 겹침. **장착한 아이템은 칸을 차지하지 않음**
+- 한도 초과: 교환·보관함 화면은 확정 버튼 꺼짐 / 줍기는 "가방이 가득 참" 안내 후 줍지 않음 / NPC `give`는 발밑에 (IA5)
+- NPC는 소지 한도 없음
+
+**교환 화면 (거래·훔치기 공통)**
+```
+┌─ 필의 소지품 ─┐  ┌── 이동 상황 ──┐  ┌─ NPC의 소지품 ─┐
+│ 아이템 목록   │  │ → 파는 것     │  │ 개인 소지품    │
+│               │  │ ← 사는 것     │  │ ── 상점 ──     │
+│ 소지금        │  │ 합계 / 게이지 │  │ [상점] 아이템  │
+│               │  │ [확정] [취소] │  │ 소지금         │
+└───────────────┘  └───────────────┘  └────────────────┘
+```
+| # | 규칙 |
+|---|---|
+| XC1 | 내장 인터랙션 `trade`(거래) / `steal`(훔치기) — `player_action`에 행 없음. 대표 순위 `prio_talk` > `prio_trade` > `prio_steal` |
+| XC2 | 화면을 열면 시간 정지 → 확정 = 이동 처리 후 시간 다시 흐름 / 취소 = 아무 일 없음 |
+| XC3 | 왼쪽 필 · 오른쪽 NPC · 가운데 이동 목록. 여러 개 담기·맞교환 가능 |
+| XC4 | NPC 장착품은 회색이지만 고를 수 있음 → 사는 가격 × `equip_price_pct`%, 경계 상승 × `equip_alert_pct`%. 빼앗기면 슬롯이 비고 3D 반영 (V4) |
+| XC5 | 대상 NPC가 그 장소 상점의 `seller`이고 SH1·SH2를 만족 → `[상점]` 아이템이 NPC 창 아래에 따로 묶여 보임 (상점이 여럿이면 상점별로 묶음) |
+| XC6 | 확정 후 `trade_minutes` / `steal_minutes`분 경과, 대상 노드는 `player_talk` 규칙. 대상이 `block`이면 열 수 없음 |
+| XC7 | 회색 구분: "장착 중" = 회색 + 장착 테두리 (고를 수 있음, 어려움) / "불가" = 어둡게 + 자물쇠 (고를 수 없음) |
+| XC8 | 필의 장착품은 이동 목록에 담는 순간 자동으로 장착 해제 |
+
+**거래 모드**
+| # | 규칙 |
+|---|---|
+| TD1 | 필의 아이템 선택 = 팔기 / NPC의 아이템 선택 = 사기 |
+| TD2 | 사는 가격 = 기준 가격 (상점이면 `shop_item.csv` 가격) / 파는 가격 = 기준 가격 × `sell_pct`% (버림) |
+| TD3 | `no_sell` = TRUE → 필 쪽에서 "불가". NPC에게 넘기려면 몰래 넣기뿐. NPC가 가졌으면 필이 사기는 가능 (`price`가 있을 때) |
+| TD4 | 내는 쪽 `money`가 모자라면 확정 불가. NPC도 돈이 있어야 삼 |
+| TD5 | 상점은 돈 무한, 판매자 `money` 변화 없음 (개인 소지품 거래만 판매자 돈이 바뀜). 상점이 사들이는 아이템 = 그 상점이 파는 아이템뿐. 재고는 매 루프 초기화 |
+| TD6 | `rel(target, phil, trust) < cfg.trade_trust_min` → 거절 bark, 화면 안 열림 (트리거로 덮어쓰기 가능) |
+| TD7 | 거래 후 `acted(trade, 대상)` / 영업 외 협상 실패 `acted(trade_closed, 대상)` (SH11) |
+
+| | 필이 사기 | 필이 팔기 | 훔치기 / 몰래 넣기 |
+|---|---|---|---|
+| `price` 빈칸 | ❌ | ❌ | ✅ |
+| `no_sell` = TRUE | ✅ (`price`가 있으면) | ❌ | ✅ |
+
+**훔치기 모드 — 경계 게이지**
+| # | 규칙 |
+|---|---|
+| ST1 | NPC의 아이템 선택 = 훔치기 / 필의 아이템 선택 = 몰래 넣기 |
+| ST2 | 필의 소매치기 능력 = `(최종 손재주 + 최종 은신) ÷ 2` (새 스탯 없음) |
+| ST3 | NPC의 경계 = `alert` 스탯 (`mind`, 0~100, 기본값 `npc_stat.csv`) |
+| ST4 | 아이템별 `alert_cost` (훔치기·몰래 넣기 모두). NPC 장착품은 × `equip_alert_pct`% |
+| ST5 | 예상 경계 = 현재 경계 + 담은 아이템 `alert_cost` 합 → 가운데 게이지에 현재 경계 · 예상 경계 · 필의 능력선 |
+| ST6 | 예상 경계 ≤ 필의 능력 → 들키지 않고 성공. 경계는 예상 경계로 오르고 **루프가 끝날 때까지 내려가지 않음** → 같은 NPC에게서 계속 훔치기에 한계 |
+| ST7 | 능력을 넘어도 실행 가능 (게이지 빨간색 + 경고). 확정하면 **아이템은 이동하고 즉시 들킴** |
+| ST8 | 들킴 내장 반응: `rel(target, phil, trust) + cfg.caught_trust / target.anger + cfg.caught_anger / target.alert = cfg.caught_alert` + `{target}_caught` bark + `acted(steal_caught, 대상)` → 그다음은 트리거 (경찰 부르기, 호전성에 따라 되찾으러 싸움 등) |
+| ST9 | 몰래 넣은 아이템은 NPC가 모르는 채 소지품에 들어감 → 트리거가 `has(ned, poem_book)` 등으로 반응 |
+| ST10 | `stat_mod.csv` `drunk_mod`에 `alert -30` → 취한 사람은 훔치기 쉬움 |
+| ST11 | 다른 목격자 판정은 나중으로 |
+
+- 밸런스 감각: 게임 초반 필 능력 (30 + 30) ÷ 2 = 30 → 거의 불가능 / 손재주·은신 70 + 장갑 +10 → 75 → 가능
 
 ---
 
@@ -1561,7 +1829,7 @@ close    |              |
 | ⑥ | 다시 말을 걸 때의 내용 차이는 대화 블록 `cond`(`talked(id)`)로 |
 
 ### 5.7 다음에 정할 것 💬
-- [ ] 게임 1분 = 실제 몇 초 (말풍선 속도 결정) — 시간 시스템과 함께
+- [x] 게임 1분 = 실제 1.5초 → 4.22
 - [ ] 대화 테이블 구조 — 대화 단위: **플레이어 대화의 경로별 소요 시간(분, 5.6)**, 최소 진행 시간, 혼잣말 자기 길이·반복 여부, 그래픽 노블 엿듣기 가능 / 블록 단위: `cond`, `next` / 대사 단위: 퍼센트, 얻는 기억, 침묵 여부 / 선택 결과의 일지 `journal` (4.14 J8)
 
 ---
@@ -1574,23 +1842,30 @@ close    |              |
 
 **장소**
 - [ ] `lock_init` 값 채우기 (현재 `holding_cell` = `sealed`만)
-- [ ] `place_link.csv` 채택 (3.2)
+- [x] `place_link.csv` 채택 (3.2) / [ ] 값 채우기는 맵 제작 후 Godot 도구로
 - [ ] `owner`, `place_id` 값 채우기 / `place_id` 규칙 + spot 이름 규칙 (4.15)
 - [ ] `(장소)앞` 외 거리 구역 필요 여부 — 현금 수송차, 차에 뛰어들기, 나무에서 떨어지는 아이
 - [ ] 시계탑, 숙소거실 추가 여부
 - [ ] 지도에 마못굴, 마을밖 출구 표시
 
 ## 7. 다음에 논의할 시스템
-- [ ] 장소 연결 테이블 (3.2)
+- [x] 장소 연결 테이블 (3.2)
 - [x] NPC 루틴 테이블 — 세부 구조 (4.12~4.19)
 - [ ] 대화 테이블 (5.7)
 - [x] 기억 시스템 테이블 → 필의 기억 `mem` (4.19) / 일지 `journal` (4.14)
-- [ ] **아이템 시스템** — 아이템 테이블(열쇠가 어느 장소용인지), NPC 초기 소지품·루프 초기화, 아이템 이동(훔치기·건네주기·줍기)을 로직 이벤트로 (결정성)
-  - ✅ 필과 NPC의 차이: 스탯 계산은 공통 / 장착 결정 = 필은 소지품 화면(전투 중 금지), NPC는 처음 장착(`npc_equip.csv`)·루틴·트리거의 `equip` / NPC는 받은 아이템을 소지만 하고 장착은 트리거로 / 소지 한도는 필만 / 훔치기는 필(`stealth`·`dexterity` 문턱), NPC는 루틴에 쓰인 경우만
+- [x] **아이템 시스템** (4.23) — 아이템 테이블(열쇠가 어느 장소용인지), NPC 초기 소지품·루프 초기화, 아이템 이동(훔치기·건네주기·줍기)을 로직 이벤트로 (결정성)
+  - ✅ 필과 NPC의 차이: 스탯 계산은 공통 / 장착 결정 = 필은 소지품 화면(전투 중 금지), NPC는 처음 장착(`item_init.csv`)·루틴·트리거의 `equip` / NPC는 받은 아이템을 소지만 하고 장착은 트리거로 / 소지 한도는 필만 / 훔치기는 필(`stealth`·`dexterity` 문턱), NPC는 루틴에 쓰인 경우만
   - ✅ 루프: NPC 아이템은 처음 상태로 / 필의 아이템은 **기본적으로 남지 않음**, 해금 요소로 일부 아이템을 가지고 루프를 다시 할 **가능성 있음** (방법 미정)
   - ✅ 장착은 필·NPC 모두 **3D 모델에 표시** (4.21 표시 정책)
   - ✅ 슬롯 `weapon/hand/head/body/foot`, `item.csv` 보너스 한 칸 표기·`model`·`attach`, `stat_mod.csv` 상태 보정 (4.21)
-  - 남은 것: `item.csv`·`npc_equip.csv` 컬럼, `equip`·`give`·줍기·훔치기 행동, 필 소지 한도, 열쇠
+  - ✅ 처음 소지품·배치 `item_init.csv` (IN1~IN7, 필은 빈손) / 보관함 `container.csv` (BX1~BX10) → 4.23
+  - ✅ NPC 아이템 행동 (IA1~IA12) · 필 조작 (PI1~PI5) · 소지 한도 칸 수 → 4.23
+  - 남은 것: 루프를 넘어 아이템을 가져가는 해금 방식 (루프 시스템에서)
+  - ✅ 화폐: 정수 1 = 1,000원 (영어 표시 $1) / 소지금 = `money` 스탯 (`group` `asset`) / **필의 소지금은 매 루프 초기화**
+  - ✅ 소매치기 능력 = (최종 손재주 + 최종 은신) ÷ 2 (새 스탯 없음)
+  - ✅ 능력을 넘어 훔치면 **아이템은 이동하고 즉시 들킴**
+  - ✅ 다른 목격자 판정은 나중으로 미룸
+  - ✅ `item.csv`·`shop.csv`·`shop_item.csv`·교환 화면(XC)·거래(TD)·훔치기(ST) → 4.23
 - [ ] 세이브/로드 데이터 구조
 - [ ] **루프 시스템** — 루프 시작·끝 조건 (필이 잠듦·죽음·06:00), 다음 루프로 넘어갈 때 남는 것 (`mem`, 일지)
 - [ ] 파이썬 변환 스크립트 — ⏸ 지시 대기
@@ -1617,3 +1892,10 @@ close    |              |
 | 리타 숙소 | 숙소2 | 숙소4 |
 | 플러팅 | 대상 지정 | 캐릭터 테이블에 표시 안 함 |
 | 얼음 조각 배우기 | 낸시에게 | ❓ 데비(조각가)? |
+
+## 부록 B. 추가가 필요해 보이는 인물 (plan.md 정리 때 함께)
+F2 규칙(루틴이 있는 NPC 외 엑스트라 없음) 때문에, 이야기·시스템상 필요한 역할은 루틴 NPC로 추가해야 한다.
+
+| 역할 | 필요한 이유 | 나온 곳 |
+|---|---|---|
+| 술집 주인 | 술집 상점의 판매자 (XC5 — 판매자가 그 장소에 있어야 상점 아이템이 보임) | 아이템 시스템 · 거래 |

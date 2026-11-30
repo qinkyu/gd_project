@@ -1,0 +1,6 @@
+id,place,seller,cond,closed_talk,price_pct,name,name_eng,_note
+string,ref:place,list:character,expr,string,expr,string,string,string
+아이디(shop_장소),장소,판매자(여럿 가능·한 명이라도 있으면 영업),영업 조건,영업 외 협상 대화,가격 배율(%·비우면 100),상점 이름,상점 이름 영문,메모
+shop_restaurant,restaurant,lucy|martha,time >= 07:00 && time < 21:00,,,식당,Diner,루시 또는 마사가 있으면 영업
+shop_hospital,hospital,fred|nancy,(time >= 09:00 && time < 18:00) || hospital_late_open,fred_after_hours,hospital_late_open ? 150 : 100,병원,Hospital,영업 외에는 프레드와 협상 → 성공하면 1.5배
+# shop_bar,bar,(술집 주인),,,,술집,Pub,판매자 미정 → 부록 B 인물 추가 후

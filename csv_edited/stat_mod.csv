@@ -1,5 +1,5 @@
 id,cond,bonus,name,_note
 string,expr,expr,string,string
 아이디,조건(self = 판정 대상),보정(/로 나열),이름,메모
-drunk_mod,self.drunk >= 50,attack +10 / defense -10 / aggression +30 / speech -20,취함,
+drunk_mod,self.drunk >= 50,attack +10 / defense -10 / aggression +30 / speech -20 / alert -30,취함,
 tired_mod,self.fatigue >= 70,agility -20 / speed -20,피곤함,

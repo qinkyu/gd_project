@@ -1,0 +1,41 @@
+id,group,type,value,unit,_desc
+string,enum:time|combat|move|trade|steal|item|ui,enum:int|float|bool,string,string,string
+아이디,분야,타입,값,단위,설명(메모)
+sec_per_min,time,float,1.5,초,TS1 게임 1분의 실제 길이
+combat_clock_pct,time,int,20,%,CB7 전투 중 시계 속도
+fast_forward_mul,time,int,20,배,TS3 기다리기·잠자기 빨리 감기
+bubble_min_sec,ui,float,1.5,초,TS6 말풍선 한 줄 최소 시간 (미만이면 경고)
+interact_range,ui,float,1.5,m,PA1 range 기본값
+prio_talk,ui,int,50,,XC1 대화 대표 순위
+prio_trade,ui,int,40,,XC1 거래 대표 순위
+prio_steal,ui,int,10,,XC1 훔치기 대표 순위
+fight_min,combat,int,60,,CB1 최종 호전성 이상이면 맞서 싸움
+flee_min,combat,int,30,,CB1 최종 호전성 이상이면 도망 (미만 = 웅크림)
+cower_minutes,combat,int,10,분,CB1 웅크림 시간
+react_priority,combat,int,50,,CB1 내장 반응의 priority
+def_div,combat,int,2,,CB5 피해 = max(1 · 공격력 − 방어력 ÷ def_div)
+guard_div,combat,int,4,,CB5 방어 중 피해 ÷ guard_div
+surrender_health,combat,int,30,,CB6 항복 건강 기준 (이하)
+surrender_courage,combat,int,50,,CB6 항복 용기 기준 (미만)
+flee_distance,combat,float,15,m,CB6 이 거리 밖이면 fled
+speed_fast,move,int,70,,SP 최종 speed 이상이면 빠름
+speed_fast_pct,move,int,75,%,SP 빠름 이동 시간 배율
+speed_slow,move,int,30,,SP 최종 speed 이하이면 느림
+speed_slow_pct,move,int,150,%,SP 느림 이동 시간 배율
+walk_speed,move,float,4.0,m/s,TS5 이동 시간 자동 계산용 표준 걷기 속도
+link_warn_pct,move,int,30,%,TL6 fixed·auto 차이 경고 (비율)
+link_warn_min,move,int,2,분,TL6 fixed·auto 차이 경고 (분)
+sell_pct,trade,int,50,%,TD2 팔 때 받는 비율
+equip_price_pct,trade,int,200,%,XC4 NPC 장착품 사는 가격 배율
+trade_minutes,trade,int,2,분,XC6 거래 소요 시간
+trade_trust_min,trade,int,10,,TD6 이 신뢰 미만이면 거래 거절
+equip_alert_pct,steal,int,200,%,XC4 NPC 장착품 경계 상승 배율
+steal_minutes,steal,int,1,분,XC6 훔치기 소요 시간
+caught_alert,steal,int,100,,ST8 들켰을 때 경계 값
+caught_trust,steal,int,-30,,ST8 들켰을 때 신뢰 변화
+caught_anger,steal,int,20,,ST8 들켰을 때 분노 변화
+box_minutes,item,int,1,분,BX5 보관함 열기·넣고 꺼내기 시간
+pick_minutes,item,int,5,분,BX6 보관함 자물쇠 따기 시간
+item_act_minutes,item,int,1,분,IA9 NPC 아이템 행동(take·drop·give·equip·unequip) 시간
+prio_pickup,ui,int,45,,PI1 줍기 대표 순위
+phil_slots,item,int,12,칸,소지 한도 (장착품은 칸 차지 안 함)

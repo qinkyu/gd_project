@@ -1,0 +1,15 @@
+holder,item,count,equipped,spot,cond,_note
+string,ref:item,int,bool,string,expr,string
+가진 사람·놓인 장소·보관함,아이템,개수,장착,아이템 spot(장소일 때·비우면 i_entry),배치 조건(루프 시작 때 한 번),메모
+frank,police_vest,1,TRUE,,,경찰 조끼 착용
+frank,key_police,1,FALSE,,,
+fred,key_hospital,1,FALSE,,,병원 예시 (영업 외 문 열기)
+lucy,key_restaurant,1,FALSE,,,
+bruce,whiskey,2,FALSE,,,주머니 속 술
+bruce,wallet,1,FALSE,,,
+ned,wallet,1,FALSE,,,
+park,baseball_bat,1,FALSE,i_bench,,공원 벤치 옆
+lodg_rm1,glasses,1,FALSE,,loop >= 3,3번째 루프부터 나타남 (cond 예시)
+box_piano_acad_shelf,poem_book,1,FALSE,,,마리아의 책장
+box_hospital_cabinet,medicine,3,FALSE,,,약장 속 약
+box_police_station_desk,whiskey,1,FALSE,,,프랭크가 숨겨 둔 술
