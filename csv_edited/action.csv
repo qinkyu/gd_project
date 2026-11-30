@@ -6,6 +6,7 @@ seek,move,찾아가기,npc,none,character,none,optional,optional,TRUE,travel,TRU
 follow,move,따라가기,npc,none,character,none,optional,optional,TRUE,time,TRUE,allow,general,TRUE,absent,absent,TRUE,remain,absorb,moving|following,walk,TRUE,대상을 따라다님
 stay,stay,머묾,both,optional,none,none,optional,optional,TRUE,time,TRUE,allow,general,TRUE,,,TRUE,remain,absorb,,,TRUE,그 자리에서 무언가 함 / 노드 anim 또는 spot 기본 동작 필수
 wait_until,stay,조건 대기,both,optional,none,none,optional,optional,TRUE,time,TRUE,allow,wait_limit,TRUE,,timeout,TRUE,restart,absorb,waiting,idle,TRUE,cond가 참이 될 때까지 대기 (예외: cond = 기다리는 조건)
+sleep,stay,잠,npc,none,none,none,none,none,TRUE,time,TRUE,allow,general,FALSE,occupied,,TRUE,remain,block,sleeping,sleep,TRUE,bed_ spot에서 잠 / spot 필수 (BD2) / 시간 비우면 day_end까지 / 필이 누운 침대면 found_sleeper (SL7)
 talk,talk,대화,npc,none,character,none,optional,required,TRUE,time,TRUE,allow,general,TRUE,absent|busy,dlg_*,TRUE,none,absorb,talking,,TRUE,NPC끼리 대화 (대상은 NPC만) / 플레이어는 엿듣기·끼어들기 가능
 bark,talk,혼잣말,both,required,none,bark_id,none,none,TRUE,zero,TRUE,forbid,forbid,FALSE,,,FALSE,none,none,,,FALSE,흐름을 멈추지 않는 짧은 대사
 interrupt,player,난입,both,required,phil,none,required,none,TRUE,dialogue,TRUE,forbid,deadline,FALSE,absent|busy,dlg_*,FALSE,none,block,talking,,TRUE,플레이어에게 강제로 대화를 걺

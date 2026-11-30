@@ -96,7 +96,7 @@
 
 ```
 id, group, type, value, unit, _desc
-string, enum:time|combat|move|trade|steal|item|dialog|ui, enum:int|float|bool, string, string, string
+string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bool|time, string, string, string
 ```
 
 | # | 규칙 |
@@ -107,7 +107,7 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui, enum:int|float|bool, s
 | CF4 | `system.md` 규칙에는 숫자 대신 **상수 이름**을 적음 → 값을 바꿔도 문서는 그대로 |
 | CF5 | 파이썬 검사: 정의 안 된 `cfg.` → 오류 / 아무도 안 쓰는 상수 → 경고 |
 
-- 파일: `csv_edited/config.csv` (분야 `time·combat·move·trade·steal·item·dialog·ui`)
+- 파일: `csv_edited/config.csv` (분야 `time·combat·move·trade·steal·item·dialog·ui·body`) / 시각 값은 `type` = `time` (예: `day_end` = `30:00`)
 
 
 ### 1.6 시트 이름 번호 — 세 자리 ✅
@@ -138,6 +138,7 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui, enum:int|float|bool, s
 | `sex` | enum: `m` `f` `none` | 성별 |
 | `occupation` | string | 직업 |
 | `home` | ref:place | 사는 곳 |
+| `bed` | string | **잘 침대** = `home`의 `bed_` spot (4.15 P9). 묶음에서 `{self.bed}` (4.24 BD3). 장소 장면이 생길 때까지 비움 |
 | `sheet_num` | int | **행동 루틴 문서 번호** — 테이블 안에서 고유. 시트 이름 `npc_{nnn}` (4.10 E1-1) |
 | `name_eng` | string | 이름 영문 |
 | `occupation_eng` | string | 직업 영문 |
@@ -321,8 +322,9 @@ lodg_hall,lodg_lobby,1,,FALSE,
 | | `.joined` | 참여 중인 공동 구간의 주관자 id, 없으면 빈 값 |
 | | `.shown` | 등장 중. `hide`면 거짓 → 만남·`near`·`met` 판정에서 제외 |
 | | `.fighting` | 전투 중인 상대 id, 아니면 빈 값 (4.21) |
+| | `.sleeping` | 자는 중 (`sleep` 행동, 4.24 SL1) |
 | | `.fail` `.fail_node` `.fail_time` `.fail_who` | 실패 정보 (4.9) |
-| 플레이어 | `phil.place` `phil.moving` `phil.talking` `phil.fighting` | `.node` `.fail` `.action` `.joined`는 없음 (쓰면 오류) |
+| 플레이어 | `phil.place` `phil.moving` `phil.talking` `phil.fighting` `phil.sleeping` | `.node` `.fail` `.action` `.joined`는 없음 (쓰면 오류) |
 | 이벤트 | `.place` `.node` `.moving` `.fail` 계열 `.active` | 4.10 E1-5 |
 | 장소 | `.state` | `open` / `locked` / `sealed` (3.1) |
 | 보관함 | `.state` | `open` / `locked` (4.23 BX2) |
@@ -343,6 +345,7 @@ lodg_hall,lodg_lobby,1,,FALSE,
 | `chose(대화 id, 선택지)` | 그 대화에서 그 선택지를 골랐는가 |
 | `acted(행동, 대상)` / `acted(행동)` | 필이 그 행동을 했는가 — 일어난 **다음 1분 동안만** 참. 대상 생략 = 누구에게든 (4.20 PA3) |
 | `fighting(a)` | a가 전투 중인가 (4.21 CB9) |
+| `asleep(a)` | a가 자는 중인가 (필·NPC 모두, 4.24 SL9) |
 | `has(a, 아이템)` | a(인물·장소·보관함)가 그 아이템을 가졌는가 (4.23) |
 | `equipped(a, 아이템)` | a가 그 아이템을 장착 중인가 (4.23 IA8) |
 | `gifted(아이템, 대상)` | 필이 그 아이템을 대상에게 선물했는가 — 다음 1분 동안만 참 (4.23 PI5) |
@@ -464,6 +467,7 @@ knocked |       | wait       |                 | 60    |                        
 | `fled` | 전투 상대가 도망 (4.21 CB6) |
 | `no_item` | 아이템을 가지고 있지 않거나 거기에 없음 (4.23 IA2) |
 | `full` | 보관함 `capacity` 초과 (4.23 IA2) |
+| `occupied` | `sleep`의 침대에 다른 NPC가 자고 있음 (4.24 BD5) |
 | 대화 실패 코드 | D1 — 대화 CSV에서 정의 (예: `dlg_rejected`) |
 
 - 파이썬이 조건식의 실패 코드를 목록과 대조 (오타 방지)
@@ -1160,6 +1164,7 @@ work  |       | 240      | stay   |          | 병원에서 바쁘게 일하는 
 | P6 | **여러 명**: 하위 slot에 고정 순서(먼저 온 순, 같으면 `sheet_num` 순)로 배정, 없거나 모자라면 주변 자동 배치. 공동 구간은 **주관자 노드의 spot** 공유. 대화 중 서로 마주 봄 |
 | P7 | **이벤트**: 노드 spot = `actor`의 위치, `actor`가 없으면 참여자 집합 위치 |
 | P8 | **아이템 spot 분리** ✅ — 아래 P8-1~P8-7 |
+| P9 | **침대 spot** ✅ — 캐릭터 spot(`Spots`) 중 **`bed_` 접두어** = 잘 수 있는 곳. 한 spot에 한 명 (2인용 침대 = `bed_1`·`bed_2` 두 개, 소파 = `bed_sofa`), 하위 slot 없음. 규칙은 4.24 BD1~BD6 |
 
 **P8 아이템 spot** ✅
 | # | 규칙 |
@@ -1247,7 +1252,8 @@ breakfast | work   |       | move   | lodg_dining |          |       | 아침 �
           |        |       | move   | {work}      |          |       |
 #────────── go_home
 go_home   |        |       | move   | {self.home} |          |       | 집에 가서 잠
-          |        | sleep | end    |             |          | sleep |
+          |        | sleep | sleep  |             |          |       | spot = {self.bed}, 시간 비움 = day_end까지 (4.24)
+          |        |       | end    |             |          |       |
 
 루시 시트
 label | cond      | action | target    | param
@@ -1259,7 +1265,7 @@ label | cond      | action | target    | param
 |---|---|
 | ① | `tpl` 시트 컬럼 = **`tpl`, `params` + 노드 컬럼 19개** (4.16). `tpl` 칸에 이름이 있는 행 = 묶음 시작, 다음 이름까지 같은 묶음 |
 | ② | `params`(첫 행만) = 받는 값 이름 (여러 개는 `\|`). 본문에서 `{work}`로 사용 |
-| ③ | **예약 이름 `{self.…}`** = 쓰는 NPC의 `character.csv` 값 자동 대입 (예: `{self.home}`, `{self.id}`) |
+| ③ | **예약 이름 `{self.…}`** = 쓰는 NPC의 `character.csv` 값 자동 대입 (예: `{self.home}`, `{self.bed}`, `{self.id}`) |
 | ④ | `use` 행: `target` = 묶음 이름, `param` = `key=value` (여러 개는 `\|`). `use`의 `cond`·`start`·`label`은 **펼친 첫 행**에 붙음 |
 | ⑤ | 묶음 안 `label`은 펼칠 때 자동 고유화 (예: `breakfast#1.sleep`) → 여러 번 써도 충돌 없음 |
 | ⑥ | 묶음 안에서 다른 묶음 `use` 허용, 순환은 오류 |
@@ -1342,7 +1348,14 @@ label | cond      | action | target    | param
 | `+N` / `-N` | 항상 변화 |
 | `조건 ? +N` | 조건이 참일 때만 변화 |
 
-- `end.스탯` = 루프가 끝난 순간 필의 값 / `end.reason` = `slept`(잠듦) · `died`(사망·건강 0) · `timeout`(못 자고 06:00) — 종류는 루프 시스템에서 확정
+- `end.` 값 (확정은 4.24 LE)
+
+| 값 | 의미 |
+|---|---|
+| `end.reason` | `died`(사망 `situation`) · `slept`(`30:00`에 자는 중) · `passed_out`(`30:00`에 기절·`situation` 중) · `stayed_up`(`30:00`에 깨어 있음) |
+| `end.time` | 끝난 시각 (사망이 아니면 항상 `day_end`) |
+| `end.sleep` | 이번 루프에서 잔 시간 합계 (분) |
+| `end.스탯` | 루프가 끝난 순간 필의 최종값 |
 - 모든 행을 **같은 `end` 값으로 판정 → 한꺼번에 적용**, 변화량 합산 (R4) → 행 순서 무관. 결과는 min~max로 자름
 - 한 원인이 여러 스탯에 퍼지면 **각 스탯 행에 나눠** 적음 (그 스탯이 언제 바뀌는지 한 행에서 보이게)
 - `health`·`drunk`·`fatigue` = `reset`
@@ -1415,7 +1428,7 @@ label | cond      | action | target    | param
 **플레이어 행동 테이블 — `player_action.csv`** ✅
 | # | 규칙 |
 |---|---|
-| PA1 | 컬럼 `id, kind, name, target, cond, minutes, effect, damage, bark, react_anim, anim, range, priority, show_locked, journal, _note` / `kind` = `interact`(버튼, ②) · `strike`(타격 판정, ③) · `situation`(조작을 빼앗음, ④ — NPC의 `execute`가 발동) / `target` = `character`·`place`·`item`·`none` / `damage` = TRUE면 맞았을 때 CB5 피해 공식으로 건강 감소 (건강 피해는 `effect`에 쓰지 않음) / `react_anim` = 대상의 즉각 반응 (연출) / `range` = 버튼 안내 거리(m, 비우면 `interact_range`, 연출) |
+| PA1 | 컬럼 `id, kind, name, target, cond, minutes, effect, damage, bark, react_anim, anim, range, priority, show_locked, journal, ends_loop, _note` / `kind` = `interact`(버튼, ②) · `strike`(타격 판정, ③) · `situation`(조작을 빼앗음, ④ — NPC의 `execute`가 발동) / `target` = `character`·`place`·`item`·`none` / `damage` = TRUE면 맞았을 때 CB5 피해 공식으로 건강 감소 (건강 피해는 `effect`에 쓰지 않음) / `react_anim` = 대상의 즉각 반응 (연출) / `range` = 버튼 안내 거리(m, 비우면 `interact_range`, 연출) / `ends_loop` = `died`면 그 상황으로 루프가 끝남 (`situation`만, 4.24 LE3) |
 | PA2 | `effect` = 한 칸에 ` / `로 나열, `set`과 같은 표기 (`rel(target, phil, fear) +10 / target.anger +10`). 대화 효과도 같은 표기. 플레이어 행동은 남의 스탯을 바꿀 수 있음 (R3) |
 | PA3 | `acted(행동, 대상)` / `acted(행동)` = 일어난 **다음 1분 동안만** 참 → 트리거는 한 번 반응 |
 | PA4 | `interact` = 3D `range` 안 **그리고** `cond` 참일 때 안내 / `strike` = 언제든 휘두르고, 맞혔을 때만 사건. `cond`는 "이 대상에게 효과가 있는가" |
@@ -1516,7 +1529,7 @@ arrest  | situation | none      |                     | 10      | phil.place = h
 ### 4.22 시간 비율 ✅
 | # | 규칙 |
 |---|---|
-| TS1 | **게임 1분 = 실제 `sec_per_min`초** (초기값 1.5 → 06:00~24:00 ≈ 27분). 테스트로 1~2초 사이 조정 |
+| TS1 | **게임 1분 = 실제 `sec_per_min`초** (초기값 1.5 → 루프 06:00~`day_end` 30:00 = 24시간 ≈ 36분, 잠·기다리기로 더 짧아짐). 테스트로 1~2초 사이 조정 |
 | TS2 | CSV에는 항상 **게임 분**만 씀 (실제 초 금지) → 비율을 바꿔도 루틴·대화·이동 시간과 결정성은 그대로 |
 | TS3 | 상황별 시계 속도: 평소 ×1 / 전투 `combat_clock_pct`% (CB7) / 대화·원형 메뉴·소지품 화면 = 정지 / 기다리기·잠자기 = 빨리 감기 × `fast_forward_mul`. 로직은 분만 세므로 결과 동일 |
 | TS4 | **기다리기**: 벤치·의자에서 "○시까지 기다리기" → 빨리 감기. NPC 로직은 정상 진행, 트리거가 필을 부르면(난입 등) 자동으로 멈춤 → 아는 구간을 건너뛰어 반복 피로를 줄임 |
@@ -1725,6 +1738,67 @@ label | action | target                  | param        | fail
 | ST11 | 다른 목격자 판정은 나중으로 |
 
 - 밸런스 감각: 게임 초반 필 능력 (30 + 30) ÷ 2 = 30 → 거의 불가능 / 손재주·은신 70 + 장갑 +10 → 75 → 가능
+
+### 4.24 루프의 끝·잠·침대 ✅
+루프 시스템 ① (남는 것·해금 아이템·시작 연출은 7장 루프 시스템 ②~④)
+
+**루프가 끝나는 조건 (LE)**
+
+| # | 규칙 |
+|---|---|
+| LE1 | 루프는 06:00에 시작해 **`day_end`(`30:00` = 다음 날 06:00)에 반드시 끝남**. 예외는 사망뿐. 잠으로 하루를 끝내는 버튼은 없음 |
+| LE2 | **마감**: `day_end`가 되면 필이 무엇을 하고 있든 **갑자기 끊는 연출** (화면이 끊기고 라디오 음악 → 숙소 침대에서 06:00, 원작 연출) |
+| LE3 | **사망**: `player_action`의 `situation` 중 `ends_loop` = `died`인 것만 (예: `fall_death`). 그 자리에서 끝남 → 사망 연출 후 바로 06:00, 남은 시간은 진행하지 않음 |
+| LE4 | **기절은 사망이 아님**: 건강 0(`punched`) 등은 기절 후 깨어남, 루프 계속 |
+| LE5 | **결정성**: 판정은 분 경계에서만. 같은 분에 겹치면 `died` 우선 |
+| LE6 | 순서: 끝 판정 → NPC 로직 정지 → 연출 → `end.` 값 확정 → `phil_wake` 적용 (4.18) → 초기화 → 06:00 |
+
+| `end.reason` | 조건 |
+|---|---|
+| `died` | LE3 |
+| `slept` | `day_end`에 자는 중 (`.sleeping`) |
+| `passed_out` | `day_end`에 기절·`situation` 중 (취해 쓰러진 채 아침 등) |
+| `stayed_up` | `day_end`에 깨어 있음 (이전 이름 `timeout` → 실패 코드 `timeout`과 헷갈려서 바꿈) |
+
+- 그 밖의 `end.` 값: `end.time`(사망이 아니면 `day_end`) · `end.sleep`(잔 시간 합계, 분) · `end.스탯` → 4.18
+- 게임 엔딩(루프 탈출)은 `end.reason`과 별개 → 나중에
+
+**침대 (BD)**
+
+| # | 규칙 |
+|---|---|
+| BD1 | 침대 = 캐릭터 spot, **`bed_` 접두어** (4.15 P9). **한 spot에 한 명**. 2인용 = spot 두 개 (`bed_1`·`bed_2`), 소파 등도 `bed_sofa`처럼 |
+| BD2 | **NPC는 침대를 직접 고름**: `sleep` 노드의 `spot` 칸에 필수. 장소 = 노드를 실행할 때 NPC가 있는 곳 → 다른 집에서 자려면 앞에 `move` |
+| BD3 | **기본 침대**: `character.csv`의 `bed` (자기 `home`의 `bed_` spot) → 묶음에서 `{self.bed}`. 다른 곳에서 잘 때는 노드에 직접 적음 |
+| BD4 | **부부·가족**: 같은 방, 각자 다른 spot (예: 남편 `bed_1`, 아내 `bed_2`) |
+| BD5 | **다른 NPC가 이미 자고 있음** → 실패 코드 `occupied` → `fail` 분기. 비우면 그 장소 `entry` 근처에서 잠 (침대 없는 잠). 필이 누워 있으면 SL7 |
+| BD6 | 파이썬 검사: `sleep` 노드의 `spot`이 비었거나 `bed_`가 아님 → 오류 / `{self.bed}`를 썼는데 `bed`가 비어 있음 → 오류 / 같은 `home`·같은 `bed`를 쓰는 사람이 둘 → 경고 |
+
+```
+마리아 시트 (다른 집에서 자는 예)
+label | cond                    | action | target   | spot     | _note
+      | chose(tk016_late, stay) | move   | lodg_rm4 |          | 리타 방에서 묵음 (가상 예)
+      |                         | sleep  |          | bed_sofa | 다른 NPC가 있으면 occupied → entry 근처
+      |                         | end    |          |          |
+```
+
+**잠 (SL)** — 필·NPC 공통 `sleep` 행동. 기절과 같은 엔진(조작을 빼앗고 빨리 감기)이지만 **스스로 시작·중단**
+
+| # | 규칙 |
+|---|---|
+| SL1 | `action.csv` **`sleep`** (stay 계열): 상태 `.sleeping`, 기본 동작 `sleep`, 시간 = `duration`/`end`, **비우면 `day_end`까지**. 자는 NPC에게는 말 걸기 불가 (`player_talk` = `block`) |
+| SL2 | **필**: 어디서나 `sleep` 상호작용 (`player_action`, 전투·대화 중 제외). 근처(`interact_range`)에 빈 `bed_` spot이 있으면 그 침대에, 없으면 그 자리에서. NPC가 자는 침대는 회색 "누가 자고 있음" |
+| SL3 | **시간 선택 창**: `sleep_step_min` 단위, 최대 `sleep_max_min`. 깰 시각을 미리 보여 줌 (예: 20:00에 10시간 → 06:00 = 그대로 마감) |
+| SL4 | 진행: 시계 × `fast_forward_mul` (TS3), NPC 로직은 평소대로 |
+| SL5 | **[일어나기]** 버튼으로 언제든 깸 (기절과의 차이) |
+| SL6 | **회복**: 1시간마다 `fatigue −sleep_fatigue_per_h`, `drunk −sleep_drunk_per_h`. 침대가 아니면 × `sleep_rough_pct` |
+| SL7 | **침대 주인이 옴**: NPC의 `sleep`이 **필이 누운 침대**를 지정하면 내장 `call` 반응 **`found_sleeper`** → 필을 깨움 + bark `bk{nnn}_sleeper` + 그 NPC의 `anger + cfg.sleeper_anger` · `alert + cfg.sleeper_alert` → NPC는 그 침대에서 잠. 트리거로 덮어쓰기 가능 (CB1과 같은 방식) / 필은 그 자리에서 일어선 상태 |
+| SL8 | 그 밖에 깨는 경우: 고른 시간이 다 됨 / 공격받음 (깬 첫 1분은 방어 불가) / 트리거의 `wake` |
+| SL9 | 조건식 `.sleeping` · `asleep(a)` (4.5) → 자는 NPC에게서 훔치기 같은 기회. 필이 자는 NPC를 깨우는 상호작용은 목격자 판정(ST11) 때 함께 |
+| SL10 | 자는 중에 `day_end` → `slept`로 끝남 (깨우지 않음) |
+
+- 상수 (`config.csv`): `day_end` · `sleep_max_min` · `sleep_step_min` · `sleep_fatigue_per_h` · `sleep_drunk_per_h` · `sleep_rough_pct` · `sleeper_anger` · `sleeper_alert`
+- 파일: `action.csv`(`sleep`) · `player_action.csv`(`sleep`, `fall_death`, `ends_loop` 컬럼) · `character.csv`(`bed`) · `tpl.csv`(`go_home`)
 
 ---
 
@@ -2028,7 +2102,9 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
   - ✅ 다른 목격자 판정은 나중으로 미룸
   - ✅ `item.csv`·`shop.csv`·`shop_item.csv`·교환 화면(XC)·거래(TD)·훔치기(ST) → 4.23
 - [ ] 세이브/로드 데이터 구조
-- [ ] **루프 시스템** (💬 다음 논의) — ① 끝나는 조건과 `end.reason` (`slept`·`died`·`timeout` + 판정 시각·방법) ② 넘어갈 때 남는 것·초기화되는 것 정리 (`mem`, 일지, 필 스탯 `phil_wake`, 아이템·소지금, NPC 상태, `loop` 횟수) ③ 해금으로 아이템을 가지고 다음 루프로 가는 기능의 자리 ④ 루프 시작 연출 (06:00 라디오, 루프 횟수에 따른 변화)
+- [ ] **루프 시스템** (💬 진행 중)
+  - ✅ ① 끝나는 조건·`end.reason`·잠·침대 → 4.24 (LE·BD·SL). 마감 `day_end` 30:00, `timeout` → `stayed_up`, `passed_out` 추가
+  - 남은 것: ② 넘어갈 때 남는 것·초기화되는 것 정리 (`mem`, 일지, 필 스탯 `phil_wake`, 아이템·소지금, NPC 상태, `loop` 횟수) ③ 해금으로 아이템을 가지고 다음 루프로 가는 기능의 자리 ④ 루프 시작 연출 (06:00 라디오, 루프 횟수에 따른 변화)
 - [ ] 파이썬 변환 스크립트 — ⏸ 지시 대기
 
 ---

@@ -6,4 +6,5 @@ breakfast,work,,,,,,move,,lodg_dining,,,,,,,,,,,숙소 식당에서 아침 먹�
 ,,,,,,,move,,{work},,,,,,,,,,,
 #────────── go_home,,,,,,,,,,,,,,,,,,,,
 go_home,,,,,,,move,,{self.home},,,,,,,,,,,집에 가서 잠 / 루틴 끝
-,,sleep,,,,,end,,,,,,,,,,,sleep,,
+,,sleep,,,,,sleep,,,,,,,,,,{self.bed},,,day_end까지 자기 침대에서 잠
+,,,,,,,end,,,,,,,,,,,,,

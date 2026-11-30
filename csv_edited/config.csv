@@ -1,5 +1,5 @@
 id,group,type,value,unit,_desc
-string,enum:time|combat|move|trade|steal|item|dialog|ui,enum:int|float|bool,string,string,string
+string,enum:time|combat|move|trade|steal|item|dialog|ui|body,enum:int|float|bool|time,string,string,string
 아이디,분야,타입,값,단위,설명(메모)
 sec_per_min,time,float,1.5,초,TS1 게임 1분의 실제 길이
 combat_clock_pct,time,int,20,%,CB7 전투 중 시계 속도
@@ -40,3 +40,11 @@ item_act_minutes,item,int,1,분,IA9 NPC 아이템 행동(take·drop·give·equip
 prio_pickup,ui,int,45,,PI1 줍기 대표 순위
 phil_slots,item,int,12,칸,소지 한도 (장착품은 칸 차지 안 함)
 dlg_lines_per_min,dialog,int,2,줄,DT1 tk 대화: 이 줄 수 = 1분
+day_end,time,time,30:00,시각,LE1 루프 마감 (다음 날 06:00)
+sleep_max_min,time,int,600,분,SL3 한 번에 잘 수 있는 최대 시간
+sleep_step_min,time,int,30,분,SL3 잠 시간 선택 단위
+sleep_fatigue_per_h,body,int,15,,SL6 잠 1시간당 피로 회복
+sleep_drunk_per_h,body,int,10,,SL6 잠 1시간당 취기 감소
+sleep_rough_pct,body,int,50,%,SL6 침대가 아닌 곳에서 잘 때 회복 배율
+sleeper_anger,steal,int,20,,SL7 자기 침대에 누운 필을 발견했을 때 분노 변화
+sleeper_alert,steal,int,50,,SL7 자기 침대에 누운 필을 발견했을 때 경계 변화
