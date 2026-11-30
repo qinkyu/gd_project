@@ -1,19 +1,20 @@
-id,kind,name,target,item,cond,minutes,effect,damage,bark,react_anim,anim,range,priority,show_locked,journal,ends_loop,_note
-string,enum:interact|strike|situation,string,enum:character|place|item|none,ref:item,expr,int,expr,bool,string,string,string,float,int,bool,string,enum:none|died|suicide,string
-아이디,종류(버튼/타격/상황),이름,대상 종류,필요 아이템(소지품 [사용]에도 표시),가능 조건,걸리는 시간(분),효과(/로 나열),피해 공식 적용,대상 반응 대사,대상 반응 동작,필 동작,안내 거리(m 비우면 1.5),대표 순위(높을수록 대표),조건 미달 시 회색 표시,일지,루프 끝냄(비우면 none),메모
-knock_door,interact,문 두드리기,place,,target.state != open,1,,FALSE,,,knock,1.2,50,FALSE,{target} 문을 두드렸다,,효과 없음 → 안에 있는 NPC가 acted(knock_door · 장소)로 반응
-pick_lock,interact,자물쇠 따기,place,,target.state == locked && phil.dexterity >= 60,5,target.state = open,FALSE,,,crouch,1.2,40,TRUE,{target} 자물쇠를 땄다,,손재주 부족이면 회색 표시 → 성장 목표 / sealed는 불가
-compliment,interact,칭찬하기,character,,phil.speech >= 30,1,"target.mood +10 / rel(target, phil, affinity) +5",FALSE,{target}_complimented,smile,talk_short,,30,TRUE,{target}를 칭찬했다,,낸시는 트리거로 추가 반응 (칭찬에 약함)
-exercise,interact,운동하기,none,,phil.place == park,30,phil.strength +1 / phil.fatigue +20,FALSE,,,exercise,,20,FALSE,공원에서 운동했다,,필 성장 예시 (스탯 기본값이 루프를 넘어 남음)
-practice_piano,interact,피아노 연습,place,,"phil.place == piano_acad && rel(maria, phil, trust) >= 40",60,phil.dexterity +2 / phil.mood +5,FALSE,,,play_piano,,20,TRUE,피아노를 연습했다,,마리아의 신뢰가 있어야 연습 가능
-punch,strike,주먹,character,,,0,"rel(target, phil, fear) +10 / rel(target, phil, affinity) -10 / target.anger +10",TRUE,{target}_hit,hit,punch,,,FALSE,{target}를 때렸다,,건강 피해는 CB5 공식 (effect에 쓰지 않음) / 호전성에 따라 기본 반응 (CB1)
-shove,strike,밀치기,character,,,0,"target.anger +5 / rel(target, phil, affinity) -5",FALSE,{target}_shoved,stagger,shove,,,FALSE,{target}를 밀쳤다,,피해 없음 / 힘이 높으면 넘어뜨리기는 추후
-punched,situation,얻어맞음,none,,,2,phil.mood -5,FALSE,,,knocked_down,,,FALSE,얻어맞고 쓰러졌다,,전투 패배 (CB6) 또는 NPC 트리거의 execute
-slip_ice,situation,빙판에 미끄러짐,none,,,1,phil.health -5 / phil.mood -5,FALSE,,,slip,,,FALSE,빙판에 미끄러졌다,,필이 피하지 않으면 매번 같은 곳에서 (영화의 웅덩이 장면처럼)
-arrest,situation,체포,none,,,10,phil.place = holding_cell,FALSE,,,,,,FALSE,유치장에 갇혔다,,프랭크 등의 execute / 필을 유치장으로 순간 이동 (sealed 장소)
-sleep,interact,잠자기,none,,!fighting(phil) && !phil.talking,,,FALSE,,,sleep,,10,FALSE,잠들었다,,시간은 선택 창에서 (SL3 · sleep_step_min 단위 최대 sleep_max_min) / 근처 빈 bed_ spot이 있으면 침대에 누움 (SL2)
-fall_death,situation,추락사,none,,,1,,FALSE,,,fall,,,FALSE,떨어져 죽었다,died,LE3 예시 / ends_loop = died → 연출 후 바로 06:00
-shoot_self,interact,권총,none,pistol,,0,,FALSE,,,shoot_self,,,FALSE,권총을 머리에 댔다,suicide,SD 예시 / item = pistol / 원형 메뉴에서만 + 확인 창 (SD2)
-jump_cliff,interact,절벽에서 뛰어내리기,none,,phil.place == cliff,0,,FALSE,,,jump,,,FALSE,절벽에서 뛰어내렸다,suicide,SD 예시 / 절벽까지 가야 보임
-overdose,interact,약을 한꺼번에 삼키기,none,medicine,"has(phil, medicine, 3)",1,,FALSE,,,drink,,,FALSE,약을 한꺼번에 삼켰다,suicide,SD 예시 / item = medicine / 약 3개를 모아야 보임
-radio_off,interact,라디오 끄기,character,,target == radio && !radio_off,0,radio_off = TRUE,FALSE,,,press,,50,FALSE,라디오를 껐다,,WK13 / 그 루프에서만 / 라디오 트리거가 radio_off면 방송 end
+id,kind,name,target,item,cond,minutes,effect,damage,bark,react_anim,anim,range,priority,show_locked,journal,witness,ends_loop,_note
+string,enum:interact|strike|situation,string,enum:character|place|item|none,ref:item,expr,int,expr,bool,string,string,string,float,int,bool,string,enum:none|stealth|always,enum:none|died|suicide,string
+아이디,종류(버튼/타격/상황),이름,대상 종류,필요 아이템(소지품 [사용]에도 표시),가능 조건,걸리는 시간(분),효과(/로 나열),피해 공식 적용,대상 반응 대사,대상 반응 동작,필 동작,안내 거리(m 비우면 1.5),대표 순위(높을수록 대표),조건 미달 시 회색 표시,일지,목격 판정(비우면 none),루프 끝냄(비우면 none),메모
+knock_door,interact,문 두드리기,place,,target.state != open,1,,FALSE,,,knock,1.2,50,FALSE,{target} 문을 두드렸다,,,효과 없음 → 안에 있는 NPC가 acted(knock_door · 장소)로 반응
+pick_lock,interact,자물쇠 따기,place,,target.state == locked && phil.dexterity >= 60,5,target.state = open,FALSE,,,crouch,1.2,40,TRUE,{target} 자물쇠를 땄다,stealth,,손재주 부족이면 회색 표시 → 성장 목표 / sealed는 불가
+compliment,interact,칭찬하기,character,,phil.speech >= 30,1,"target.mood +10 / rel(target, phil, affinity) +5",FALSE,{target}_complimented,smile,talk_short,,30,TRUE,{target}를 칭찬했다,,,낸시는 트리거로 추가 반응 (칭찬에 약함)
+exercise,interact,운동하기,none,,phil.place == park,30,phil.strength +1 / phil.fatigue +20,FALSE,,,exercise,,20,FALSE,공원에서 운동했다,,,필 성장 예시 (스탯 기본값이 루프를 넘어 남음)
+practice_piano,interact,피아노 연습,place,,"phil.place == piano_acad && rel(maria, phil, trust) >= 40",60,phil.dexterity +2 / phil.mood +5,FALSE,,,play_piano,,20,TRUE,피아노를 연습했다,,,마리아의 신뢰가 있어야 연습 가능
+punch,strike,주먹,character,,,0,"rel(target, phil, fear) +10 / rel(target, phil, affinity) -10 / target.anger +10",TRUE,{target}_hit,hit,punch,,,FALSE,{target}를 때렸다,always,,건강 피해는 CB5 공식 (effect에 쓰지 않음) / 호전성에 따라 기본 반응 (CB1)
+shove,strike,밀치기,character,,,0,"target.anger +5 / rel(target, phil, affinity) -5",FALSE,{target}_shoved,stagger,shove,,,FALSE,{target}를 밀쳤다,always,,피해 없음 / 힘이 높으면 넘어뜨리기는 추후
+punched,situation,얻어맞음,none,,,2,phil.mood -5,FALSE,,,knocked_down,,,FALSE,얻어맞고 쓰러졌다,,,전투 패배 (CB6) 또는 NPC 트리거의 execute
+slip_ice,situation,빙판에 미끄러짐,none,,,1,phil.health -5 / phil.mood -5,FALSE,,,slip,,,FALSE,빙판에 미끄러졌다,,,필이 피하지 않으면 매번 같은 곳에서 (영화의 웅덩이 장면처럼)
+arrest,situation,체포,none,,,10,phil.place = holding_cell,FALSE,,,,,,FALSE,유치장에 갇혔다,,,프랭크 등의 execute / 필을 유치장으로 순간 이동 (sealed 장소)
+sleep,interact,잠자기,none,,!fighting(phil) && !phil.talking,,,FALSE,,,sleep,,10,FALSE,잠들었다,,,시간은 선택 창에서 (SL3 · sleep_step_min 단위 최대 sleep_max_min) / 근처 빈 bed_ spot이 있으면 침대에 누움 (SL2)
+fall_death,situation,추락사,none,,,1,,FALSE,,,fall,,,FALSE,떨어져 죽었다,,died,LE3 예시 / ends_loop = died → 연출 후 바로 06:00
+shoot_self,interact,권총,none,pistol,,0,,FALSE,,,shoot_self,,,FALSE,권총을 머리에 댔다,,suicide,SD 예시 / item = pistol / 원형 메뉴에서만 + 확인 창 (SD2)
+jump_cliff,interact,절벽에서 뛰어내리기,none,,phil.place == cliff,0,,FALSE,,,jump,,,FALSE,절벽에서 뛰어내렸다,,suicide,SD 예시 / 절벽까지 가야 보임
+overdose,interact,약을 한꺼번에 삼키기,none,medicine,"has(phil, medicine, 3)",1,,FALSE,,,drink,,,FALSE,약을 한꺼번에 삼켰다,,suicide,SD 예시 / item = medicine / 약 3개를 모아야 보임
+radio_off,interact,라디오 끄기,character,,target == radio && !radio_off,0,radio_off = TRUE,FALSE,,,press,,50,FALSE,라디오를 껐다,,,WK13 / 그 루프에서만 / 라디오 트리거가 radio_off면 방송 end
+wake_npc,interact,깨우기,character,,asleep(target),0,,FALSE,,,shake,,40,FALSE,{target}를 깨웠다,,,WT11 / 내장 반응 woken → 끝나면 남은 sleep으로 복귀

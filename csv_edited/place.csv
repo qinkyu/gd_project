@@ -1,28 +1,28 @@
-num,id,kind,name,parent,owner,lock_init,place_id,name_eng,_note
+num,id,kind,name,parent,owner,lock_init,scene,name_eng,_note
 int,string,enum:room|building|outdoor,string,ref:place,ref:character,enum:open|locked|sealed,string,string,string
-순번,아이디,종류,장소,상위(나가면 도착하는 곳),소유주,초기 문 상태(비우면 open),위치ID(Godot),장소 영어,메모
-0,lodg_rm1,room,숙소1,lodg_hall,,,,Lodging Room 1,필·라디오
-1,lodg_rm2,room,숙소2,lodg_hall,,,,Lodging Room 2,노라
-2,lodg_rm3,room,숙소3,lodg_hall,,,,Lodging Room 3,루시
-3,lodg_rm4,room,숙소4,lodg_hall,,,,Lodging Room 4,리타
-4,lodg_hall,room,숙소복도,lodg_lobby,,,,Lodging Hallway,
-5,lodg_lobby,room,숙소로비,lodg_front,,,,Lodging Lobby,숙소 입구
-6,lodg_dining,room,숙소식당,lodg_lobby,,,,Lodging Dining Area,
-7,house_owner,building,주인집,house_owner_front,,,,Owner's House,아서·마사
-8,piano_acad,building,피아노학원,piano_acad_front,,,,Piano Academy,마리아·브루스·토미
-9,house_nancy,building,낸시집,house_nancy_front,,,,Nancy's House,
-10,house_frank,building,프랭크집,house_frank_front,,,,Frank's House,
+순번,아이디,종류,장소,상위(나가면 도착하는 곳),소유주,초기 문 상태(비우면 open),Godot 장면(비우면 id),장소 영어,메모
+0,lodg_rm1,room,숙소1,lodg_hall,martha,locked,lodging,Lodging Room 1,필·라디오
+1,lodg_rm2,room,숙소2,lodg_hall,martha,locked,lodging,Lodging Room 2,노라
+2,lodg_rm3,room,숙소3,lodg_hall,martha,locked,lodging,Lodging Room 3,루시
+3,lodg_rm4,room,숙소4,lodg_hall,martha,locked,lodging,Lodging Room 4,리타
+4,lodg_hall,room,숙소복도,lodg_lobby,martha,,lodging,Lodging Hallway,
+5,lodg_lobby,room,숙소로비,lodg_front,martha,,lodging,Lodging Lobby,숙소 입구
+6,lodg_dining,room,숙소식당,lodg_lobby,martha,,lodging,Lodging Dining Area,
+7,house_owner,building,주인집,house_owner_front,arthur,locked,,Owner's House,아서·마사
+8,piano_acad,building,피아노학원,piano_acad_front,maria,locked,,Piano Academy,마리아·브루스·토미
+9,house_nancy,building,낸시집,house_nancy_front,nancy,locked,,Nancy's House,
+10,house_frank,building,프랭크집,house_frank_front,frank,locked,,Frank's House,
 11,town_square,outdoor,광장,,,,,Town Square,
 12,park,outdoor,공원,,,,,Park,
-13,restaurant,building,식당,restaurant_front,,,,Restaurant,
-14,hospital,building,병원,hospital_front,,,,Hospital,
-15,bar,building,술집,bar_front,,,,Bar / Pub,
-16,psych_clinic,building,정신과,psych_clinic_front,,,,Psychiatric Clinic,
-17,house_fred,building,프레드집,house_fred_front,,,,Fred's House,프레드·데비
-18,house_claire,building,클레어집,house_claire_front,,,,Claire's House,
+13,restaurant,building,식당,restaurant_front,,locked,,Restaurant,
+14,hospital,building,병원,hospital_front,fred,locked,,Hospital,
+15,bar,building,술집,bar_front,,,,Bar / Pub,"lock_init 임시 open (술집 주인 미정, 부록 B)"
+16,psych_clinic,building,정신과,psych_clinic_front,claire,locked,,Psychiatric Clinic,
+17,house_fred,building,프레드집,house_fred_front,fred,locked,,Fred's House,프레드·데비
+18,house_claire,building,클레어집,house_claire_front,claire,locked,,Claire's House,
 19,police_station,building,경찰서,police_station_front,,,,Police Station,
-20,holding_cell,room,유치장,police_station,,sealed,,Holding Cell,
-21,house_ned,building,네드집,house_ned_front,,,,Ned's House,
+20,holding_cell,room,유치장,police_station,,sealed,police_station,Holding Cell,
+21,house_ned,building,네드집,house_ned_front,ned,locked,,Ned's House,
 22,cliff,outdoor,절벽,,,,,Cliff,
 23,slum_area,outdoor,거지구역,,,,,Slum Quarter,바니
 24,lodg_front,outdoor,숙소앞,,,,,Lodging Front,건물 앞

@@ -5,5 +5,6 @@ mo001_wake,,?,loop == 1,phil,또 이 동네군. 하루만 버티자.,tired,wake_
 ,,?,end.reason == suicide && ends(suicide) >= 3,phil,……역시 안 되는구나.,blank,wake_still,,,,,,
 ,,?,end.reason == suicide || end.reason == died,phil,(숨을 몰아쉰다) 살아 있어……?,shock,wake_gasp,,,,,,
 ,,?,loop == 2,phil,"잠깐, 이 노래…… 어제도?",confused,wake_confused,,,,,,
+,,?,end.reason == rewound,phil,"……다시, 그 순간으로.",blank,wake_still,,,,,,책갈피 불러오기 (4.27 BM6)
 ,,?,end.drunk >= 70,phil,머리가…… 안 아프네?,confused,wake_normal,,,,,,
 ,,?,,phil,,,wake_normal,,,,,,그 외 = 혼잣말 없이 일어남

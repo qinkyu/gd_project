@@ -50,3 +50,14 @@ sleeper_anger,steal,int,20,,SL7 자기 침대에 누운 필을 발견했을 때 
 sleeper_alert,steal,int,50,,SL7 자기 침대에 누운 필을 발견했을 때 경계 변화
 wake_skip_from,ui,int,2,루프,WK10 이 루프부터 시작 연출 건너뛰기 가능
 wake_short_from,ui,int,5,루프,WK11 이 루프부터 시계 장면 자동 단축
+save_profiles,ui,int,3,개,SV2 프로필 수
+save_interval_min,time,int,30,분,SV1 자동 저장 간격(게임 분)
+bookmark_slots,ui,int,3,칸,BM 책갈피 슬롯 수
+bookmark_montage_sec,ui,float,4,초,BM6 시간이 흐르는 연출 길이
+witness_cost_pct,steal,int,50,%,WT3 목격 수치에 더하는 alert_cost 비율
+witness_talk_pen,steal,int,30,,WT4 대화 중인 목격자 관찰력 감소
+pick_witness_cost,steal,int,20,,WT3 자물쇠 따기의 목격 가산
+saw_trust,steal,int,-20,,WT7 목격자의 신뢰 변화
+asleep_alert_pct,steal,int,50,%,WT9 자는 피해자의 경계 배율
+woken_anger,steal,int,15,,WT11 깨워졌을 때 분노 변화
+grow_cap_per_loop,body,int,3,,GR2 필 성장 스탯의 루프당 최대 상승량

@@ -1,27 +1,29 @@
-from,to,affinity,love,kill,trust,jealousy,fear,_note
-ref:character,ref:character,int,int,int,int,int,int,string
-누가,누구에게,호감도,연애감정,살의,신뢰,질투,두려움,메모
-fred,debbie,60,80,,30,70,,약혼 / 의처가
-debbie,fred,30,30,,40,,,결혼을 다시 생각 중
-maria,bruce,20,40,,10,,,술에 쩐 남편
-bruce,maria,30,40,,40,,,
-maria,tommy,90,,,50,,,아들
-tommy,maria,80,,,60,,,
-bruce,tommy,50,,,,,,
-tommy,bruce,30,,,,,40,술 취한 아빠가 무서움
-arthur,martha,40,40,,60,,,부부
-martha,arthur,50,40,,60,,,
-martha,lucy,80,,,50,,,숙소 딸
-lucy,martha,40,,,40,,,
-arthur,marmot,80,,,,,,행사 주인공
-frank,bruce,30,,,60,,,현금 수송 동료
-bruce,frank,30,,,50,,,
-bruce,ned,-40,,10,,,,네드를 싫어함
-ned,bruce,20,,,,,20,
-ned,phil,50,,,40,,,붙임성 / 민폐
-rita,phil,10,,,20,,,동료
-nancy,phil,10,,,,,,
-claire,maria,40,,,40,,,피아노 선생
-maria,claire,40,,,,,,제자
-nancy,fred,30,,,50,,,같은 병원
-fred,nancy,20,,,50,,,
+from,to,tie,affinity,love,kill,trust,jealousy,fear,_note
+ref:character,ref:character,enum:spouse|fiance|lover|ex|parent|child|sibling|friend|boss|staff|colleague|teacher|student,int,int,int,int,int,int,string
+누가,누구에게,관계 종류(from 입장),호감도,연애감정,살의,신뢰,질투,두려움,메모
+fred,debbie,fiance,60,80,,30,70,,약혼 / 의처가
+debbie,fred,fiance,30,30,,40,,,결혼을 다시 생각 중
+maria,bruce,spouse,20,40,,10,,,술에 쩐 남편
+bruce,maria,spouse,30,40,,40,,,
+maria,tommy,parent,90,,,50,,,아들
+tommy,maria,child,80,,,60,,,
+bruce,tommy,parent,50,,,,,,
+tommy,bruce,child,30,,,,,40,술 취한 아빠가 무서움
+arthur,martha,spouse,40,40,,60,,,부부
+martha,arthur,spouse,50,40,,60,,,
+martha,lucy,parent,80,,,50,,,숙소 딸
+lucy,martha,child,40,,,40,,,
+arthur,lucy,parent,,,,,,,숙소 딸 (아서·마사 부부)
+lucy,arthur,child,,,,,,,
+arthur,marmot,,80,,,,,,행사 주인공
+frank,bruce,colleague,30,,,60,,,현금 수송 동료
+bruce,frank,colleague,30,,,50,,,
+bruce,ned,,-40,,10,,,,네드를 싫어함
+ned,bruce,,20,,,,,20,
+ned,phil,,50,,,40,,,붙임성 / 민폐
+rita,phil,colleague,10,,,20,,,동료
+nancy,phil,,10,,,,,,
+claire,maria,student,40,,,40,,,피아노 선생
+maria,claire,teacher,40,,,,,,제자
+nancy,fred,colleague,30,,,50,,,같은 병원
+fred,nancy,colleague,20,,,50,,,
