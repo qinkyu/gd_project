@@ -1,6 +1,7 @@
-id,place,spot,name,owner,lock_init,lock_level,capacity,model,name_eng,_note
-string,ref:place,string,string,ref:character,enum:open|locked,int,int,string,string,string
-아이디(box_),장소,아이템 spot(i_),이름,주인,처음 상태,따기 난이도(비우면 못 땀),최대 칸 수(비우면 무한),3D 모델,이름 영문,메모
-box_hospital_cabinet,hospital,i_cabinet,약장,fred,locked,50,,,Medicine Cabinet,병원 열쇠로 열림
-box_police_station_desk,police_station,i_desk,프랭크 책상,frank,locked,70,,,Frank's Desk,퇴근 때 유치장 열쇠 보관 (BX8)
-box_piano_acad_shelf,piano_acad,i_shelf,마리아 책장,maria,open,,,,Maria's Shelf,시집
+id,place,spot,name,owner,lock_init,lock_level,capacity,persist,unlock_cond,model,name_eng,_note
+string,ref:place,string,string,ref:character,enum:open|locked,int,int,bool,expr,string,string,string
+아이디(box_),장소,아이템 spot(i_),이름,주인,처음 상태,따기 난이도(비우면 못 땀),최대 칸 수(비우면 무한),루프 넘어 내용물 유지,비밀번호 자물쇠 조건(mem),3D 모델,이름 영문,메모
+box_hospital_cabinet,hospital,i_cabinet,약장,fred,locked,50,,FALSE,,,Medicine Cabinet,병원 열쇠로 열림
+box_police_station_desk,police_station,i_desk,프랭크 책상,frank,locked,70,,FALSE,,,Frank's Desk,퇴근 때 유치장 열쇠 보관 (BX8)
+box_piano_acad_shelf,piano_acad,i_shelf,마리아 책장,maria,open,,,FALSE,,,Maria's Shelf,시집
+box_lodg_rm1_safe,lodg_rm1,i_safe,낡은 금고,phil,locked,,4,TRUE,mem.safe_code,,Old Safe,PB 예시 / 내용물이 루프를 넘어 남음 / 비밀번호 단서는 부록 C

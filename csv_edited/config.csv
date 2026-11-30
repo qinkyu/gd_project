@@ -48,3 +48,5 @@ sleep_drunk_per_h,body,int,10,,SL6 잠 1시간당 취기 감소
 sleep_rough_pct,body,int,50,%,SL6 침대가 아닌 곳에서 잘 때 회복 배율
 sleeper_anger,steal,int,20,,SL7 자기 침대에 누운 필을 발견했을 때 분노 변화
 sleeper_alert,steal,int,50,,SL7 자기 침대에 누운 필을 발견했을 때 경계 변화
+wake_skip_from,ui,int,2,루프,WK10 이 루프부터 시작 연출 건너뛰기 가능
+wake_short_from,ui,int,5,루프,WK11 이 루프부터 시계 장면 자동 단축

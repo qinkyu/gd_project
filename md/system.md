@@ -1351,14 +1351,15 @@ label | cond      | action | target    | param
 | `+N` / `-N` | 항상 변화 |
 | `조건 ? +N` | 조건이 참일 때만 변화 |
 
-- `end.` 값 (확정은 4.24 LE)
+- `end.` 값 (확정은 4.24 LE) — **지난 루프가 끝난 결과**. `phil_wake`뿐 아니라 다음 루프 동안 **어느 조건식에서나** 읽을 수 있음 (깨어날 때 반응 4.26 WK6, 대화·트리거 등). 다음 루프가 끝나면 새 값으로 바뀜
 
 | 값 | 의미 |
 |---|---|
-| `end.reason` | `died`(사고·싸움 등 사망 `situation`) · `suicide`(스스로 고른 죽음, 4.24 SD) · `slept`(`30:00`에 자는 중) · `passed_out`(`30:00`에 기절·`situation` 중) · `stayed_up`(`30:00`에 깨어 있음) |
+| `end.reason` | `none`(첫 루프) · `died`(사고·싸움 등 사망 `situation`) · `suicide`(스스로 고른 죽음, 4.24 SD) · `slept`(`30:00`에 자는 중) · `passed_out`(`30:00`에 기절·`situation` 중) · `stayed_up`(`30:00`에 깨어 있음) |
 | `end.time` | 끝난 시각 (사망이 아니면 항상 `day_end`) |
 | `end.sleep` | 이번 루프에서 잔 시간 합계 (분) |
 | `end.스탯` | 루프가 끝난 순간 필의 최종값 |
+| 첫 루프 | 지난 루프가 없음 → `end.reason` = **`none`**, `end.time` = `06:00`, `end.sleep` = 0, `end.스탯` = 기본값 |
 - 모든 행을 **같은 `end` 값으로 판정 → 한꺼번에 적용**, 변화량 합산 (R4) → 행 순서 무관. 결과는 min~max로 자름
 - 한 원인이 여러 스탯에 퍼지면 **각 스탯 행에 나눠** 적음 (그 스탯이 언제 바뀌는지 한 행에서 보이게)
 - `health`·`drunk`·`fatigue` = `reset`
@@ -1552,6 +1553,7 @@ arrest  | situation | none      |                     | 10      | phil.place = h
 | `stack` | int | 한 칸 최대 개수 |
 | `price` | int | 기준 가격. 비우면 거래 불가 |
 | `no_sell` | bool | 필이 팔 수 없음 → 몰래 넣기로만 NPC에게 넘김 |
+| `no_keep` | bool | `persist` 보관함에 넣을 수 없음 (그 루프에서만 의미 있는 이야기 아이템, PB6) |
 | `alert_cost` | int | 훔치기·몰래 넣기 때 경계가 오르는 양 |
 | `use_effect` / `use_minutes` / `use_anim` | expr / int / string | 사용 효과 (`self` = 사용한 사람, `mem` 변경은 필이 쓸 때만) · 시간 · 동작 |
 | `model` / `attach` / `icon` | string | 3D 모델 · 붙일 뼈 · 아이콘 (V3) |
@@ -1613,7 +1615,7 @@ box_piano_acad_shelf, poem_book,   1, FALSE, ,        ,            보관함 속
 | # | 규칙 |
 |---|---|
 | IN1 | `holder` = 인물(소지품) / 장소(놓인 아이템) / 보관함(내용물). `id` 전역 중복 금지라 한 칸으로 구분 |
-| IN2 | **매 루프 06:00에 모든 아이템을 이 표대로 되돌림** (거래·떨어뜨림·이동 모두). 해금으로 가져가는 기능은 이 단계의 예외로 나중에 |
+| IN2 | **매 루프 06:00에 모든 아이템을 이 표대로 되돌림** (거래·떨어뜨림·이동 모두). **유일한 예외 = `persist` 보관함** (내용물이 남음, PB1). 그 보관함의 행은 **게임 시작 때 한 번만** 배치 (PB4) |
 | IN3 | `equipped` = TRUE는 인물만. 슬롯마다 하나, `slot` = `none` 아이템 장착 → 오류 |
 | IN4 | `spot`은 장소일 때만 (`i_` spot, 비우면 `i_entry`, P8). 보관함은 보관함 자체의 spot |
 | IN5 | `cond`는 **루프 시작 때 한 번만** 판정 (결정성). 비우면 항상 배치 |
@@ -1622,10 +1624,11 @@ box_piano_acad_shelf, poem_book,   1, FALSE, ,        ,            보관함 속
 
 **보관함 — `container.csv`** ✅ (서랍·금고·책장처럼 장소 안의 물건 담는 곳)
 ```
-id, place, spot, name, owner, lock_init, lock_level, capacity, model, name_eng, _note
-box_hospital_cabinet, hospital,       i_cabinet, 약장,        fred,  locked, 50, , , Medicine Cabinet,
-box_police_station_desk,       police_station, i_desk,    프랭크 책상, frank, locked, 70, , , Frank's Desk,
-box_piano_acad_shelf,      piano_acad,     i_shelf,   마리아 책장, maria, open,     , , , Maria's Shelf,
+id, place, spot, name, owner, lock_init, lock_level, capacity, persist, unlock_cond, model, name_eng, _note
+box_hospital_cabinet,    hospital,       i_cabinet, 약장,        fred,  locked, 50, ,  FALSE, ,              , Medicine Cabinet,
+box_police_station_desk, police_station, i_desk,    프랭크 책상, frank, locked, 70, ,  FALSE, ,              , Frank's Desk,
+box_piano_acad_shelf,    piano_acad,     i_shelf,   마리아 책장, maria, open,     , ,  FALSE, ,              , Maria's Shelf,
+box_lodg_rm1_safe,       lodg_rm1,       i_safe,    낡은 금고,   phil,  locked,   , 4, TRUE,  mem.safe_code, , Old Safe,
 ```
 | # | 규칙 |
 |---|---|
@@ -1636,11 +1639,31 @@ box_piano_acad_shelf,      piano_acad,     i_shelf,   마리아 책장, maria, o
 | BX3 | 열쇠: `item.csv` `key_for`에 보관함 id도 (`key_hospital` → `hospital\|box_hospital_cabinet`) |
 | BX4 | `lock`/`unlock` 대상으로 보관함 가능. `far` 판정 = **같은 장소**여야 함 (장소는 바로 붙은 장소까지). `seal`은 보관함에 쓰지 않음 |
 | BX5 | **열기** = 내장 인터랙션 → **교환 화면 보관함 모드** (왼쪽 필 · 오른쪽 보관함 / 보관함 아이템 선택 = 꺼내기, 필 아이템 선택 = 넣기). 돈 없음, `box_minutes`분 경과 |
-| BX6 | 잠겨 있음: 열쇠 있으면 바로 열림 / 없으면 "잠김" + **[자물쇠 따기]** (필 최종 손재주 ≥ `lock_level`, `pick_minutes`분). 모자라면 회색 "손재주 부족" / `lock_level` 비면 못 땀 |
+| BX6 | 잠겨 있음: 열쇠 있으면 바로 열림 / 없으면 "잠김" + **[자물쇠 따기]** (필 최종 손재주 ≥ `lock_level`, `pick_minutes`분). 모자라면 회색 "손재주 부족" / `lock_level` 비면 못 땀 / **비밀번호 자물쇠**(`unlock_cond`)는 PB2 |
 | BX7 | **주인이 같은 장소에 있으면 훔치기 판정** — 꺼내기 = 주인의 경계 게이지 (ST5~ST8), 넣기 = 몰래 넣기. 주인이 없으면 자유. 나중에 트리거로 알아챌 수 있음 (`!has(box_piano_acad_shelf, poem_book)` → 마리아 소란). 다른 목격자는 ST11과 함께 나중에 |
 | BX8 | NPC도 루틴에서 넣기·꺼내기 (아이템 행동에서), 열쇠가 있으면 `lock`/`unlock` (예: 프랭크가 퇴근 때 열쇠를 책상에 넣고 잠금 → 필이 훔칠 기회) |
-| BX9 | 루프 초기화: 내용물 = `item_init.csv` (`holder` = 보관함), 잠금 = `lock_init` |
-| BX10 | 파이썬 검사: 없는 장소·`i_` 아닌 spot → 오류 / 잠겼는데 열쇠도 `lock_level`도 없음 → 경고 / `capacity` 초과로 넣기 → 확정 버튼 꺼짐 |
+| BX9 | 루프 초기화: 내용물 = `item_init.csv` (`holder` = 보관함), 잠금 = `lock_init`. **`persist` 보관함은 잠금만 초기화, 내용물은 남음** (PB1) |
+| BX10 | 파이썬 검사: 없는 장소·`i_` 아닌 spot → 오류 / 잠겼는데 열쇠도 `lock_level`도 `unlock_cond`도 없음 → 경고 / `capacity` 초과로 넣기 → 확정 버튼 꺼짐 |
+
+**루프를 넘는 보관함 — `persist`** ✅ (루프 시스템 ③. 해금 메뉴·아이템별 `keep` 대신 **세계 안의 장치**로)
+
+| # | 규칙 |
+|---|---|
+| PB1 | `persist` = TRUE인 보관함의 **내용물**은 루프가 끝난 순간 그대로 다음 루프로 넘어감. **잠금 상태**는 매 루프 `lock_init` (다시 열어야 함) |
+| PB2 | **비밀번호 자물쇠** `unlock_cond` (보통 `mem.…`): 참이면 보관함 메뉴에 **[비밀번호 입력]** 버튼 → `box_minutes`분 뒤 열림 / 거짓이면 회색 "비밀번호를 모름". 따기 불가. 열쇠·`lock_level`과 함께 쓰면 오류 |
+| PB3 | 비밀번호는 대화·엿듣기·쪽지 등으로 `mem`을 얻어 앎 (5.4) → 한 번 알면 모든 루프에서 열 수 있음 |
+| PB4 | **처음 내용물**: `item_init.csv`에서 `holder`가 `persist` 보관함인 행은 **게임 시작 때 한 번만** → 꺼내 버리면 영영 사라짐 |
+| PB5 | `capacity` 필수 (비우면 오류). 보관함을 늘리는 것이 곧 성장 |
+| PB6 | `item.csv` `no_keep` = TRUE인 아이템은 넣을 수 없음 (회색 "넣을 수 없음") |
+| PB7 | 소지금(`money`)은 스탯이라 보관 불가 (M 규칙). 지갑 같은 아이템은 가능 |
+| PB8 | **NPC 접근 금지**: 루틴·트리거에서 `persist` 보관함을 쓰면 오류 (NPC가 루프를 넘는 상태를 바꾸지 못함). `owner` = `phil` |
+| PB9 | **복제 허용**: 보관함 속 아이템과 세상의 같은 아이템이 함께 있어도 됨 (세상은 되돌아가고 필의 것만 넘어옴) |
+| PB10 | 루프 도중 꺼낸 아이템은 다시 넣지 않으면 루프가 끝날 때 사라짐. 사망(`died`·`suicide`)으로 끝나도 보관함 내용물은 남음 |
+| PB11 | 세이브: `persist` 보관함 내용물 = LP5 핵심 데이터 |
+| PB12 | 파이썬 검사: `persist`인데 `capacity` 비어 있음 / `unlock_cond`와 열쇠·`lock_level`이 함께 있음 / NPC가 `persist` 보관함을 씀 → 오류. `persist` 보관함 목록 → 보고서 |
+
+- 예: **필의 방 금고** `box_lodg_rm1_safe` (4칸, `mem.safe_code`). 처음 내용물 = 쓸모없어 보이는 수수께끼 물건 `stopped_watch`(6시에 멈춘 회중시계) · `old_ticket`(날짜가 지워진 버스표) → 칸 2개를 차지 → 버릴지 남길지 고민. 의미와 비밀번호 단서는 부록 C
+- 금고는 당분간 **필의 방 하나만**
 
 **NPC 아이템 행동 — `action.csv` 분류 `item`** ✅
 | 행동 | target | param | 하는 일 | 시간 |
@@ -1832,7 +1855,8 @@ label | cond                    | action | target   | spot     | _note
 | **필의 기억** | `mem` 변수 · 일지 | **남음** | 4.19 · J7 |
 | **필의 몸** | 스탯 기본값 | **남음** + `phil_wake` 조정 | R1 |
 | | `health`·`drunk`·`fatigue`·`money`·`alert` | 초기화 | 4.18 |
-| | 소지품·장착품 | 초기화 (빈손, 해금 예외는 루프 시스템 ③) | IN2 |
+| | 소지품·장착품 | 초기화 (빈손) | IN2 |
+| **루프를 넘는 보관함** | `persist` 보관함 내용물 (필의 방 금고) | **남음** (잠금은 초기화) | PB1 |
 | | 위치 | 06:00 `lodg_rm1`의 `bed_` | LE2 |
 | **NPC** | 스탯·관계(NPC → 필 포함)·루틴·노드·실패 정보·상태값·소지품 | 초기화 (루틴 처음부터, `item_init.csv`대로) | R1 · IN2 |
 | **세상** | `loop` 범위 변수 · 문 · 보관함 · 바닥 아이템(P8-4 위치 포함) · 트리거 소모 · 이벤트 진행 | 초기화 | 4.19 · 3.1 · BX9 · IN2 |
@@ -1845,9 +1869,60 @@ label | cond                    | action | target   | spot     | _note
 | LP1 | `loop`는 **첫 루프가 1**, 06:00 새 루프 시작 때 +1. 사망으로 끝난 루프도 한 번으로 셈 |
 | LP2 | 루프 도중 얻은 `mem`·스탯 성장은 **끝난 방식과 관계없이 남음** (죽어도 남음). 대가는 `phil_wake`로만 |
 | LP3 | **지난 루프 기록** `ever_talked(대화 id)` · `ever_chose(대화 id, 선택지)` → ① UI: 읽은 대사 빨리 넘기기, 선택지에 "고른 적 있음" 표시 ② 조건식 ("처음 들을 때만 놀람" 등). 남는 것은 **기록뿐**, 세상은 그대로 → `mem`과 역할이 겹치지 않음 |
-| LP4 | **끝난 방식 횟수** `ends(reason)` → 루프 시작 연출(루프 시스템 ④), 라디오·NPC 반응 변화 |
+| LP4 | **끝난 방식 횟수** `ends(reason)` → 루프 시작 연출(4.26), **필의 반응·연출** 변화 |
 | LP5 | `mem` · 일지 · 필 스탯 기본값 · LP3·LP4 기록 = **세이브의 핵심** (루프 도중 세이브는 세이브/로드에서) |
-| LP6 | NPC 루틴·트리거에서 `ever_…`·`ends()` 사용은 허용 (NPC의 기억이 아니라, 필의 경험에 따른 연출 변화). **보고서에 따로 모아** 루프 사이 의존을 추적 |
+| LP6 | NPC 루틴·트리거에서 `ever_…`·`ends()`·`end.` 사용은 허용하되 **꼭 필요할 때만** ("세상은 매번 같음" 원칙, 4.26). **보고서에 따로 모아** 루프 사이 의존을 추적 |
+
+### 4.26 루프 시작 연출 ✅
+루프 시스템 ④. **원칙: 세상은 매번 똑같고, 달라지는 것은 필의 반응뿐** (같은 라디오·같은 아침 속에서 필만 변하는 대비)
+
+**순서**
+
+| # | 규칙 |
+|---|---|
+| WK1 | **끝 연출**(`end.reason`별) → 암전 → 시계 `05:59` → `06:00` 장면 → 필이 침대(`lodg_rm1`의 `bed_`)에서 깨어남 → **필의 반응**(가변) → 조작 시작 |
+| WK2 | 끝 연출: `stayed_up` = 갑자기 끊김 (LE2) / `slept` = 조용히 암전 / `passed_out` = 흐려지며 암전 / `died`·`suicide` = 화면이 끊기고 소리만 (SD5) |
+| WK3 | 시계 장면까지는 로직 시간 밖 (시계 정지). **깨어나는 순간 = 06:00**, NPC 로직도 이때 시작 |
+| WK4 | **라디오는 세상의 일부이고 고정**: `radio`(`npc_002`) 루틴이 06:00에 방송 시작 (음악 → DJ 멘트, 매 루프 똑같음). 필이 방을 나가도 방송은 계속. `loop`·`ends()`로 방송을 바꾸지 않음 |
+| WK5 | 음악은 **오리지널 곡** (원작 곡 사용 안 함) |
+
+**필의 반응 — `dlg_001`의 `mo001_wake`**
+
+| # | 규칙 |
+|---|---|
+| WK6 | `ctl`의 `?` 조건 묶음 → 위에서부터 처음 참인 것 하나 (5.8, 새 테이블 없음). 깨어나는 동작 = `anim` 칸 |
+| WK7 | 조건: `loop` · `ends()` · `mem.…` · `ever_…` · 지난 루프의 `end.…` (4.18) |
+| WK8 | **첫 루프**(`loop == 1`): 평범한 아침 (기시감 없음). 조작 안내를 여기에 붙임 |
+| WK9 | 첫 루프의 `end.reason` = `none` → `end.`를 쓰는 줄은 `loop == 1` 줄보다 아래에 |
+
+```
+ctl | cond                                         | speaker | text                         | anim
+?   | loop == 1                                    | phil    | 또 이 동네군. 하루만 버티자.  | wake_normal
+?   | end.reason == suicide && ends(suicide) >= 3  | phil    | ……역시 안 되는구나.          | wake_still
+?   | end.reason == suicide || end.reason == died  | phil    | (숨을 몰아쉰다) 살아 있어……? | wake_gasp
+?   | loop == 2                                    | phil    | 잠깐, 이 노래…… 어제도?      | wake_confused
+?   | end.drunk >= 70                              | phil    | 머리가…… 안 아프네?          | wake_normal
+?   |                                              |         |                              | wake_normal
+```
+- 마지막 빈 `?` = 그 외 (혼잣말 없이 일어남) → 반복될수록 말수가 줄어듦
+- 파일: `csv_edited/dlg_001.csv`
+
+**편의·표시**
+
+| # | 규칙 |
+|---|---|
+| WK10 | **건너뛰기**: `loop >= cfg.wake_skip_from`부터 버튼으로 끝 연출·시계 장면을 건너뜀. 필의 반응 한 줄은 남음 |
+| WK11 | **짧은 버전**: `loop >= cfg.wake_short_from`부터 시계 장면을 자동으로 줄임 |
+| WK12 | **루프 횟수는 화면에 띄우지 않음** (몰입). 일지 탭 제목에만 "N번째 아침" |
+
+**라디오 끄기 — `radio_off`**
+
+| # | 규칙 |
+|---|---|
+| WK13 | `player_action` `radio_off` (`interact`, 대상 `radio`): 효과 `set radio_off = TRUE` (`loop` 변수) → 라디오 트리거(`npc_002_trg`)가 `radio_off`이면 방송을 멈춤 (`end`). **그 루프에서만** 효과 (다음 아침엔 다시 똑같이 켜짐 — 원작의 반복 감각) |
+| WK14 | 부수기 같은 변형은 이야기·연출 단계에서 (`radio_off` 행을 늘리면 됨) |
+
+- 상수: `wake_skip_from` · `wake_short_from`
 
 ---
 
@@ -2144,18 +2219,19 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
   - ✅ 슬롯 `weapon/hand/head/body/foot`, `item.csv` 보너스 한 칸 표기·`model`·`attach`, `stat_mod.csv` 상태 보정 (4.21)
   - ✅ 처음 소지품·배치 `item_init.csv` (IN1~IN7, 필은 빈손) / 보관함 `container.csv` (BX1~BX10) → 4.23
   - ✅ NPC 아이템 행동 (IA1~IA12) · 필 조작 (PI1~PI5) · 소지 한도 칸 수 → 4.23
-  - 남은 것: 루프를 넘어 아이템을 가져가는 해금 방식 (루프 시스템에서)
+  - ✅ 루프를 넘어 아이템을 가져가는 방식 → `persist` 보관함 (4.23 PB)
   - ✅ 화폐: 정수 1 = 1,000원 (영어 표시 $1) / 소지금 = `money` 스탯 (`group` `asset`) / **필의 소지금은 매 루프 초기화**
   - ✅ 소매치기 능력 = (최종 손재주 + 최종 은신) ÷ 2 (새 스탯 없음)
   - ✅ 능력을 넘어 훔치면 **아이템은 이동하고 즉시 들킴**
   - ✅ 다른 목격자 판정은 나중으로 미룸
   - ✅ `item.csv`·`shop.csv`·`shop_item.csv`·교환 화면(XC)·거래(TD)·훔치기(ST) → 4.23
 - [ ] 세이브/로드 데이터 구조
-- [ ] **루프 시스템** (💬 진행 중)
+- [x] **루프 시스템** (4.24~4.26)
   - ✅ ① 끝나는 조건·`end.reason`·잠·침대 → 4.24 (LE·BD·SL). 마감 `day_end` 30:00, `timeout` → `stayed_up`, `passed_out` 추가
   - ✅ 스스로 죽음 → 4.24 SD (`end.reason` = `suicide`, "오늘 포기" 메뉴는 없음)
   - ✅ ② 남는 것·초기화되는 것 → 4.25 (LP1~LP6, `ever_talked`·`ever_chose`·`ends()`)
-  - 남은 것: ③ 해금으로 아이템을 가지고 다음 루프로 가는 기능의 자리 ④ 루프 시작 연출 (06:00 라디오, 루프 횟수에 따른 변화)
+  - ✅ ③ 아이템을 다음 루프로 → `persist` 보관함 (4.23 PB1~PB12, 필의 방 금고). 아이템별 `keep` 방식은 쓰지 않음
+  - ✅ ④ 루프 시작 연출 → 4.26 (WK1~WK14, `mo001_wake`, 라디오 고정, `radio_off`)
 - [ ] 파이썬 변환 스크립트 — ⏸ 지시 대기
 
 ---
@@ -2187,3 +2263,14 @@ F2 규칙(루틴이 있는 NPC 외 엑스트라 없음) 때문에, 이야기·�
 | 역할 | 필요한 이유 | 나온 곳 |
 |---|---|---|
 | 술집 주인 | 술집 상점의 판매자 (XC5 — 판매자가 그 장소에 있어야 상점 아이템이 보임) | 아이템 시스템 · 거래 |
+
+---
+
+## 부록 C. 나중에 이야기에서 채울 것
+시스템은 만들어 두었지만 **내용(단서·의미·대사)은 이야기를 쓸 때** 정할 것.
+
+| 항목 | 지금 상태 | 정할 것 | 나온 곳 |
+|---|---|---|---|
+| 필의 방 금고 비밀번호 단서 | 변수 `safe_code`(`mem`)만 있음 | 누가·어디서 알려 주는가 (예: 라디오 DJ가 말하는 날짜, 숙소 주인의 옛날이야기) → 그 대사의 `mem` 칸에 `safe_code` | 4.23 PB3 |
+| 금고 처음 내용물의 의미 | `stopped_watch`·`old_ticket` 기능 없음 | 의미를 붙일지 (예: 시계를 리타에게 보여 주는 대화) 또는 끝까지 수수께끼로 둘지 | 4.23 PB4 |
+| 라디오 방송 | `npc_002` 루틴·대사 없음 | 06:00 방송 내용 (오리지널 곡, DJ 멘트, 날씨·행사 안내) — 매 루프 고정. 금고 비밀번호 단서를 여기에 숨길지 | 4.26 WK4 |

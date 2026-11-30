@@ -5,3 +5,5 @@ ned_knocked_out,bool,,,FALSE,loop,네드가 기절함
 nancy_school,bool,,,FALSE,mem,낸시의 출신 학교를 들어 앎
 rita_likes_poem,bool,,,FALSE,mem,리타가 시를 좋아한다는 걸 앎
 hospital_late_open,bool,,,FALSE,loop,프레드와 협상 성공 → 병원 영업 외 거래 (SH8)
+safe_code,bool,,,FALSE,mem,필의 방 금고 비밀번호를 앎 (PB3) / 단서는 부록 C
+radio_off,bool,,,FALSE,loop,필이 라디오를 껐음 (WK13)
