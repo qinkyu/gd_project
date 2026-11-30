@@ -1,0 +1,26 @@
+dlg,opt,ctl,cond,speaker,text,face,anim,pct,time,mem,effect,journal,_note
+string,string,string,expr,ref:character,string,string,string,int,int,string,expr,string,string
+대화 id(채우면 시작),대화 설정,흐름 표시,조건,말하는 사람(비우면 위와 같음),대사(비우면 침묵),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
+bk015_busy,,,,,지금은 바빠요!,,,,,,,,거절 bark 기본 (5.6 ①)
+mo015_hum,loop,,,,흠~ 흠흠~,,,,,,,,근무 중 혼잣말
+tk015_work,,?,talked(tk015_work),nancy,또 왔어요? 저 바빠요.,annoyed,,,,,,,
+,,?,,,"어머, 처음 뵙는 분이네요?",smile,,,,,,,
+,,--,,,,,,,,,,,
+,,=ask,,,무슨 일이세요?,normal,,,,,,,
+,,*praise,phil.charm >= 40,,오늘 정말 멋져 보이세요.,,,,,,,,
+,,,,nancy,"어머, 정말요? 호호.",happy,,,,,"nancy.mood +10 / rel(nancy, phil, affinity) +10",낸시를 칭찬했다,
+,,*school,,,어느 학교 나오셨어요?,,,,,,,,
+,,,,nancy,그건 왜 물어요?,doubt,,,,,,,
+,,**close,"rel(nancy, phil, affinity) >= 30",,친해지고 싶어서요.,,,,,,,,
+,,,,nancy,음... 링컨 간호학교요.,shy,,,,nancy_school,,낸시의 출신 학교를 알아냈다,
+,,**,,,"아, 아니에요. 다른 얘기 할게요.",,,,,,,,
+,,->ask,,,,,,,,,,,
+,,--,,,,,,,,,,,2단계 메뉴 닫힘
+,,,,nancy,아무튼 저 일하러 가야 해요.,,,,,,,,
+,,*rude,,,간호사가 왜 이렇게 불친절해요?,,,,,,,,
+,,,,nancy,뭐라고요?!,angry,,,,,"rel(nancy, phil, affinity) -20",,
+,,->fail:dlg_rejected,,,,,,,,,,,
+,,*,,,그만 가볼게요.,,,,,,,,
+,,->end,,,,,,,,,,,
+,,--,,,,,,,,,,,1단계 메뉴 닫힘 (praise·school 합류)
+,,,,nancy,그럼 이만.,normal,,,,,,,

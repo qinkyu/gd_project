@@ -96,7 +96,7 @@
 
 ```
 id, group, type, value, unit, _desc
-string, enum:time|combat|move|trade|steal|ui, enum:int|float|bool, string, string, string
+string, enum:time|combat|move|trade|steal|item|dialog|ui, enum:int|float|bool, string, string, string
 ```
 
 | # | 규칙 |
@@ -107,7 +107,22 @@ string, enum:time|combat|move|trade|steal|ui, enum:int|float|bool, string, strin
 | CF4 | `system.md` 규칙에는 숫자 대신 **상수 이름**을 적음 → 값을 바꿔도 문서는 그대로 |
 | CF5 | 파이썬 검사: 정의 안 된 `cfg.` → 오류 / 아무도 안 쓰는 상수 → 경고 |
 
-- 파일: `csv_edited/config.csv` (분야 `time·combat·move·trade·steal·item·ui`)
+- 파일: `csv_edited/config.csv` (분야 `time·combat·move·trade·steal·item·dialog·ui`)
+
+
+### 1.6 시트 이름 번호 — 세 자리 ✅
+| # | 규칙 |
+|---|---|
+| SN1 | 시트 이름·대화 id의 `sheet_num`은 **항상 세 자리** (`{nnn}` = `009`, `015`) → 시트 목록 정렬이 맞음 |
+| SN2 | `character.csv`·`event.csv`의 `sheet_num` 칸은 그대로 **정수** (구글 시트가 `009`를 9로 바꾸므로). 세 자리는 이름에만 |
+| SN3 | 999 초과 → 오류 |
+
+| 종류 | NPC | 이벤트 |
+|---|---|---|
+| 루틴 시트 | `npc_015` | `event_001` |
+| 트리거 시트 | `npc_015_trg` | `event_001_trg` |
+| 대사 시트 (5.9) | `dlg_015`, 조각 `dlg_015_work` | `dlg_e001`, 조각 `dlg_e001_speech` |
+| 대화 id (5.9) | `tk015_work` | `ove001_speech` |
 
 ---
 
@@ -123,7 +138,7 @@ string, enum:time|combat|move|trade|steal|ui, enum:int|float|bool, string, strin
 | `sex` | enum: `m` `f` `none` | 성별 |
 | `occupation` | string | 직업 |
 | `home` | ref:place | 사는 곳 |
-| `sheet_num` | int | **행동 루틴 문서 번호** — 테이블 안에서 고유. 시트 이름 `npc_{sheet_num}` (4.10 E1-1) |
+| `sheet_num` | int | **행동 루틴 문서 번호** — 테이블 안에서 고유. 시트 이름 `npc_{nnn}` (4.10 E1-1) |
 | `name_eng` | string | 이름 영문 |
 | `occupation_eng` | string | 직업 영문 |
 | `_nick` / `_personality` / `_note` | 메모 | 호칭 / 성격 / 특이사항 |
@@ -336,9 +351,9 @@ lodg_hall,lodg_lobby,1,,FALSE,
 ```
 ned_knocked_out == true
 time >= 08:30 && rita.place == town_square
-loop >= 4 && !talked(nancy_morning_01)
+loop >= 4 && !talked(tk015_morning)
 near(bruce, tommy) && time < 09:00
-chose(rita_lunch_02, b) || mem.rita_likes_poem
+chose(tk003_lunch, b) || mem.rita_likes_poem
 ```
 
 **규칙**
@@ -575,7 +590,7 @@ join   | maria  | 07:40                     ← 짝지어진 gather~release 동�
 
 | # | 규칙 |
 |---|---|
-| ① | 루틴 시트 이름에 **종류 접두사**: `npc_3`, `event_3` (뒤에 id를 붙여도 됨: `npc_3_rita`, `event_3_ceremony`) |
+| ① | 루틴 시트 이름에 **종류 접두사**: `npc_003`, `event_003` (번호는 세 자리, 1.6 / 뒤에 id를 붙여도 됨: `npc_003_rita`, `event_003_ceremony`) |
 | ② | 파이썬은 **접두사로만** 테이블을 판단. 접두사 없는 시트는 오류 |
 | ③ | 파이썬 검증: 표의 `sheet_num`마다 같은 종류의 시트가 **정확히 하나**. 짝 없는 시트 / 시트 없는 행 = 오류 |
 | ④ | 런타임 JSON·로그·세이브에는 번호 대신 **`id`** 기록 (예: `ceremony, row 12, fail: absent`) |
@@ -599,7 +614,7 @@ join   | maria  | 07:40                     ← 짝지어진 gather~release 동�
 | `id` | string | 고유 키 (E1-2) |
 | `name` | string | 이벤트 이름 |
 | `place` | ref:place | **시작 장소** (루프 시작 시 이벤트가 있는 곳) |
-| `sheet_num` | int | 루틴 문서 번호. 시트 이름 `event_{sheet_num}` (E1-1) |
+| `sheet_num` | int | 루틴 문서 번호. 시트 이름 `event_{nnn}` (E1-1) |
 | `name_eng` | string | 이벤트 이름 영문 |
 | `_note` | 메모 | 특이사항 |
 
@@ -629,7 +644,7 @@ num,id,name,place,sheet_num,name_eng,_note
 - 이벤트가 "시키고", `actor`가 화면에서 "수행"한다. 수행자를 시트에 **명시** (대화 화자로 추측하지 않음)
 
 ```
-event_1 (ceremony)
+event_001 (ceremony)
 label   | action  | actor  | target              | param     | duration | end   | talk_id         | fail
         | gather  |        | arthur|rita?|marmot |           |          | 07:00 |                 |
         | stay    | arthur |                     |           | 20       |       | ceremony_speech |
@@ -684,7 +699,7 @@ branch | ceremony.active | idle      ← 행사 중이면 손님 없음
 | ④ | 장소 권한 = 열쇠 아이템 소지 (3.1) |
 
 ```
-event_2 (party)
+event_002 (party)
 action | actor | target     | fail
 seal   | lucy  | restaurant | no_lock     ← 파티 중 아무도 못 드나듦. 루시가 없거나 열쇠가 없으면 no_lock
 ```
@@ -804,7 +819,7 @@ talk | bruce | 5 | end 07:50 | maria_bruce_early    move | piano_acad_front
 
 | # | 규칙 |
 |---|---|
-| ① | **NPC·이벤트 모두** 가질 수 있음: `npc_5_trg`, `event_1_trg` (짝이 되는 루틴 시트와 같은 번호) |
+| ① | **NPC·이벤트 모두** 가질 수 있음: `npc_005_trg`, `event_001_trg` (짝이 되는 루틴 시트와 같은 번호) |
 | ② | **선택 사항** — 없으면 트리거 없음 (대부분의 이벤트는 없음) |
 | ③ | 트리거 시트는 있는데 짝이 되는 루틴 시트가 없으면 파이썬 오류 |
 | ④ | 이벤트 트리거의 `bark` 모드는 **화자(actor) 필수** (E1-4와 같음, 컬럼은 T3에서) |
@@ -818,12 +833,12 @@ talk | bruce | 5 | end 07:50 | maria_bruce_early    move | piano_acad_front
 - 노드 형식·실행기·검증이 하나, 처리 구간 재사용 가능, NPC의 모든 행동이 루틴 시트 한 장에 보임
 
 ```
-npc_15_trg (낸시)
+npc_015_trg (낸시)
 id        | cond             | mode | label
 help_ned  | ned_knocked_out  | call | on_help_ned
 fire      | hospital_fire    | jump | on_fire
 
-npc_15 (낸시 루틴)
+npc_015 (낸시 루틴)
 label        | action | target         | duration
 work         | stay   |                | 240
              | end    |                |          ← 본 루틴 끝
@@ -925,7 +940,7 @@ on_fire      | move   | hospital_front |
 브루스 시트
 cash  | stay | | 30 | interruptible: FALSE     ← 현금 수송 중 끊김 금지
 
-npc_11_trg
+npc_011_trg
 drunk | bar_open      | jump | on_bar  |              ← 수송 중이면 보류
 fire  | hospital_fire | jump | on_fire | force: TRUE  ← 수송 중이어도 끊음
 ```
@@ -1077,7 +1092,7 @@ fire  | hospital_fire | jump | on_fire | force: TRUE  ← 수송 중이어도 �
 | `_note` | 메모 | | | |
 
 ```
-npc_15_trg (낸시)
+npc_015_trg (낸시)
 id,cond,mode,label,param,actor,priority,repeat,cooldown,force,_note
 string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|always,int,bool,string
 아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
@@ -1120,8 +1135,18 @@ work  |       | 240      | stay   |          | 병원에서 바쁘게 일하는 
 ```
 
 **나중에 연결할 것 (J8)**
-- 필 혼자 한 일(네드를 때림, 물건 줍기 등) → 플레이어 개입 이벤트 목록(4.12)에 `journal`
-- 대화 안의 선택 결과("리타에게 시를 읊어 줬다") → 대화 테이블(5.7)에 `journal`
+- ✅ 필 혼자 한 일(네드를 때림 등) → `player_action.csv`의 `journal` (4.20 PA8)
+- ✅ 대화 안의 선택 결과 → 대사 시트의 `journal` 컬럼 (아래 J9~J14)
+
+**대사 시트의 일지 (J9~J14)** ✅
+| # | 규칙 |
+|---|---|
+| J9 | 대사 시트에 `journal` 컬럼. 어느 줄에나 (주로 선택지 줄·대답 줄) |
+| J10 | 필이 고른 **경로가 그 줄을 지나가면** 기록 (`*poem` → "리타에게 시를 읊어 줬다") |
+| J11 | 기록 시각 = **대화 시작 시각** (J2). 한 대화에서 여러 줄이면 행 순서 |
+| J12 | 엿들은 대화(`npc`·`mono`)도 가능 — 필이 그 줄을 **들은 순간** 기록 (`mem`과 같은 시점, 5.4) |
+| J13 | 같은 줄은 한 루프에 한 번 (J5) — `->` 반복해도 한 번 |
+| J14 | 노드 `journal`과 대사 `journal`이 둘 다 있으면 **둘 다** 기록 (노드 = 큰 줄기 "낸시와 이야기했다", 대사 = 세부 "낸시의 출신 학교를 알아냈다") |
 
 ### 4.15 장소 안의 위치 — `spot` ✅
 
@@ -1169,7 +1194,7 @@ stay   |            | 30       | kitchen | cook    ← 주방으로 옮겨 요�
 - spot 이름 규칙(노드에는 `counter`만, 전체 이름 `restaurant/counter` 등)은 `place_id` 규칙과 함께 정함 (6장)
 
 ### 4.16 루틴 시트 노드 컬럼 ✅
-- 시트 이름: `npc_{sheet_num}` / `event_{sheet_num}` (4.10 E1-1). 행 번호는 파이썬이 자동 부여 (4.6)
+- 시트 이름: `npc_{nnn}` / `event_{nnn}` (4.10 E1-1). 행 번호는 파이썬이 자동 부여 (4.6)
 - 판정에 쓰는 컬럼(1~15)은 왼쪽, 보이기만 하는 컬럼(16~18)은 오른쪽 → 구글 시트에서 16번부터 접으면 로직만 보임
 
 | # | 키 | 타입 | 그룹 | 설명 |
@@ -1204,7 +1229,7 @@ stay   |            | 30       | kitchen | cook    ← 주방으로 옮겨 요�
 ```
 label | cond      | start  | duration | action | target     | param      | talk_id         | fail    | spot    | anim  | journal
       |           | 06:30  |          | move   | hospital   |            |                 | late_in |         |       |
-work  |           |        | 240      | stay   |            |            | nancy_work_talk |         | desk    | write | 병원에서 바쁘게 일하는 낸시를 봤다
+work  |           |        | 240      | stay   |            |            | tk015_work |         | desk    | write | 병원에서 바쁘게 일하는 낸시를 봤다
       | loop >= 3 |        |          | bark   |            | nancy_sigh |                 |         |         |       |
       |           | !12:00 |          | move   | restaurant |            |                 |         |         |       |
 ```
@@ -1361,7 +1386,7 @@ label | cond      | action | target    | param
 | NPC `set`이 `mem`을 씀 | 오류 |
 | 아무도 쓰지 않음 / 아무도 읽지 않음 | 경고 |
 | 변수·스탯·관계별 쓰는 곳·읽는 곳 목록 | 보고서 (나비효과 추적) |
-| 값이 바뀐 시각과 원인 (`10:20 ned_knocked_out = TRUE (npc_15 12행)`) | 개발용 **실행 로그** |
+| 값이 바뀐 시각과 원인 (`10:20 ned_knocked_out = TRUE (npc_015 12행)`) | 개발용 **실행 로그** |
 
 ### 4.20 플레이어 조작 방향 — 혼합형(B안) ✅
 3인칭 3D 액션 RPG처럼 즐길 수 있게, **입력은 실시간 · 결과는 사건**으로 나눈다.
@@ -1397,7 +1422,7 @@ label | cond      | action | target    | param
 | PA5 | `strike`는 `minutes` 0. `interact`·`situation`은 `minutes`만큼 경과, 대상 노드는 `player_talk` 규칙 (absorb·pause). 대상이 `block` 노드면 `interact` 불가(거절 bark), `strike`는 맞으면 인정 |
 | PA6 | 연타 = 맞을 때마다 효과 적용, 같은 분은 합산(R4) 후 min~max로 자름. `acted`는 그 분 한 번 |
 | PA7 | NPC의 반격은 `fight` 노드가 담당 (4.21). `execute punched` 등 상황은 전투 결과·트리거 연출에만 |
-| PA8 | `journal`에 `{target}` 자리 표시. `bark`도 `{target}` 치환 (`{target}_hit` → `ned_hit`), 없으면 생략 + 파이썬 경고 |
+| PA8 | `journal`에 `{target}` 자리 표시. `bark`도 `{target}` 치환 (`{target}_hit` → 대상 번호로 `bk006_hit`, 5.9 ID4), 없으면 생략 + 파이썬 경고 |
 
 - 반응 순서: 효과 적용 → 대상 `bark` → 다음 분 트리거 판정
 - 대화·엿듣기는 내장(5장)이라 테이블에 넣지 않음 (대표 순위 `prio_talk`). 거래·훔치기·몰래 넣기는 내장 교환 화면 (4.23). 줍기·떨어뜨리기는 아이템 행동에서
@@ -1554,11 +1579,11 @@ shop_item.csv  shop, item, price, stock, cond, _note                            
 **예시: 밤 10시에 약이 급하게 필요함** (`csv_edited/shop.csv`·`shop_item.csv`·`variable.csv`에 반영)
 ```
 id            | place    | seller     | cond                                                  | closed_talk      | price_pct
-shop_hospital | hospital | fred|nancy | (time >= 09:00 && time < 18:00) || hospital_late_open | fred_after_hours | hospital_late_open ? 150 : 100
+shop_hospital | hospital | fred|nancy | (time >= 09:00 && time < 18:00) || hospital_late_open | tk012_after_hours | hospital_late_open ? 150 : 100
 ```
 1. 22:00 필이 프레드 집에서 프레드에게 거래 → 교환 화면 (프레드 개인 소지품 + "병원 (영업 종료) [협상하기]")
-2. [협상하기] → `fred_after_hours` 대화. 선택지: "급해요" (화술 60 이상 → 성공) / "돈을 더 드릴게요" (소지금 조건) / "그냥 갈게요" (교환 화면으로 돌아감) — 성공 효과 `hospital_late_open = TRUE`
-3. 프레드 트리거 `chose(fred_after_hours, urgent)` → `on_open_hospital`: `move hospital` → `unlock hospital` (프레드가 열쇠 소지, 3.1) → `wait_until phil.place == hospital` (제한 60분) → `return`
+2. [협상하기] → `tk012_after_hours` 대화. 선택지: "급해요" (화술 60 이상 → 성공) / "돈을 더 드릴게요" (소지금 조건) / "그냥 갈게요" (교환 화면으로 돌아감) — 성공 효과 `hospital_late_open = TRUE`
+3. 프레드 트리거 `chose(tk012_after_hours, urgent)` → `on_open_hospital`: `move hospital` → `unlock hospital` (프레드가 열쇠 소지, 3.1) → `wait_until phil.place == hospital` (제한 60분) → `return`
 4. 병원에서 프레드에게 거래 → 상점 칸이 열림, 약값 1.5배
 
 **처음 소지품·배치 — `item_init.csv`** ✅
@@ -1719,11 +1744,11 @@ label | action | target                  | param        | fail
 ```
 루시 시트 (주관자)
 action | target | overhear_id        | talk_id
-talk   | claire | lucy_claire_gossip | lucy_claire_join   ← 엿듣기 / 끼어들기
+talk   | claire | ov009_claire_gossip | tk009_claire_join   ← 엿듣기 / 끼어들기
 
 낸시 시트
 action | target            | overhear_id  | talk_id
-move   | house_nancy_front | nancy_hum_01 | nancy_walk_01   ← 혼잣말 / 말 걸기
+move   | house_nancy_front | mo015_hum | tk015_walk   ← 혼잣말 / 말 걸기
 ```
 
 ### 5.2 엿듣기 두 단계 ✅
@@ -1805,7 +1830,7 @@ close    |              |
 
 ### 5.6 노드 진행 중 플레이어 말 걸기 ✅
 - **대화마다 정해진 분이 흐른다**: 대화 테이블에 **경로별 소요 시간(분)** 정의 → 대화를 마치면 그만큼 한 번에 경과 (0분이면 나비효과 불가, 실제 읽은 시간이면 결정성 위반)
-  - 예: `nancy_work_talk` 끝까지 3분 / 중간에 "그만 가볼게" 1분
+  - 예: `tk015_work` 끝까지 3분 / 중간에 "그만 가볼게" 1분
 
 **그 시간 동안의 노드 — `action.csv`의 `player_talk`**
 
@@ -1821,7 +1846,7 @@ close    |              |
 
 | # | 규칙 |
 |---|---|
-| ① | `talk_id`가 없거나 `block` → **거절 `bark`** (캐릭터별 기본 `{id}_busy`, 파이썬 존재 검사) |
+| ① | `talk_id`가 없거나 `block` → **거절 `bark`** (캐릭터별 기본 `bk{nnn}_busy`, 5.9 ID4, 파이썬 존재 검사) |
 | ② | 공동 구간 중 → 주관자 노드의 `talk_id`, 시간 처리도 **주관자 노드의 `player_talk`**, 참여자도 함께 (C4) |
 | ③ | NPC끼리 `talk`에 끼어들기 → 5.3 #6 (원래 대화가 시간에 맞춰 이어짐 = `absorb`) |
 | ④ | 대화 중 트리거·로직 정지 (4.13 T13 ⑤), 대화 효과는 **대화가 끝나는 순간** 적용 |
@@ -1830,14 +1855,150 @@ close    |              |
 
 ### 5.7 다음에 정할 것 💬
 - [x] 게임 1분 = 실제 1.5초 → 4.22
-- [ ] 대화 테이블 구조 — 대화 단위: **플레이어 대화의 경로별 소요 시간(분, 5.6)**, 최소 진행 시간, 혼잣말 자기 길이·반복 여부, 그래픽 노블 엿듣기 가능 / 블록 단위: `cond`, `next` / 대사 단위: 퍼센트, 얻는 기억, 침묵 여부 / 선택 결과의 일지 `journal` (4.14 J8)
+- [x] 대사 흐름 표기 → 5.8 `ctl`
+- [x] 대화 테이블 구조 → 5.9
+
+
+### 5.8 대사 흐름 표기 — `ctl` 컬럼 ✅
+대사 시트에서 **블록 이름 대신 "선택지 아래 줄 = 그 선택지의 대답"**으로 흐름을 정한다 (Ink·Yarn 같은 개요 방식). 대부분의 줄은 `ctl`이 비어 있고, 이름은 **점프 도착점과 바깥에서 참조하는 선택지에만** 붙인다.
+
+| `ctl` | 뜻 |
+|---|---|
+| (비움) | 대사 한 줄, 위에서 아래로 진행 |
+| `*` / `*이름` | **선택지**. 같은 단계 `*`가 연달아 나오면 메뉴 하나. 선택지 줄의 말하는 사람 = 필 |
+| `**` / `**이름` | 선택지 안의 선택지 (2단계, **최대 2단계**) |
+| `?` | **조건 묶음** — 위에서부터 첫 번째로 `cond`가 참인 것 실행. `cond`가 빈 `?` = 그 외 |
+| `--` | **가장 안쪽의 열린 묶음을 닫음** → 점프하지 않은 갈래는 이 줄 다음으로 합류 |
+| `=이름` | 점프 도착점 (그 줄에 대사도 같이 쓸 수 있음) |
+| `->이름` / `->end` / `->back` / `->fail:코드` | 점프 / 정상 종료 / 원래 화면으로 (교환 화면에서 연 대화, SH7-1) / 실패 종료 (D1 → 노드 `fail`) |
+
+**범위 규칙**
+- 선택지(또는 `?`)의 대답 = 바로 아래 줄부터 **다음 같은 단계 `*`(`?`), `--`, 대화 끝 중 먼저 오는 곳** 전까지
+- 대답이 끝나면 그 묶음을 닫는 `--` 다음 줄로. **묶음 뒤에 공통 대사가 있으면 `--` 필수** (없으면 그 대사가 마지막 갈래의 대답으로 읽힘)
+- 경로를 따라 모은 효과는 대화가 끝날 때 적용 (`->fail`이어도 지나온 효과는 적용), `mem`은 듣는 순간 (5.4)
+
+**예시 — 낸시 (`tk015_work`)**
+```
+행 | ctl      | cond                             | speaker | text                          | 효과·기억
+1  | ?        | talked(tk015_work)          | nancy   | 또 왔어요? 저 바빠요.
+2  | ?        |                                  | nancy   | 어머, 처음 뵙는 분이네요?
+3  | --       |
+4  | =ask     |                                  | nancy   | 무슨 일이세요?
+5  | *praise  | phil.charm >= 40                 |         | 오늘 정말 멋져 보이세요.
+6  |          |                                  | nancy   | 어머, 정말요? 호호.            | nancy.mood +10
+7  | *school  |                                  |         | 어느 학교 나오셨어요?
+8  |          |                                  | nancy   | 그건 왜 물어요?
+9  | **close  | rel(nancy, phil, affinity) >= 30 |         | 친해지고 싶어서요.
+10 |          |                                  | nancy   | 음... 링컨 간호학교요.          | mem nancy_school
+11 | **       |                                  |         | 아, 아니에요. 다른 얘기 할게요.
+12 | ->ask    |
+13 | --       |                                              ← 2단계 메뉴 닫힘
+14 |          |                                  | nancy   | 아무튼 저 일하러 가야 해요.
+15 | *rude    |                                  |         | 간호사가 왜 이렇게 불친절해요?
+16 |          |                                  | nancy   | 뭐라고요?!                     | rel(nancy, phil, affinity) -20
+17 | ->fail:dlg_rejected
+18 | *        |                                  |         | 그만 가볼게요.
+19 | ->end
+20 | --       |                                              ← 1단계 메뉴 닫힘 (5·7행 갈래 합류)
+21 |          |                                  | nancy   | 그럼 이만.
+```
+
+**선택지 이름과 `chose()`**
+- 이름 = 대화 **바깥에서** "필이 무엇을 골랐는지" 알아야 할 때 붙이는 이름표. `chose(대화 id, 선택지 이름)` (4.5)은 이 루프에서 그 선택지를 골랐으면 참
+- 쓰는 곳: NPC 트리거 (`chose(tk012_after_hours, urgent)` → 병원으로) / 다른 NPC 루틴 `branch` (`chose(tk015_work, rude)` → 프랭크에게 불평) / 다른 대화의 `?` 조건 / 미리보기 보고서
+- 이름 없는 `*` = 바깥에서 알 필요 없는 선택지. 이름은 **대화 안에서만** 중복 금지. 루프를 넘어 기억하려면 효과에 `mem` (`mem.nancy_praised = TRUE`)
+
+**단점과 보완**
+| 단점 | 보완 |
+|---|---|
+| 들여쓰기가 없어 2단계 범위가 잘 안 보임 | 단계별 색칠 (구글 시트 조건부 서식, 지시 후) / 최대 2단계, 더 깊으면 대화를 나누라고 경고 |
+| `--`를 빠뜨리면 공통 대사가 마지막 갈래에 들어감 (오류가 아니라 의미 변화) | 파이썬 미리보기 보고서로 경로 펼치기 + 의심 패턴 경고 |
+| 행 순서가 의미 → 정렬하면 깨짐 | 루틴 시트와 같은 성질. "정렬 금지" 안내, 순서가 크게 바뀌면 경고 |
+| `->` 남용 시 흐름이 얽힘 | "메뉴로 돌아가기·합치기" 정도로 권장, 많으면 경고 |
+| 오타 (`- >`, `*  urgent`) | 모르는 기호·없는 도착점·닫히지 않은 묶음 → 파이썬 오류 |
+
+
+### 5.9 대사 시트 — `dlg_{nnn}` ✅
+**설정 파일 없음** — 대화 설정은 대사 시트 안 **대화 시작 줄의 `opt` 칸**. 전체 대화 목록(대화 id → 시트)은 파이썬이 자동으로 만들어 보고서·`data/`에 넣음
+
+**시트**
+| 대상 | 시트 | 조각 (선택) |
+|---|---|---|
+| NPC | `dlg_{nnn}` (`dlg_015` 낸시) | `dlg_015_work`, `dlg_015_romance` |
+| 이벤트 | `dlg_e{nnn}` (`dlg_e001` 마못 행사) | `dlg_e001_speech` |
+
+- 두 사람이 함께 하는 대화는 **주관자**의 시트·번호 (루시 → 클레어 수다 = `ov009_claire_gossip`)
+- 이벤트 대사는 이벤트 시트에 (참여자가 빠져도 이벤트는 계속되므로, 4.10)
+
+**대화 id = `{종류}{nnn}_{이름}`** (이벤트는 번호 앞에 `e`)
+| 접두어 | 종류 | NPC 예 | 이벤트 예 | 시간 |
+|---|---|---|---|---|
+| `tk` | 필과의 대화 (`talk_id`, `interrupt`, `closed_talk`) | `tk015_work` | `tke001_…` | 줄 수 자동 계산 (DT) |
+| `ov` | NPC끼리 대화 (엿듣기) | `ov009_claire_gossip` | `ove001_speech` | 노드 시간에 퍼센트 배치 (5.3) |
+| `mo` | 혼잣말 (`overhear_id`) | `mo015_hum` | `moe001_…` | 자기 길이 (5.3 #7) |
+| `bk` | 한두 마디 | `bk015_busy` | `bke001_…` | 0분, 말풍선만 |
+
+| # | 규칙 |
+|---|---|
+| ID1 | 이름은 영문 소문자·숫자·`_` (1.3) |
+| ID2 | **접두어 = 종류** → `kind` 컬럼 없음 |
+| ID3 | id의 번호 ≠ 시트 번호 → 오류 (`dlg_015`에 `tk009_…`) |
+| ID4 | **bark 참조**: `{target}_hit`처럼 쓰면 파이썬이 `bk{대상 번호}_hit`으로 바꿔 찾음 (네드 6번 → `bk006_hit`). 거절 bark 기본 = `bk{nnn}_busy` (5.6 ①) |
+
+**컬럼**
+```
+dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal, _note
+```
+| 컬럼 | 뜻 |
+|---|---|
+| `dlg` | 대화 id. **채워진 줄 = 대화 시작**, 비우면 위 대화에 이어짐 |
+| `opt` | 대화 설정 (시작 줄만, ` / `로 나열) — `min=3` 최소 진행 시간(`ov`) / `minutes=5` 모든 경로 고정(`tk`) / `loop` 반복 재생(`mo`, 비우면 한 번) / `novel` 그래픽 노블 엿듣기 가능(`ov`·`mo`) |
+| `ctl` / `cond` | 흐름 표시 (5.8) / `*`·`?` 줄의 조건 |
+| `speaker` | 말하는 사람 (E1·E3, 선택지 줄은 `phil`) |
+| `text` | 대사. **비우면 침묵 대사** (`anim`만, 5.3 #4). 한 줄짜리 `bk`는 시작 줄의 `text`만 쓰면 끝 (E6) |
+| `face` / `anim` | 그래픽 노블 표정 (E2) / 3D 동작 |
+| `pct` | `ov` 대화의 시간 위치 0~100 (빈칸은 글자 수로 자동 배분, 5.3) |
+| `time` | 이 줄의 분을 직접 지정 (DT2) |
+| `mem` | 듣는 순간 얻는 기억 (bool 키, 5.4) |
+| `effect` | 효과 (PA2 표기, 대화가 끝날 때 적용) |
+| `journal` | 일지 (4.14 J9~J14) |
+
+- 다국어(`text_eng` 등)는 나중에 로컬라이징 논의에서 (6장)
+
+**시트 나누기**
+| # | 규칙 |
+|---|---|
+| DS1 | 대화 하나는 **시트 하나 안에만** (두 시트에 걸치면 오류) |
+| DS2 | 같은 인물의 모든 조각 시트를 통틀어 대화 id 중복 금지 |
+| DS3 | 조각은 선택 — 처음엔 `dlg_015` 하나, 길어지면 주제별로 나눔 |
+| DS4 | 파이썬이 `dlg_015`로 시작하는 시트를 모두 합쳐 읽음 |
+
+**시간 — `tk` 대화**
+| # | 규칙 |
+|---|---|
+| DT1 | 경로 시간 = 지나간 **대사 줄 수 ÷ `dlg_lines_per_min`** (올림, 최소 1분). 선택지 줄도 한 줄, `ctl`만 있는 줄(`--`·`->`)은 세지 않음 |
+| DT2 | `time` 칸에 숫자가 있는 줄은 자동 값 대신 그 분 (예: "(함께 산책한다)" 침묵 대사에 10) |
+| DT3 | `opt`의 `minutes=N` → 모든 경로를 N분으로 고정 (`place_link`의 `fixed`와 같은 생각) |
+| DT4 | 지난번 대비 경로 시간 변화 → 파이썬 변경 보고 |
+
+**편의 기능**
+| # | 기능 |
+|---|---|
+| E1 | `speaker` 비움 = 위와 같음 |
+| E2 | `face` 비움 = 그 인물의 직전 표정 유지 |
+| E3 | NPC 시트의 `ov`·`mo`·`bk` 기본 말하는 사람 = 시트 주인. **이벤트 시트는 기본값 없음** → 대화 첫 줄 `speaker` 필수 (비면 오류), 이후는 E1 |
+| E4 | 파이썬 미리보기 보고서 — 대화를 나무 모양으로 펼쳐 경로마다 시간·효과·기억·일지 |
+| E5 | 구글 시트 보조 — `speaker`·`face`·`ctl` 드롭다운, 단계별 색칠, 오류 강조 (구글 시트 작업 지시 후) |
+| E6 | 한 줄 `bk`는 시작 줄 `text`만 |
+
+**예시** — `csv_edited/dlg_015.csv` (낸시), `csv_edited/dlg_012.csv` (프레드)
 
 ---
 
 ## 6. 미정 사항 ❓
 
 **데이터 공통**
-- [ ] 다국어: `*_eng` 유지 / `string.csv` 분리
+- [ ] 다국어 (로컬라이징 논의 때 함께): `*_eng` 유지 / `string.csv` 분리 · 대사 시트 영문 칸 · 일지 문장 · 화폐 표시 (M2)
 - [ ] 인물 관계의 **종류**(부부·약혼·모자) 표기 — 수치 관계는 `relation.csv`(4.18), 종류는 현재 `_note`에만
 
 **장소**
@@ -1867,7 +2028,7 @@ close    |              |
   - ✅ 다른 목격자 판정은 나중으로 미룸
   - ✅ `item.csv`·`shop.csv`·`shop_item.csv`·교환 화면(XC)·거래(TD)·훔치기(ST) → 4.23
 - [ ] 세이브/로드 데이터 구조
-- [ ] **루프 시스템** — 루프 시작·끝 조건 (필이 잠듦·죽음·06:00), 다음 루프로 넘어갈 때 남는 것 (`mem`, 일지)
+- [ ] **루프 시스템** (💬 다음 논의) — ① 끝나는 조건과 `end.reason` (`slept`·`died`·`timeout` + 판정 시각·방법) ② 넘어갈 때 남는 것·초기화되는 것 정리 (`mem`, 일지, 필 스탯 `phil_wake`, 아이템·소지금, NPC 상태, `loop` 횟수) ③ 해금으로 아이템을 가지고 다음 루프로 가는 기능의 자리 ④ 루프 시작 연출 (06:00 라디오, 루프 횟수에 따른 변화)
 - [ ] 파이썬 변환 스크립트 — ⏸ 지시 대기
 
 ---

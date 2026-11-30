@@ -1,5 +1,5 @@
 id,group,type,value,unit,_desc
-string,enum:time|combat|move|trade|steal|item|ui,enum:int|float|bool,string,string,string
+string,enum:time|combat|move|trade|steal|item|dialog|ui,enum:int|float|bool,string,string,string
 아이디,분야,타입,값,단위,설명(메모)
 sec_per_min,time,float,1.5,초,TS1 게임 1분의 실제 길이
 combat_clock_pct,time,int,20,%,CB7 전투 중 시계 속도
@@ -39,3 +39,4 @@ pick_minutes,item,int,5,분,BX6 보관함 자물쇠 따기 시간
 item_act_minutes,item,int,1,분,IA9 NPC 아이템 행동(take·drop·give·equip·unequip) 시간
 prio_pickup,ui,int,45,,PI1 줍기 대표 순위
 phil_slots,item,int,12,칸,소지 한도 (장착품은 칸 차지 안 함)
+dlg_lines_per_min,dialog,int,2,줄,DT1 tk 대화: 이 줄 수 = 1분
