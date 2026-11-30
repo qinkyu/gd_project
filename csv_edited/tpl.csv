@@ -1,0 +1,9 @@
+tpl,params,label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,list:string,string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+묶음 이름(첫 행만),받는 값(첫 행만),라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+breakfast,work,,,,,,move,,lodg_dining,,,,,,,,,,,숙소 식당에서 아침 먹고 출근
+,,,,,30,,stay,,,,,,,,,,,eat,,
+,,,,,,,move,,{work},,,,,,,,,,,
+#────────── go_home,,,,,,,,,,,,,,,,,,,,
+go_home,,,,,,,move,,{self.home},,,,,,,,,,,집에 가서 잠 / 루틴 끝
+,,sleep,,,,,end,,,,,,,,,,,sleep,,

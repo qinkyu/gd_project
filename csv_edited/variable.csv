@@ -1,0 +1,6 @@
+id,type,min,max,default,scope,_desc
+string,enum:bool|int,int,int,string,enum:loop|mem,string
+아이디,타입,최소,최대,기본값,범위(루프 초기화/필의 기억),설명(메모)
+ned_knocked_out,bool,,,FALSE,loop,네드가 기절함
+nancy_school,bool,,,FALSE,mem,낸시의 출신 학교를 들어 앎
+rita_likes_poem,bool,,,FALSE,mem,리타가 시를 좋아한다는 걸 앎
