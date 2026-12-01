@@ -16,7 +16,7 @@ int,string,enum:room|building|outdoor,string,ref:place,ref:character,enum:open|l
 12,park,outdoor,공원,,,,,Park,
 13,restaurant,building,식당,restaurant_front,,locked,,Restaurant,
 14,hospital,building,병원,hospital_front,fred,locked,,Hospital,
-15,bar,building,술집,bar_front,,,,Bar / Pub,"lock_init 임시 open (술집 주인 미정, 부록 B)"
+15,bar,building,술집,bar_front,gus,locked,,Bar / Pub,거스의 일터
 16,psych_clinic,building,정신과,psych_clinic_front,claire,locked,,Psychiatric Clinic,
 17,house_fred,building,프레드집,house_fred_front,fred,locked,,Fred's House,프레드·데비
 18,house_claire,building,클레어집,house_claire_front,claire,locked,,Claire's House,
@@ -41,3 +41,10 @@ int,string,enum:room|building|outdoor,string,ref:place,ref:character,enum:open|l
 37,police_station_front,outdoor,경찰서앞,,,,,Police Station Front,건물 앞
 38,house_ned_front,outdoor,네드집앞,,,,,Ned's House Front,건물 앞
 39,town_exit,outdoor,마을밖 출구,,,,,Town Exit,중계차 폭설 귀환 / 지도에 추가 예정
+40,church,building,교회,church_front,samuel,locked,,Church,결혼식 / 사무엘의 집
+41,bell_tower,room,종탑,church,samuel,locked,church,Bell Tower,원작의 투신 장소 (plan.md 시계탑 대신)
+42,church_front,outdoor,교회앞,,,,,Church Front,건물 앞
+43,general_store,building,잡화점,general_store_front,olive,locked,,General Store,올리브의 일터
+44,general_store_front,outdoor,잡화점앞,,,,,General Store Front,건물 앞
+45,house_gus,building,거스집,house_gus_front,gus,locked,,Gus's House,거스·올리브·에이미
+46,house_gus_front,outdoor,거스집앞,,,,,Gus's House Front,건물 앞

@@ -42,3 +42,10 @@ town_square,town_exit,3,,FALSE,임시 / 기타 (지도 배치 추측)
 town_square,marmot_burrow,2,,FALSE,임시 / 기타 (지도 배치 추측)
 park,slum_area,1,,FALSE,임시 / 기타 (지도 배치 추측)
 park,hospital_front,2,,FALSE,임시 / 기타 (지도 배치 추측)
+church,church_front,1,,FALSE,임시 / parent 연결
+bell_tower,church,1,,FALSE,임시 / parent 연결
+general_store,general_store_front,1,,FALSE,임시 / parent 연결
+house_gus,house_gus_front,1,,FALSE,임시 / parent 연결
+church_front,town_square,2,,FALSE,임시 / 지도에 없음 (추측)
+general_store_front,town_square,1,,FALSE,임시 / 지도에 없음 (추측)
+house_gus_front,general_store_front,1,,FALSE,임시 / 지도에 없음 (추측)

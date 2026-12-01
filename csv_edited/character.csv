@@ -19,3 +19,7 @@ int,string,enum:player|npc|object|animal,string,int,enum:m|f|none,string,ref:pla
 15,maria,npc,마리아,39,f,피아노선생,piano_acad,,16,Maria,Pianist,마리아39여 피아노선생,의욕적,부업으로 하루한명 레슨
 16,nora,npc,노라,63,f,여행노인,lodg_rm2,,17,Nora,Tourist,노라63여 여행노인,쾌활함,여행가 마못 보러 들름
 17,marmot,animal,필,3,m,마못,marmot_burrow,,18,Phil,Groundhog,필3남 마못,천진함,행사 주인공
+18,gus,npc,거스,48,m,술집주인,house_gus,,19,Gus,Barkeeper,거스48남 술집주인,투덜이,올리브의 연하 남편·에이미의 아빠 / 해군 출신·마을을 싫어함 / 브루스에게 외상을 줌
+19,samuel,npc,사무엘,61,m,목사,church,,20,Samuel,Pastor,사무엘61남 목사,위선적,바니를 챙기는 척하지만 거의 돌보지 않음·바니가 교회에 오는 것을 싫어함 / 결혼식 주례·종탑 관리
+20,amy,npc,에이미,10,f,동네꼬마,house_gus,,21,Amy,Kid,에이미10여 동네꼬마,참견쟁이,거스·올리브의 늦둥이 딸 / 활발하고 참견을 좋아함·엄마와 함께 마을 소식통 / 토미의 단짝
+21,olive,npc,올리브,52,f,잡화점주인,house_gus,,22,Olive,Shopkeeper,올리브52여 잡화점주인,수다쟁이,거스의 연상 아내·에이미의 엄마 / 마을 소식통 / 마사의 수다 친구

@@ -215,14 +215,16 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 |---|---|---|---|
 | `lodg_rm1~4` | `martha` | `locked` | 객실 — 묵는 사람과 마사만 통과 (KY4) → 리타의 방에 들어가는 것이 과제 |
 | `lodg_hall`·`lobby`·`dining` | `martha` | `open` | 민박 공용 |
-| `house_owner` · `house_ned`·`frank`·`fred`·`claire`·`nancy` | 각 거주자 (`house_owner` = `arthur`) | `locked` | 개인 집 |
+| `house_owner` · `house_ned`·`frank`·`fred`·`claire`·`nancy`·`gus` | 각 거주자 (`house_owner` = `arthur`, `house_gus` = `gus`) | `locked` | 개인 집 |
 | `piano_acad` | `maria` | `locked` | 집이자 학원 → 마리아 루틴이 수업 때 엶 |
 | `psych_clinic` | `claire` | `locked` | 클레어 출근 때 엶 |
 | `restaurant` | (비움) | `locked` | 루시가 `key_restaurant`로 엶 |
 | `hospital` | `fred` | `locked` | 프레드가 엶 |
 | `police_station` | (비움) | `open` | 24시간 |
 | `holding_cell` | (비움) | `sealed` | |
-| `bar` | (비움) | `open` | **임시** — 술집 주인(부록 B)이 정해지면 `locked` + 주인 루틴 |
+| `bar` | `gus` | `locked` | 거스 출근 때 엶 |
+| `general_store` | `olive` | `locked` | 올리브 출근 때 엶 |
+| `church` · `bell_tower` | `samuel` | `locked` | 사무엘이 엶. 종탑은 교회 안 방 |
 | 야외 전체 | (비움) | `open` | |
 
 - `locked`로 시작하는 가게는 **여는 사람의 루틴에 `unlock` 노드** 필요 (없으면 DL2·IN7 경고) → NPC 루틴 작성 때
@@ -2407,10 +2409,9 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
 
 **장소**
 - [ ] `place_link.csv` 값 — 맵 제작 후 Godot 도구로 (지금 값은 모두 임시, 3.2)
-- [ ] `bar`의 `lock_init` 임시 `open` → 술집 주인(부록 B)이 정해지면 `locked` + 주인 루틴
 - [ ] 📝 plan.md 업데이트 때 (장소·NPC·스토리 종합) — `(장소)앞` 외 거리 구역 필요 여부 — 현금 수송차, 차에 뛰어들기, 나무에서 떨어지는 아이
-- [ ] 📝 plan.md 업데이트 때 — 시계탑, 숙소거실 추가 여부
-- [ ] 📝 plan.md 업데이트 때 — 지도에 마못굴, 마을밖 출구 표시
+- [x] 시계탑 → 교회 `bell_tower`(종탑)로 해결 (2026-12-01) / [ ] 숙소거실 추가 여부 — plan.md 장소 정리 때
+- [ ] 📝 지도(`map/map.png`)에 마못굴, 마을밖 출구, 교회, 잡화점, 거스집 표시
 
 **루틴·데이터 미완**
 - [ ] `character.csv`의 `bed` — 장소 장면이 생기면 채움. 비어 있는 동안 `tpl` `go_home`(`{self.bed}`)을 쓰면 변환 때 BD6 오류
@@ -2446,7 +2447,7 @@ EX1 규칙(루틴이 있는 NPC 외 엑스트라 없음) 때문에, 이야기·�
 
 | 역할 | 필요한 이유 | 나온 곳 |
 |---|---|---|
-| 술집 주인 | 술집 상점의 판매자 (XC5 — 판매자가 그 장소에 있어야 상점 아이템이 보임) | 아이템 시스템 · 거래 |
+| ~~술집 주인~~ ✅ | 술집 상점의 판매자 (XC5 — 판매자가 그 장소에 있어야 상점 아이템이 보임) | 아이템 시스템 · 거래 → **거스(`gus`)로 해결** (2026-12-01). 함께 추가: 목사 `samuel`, 잡화점 주인 `olive`, 아이 `amy` |
 
 ---
 

@@ -27,3 +27,17 @@ claire,maria,student,40,,,40,,,피아노 선생
 maria,claire,teacher,40,,,,,,제자
 nancy,fred,colleague,30,,,50,,,같은 병원
 fred,nancy,colleague,20,,,50,,,
+gus,olive,spouse,50,40,,50,,,연상 아내 / 잔소리에 투덜대며 따름
+olive,gus,spouse,60,50,,40,,,투덜대는 남편
+gus,amy,parent,90,,,40,,,늦둥이 딸
+amy,gus,child,70,,,50,,,
+olive,amy,parent,80,,,60,,,소식통 모녀
+amy,olive,child,70,,,60,,,
+amy,tommy,friend,70,,,40,,,단짝 / 참견
+tommy,amy,friend,50,,,,,,귀찮아하면서도 같이 놂
+gus,bruce,friend,40,,,30,,,외상 술친구
+bruce,gus,friend,60,,,50,,,
+olive,martha,friend,60,,,50,,,수다 친구
+martha,olive,friend,50,,,40,,,
+samuel,barney,,-30,,,10,,,챙기는 척 / 교회에 오는 걸 싫어함
+barney,samuel,,30,,,20,,,도움을 기대하지만 늘 문전박대당함
