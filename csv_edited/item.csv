@@ -16,6 +16,6 @@ coffee,consume,커피,none,,,3,2,FALSE,FALSE,5,self.fatigue -20,1,drink,,,,Coffe
 medicine,consume,약,none,,,3,8,FALSE,FALSE,10,self.health +30,1,drink,,,,Medicine,병원에서 판매
 poem_book,story,시집,none,,,1,12,TRUE,FALSE,10,mem.rita_likes_poem = TRUE,30,read,,,,Poetry Book,리타에게는 몰래 넣기로만 / 읽으면 필의 기억
 love_letter,story,연애편지,none,,,1,,TRUE,TRUE,5,,,,,,,Love Letter,필이 쓴 편지 / 거래 불가
-pistol,story,권총,none,,,1,,TRUE,FALSE,80,,,,,,,Pistol,장착·전투에 안 씀 / player_action shoot_self의 item (4.24 SD4)
+pistol,story,권총,none,,,1,,TRUE,FALSE,80,,,,,,,Pistol,장착·전투에 안 씀 / player_action shoot_self의 item (6.1 SD4)
 stopped_watch,story,멈춘 회중시계,none,,,1,,TRUE,FALSE,,,,,,,,Stopped Pocket Watch,6시에 멈춰 있음 / 기능 없음 / 필 방 금고의 처음 내용물 (PB4) / 의미는 부록 C
 old_ticket,story,지워진 버스표,none,,,1,,TRUE,FALSE,,,,,,,,Faded Bus Ticket,날짜가 지워짐 / 쓸 수 없음 / 필 방 금고의 처음 내용물 (PB4) / 의미는 부록 C

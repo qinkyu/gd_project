@@ -7,6 +7,10 @@
 
 - **CSV 데이터가 최신 설정**이다. `plan.md`와 다르면 CSV를 따른다. (`plan.md`는 보류 중 — 차이는 [부록 A](#부록-a-planmd에-나중에-반영할-차이))
 - 데이터의 실제 값은 CSV에만 둔다. 이 문서에는 **규칙과 구조**만 적는다.
+  - 값(기본값·보정치·행동 목록 등)을 문서에 다시 적지 않고 **어느 CSV의 어느 컬럼인지**만 가리킨다 → 두 곳이 어긋나지 않음. 숫자는 `config.csv` 상수 이름으로 (CF4)
+- **규칙 번호**: 규칙 묶음마다 **문서 전체에서 고유한 접두어** (`TR4-3` = 트리거 규칙 TR4의 3번째 항목). 접두어 목록·옛 번호 대응은 [부록 E](#부록-e-결정-이력번호-대응표)
+- **예시**: 코드 블록 예시는 모두 **설명용(가상 예)** 이다. 실제 CSV에 들어 있는 예시에만 `csv_edited/…` 파일을 적는다
+- 파이썬 검사 전체 목록 → [부록 D](#부록-d-파이썬-검사-목록) / 루틴·대사 작성 요약 → `md/cheatsheet.md`
 
 | 폴더 | 용도 |
 |---|---|
@@ -85,7 +89,7 @@
 - 다른 테이블에서 참조할 때는 **`id`(문자열)** 를 쓴다.
 - `num`은 정렬·보기용. 참조에 쓰지 않는다.
 - `id`는 영문 소문자·숫자·`_`만, 테이블 안에서 중복 금지.
-- `character` · `event` · `place` · `item` · `shop` · `container`의 `id`는 **모든 테이블을 통틀어** 중복 금지 (4.10 E1-2, 아이템·상점 4.23).
+- `character` · `event` · `place` · `item` · `shop` · `container`의 `id`는 **모든 테이블을 통틀어** 중복 금지 (4.10 ET2, 아이템·상점 5.4).
 
 ### 1.4 Godot 주의
 - 게임은 `data/`의 JSON만 읽으므로 CSV 임포트 문제는 없다. 단, `csv/` 폴더가 Godot 프로젝트 안에 있으면 Godot이 CSV를 번역 파일로 임포트하려 함 → 프로젝트 밖에 두거나 `.gdignore` 파일을 넣는다.
@@ -121,8 +125,8 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 |---|---|---|
 | 루틴 시트 | `npc_015` | `event_001` |
 | 트리거 시트 | `npc_015_trg` | `event_001_trg` |
-| 대사 시트 (5.9) | `dlg_015`, 조각 `dlg_015_work` | `dlg_e001`, 조각 `dlg_e001_speech` |
-| 대화 id (5.9) | `tk015_work` | `ove001_speech` |
+| 대사 시트 (7.8) | `dlg_015`, 조각 `dlg_015_work` | `dlg_e001`, 조각 `dlg_e001_speech` |
+| 대화 id (7.8) | `tk015_work` | `ove001_speech` |
 
 ---
 
@@ -138,8 +142,8 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 | `sex` | enum: `m` `f` `none` | 성별 |
 | `occupation` | string | 직업 |
 | `home` | ref:place | 사는 곳 |
-| `bed` | string | **잘 침대** = `home`의 `bed_` spot (4.15 P9). 묶음에서 `{self.bed}` (4.24 BD3). 장소 장면이 생길 때까지 비움 |
-| `sheet_num` | int | **행동 루틴 문서 번호** — 테이블 안에서 고유. 시트 이름 `npc_{nnn}` (4.10 E1-1) |
+| `bed` | string | **잘 침대** = `home`의 `bed_` spot (4.14 SP9). 묶음에서 `{self.bed}` (6.1 BD3). 장소 장면이 생길 때까지 비움 |
+| `sheet_num` | int | **행동 루틴 문서 번호** — 테이블 안에서 고유. 시트 이름 `npc_{nnn}` (4.10 ET1). 필(`player`)은 루틴 시트가 없고 대사 시트 `dlg_001`에만 씀 (ET1-3) |
 | `name_eng` | string | 이름 영문 |
 | `occupation_eng` | string | 직업 영문 |
 | `_nick` / `_personality` / `_note` | 메모 | 호칭 / 성격 / 특이사항 |
@@ -155,9 +159,9 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 | `kind` | enum: `room` `building` `outdoor` | 방 / 건물 / 야외 |
 | `name` | string | 장소 이름 |
 | `parent` | ref:place | **나가면 도착하는 곳** |
-| `owner` | ref:character | 소유주 (거주자와 다를 수 있음). **자동 열쇠** (3.1 K4·K5). 주인이 없으면 비움 |
+| `owner` | ref:character | 소유주 (거주자와 다를 수 있음). **자동 열쇠** (3.1 KY4·KY5). 주인이 없으면 비움 |
 | `lock_init` | enum: `open` `locked` `sealed` | **루프 시작 시 문 상태**. 비우면 `open` (3.1) |
-| `scene` | string | **Godot 장면** — 비우면 `{id}` (N1, 이전 이름 `place_id`) |
+| `scene` | string | **Godot 장면** — 비우면 `{id}` (SC1~SC3) |
 | `name_eng` | string | 장소 영어 |
 | `_note` | 메모 | |
 
@@ -167,13 +171,13 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 - 야외 장소는 `parent`가 없다. 야외끼리의 이동은 연결 테이블(3.2)이 담당.
 - 영업시간·출입 제한은 컬럼으로 두지 않고, **열쇠를 가진 인물이 열고 잠근다** (NPC 루틴 행동).
 
-**장면 — `scene`** ✅ (N1)
+**장면 — `scene`** ✅ (SC1~SC3)
 
 | # | 규칙 |
 |---|---|
-| N1-1 | `scene` 비우면 `{id}` 장면 (`res://places/{id}.tscn`) |
-| N1-2 | **여러 장소가 한 장면을 함께 씀** (숙소 방·복도·로비·식당 = `lodging`, 유치장 = `police_station`). 장면 안에서 장소마다 노드 `Places/{place id}` → 그 아래 `Spots`·`ItemSpots` |
-| N1-3 | 로직은 장소 id만 (장면은 연출 정보, P1). 파이썬 검사: Godot 도구가 내보낸 목록에 장소 노드가 없음 → 오류 |
+| SC1 | `scene` 비우면 `{id}` 장면 (`res://places/{id}.tscn`) |
+| SC2 | **여러 장소가 한 장면을 함께 씀** (숙소 방·복도·로비·식당 = `lodging`, 유치장 = `police_station`). 장면 안에서 장소마다 노드 `Places/{place id}` → 그 아래 `Spots`·`ItemSpots` |
+| SC3 | 로직은 장소 id만 (장면은 연출 정보, SP1). 파이썬 검사: Godot 도구가 내보낸 목록에 장소 노드가 없음 → 오류 |
 
 ```
 숙소1~4 → 숙소복도 → 숙소로비 → 숙소앞
@@ -182,7 +186,7 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 ```
 
 ### 3.1 잠금 — 문 상태와 열쇠 ✅
-- 권한 = **그 장소의 열쇠 아이템 소지 여부** (아이템 시스템은 7장)
+- 권한 = **그 장소의 열쇠 아이템 소지 여부** (아이템은 5.4)
 
 **문 상태 세 가지**
 
@@ -192,7 +196,7 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 | `locked` | ❌ | ⭕ | `lock` | 영업 끝난 식당, 늦게 오는 사람 막기 |
 | `sealed` | ❌ | ❌ | `seal` | 유치장, 감금 |
 
-- 막혔을 때 실패 코드는 들어오기·나가기 모두 **`locked`** (A1)
+- 막혔을 때 실패 코드는 들어오기·나가기 모두 **`locked`** (FA1)
 - 조건식에서 `장소id.state`로 읽음 (예: `holding_cell.state == sealed`)
 - 루프 시작 시 `place.csv`의 `lock_init`으로 초기화
 
@@ -200,16 +204,16 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 
 | # | 규칙 |
 |---|---|
-| K1 | 열쇠 소지자는 잠긴 문을 **통과** 가능, 문 상태는 유지 (`unlock` → `move` → `lock`을 따로 쓰지 않음) |
-| K2 | `escort`와 공동 구간 `move`(4.10 C6)는 **데려가는 사람의 열쇠로** 함께 통과 |
-| K3 | 열쇠 소지자는 **안에서도** `unlock` 가능 (자기 열쇠로 탈출) |
-| K4 | **자동 열쇠** ✅: 그 장소를 `home`으로 하는 인물과 `owner`는 열쇠 아이템 없이도 열쇠 소지자 (K1~K3) → 집마다 열쇠 아이템이 필요 없음. 필이 남의 집에 들어가려면 문 두드리기 · 자물쇠 따기 · 따로 만든 열쇠 아이템(훔칠 수 있는 열쇠) |
-| K5 | `owner` = 자동 열쇠 + 주인. 상점처럼 주인이 없으면 비움 (열쇠 아이템을 가진 사람이 열고 닫음) |
+| KY1 | 열쇠 소지자는 잠긴 문을 **통과** 가능, 문 상태는 유지 (`unlock` → `move` → `lock`을 따로 쓰지 않음) |
+| KY2 | `escort`와 공동 구간 `move`(4.10 GC6)는 **데려가는 사람의 열쇠로** 함께 통과 |
+| KY3 | 열쇠 소지자는 **안에서도** `unlock` 가능 (자기 열쇠로 탈출) |
+| KY4 | **자동 열쇠** ✅: 그 장소를 `home`으로 하는 인물과 `owner`는 열쇠 아이템 없이도 열쇠 소지자 (KY1~KY3) → 집마다 열쇠 아이템이 필요 없음. 필이 남의 집에 들어가려면 문 두드리기 · 자물쇠 따기 · 따로 만든 열쇠 아이템(훔칠 수 있는 열쇠). **보관함의 `owner`도 그 보관함의 자동 열쇠** (5.4 BX5) |
+| KY5 | `owner` = 자동 열쇠 + 주인. 상점처럼 주인이 없으면 비움 (열쇠 아이템을 가진 사람이 열고 닫음) |
 
 **처음 문 상태·주인 (초안)** ✅
 | 장소 | `owner` | `lock_init` | 이유 |
 |---|---|---|---|
-| `lodg_rm1~4` | `martha` | `locked` | 객실 — 묵는 사람과 마사만 통과 (K4) → 리타의 방에 들어가는 것이 과제 |
+| `lodg_rm1~4` | `martha` | `locked` | 객실 — 묵는 사람과 마사만 통과 (KY4) → 리타의 방에 들어가는 것이 과제 |
 | `lodg_hall`·`lobby`·`dining` | `martha` | `open` | 민박 공용 |
 | `house_owner` · `house_ned`·`frank`·`fred`·`claire`·`nancy` | 각 거주자 (`house_owner` = `arthur`) | `locked` | 개인 집 |
 | `piano_acad` | `maria` | `locked` | 집이자 학원 → 마리아 루틴이 수업 때 엶 |
@@ -221,32 +225,32 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 | `bar` | (비움) | `open` | **임시** — 술집 주인(부록 B)이 정해지면 `locked` + 주인 루틴 |
 | 야외 전체 | (비움) | `open` | |
 
-- `locked`로 시작하는 가게는 **여는 사람의 루틴에 `unlock` 노드** 필요 (없으면 S2·IN7 경고) → NPC 루틴 작성 때
+- `locked`로 시작하는 가게는 **여는 사람의 루틴에 `unlock` 노드** 필요 (없으면 DL2·IN7 경고) → NPC 루틴 작성 때
 
 **교착(영원히 갇힘) 방지**
 
 | # | 규칙 |
 |---|---|
-| S1 | `seal`은 선택적으로 `end` = **자동 해제 시각** (그 시각에 `open`) |
-| S2 | 파이썬 검증: `seal`된 장소를 여는 `unlock`·`end`·열쇠 소지자가 없으면 **경고** |
-| S3 | 갇힌 NPC의 `move`는 `locked` 실패 → `fail` 분기에서 `wait_until`로 기다리게 작성 (권장 패턴) |
-| S4 | 루프 변경 시 모든 장소가 `lock_init`으로 돌아감 |
+| DL1 | `seal`은 선택적으로 `end` = **자동 해제 시각** (그 시각에 `open`) |
+| DL2 | 파이썬 검증: `seal`된 장소를 여는 `unlock`·`end`·열쇠 소지자가 없으면 **경고** |
+| DL3 | 갇힌 NPC의 `move`는 `locked` 실패 → `fail` 분기에서 `wait_until`로 기다리게 작성 (권장 패턴) |
+| DL4 | 루프 변경 시 모든 장소가 `lock_init`으로 돌아감 |
 
 ```
 프랭크 시트 (필 체포)
 action | target         | param        | duration
-escort | phil           | holding_cell |           ← K2: 프랭크 열쇠로 함께 들어감
-move   | police_station |              |           ← K1: 프랭크만 나옴, 유치장은 sealed 유지
+escort | phil           | holding_cell |           ← KY2: 프랭크 열쇠로 함께 들어감
+move   | police_station |              |           ← KY1: 프랭크만 나옴, 유치장은 sealed 유지
 stay   |                |              | 180
 unlock | holding_cell   |              |           ← 석방
 ```
-- 필이 갇힌 동안: 기다림 / 열쇠 아이템으로 탈출(K3) / 대화로 설득 → 프랭크 시트 분기 / 루프 종료까지 갇힘
+- 필이 갇힌 동안: 기다림 / 열쇠 아이템으로 탈출(KY3) / 대화로 설득 → 프랭크 시트 분기 / 루프 종료까지 갇힘
 
 ### 3.2 장소 간 연결·이동 시간 — `place_link` ✅
 장소끼리 어떻게 이어지고 몇 분 걸리는지. NPC 루틴·시간 계산의 기반이며, **연결 테이블과 이동 시간 테이블을 하나로** 둔다 (같은 연결이 두 곳에 생기지 않게).
 
 **원칙: 자동 계산 + 확정 컬럼**
-- Godot 도구가 문·출구 마커로 **연결**을 찾고, 길찾기 경로 길이 ÷ `walk_speed` ÷ `sec_per_min`(4.22)으로 **분 값**을 계산
+- Godot 도구가 문·출구 마커로 **연결**을 찾고, 길찾기 경로 길이 ÷ `walk_speed` ÷ `sec_per_min`(5.3)으로 **분 값**을 계산
 - 루틴을 맞춘 구간은 사람이 `fixed`에 값을 넣어 고정 → 맵이 바뀌어도 그 구간은 흔들리지 않음
 
 **쓰는 주체 분리** (한 칸에 쓰는 주체는 하나)
@@ -271,7 +275,7 @@ lodg_hall,lodg_lobby,1,,FALSE,
 | TL1 | 사용 값 = `fixed`가 있으면 `fixed`, 없으면 `auto`. 정수 분, 최소 1, 올림 |
 | TL2 | 한 줄 = 양방향. 방향마다 다르면(계단·비탈) 반대 방향 줄을 따로 두고 `oneway` = TRUE로 덮어씀 |
 | TL3 | 붙어 있지 않은 장소 사이 = 로직이 **최단 경로의 합**. 같은 길이면 행 순서 (결정적) |
-| TL4 | 이동속도 단계(4.21 SP `speed_fast_pct` / `speed_slow_pct`)는 최종 사용 값에 적용 |
+| TL4 | 이동속도 단계(5.2 MV `speed_fast_pct` / `speed_slow_pct`)는 최종 사용 값에 적용 |
 | TL5 | 필은 3D에서 실제로 걸으므로 영향 없음 (필의 장소는 실제 위치로 바뀜) |
 | TL6 | 파이썬 검사·보고 — 아래 |
 
@@ -280,7 +284,7 @@ lodg_hall,lodg_lobby,1,,FALSE,
 - **변경 보고**: 지난번 대비 `auto` 변화 (`lodg_front ↔ town_square 4 → 6분`) + 그 구간을 지나는 NPC 노드 중 시각이 빠듯한 노드(`start`·`end` 마감)를 함께 표시
 - **일괄 확정**: 명령 하나로 비어 있는 `fixed`에 현재 `auto`를 복사 (출시 전 고정용)
 - 연결이 `place.csv`의 `parent` 구조와 맞지 않음 / 연결 없는 장소·고립된 장소 → 오류
-- 방 ↔ 출구 이동도 모든 연결을 측정하므로 함께 들어감 (기존 ❓ 해결)
+- 방 ↔ 출구 이동도 모든 연결을 측정하므로 함께 들어감
 - **임시 데이터**: `csv_edited/place_link.csv` 41행 — 값은 `auto`에만 (`fixed` 비움 → Godot 도구 첫 실행 때 덮어씀), `_note`에 `임시`. 방·건물 연결은 `parent` 그대로, 야외 연결은 `map/map.png` 배치를 보고 추측 (윗길·아랫길·왼쪽 길·오른쪽 길)
 
 ---
@@ -303,7 +307,7 @@ lodg_hall,lodg_lobby,1,,FALSE,
 ### 4.3 분기 — 분기 노드 + 트리거 ✅
 - **분기 노드**: 순서대로 진행하다가 그 지점에서 조건 검사.
 - **트리거**: 노드 진행과 무관하게 조건을 계속 감시하다가, 참이 되면 진행 중인 노드를 끊고 지정 노드로 점프.
-- 트리거의 세부 정책은 **4.13 트리거 시트**
+- 트리거의 세부 정책은 **4.12 트리거 시트**
 
 ### 4.4 NPC 처리 — 장소 단위 계산 ✅
 **원칙: 결과는 항상 로직이 정하고, 3D는 보여주기만 한다.** (보고 있든 안 보고 있든 동일)
@@ -329,15 +333,19 @@ lodg_hall,lodg_lobby,1,,FALSE,
 
 | 종류 | 표기 | 예 |
 |---|---|---|
-| 월드 변수 | `변수명` | `ned_knocked_out` (4.19) |
-| 스탯·관계 | `id.스탯` / `rel(a, b, 종류)` | `bruce.anger`, `rel(rita, phil, love)` (4.18) |
+| 월드 변수 | `변수명` | `ned_knocked_out` (4.18) |
+| 스탯·관계 | `id.스탯` / `rel(a, b, 종류)` | `bruce.anger`, `rel(rita, phil, love)` (4.17) |
 | 현재 시각 | `time` | `time >= 08:30` |
 | 루프 횟수 | `loop` | `loop >= 4` |
 | NPC·플레이어·이벤트 상태 | `id.속성` | `rita.place`, `ned.node`, `phil.place` (아래 상태값 표) |
 | 기억 (루프 넘어 유지) | `mem.키` | `mem.nancy_school` |
 | 장소 문 상태 | `장소id.state` | `restaurant.state == locked` (3.1) |
+| 조절 상수 | `cfg.이름` | `self.aggression >= cfg.fight_min` — 읽기만 (1.5 CF2) |
+| 지난 루프 결과 | `end.값` | `end.reason == died`, `end.drunk >= 70` (4.17) |
+| 자기 자신 | `self` | `self.anger`, `self.fail` — 루틴의 주인 / `stat_mod`의 판정 대상 / 아이템을 쓴 사람 |
+| 행동 대상 | `target` | `target == radio` — 플레이어 행동·대사 효과의 대상 (아래 "`target`과 id 비교") |
 
-**상태값 ✅** — 모두 **분 시작 상태** 기준 (4.13 T13: 다른 대상의 변화는 1분 뒤에 보임)
+**상태값 ✅** — 모두 **분 시작 상태** 기준 (4.12 TR13: 다른 대상의 변화는 1분 뒤에 보임)
 
 | 대상 | 값 | 의미 |
 |---|---|---|
@@ -348,16 +356,16 @@ lodg_hall,lodg_lobby,1,,FALSE,
 | | `.action` | 지금 하는 행동 (예: `bruce.action == stay`) |
 | | `.joined` | 참여 중인 공동 구간의 주관자 id, 없으면 빈 값 |
 | | `.shown` | 등장 중. `hide`면 거짓 → 만남·`near`·`met` 판정에서 제외 |
-| | `.fighting` | 전투 중인 상대 id, 아니면 빈 값 (4.21) |
-| | `.sleeping` | 자는 중 (`sleep` 행동, 4.24 SL1) |
+| | `.fighting` | 전투 중인 상대 id, 아니면 빈 값 (5.2) |
+| | `.sleeping` | 자는 중 (`sleep` 행동, 6.1 SL1) |
 | | `.fail` `.fail_node` `.fail_time` `.fail_who` | 실패 정보 (4.9) |
 | 플레이어 | `phil.place` `phil.moving` `phil.talking` `phil.fighting` `phil.sleeping` | `.node` `.fail` `.action` `.joined`는 없음 (쓰면 오류) |
-| 이벤트 | `.place` `.node` `.moving` `.fail` 계열 `.active` | 4.10 E1-5 |
+| 이벤트 | `.place` `.node` `.moving` `.fail` 계열 `.active` | 4.10 ET5 |
 | 장소 | `.state` | `open` / `locked` / `sealed` (3.1) |
-| 보관함 | `.state` | `open` / `locked` (4.23 BX2) |
+| 보관함 | `.state` | `open` / `locked` (5.4 BX2) |
 
-- 넣지 않음: `.spot`(표현 정보, P1) / `.reacting`(`.node`가 `on_`인지로 충분) / `.dest`(필요해지면 추가) / 소지품(아이템 시스템에서)
-- 스탯은 읽으면 **최종값**(기본값 + 장착 + 상태 보정, 4.21 CB4)
+- 넣지 않음: `.spot`(표현 정보, SP1) / `.reacting`(`.node`가 `on_`인지로 충분) / `.dest`(필요해지면 추가) / 소지품(아이템 시스템에서)
+- 스탯은 읽으면 **최종값**(기본값 + 장착 + 상태 보정, 5.2 CB4)
 - 상태값 이름은 **예약어** → 변수 이름에 `.` 금지 (파이썬 검사)
 
 **연산자**: `==` `!=` `>` `>=` `<` `<=` / `&&` `||` `!` / `( )`
@@ -370,17 +378,17 @@ lodg_hall,lodg_lobby,1,,FALSE,
 | `near(a, b)` | 지금 같은 장소(이동 중이면 같은 길)에 있는가 |
 | `talked(대화 id)` | 오늘 그 대화를 했는가 |
 | `chose(대화 id, 선택지)` | 그 대화에서 그 선택지를 골랐는가 |
-| `acted(행동, 대상)` / `acted(행동)` | 필이 그 행동을 했는가 — 일어난 **다음 1분 동안만** 참. 대상 생략 = 누구에게든 (4.20 PA3) |
-| `fighting(a)` | a가 전투 중인가 (4.21 CB9) |
-| `tie(a, b)` | a 입장에서 본 b와의 관계 종류 (`spouse`·`parent` …, 4.18 N3), 없으면 빈 값 |
-| `saw(a, 행동)` / `saw(a, 행동, 대상)` | **오늘** a가 필의 그 행동을 봤는가 (루프마다 초기화, 4.28 WT8) |
-| `asleep(a)` | a가 자는 중인가 (필·NPC 모두, 4.24 SL9) |
-| `has(a, 아이템)` / `has(a, 아이템, n)` | a(인물·장소·보관함)가 그 아이템을 가졌는가 / n개 이상 가졌는가 (4.23) |
-| `equipped(a, 아이템)` | a가 그 아이템을 장착 중인가 (4.23 IA8) |
-| `gifted(아이템, 대상)` | 필이 그 아이템을 대상에게 선물했는가 — 다음 1분 동안만 참 (4.23 PI5) |
-| `ever_talked(대화 id)` | **지금까지 어느 루프에서든** 그 대화를 했는가 (4.25 LP3) |
-| `ever_chose(대화 id, 선택지)` | 지금까지 어느 루프에서든 그 선택지를 골랐는가 (4.25 LP3) |
-| `ends(reason)` | 지금까지 그 방식으로 끝난 루프 수 (예: `ends(suicide) >= 3`, 4.25 LP4) |
+| `acted(행동, 대상)` / `acted(행동)` | 필이 그 행동을 했는가 — 일어난 **다음 1분 동안만** 참. 대상 생략 = 누구에게든 (5.1 PA3) |
+| `fighting(a)` | a가 전투 중인가 (5.2 CB9) |
+| `tie(a, b)` | a 입장에서 본 b와의 관계 종류 (`spouse`·`parent` …, 4.17 TI1~TI6), 없으면 빈 값 |
+| `saw(a, 행동)` / `saw(a, 행동, 대상)` | **오늘** a가 필의 그 행동을 봤는가 (루프마다 초기화, 5.5 WT8) |
+| `asleep(a)` | a가 자는 중인가 (필·NPC 모두, 6.1 SL9) |
+| `has(a, 아이템)` / `has(a, 아이템, n)` | a(인물·장소·보관함)가 그 아이템을 가졌는가 / n개 이상 가졌는가 (5.4) |
+| `equipped(a, 아이템)` | a가 그 아이템을 장착 중인가 (5.4 IA8) |
+| `gifted(아이템, 대상)` | 필이 그 아이템을 대상에게 선물했는가 — 다음 1분 동안만 참 (5.4 PI5) |
+| `ever_talked(대화 id)` | **지금까지 어느 루프에서든** 그 대화를 했는가 (6.2 LP3) |
+| `ever_chose(대화 id, 선택지)` | 지금까지 어느 루프에서든 그 선택지를 골랐는가 (6.2 LP3) |
+| `ends(reason)` | 지금까지 그 방식으로 끝난 루프 수 (예: `ends(suicide) >= 3`, 6.2 LP4) |
 
 **예시**
 ```
@@ -396,6 +404,13 @@ chose(tk003_lunch, b) || mem.rita_likes_poem
 - 시각은 `HH:MM`, 장소·캐릭터는 `id` 그대로 (따옴표 없음)
 - 파이썬 검사: 정의되지 않은 변수, 없는 `id`, 괄호 짝 → 오류 시 저장 안 함
 - 식이 너무 길면 앞 노드에서 변수로 계산해 두고 그 변수만 적는다
+- **예약어**: enum 값(문 상태 `open`·`locked`·`sealed`, 실패 코드, `end.reason` 값, `tie` 종류, `mode` 값 등)·상태값·함수·행동 이름·`true`/`false`는 **id·변수 이름으로 쓸 수 없음** → `==` 오른쪽이 enum 값인지 id인지 항상 구분됨 (파이썬 오류)
+
+**`target`과 id 비교** ✅
+- `target` = 플레이어 행동·대사 효과의 **대상 id** (`player_action`의 `cond`·`effect`·`journal`, 대사 `effect`)
+- 특정 대상만: `target == radio`, `target == nancy || target == fred` — `phil.place == park`·`phil.fighting == bruce`와 같은 **id 비교** (새 문법 아님)
+- `==`·`!=` 오른쪽의 id = 1.3 전역 id (인물·장소·아이템·보관함 등)
+- 파이썬 검사: 없는 id → 오류 / id와 같은 이름의 변수 → 오류 / `target` 칸 종류와 비교 id 종류가 다름 (`target` = `place`인데 `target == nancy`) → 경고
 
 ### 4.6 노드 식별 — `label` ✅
 - 노드마다 이름을 붙이지 않는다. **점프 도착점(구간 시작)에만 `label`**을 붙이고 나머지는 빈칸.
@@ -404,13 +419,14 @@ chose(tk003_lunch, b) || mem.rita_likes_poem
 - 파이썬 검사: 가리키는 `label`이 있는지, 파일 안 `label` 중복, 아무도 가리키지 않는 `label`(경고).
 
 ```
-label   | time  | action     | target          | param | cond                      | next  | else
-        | 06:50 | move       | lodg_front      |       |                           |       |
-        |       | wait_until |                 | 30    | phil.place == lodg_front  |       | leave
-        |       | interrupt  | phil            |       |                           |       |
-leave   |       | move       | house_ned_front |       |                           |       |
-        |       | move       | house_ned       |       |                           | end   |
-knocked |       | wait       |                 | 60    |                           | leave |
+label      | start | action     | target          | duration | cond                      | next  | else
+           | 06:50 | move       | lodg_front      |          |                           |       |
+           |       | wait_until |                 | 30       | phil.place == lodg_front  |       | leave
+           |       | interrupt  | phil            |          |                           |       |
+leave      |       | move       | house_ned_front |          |                           |       |
+           |       | move       | house_ned       |          |                           |       |
+           |       | end        |                 |          |                           |       |
+on_knocked |       | stay       |                 | 60       |                           | leave |       ← 트리거가 보내는 처리 구간 (4.12 TR2)
 ```
 
 ### 4.7 노드 시간 — `start` / `duration` / `end` ✅
@@ -423,7 +439,7 @@ knocked |       | wait       |                 | 60    |                        
 | `end` | `duration` 있음 → **마감** (넘으면 실패) / `duration` 없음 → **종료 시각** | 행동 고유 시간 (이동 시간, 대화 길이, 상태·흐름 노드 0분) |
 
 - `!09:00` = **강제 시작**: 그 시각에 앞 노드를 끊고 시작. 끊긴 앞 노드는 실패가 아니라 **중단** (fail로 가지 않음)
-  - "앞 노드" = **지금 실행 중인 노드**. NPC가 늦어 여러 행 위에 있어도 그 사이 행을 건너뛰고 `!` 노드로 감. 처리 구간과의 충돌은 4.13 T11
+  - "앞 노드" = **지금 실행 중인 노드**. NPC가 늦어 여러 행 위에 있어도 그 사이 행을 건너뛰고 `!` 노드로 감. 처리 구간과의 충돌은 4.12 TR11
 - 표기: 시각 `HH:MM` (자정 넘으면 `25:30`처럼 계속), 지속 시간은 분 단위 정수
 - 시작 전 대기 시간은 **앞 노드의 연장**으로 본다 (앞 노드의 동작·대화 유지)
 
@@ -439,28 +455,29 @@ knocked |       | wait       |                 | 60    |                        
 
 | # | 실패 조건 |
 |---|---|
-| T1 | 도달 시 이미 `start`가 지남 |
-| T2 | 도달 시 이미 `end`가 지남 |
-| T3 | 현재 + `duration`이 `end`를 넘음 (진행 중 대화 등으로 넘어도 실패) |
-| T4 | 이동 도착 예정이 `end`를 넘음 |
-| A1 | 목적지가 `locked`·`sealed`, 또는 지금 장소가 `sealed` (이동 행동). 열쇠 소지자는 통과 (3.1 K1·K2) |
-| A2 | 대상이 같은 장소에 없음 (`talk`, `interrupt`, `escort`) |
-| A3 | 대상이 다른 대화 중 (`talk`, `interrupt`) |
-| A4 | 플레이어가 시간 안에 따르지 않음 (`command`, `escort`) |
-| A5 | 기다리던 조건이 시간 안에 참이 되지 않음 (`wait_until`) |
-| A6 | 열쇠 없음 (`lock`, `unlock`, `seal`) |
-| A7 | 잠금 대상이 **현재 장소 또는 바로 붙은 장소**(`parent`↔자식)가 아님 (`lock`, `unlock`, `seal`) |
-| D1 | 연결된 대화가 실패를 출력 |
+| FT1 | 도달 시 이미 `start`가 지남 |
+| FT2 | 도달 시 이미 `end`가 지남 |
+| FT3 | 현재 + `duration`이 `end`를 넘음 (진행 중 대화 등으로 넘어도 실패) |
+| FT4 | 이동 도착 예정이 `end`를 넘음 |
+| FA1 | 목적지가 `locked`·`sealed`, 또는 지금 장소가 `sealed` (이동 행동 = `action.csv` `base_time` `travel`). 열쇠 소지자는 통과 (3.1 KY1·KY2) |
+| FA2 | 대상이 같은 장소에 없음 (`talk`, `interrupt`, `escort`) |
+| FA3 | 대상이 다른 대화 중 (`talk`, `interrupt`) |
+| FA4 | 플레이어가 시간 안에 따르지 않음 (`command`, `escort`) |
+| FA5 | 기다리던 조건이 시간 안에 참이 되지 않음 (`wait_until`) |
+| FA6 | 열쇠 없음 (`lock`, `unlock`, `seal`) |
+| FA7 | 잠금 대상이 **현재 장소 또는 바로 붙은 장소**(`parent`↔자식)가 아님 (`lock`, `unlock`, `seal`) |
+| FD1 | 연결된 대화가 실패를 출력 |
+| FD2 | 엿듣는 필을 대화 참여자가 알아챔 (`overhear_id`가 있는 노드, 7.2 OH7) |
 
 - 실패가 아닌 것: 트리거로 끊김, `!` 강제 시작으로 중단, `duration` 없는 노드가 `end`에 끝남
 
 **판정 순서**
 ```
 1. cond 검사            → 거짓이면 else
-2. 시간 사전 검사 T1~T4  → fail
+2. 시간 사전 검사 FT1~FT4  → fail
 3. start까지 대기
-4. 행동 사전 검사 A1~A7  → fail
-5. 실행 (진행 중 end 초과 T3 / 대화 실패 D1 → fail)
+4. 행동 사전 검사 FA1~FA7  → fail
+5. 실행 (진행 중 end 초과 FT3 / 대화 실패 FD1 / 엿듣기 들킴 FD2 → fail)
 6. 정상 종료            → next
 ```
 
@@ -480,34 +497,28 @@ knocked |       | wait       |                 | 60    |                        
 
 - 자기 루틴에서는 `self.fail`, 다른 NPC 루틴에서는 `ned.fail`로 읽는다 → 다른 NPC의 실패에도 반응 가능 (나비효과 경로)
 
-**`target`과 id 비교** ✅
-- `target` = 플레이어 행동·대사 효과의 **대상 id** (`player_action`의 `cond`·`effect`·`journal`, 대사 `effect`)
-- 특정 대상만: `target == radio`, `target == nancy || target == fred` — `phil.place == park`·`phil.fighting == bruce`와 같은 **id 비교** (새 문법 아님)
-- `==`·`!=` 오른쪽의 id = 1.3 전역 id (인물·장소·아이템·보관함 등)
-- 파이썬 검사: 없는 id → 오류 / id와 같은 이름의 변수 → 오류 / `target` 칸 종류와 비교 id 종류가 다름 (`target` = `place`인데 `target == nancy`) → 경고
-
 **실패 코드**
 
 | 코드 | 규칙 |
 |---|---|
-| `late` | T1 시작 시각 지남 |
-| `expired` | T2 끝 시각 지남 |
-| `overtime` | T3·T4 마감 초과 |
-| `locked` | A1 잠김 |
-| `absent` | A2 대상 없음 |
-| `busy` | A3 대상 대화 중 |
-| `refused` | A4 플레이어 불응 |
-| `timeout` | A5 대기 시간 초과 |
-| `far` | A7 잠금 대상이 현재 장소·바로 붙은 장소가 아님 |
-| `cancelled` | 공동 구간 취소 (주관자 실패·끊김, 4.10 C2) |
-| `no_key` | A6 열쇠 없음 |
-| `lost` | 전투에서 짐 (4.21 CB6) |
-| `fled` | 전투 상대가 도망 (4.21 CB6) |
-| `no_item` | 아이템을 가지고 있지 않거나 거기에 없음 (4.23 IA2) |
-| `full` | 보관함 `capacity` 초과 (4.23 IA2) |
-| `occupied` | `sleep`의 침대에 다른 NPC가 자고 있음 (4.24 BD5) |
-| `overheard` | 엿듣는 필을 알아채 대화가 끊김 (5.2 EV7) |
-| 대화 실패 코드 | D1 — 대화 CSV에서 정의 (예: `dlg_rejected`) |
+| `late` | FT1 시작 시각 지남 |
+| `expired` | FT2 끝 시각 지남 |
+| `overtime` | FT3·FT4 마감 초과 |
+| `locked` | FA1 잠김 |
+| `absent` | FA2 대상 없음 |
+| `busy` | FA3 대상 대화 중 |
+| `refused` | FA4 플레이어 불응 |
+| `timeout` | FA5 대기 시간 초과 |
+| `far` | FA7 잠금 대상이 현재 장소·바로 붙은 장소가 아님 |
+| `cancelled` | 공동 구간 취소 (주관자 실패·끊김, 4.10 GC2) |
+| `no_key` | FA6 열쇠 없음 |
+| `lost` | 전투에서 짐 (5.2 CB6) |
+| `fled` | 전투 상대가 도망 (5.2 CB6) |
+| `no_item` | 아이템을 가지고 있지 않거나 거기에 없음 (5.4 IA2) |
+| `full` | 보관함 `capacity` 초과 (5.4 IA2) |
+| `occupied` | `sleep`의 침대에 다른 NPC가 자고 있음 (6.1 BD5) |
+| `overheard` | FD2 엿듣는 필을 알아채 대화가 끊김 (7.2 OH7) |
+| 대화 실패 코드 | FD1 — 대화 CSV에서 정의 (예: `dlg_rejected`) |
 
 - 파이썬이 조건식의 실패 코드를 목록과 대조 (오타 방지)
 
@@ -583,12 +594,12 @@ join   | maria  | 07:40                     ← 짝지어진 gather~release 동�
 
 | # | 규칙 |
 |---|---|
-| B1 | 참여자는 **자기 시트의 `move`로 미리 와서** `join` (자동 이동 없음 → 참여자 시트만 봐도 동선이 보임) |
-| B2 | "모였다" = 참여자가 **주관자와 같은 장소에서 `join` 노드로 대기 중**. 이동 중이면 아직 아님 (`gather`의 `end`까지 기다림) |
-| B3 | 같은 장소에서 다른 행동 중이면 인정하지 않음 (끌어오지 않음) → `busy` / 그 장소에 없으면 → `absent` (`fail_who`에 기록) |
-| B4 | 공동 구간이 열려 있는 동안 **선택 참여자는 늦게 합류 가능** (같은 장소에서 `join`하면 그 시점부터 따름) |
-| B5 | 늦은 합류는 **주관자가 지금 있는 장소**에서만. 이미 떠났으면 참여자는 `join`의 `end`에서 `timeout` |
-| B6 | `gather`도 `start`/`end` 사용 (4.7·4.8 규칙 그대로). 예: `start 07:30`, `end 07:35` → 그 사이 필수 참여자 대기, 미달 시 실패 |
+| GB1 | 참여자는 **자기 시트의 `move`로 미리 와서** `join` (자동 이동 없음 → 참여자 시트만 봐도 동선이 보임) |
+| GB2 | "모였다" = 참여자가 **주관자와 같은 장소에서 `join` 노드로 대기 중**. 이동 중이면 아직 아님 (`gather`의 `end`까지 기다림) |
+| GB3 | 같은 장소에서 다른 행동 중이면 인정하지 않음 (끌어오지 않음) → `busy` / 그 장소에 없으면 → `absent` (`fail_who`에 기록) |
+| GB4 | 공동 구간이 열려 있는 동안 **선택 참여자는 늦게 합류 가능** (같은 장소에서 `join`하면 그 시점부터 따름) |
+| GB5 | 늦은 합류는 **주관자가 지금 있는 장소**에서만. 이미 떠났으면 참여자는 `join`의 `end`에서 `timeout` |
+| GB6 | `gather`도 `start`/`end` 사용 (4.7·4.8 규칙 그대로). 예: `start 07:30`, `end 07:35` → 그 사이 필수 참여자 대기, 미달 시 실패 |
 
 - 나비효과 예: 플레이어가 토미를 붙잡음 → 토미는 선택 참여자라 마리아·브루스는 그대로 식사 / 브루스를 붙잡음 → 필수 참여자 없음 → 마리아 `absent` 실패
 
@@ -596,19 +607,19 @@ join   | maria  | 07:40                     ← 짝지어진 gather~release 동�
 
 | # | 규칙 |
 |---|---|
-| C1 | 참여자가 중간에 빠짐 (트리거·플레이어 개입 등): **필수** → 주관자 `absent` 실패 (`fail_who`에 기록) / **선택** → 그대로 진행. 다시 합류는 B4 규칙 |
-| C2 | 주관자가 끊김 (트리거 `jump` 등): 공동 구간 **취소** → 모든 참여자 `fail`, 실패 코드 **`cancelled`**. 주관자 실패 이유는 `maria.fail`로 읽음. 주관자의 `call`은 취소가 아니라 **일시 정지** (4.13 T12) |
-| C3 | 참여자의 트리거는 공동 구간 중에도 동작 → 발동하면 빠짐 (C1 적용). 빠지면 안 되는 구간은 노드의 끊김 설정으로 막음 (4.12에서 결정) |
-| C4 | 플레이어가 누구에게 말을 걸든 **주관자가 지금 실행 중인 노드**의 `talk_id`/`overhear_id` 실행 (대화는 한 곳에서 관리). 대화가 없으면 말걸기 불가 (거절 bark 여부는 4.12) |
-| C5 | 효과 적용 시점: 주관자의 **각 노드가 끝날 때** (5.3 #1과 같음). 공동 구간 전체 종료를 기다리지 않음 |
-| C6 | 구간 안의 `move`: 참여자도 **같은 경로로 함께 이동**, 이동 시간은 주관자 기준. 3D는 주관자 주변 줄지어 걷기 연출. 목적지가 잠겼으면 주관자 `locked` 실패 → C2로 구간 취소 |
+| GC1 | 참여자가 중간에 빠짐 (트리거·플레이어 개입 등): **필수** → 주관자 `absent` 실패 (`fail_who`에 기록) / **선택** → 그대로 진행. 다시 합류는 GB4 규칙 |
+| GC2 | 주관자가 끊김 (트리거 `jump` 등): 공동 구간 **취소** → 모든 참여자 `fail`, 실패 코드 **`cancelled`**. 주관자 실패 이유는 `maria.fail`로 읽음. 주관자의 `call`은 취소가 아니라 **일시 정지** (4.12 TR12) |
+| GC3 | 참여자의 트리거는 공동 구간 중에도 동작 → 발동하면 빠짐 (GC1 적용). 빠지면 안 되는 구간은 노드의 끊김 설정으로 막음 (4.12 TR8) |
+| GC4 | 플레이어가 누구에게 말을 걸든 **주관자가 지금 실행 중인 노드**의 `talk_id`/`overhear_id` 실행 (대화는 한 곳에서 관리). 대화가 없으면 말걸기 불가 → 거절 bark (7.6 PT1) |
+| GC5 | 효과 적용 시점: 주관자의 **각 노드가 끝날 때** (7.3 DC1과 같음). 공동 구간 전체 종료를 기다리지 않음 |
+| GC6 | 구간 안의 `move`: 참여자도 **같은 경로로 함께 이동**, 이동 시간은 주관자 기준. 3D는 주관자 주변 줄지어 걷기 연출. 목적지가 잠겼으면 주관자 `locked` 실패 → GC2로 구간 취소 |
 
 **끝 ✅**
 
 | # | 규칙 |
 |---|---|
-| D1 | 정상 해산(`release`) → 참여자는 `join`의 `next` / 주관자 실패·취소 → 참여자는 `join`의 `fail` (`cancelled`) |
-| D2 | 참여자가 `gather`를 기다리는 동안은 **`join` 노드 자신의** `talk_id`/`overhear_id` 사용 (예: 기다리며 혼잣말) |
+| GD1 | 정상 해산(`release`) → 참여자는 `join`의 `next` / 주관자 실패·취소 → 참여자는 `join`의 `fail` (`cancelled`) |
+| GD2 | 참여자가 `gather`를 기다리는 동안은 **`join` 노드 자신의** `talk_id`/`overhear_id` 사용 (예: 기다리며 혼잣말) |
 
 **이벤트 시트 (유형 3) ✅**
 - 이벤트(예: 마못 행사)를 하나의 진행자로 보고 루틴 시트를 준다 → 유형 2와 같은 구조 재사용
@@ -619,45 +630,45 @@ join   | maria  | 07:40                     ← 짝지어진 gather~release 동�
 
 | 상황 | 주관자 | 이유 |
 |---|---|---|
-| 누가 빠져도 **계속돼야 함** | 이벤트 | 사람이 주관하면 그 사람의 실패 = 전체 취소 (C2) |
+| 누가 빠져도 **계속돼야 함** | 이벤트 | 사람이 주관하면 그 사람의 실패 = 전체 취소 (GC2) |
 | 진행하는 **한 사람이 없음** (파티, 경매, 축제) | 이벤트 | 내용을 누구 시트에 쓸지 애매함 |
 | 그 사람이 빠지면 **끝나는 게 맞음** (아침 식사, 현금 수송) | NPC | 이벤트 불필요 |
 
 - 예: 마못 행사를 아서가 주관하면 아서가 끌려나갈 때 행사 전체가 취소됨 → 이벤트가 주관하면 아서는 선택 참여자일 뿐, 행사는 계속되고 분기만 바뀜 (`branch cond: arthur.place == town_square`)
 
-**E1. 이벤트 테이블 — `event.csv` 별도 ✅**
+**이벤트 테이블 — `event.csv` 별도 ✅**
 - 이벤트는 `character.csv`에 넣지 않고 **`event.csv`로 따로** 정의한다.
 
-**E1-1. 루틴 시트 번호 — 테이블마다 따로 ✅**
+**ET1. 루틴 시트 번호 — 테이블마다 따로 ✅**
 - `sheet_num`은 **같은 테이블 안에서만 고유** (캐릭터 3번과 이벤트 3번이 함께 있을 수 있음)
 
 | # | 규칙 |
 |---|---|
-| ① | 루틴 시트 이름에 **종류 접두사**: `npc_003`, `event_003` (번호는 세 자리, 1.6 / 뒤에 id를 붙여도 됨: `npc_003_rita`, `event_003_ceremony`) |
-| ② | 파이썬은 **접두사로만** 테이블을 판단. 접두사 없는 시트는 오류 |
-| ③ | 파이썬 검증: 표의 `sheet_num`마다 같은 종류의 시트가 **정확히 하나**. 짝 없는 시트 / 시트 없는 행 = 오류 |
-| ④ | 런타임 JSON·로그·세이브에는 번호 대신 **`id`** 기록 (예: `ceremony, row 12, fail: absent`) |
-| ⑤ | 같은 테이블 안 `sheet_num` 고유 (기존 규칙 유지) |
+| ET1-1 | 루틴 시트 이름에 **종류 접두사**: `npc_003`, `event_003` (번호는 세 자리, 1.6 / 뒤에 id를 붙여도 됨: `npc_003_rita`, `event_003_ceremony`) |
+| ET1-2 | 파이썬은 **접두사로만** 테이블을 판단. 접두사 없는 시트는 오류 |
+| ET1-3 | 파이썬 검증: 표의 `sheet_num`마다 같은 종류의 시트가 **정확히 하나**. 짝 없는 시트 / 시트 없는 행 = 오류. 단 `kind` = `player`(필)는 루틴 시트 없음 |
+| ET1-4 | 런타임 JSON·로그·세이브에는 번호 대신 **`id`** 기록 (예: `ceremony, row 12, fail: absent`) |
+| ET1-5 | 같은 테이블 안 `sheet_num` 고유 (기존 규칙 유지) |
 
-**E1-2. id 이름 공간 — 전체 고유 ✅**
+**ET2. id 이름 공간 — 전체 고유 ✅**
 - 루틴에서는 지금처럼 `id`만 쓴다 (`join ceremony`, `ceremony.place`). 종류 접두사 불필요
 
 | # | 규칙 |
 |---|---|
-| ① | `character.csv`·`event.csv`를 통틀어 `id` 고유. 중복 = 파이썬 검증 오류 |
-| ② | `join`의 대상 종류 `leader` = **캐릭터 또는 이벤트**. 두 표에 없으면 오류 |
-| ③ | 캐릭터만 받는 대상 종류(`character`, `characters`)에 이벤트 id = 오류 (예: `talk ceremony`, `gather ceremony`) |
-| ④ | 장소 id(`place.csv`)와도 겹치지 않게 검사 (예: 이벤트 `party` ↔ 장소 `party` 금지) |
+| ET2-1 | `character.csv`·`event.csv`를 통틀어 `id` 고유. 중복 = 파이썬 검증 오류 |
+| ET2-2 | `join`의 대상 종류 `leader` = **캐릭터 또는 이벤트**. 두 표에 없으면 오류 |
+| ET2-3 | 캐릭터만 받는 대상 종류(`character`, `characters`)에 이벤트 id = 오류 (예: `talk ceremony`, `gather ceremony`) |
+| ET2-4 | 장소 id(`place.csv`)와도 겹치지 않게 검사 (예: 이벤트 `party` ↔ 장소 `party` 금지) |
 
-**E1-3. `event.csv` 컬럼 ✅**
+**ET3. `event.csv` 컬럼 ✅**
 
 | 키 | 타입 | 설명 |
 |---|---|---|
 | `num` | int | 순번 |
-| `id` | string | 고유 키 (E1-2) |
+| `id` | string | 고유 키 (ET2) |
 | `name` | string | 이벤트 이름 |
 | `place` | ref:place | **시작 장소** (루프 시작 시 이벤트가 있는 곳) |
-| `sheet_num` | int | 루틴 문서 번호. 시트 이름 `event_{nnn}` (E1-1) |
+| `sheet_num` | int | 루틴 문서 번호. 시트 이름 `event_{nnn}` (ET1) |
 | `name_eng` | string | 이벤트 이름 영문 |
 | `_note` | 메모 | 특이사항 |
 
@@ -673,13 +684,16 @@ num,id,name,place,sheet_num,name_eng,_note
 - `kind` 컬럼 없음 → 분류별 규칙이 생기면 그때 추가
 - 열리지 않는 루프 → 시트에서 바로 `end` (몸체가 없어 3D에 남는 것 없음)
 
-**E1-4. 이벤트가 쓸 수 있는 행동 — `user` / `actor` ✅**
+**ET4. 이벤트가 쓸 수 있는 행동 — `user` / `actor` ✅**
 - 이벤트는 몸체가 없다 → 몸이 필요한 행동은 금지. `action.csv`의 **`user`** 컬럼(`npc` / `both`)으로 정의, 파이썬이 검사
 
-| `user` | 행동 |
-|---|---|
-| both (이벤트 가능) | `gather` `release` `stay` `wait_until` `move`(행사장 이동, C6) `set` `branch` `goto` `end` `scene` `execute` `lock` `unlock` `bark` `interrupt` `command` |
-| npc (이벤트 불가) | `seek` `follow` `talk` `show` `hide` `join`(E3) `escort` |
+| `user` | 뜻 | 예 |
+|---|---|---|
+| `both` | NPC·이벤트 모두 | `gather` `release` `stay` `wait_until` `move`(행사장 이동, GC6) `set` `branch` `lock` `bark` `interrupt` `command` … |
+| `npc` | NPC만 (몸이 필요한 행동) | `talk` `seek` `follow` `escort` `join`(ET9) `show` `hide` `sleep` `fight` 아이템 행동 … |
+| `event` | 이벤트만 | (지금은 없음) |
+
+- 행동별 값은 `action.csv`의 `user` 컬럼이 기준
 
 - 이벤트 안의 대화는 `talk` 대신 **`stay` + `talk_id`/`overhear_id`** (화자는 대화 테이블에서)
 
@@ -688,31 +702,31 @@ num,id,name,place,sheet_num,name_eng,_note
 
 ```
 event_001 (ceremony)
-label   | action  | actor  | target              | param     | duration | end   | talk_id         | fail
-        | gather  |        | arthur|rita?|marmot |           |          | 07:00 |                 |
-        | stay    | arthur |                     |           | 20       |       | ceremony_speech |
-        | command | rita   | phil                | van_front |          | 07:30 | rita_call_phil  | no_cast
+label   | action  | actor  | target              | param     | duration | end   | overhear_id   | talk_id          | fail
+        | gather  |        | arthur|rita?|marmot |           |          | 07:00 |               |                  |
+        | stay    | arthur |                     |           | 20       |       | ove001_speech |                  |
+        | command | rita   | phil                | van_front |          | 07:30 |               | tke001_call_phil | no_cast
 ```
 
 | # | 규칙 |
 |---|---|
-| ① | `actor`는 **이벤트 시트에서만** 사용. NPC 시트에서 쓰면 오류 (항상 자기 자신) |
-| ② | 이벤트 시트의 `interrupt`·`command`·`bark`는 `actor` **필수** (`action.csv`의 `actor` = `required`) |
-| ③ | `stay`·`wait_until`의 `actor`는 선택 (`optional`) — 장면의 중심 인물 연출 정보, 로직 판정에 안 씀 |
-| ④ | 실행 순간 `actor`가 **이벤트 참여자로 같은 장소에** 있어야 함. 없으면 `absent` (`fail_who`에 기록) |
-| ⑤ | 파이썬 검증: `actor`가 그 이벤트의 `gather` 대상에 있는지. 없으면 오류 |
-| ⑥ | `talk_id`는 내용만 담당. 수행자 ≠ 대화 화자여도 됨 (`actor`가 화자에 없으면 경고만) |
+| ET4-1 | `actor`는 **이벤트 시트에서만** 사용. NPC 시트에서 쓰면 오류 (항상 자기 자신) |
+| ET4-2 | 이벤트 시트의 `interrupt`·`command`·`bark`는 `actor` **필수** (`action.csv`의 `actor` = `required`) |
+| ET4-3 | `stay`·`wait_until`의 `actor`는 선택 (`optional`) — 장면의 중심 인물 연출 정보, 로직 판정에 안 씀 |
+| ET4-4 | 실행 순간 `actor`가 **이벤트 참여자로 같은 장소에** 있어야 함. 없으면 `absent` (`fail_who`에 기록) |
+| ET4-5 | 파이썬 검증: `actor`가 그 이벤트의 `gather` 대상에 있는지. 없으면 오류 |
+| ET4-6 | `talk_id`는 내용만 담당. 수행자 ≠ 대화 화자여도 됨 (`actor`가 화자에 없으면 경고만) |
 
 - 나비효과 예: 플레이어가 리타를 붙잡음 → 07:20 `command`의 `actor` 리타가 광장에 없음 → `absent` → `no_cast` (방송 없이 행사 진행)
 
-**E1-5. 이벤트 상태값·조건식 ✅**
+**ET5. 이벤트 상태값·조건식 ✅**
 
 | 값 | NPC | 이벤트 | 설명 |
 |---|---|---|---|
 | `.place` | ✅ | ✅ | 현재 장소 (이벤트: `event.csv`의 `place`에서 시작, `move`로 바뀜) |
 | `.node` | ✅ | ✅ | 현재 `label` 구간 |
 | `.moving` | ✅ | ✅ | 이동 중 (이벤트: 행사장 이동 중) |
-| `.fail` 계열 | ✅ | ✅ | 실패 정보 (E1-7) |
+| `.fail` 계열 | ✅ | ✅ | 실패 정보 (ET7) |
 | `.talking` | ✅ | ❌ | NPC 전용 |
 | **`.active`** | ❌ | ✅ | **공동 구간이 열려 있는 동안 참** (`gather` ~ 마지막 `release`) |
 
@@ -724,22 +738,22 @@ branch | ceremony.active | idle      ← 행사 중이면 손님 없음
 
 | # | 규칙 |
 |---|---|
-| ① | 이벤트는 `.place` `.node` `.moving` `.fail` 계열 + **`.active`** |
-| ② | `.active`는 이벤트 전용 — NPC에 쓰면 파이썬 오류 |
-| ③ | `.talking`은 NPC 전용 — 이벤트에 쓰면 파이썬 오류 |
-| ④ | `near(phil, ceremony)` / `met(rita, ceremony)` = **이벤트의 현재 장소** 기준 판정 |
-| ⑤ | 이벤트가 `end`로 끝나면 `.active = false`, `.place`는 마지막 장소 유지 |
+| ET5-1 | 이벤트는 `.place` `.node` `.moving` `.fail` 계열 + **`.active`** |
+| ET5-2 | `.active`는 이벤트 전용 — NPC에 쓰면 파이썬 오류 |
+| ET5-3 | `.talking`은 NPC 전용 — 이벤트에 쓰면 파이썬 오류 |
+| ET5-4 | `near(phil, ceremony)` / `met(rita, ceremony)` = **이벤트의 현재 장소** 기준 판정 |
+| ET5-5 | 이벤트가 `end`로 끝나면 `.active = false`, `.place`는 마지막 장소 유지 |
 
 - `.node`로도 판단은 되지만 이벤트 내부 구조가 바뀌면 다른 시트도 고쳐야 함 → `.active`로 분리
 
-**E1-6. 이벤트와 잠금 ✅**
+**ET6. 이벤트와 잠금 ✅**
 
 | # | 규칙 |
 |---|---|
-| ① | 문 여닫기는 원칙적으로 **NPC 자기 시트**에서 — 행사 전은 `join` 앞, 행사 후는 `join` 뒤 (D1로 해산 후 바로 다음 행) |
-| ② | **행사 도중**에만 이벤트 시트에 `lock`/`unlock`/`seal` + `actor` → actor가 같은 장소에 없으면 `absent`, **actor의 열쇠**가 없으면 `no_key` |
-| ③ | `actor`를 비우면 열쇠 검사 없음 = **세계 차원의 잠금** (예: 폭설로 `town_exit` 봉쇄). 파이썬 경고 |
-| ④ | 장소 권한 = 열쇠 아이템 소지 (3.1) |
+| ET6-1 | 문 여닫기는 원칙적으로 **NPC 자기 시트**에서 — 행사 전은 `join` 앞, 행사 후는 `join` 뒤 (GD1로 해산 후 바로 다음 행) |
+| ET6-2 | **행사 도중**에만 이벤트 시트에 `lock`/`unlock`/`seal` + `actor` → actor가 같은 장소에 없으면 `absent`, **actor의 열쇠**가 없으면 `no_key` |
+| ET6-3 | `actor`를 비우면 열쇠 검사 없음 = **세계 차원의 잠금** (예: 폭설로 `town_exit` 봉쇄). 파이썬 경고 |
+| ET6-4 | 장소 권한 = 열쇠 아이템 소지 (3.1) |
 
 ```
 event_002 (party)
@@ -748,31 +762,27 @@ seal   | lucy  | restaurant | no_lock     ← 파티 중 아무도 못 드나듦
 ```
 - 나비효과 예: 플레이어가 루시의 열쇠를 훔침 → 루시 시트 `unlock restaurant` = `no_key` → 파티 이벤트 `move restaurant` = `locked` → 파티 취소 (참여자 `cancelled`)
 
-**E1-7. 이벤트 실패 정보 ✅**
+**ET7. 이벤트 실패 정보 ✅**
 
 | # | 규칙 |
 |---|---|
-| ① | 이벤트도 `fail`, `fail_node`, `fail_time`, `fail_who`를 가짐 (예: `ceremony.fail == absent`, `ceremony.fail_who == arthur`) |
-| ② | 유효 범위는 4.9와 같음 (덮어씀 / 실제 행동 성공 시 지움 / 루프 변경 시 초기화 / 세이브 저장) |
-| ③ | `actor`가 원인인 실패 → `fail_who` = actor |
-| ④ | 이벤트 실패·취소 → 참여자는 `cancelled`, 이유는 이벤트 쪽에 남음 (예: 네드 `branch cond: party.fail == locked`) |
-| ⑤ | 이벤트가 `end`로 끝난 뒤에도 실패 정보는 남아 읽을 수 있음 (규칙은 ②와 같음 — 끝난 이벤트는 더 행동하지 않으므로 마지막 실패가 루프 끝까지 유지) |
+| ET7-1 | 이벤트도 `fail`, `fail_node`, `fail_time`, `fail_who`를 가짐 (예: `ceremony.fail == absent`, `ceremony.fail_who == arthur`) |
+| ET7-2 | 유효 범위는 4.9와 같음 (덮어씀 / 실제 행동 성공 시 지움 / 루프 변경 시 초기화 / 세이브 저장) |
+| ET7-3 | `actor`가 원인인 실패 → `fail_who` = actor |
+| ET7-4 | 이벤트 실패·취소 → 참여자는 `cancelled`, 이유는 이벤트 쪽에 남음 (예: 네드 `branch cond: party.fail == locked`) |
+| ET7-5 | 이벤트가 `end`로 끝난 뒤에도 실패 정보는 남아 읽을 수 있음 (규칙은 ET7-2와 같음 — 끝난 이벤트는 더 행동하지 않으므로 마지막 실패가 루프 끝까지 유지) |
 
 - 오래 기억해야 할 결과는 `set`으로 변수에 남김 (예: `ceremony_ruined = true`)
 
-**E2. 플레이어의 이벤트 참여 ✅**
+**ET8. 플레이어의 이벤트 참여 ✅**
 - 필은 참여자 목록에 넣지 않는다 → 이벤트 시트가 **`near(phil, ceremony)`** 로 판단해 분기
-- 필이 꼭 와야 하는 장면은 `actor` + `command`/`interrupt` (E1-4)
+- 필이 꼭 와야 하는 장면은 `actor` + `command`/`interrupt` (ET4)
 
-**E3. 이벤트 안의 세부 행동 ✅**
+**ET9. 이벤트 안의 세부 행동 ✅**
 - 이벤트 안의 세부 행동은 **이벤트 시트에 직접** 작성 (큰 이벤트 하나 = 주관자 하나)
 - 이벤트 참여 중 다시 `join` / 이벤트 안에 이벤트 금지 (동시 참여 금지 규칙)
 
-**F2. 엑스트라 ✅**
-- **루틴이 있는 NPC 이외의 인물은 등장하지 않는다** (관중·행인 등 배경 인물 없음)
-- 화면에 보이는 모든 인물 = `character.csv`의 행 → 모두 로직으로 계산됨
-
-**F1. NPC끼리의 짧은 인사·대화 ✅**
+**GT. NPC끼리의 짧은 인사·대화 ✅**
 
 | 단계 | 예 | 방법 | 상대 루틴 영향 |
 |---|---|---|---|
@@ -782,96 +792,83 @@ seal   | lucy  | restaurant | no_lock     ← 파티 중 아무도 못 드나듦
 
 | # | 규칙 |
 |---|---|
-| ① | 상대 루틴에 영향 없는 인사 = **`bark`**, 상대 시트 수정 없음 |
-| ② | 언제 만날지 모르는 인사 = **`bark` 트리거** (`near` + `always` + `cooldown`, 4.13) |
-| ③ | 공동 구간 밖 `talk` = **자동 `gather` → 대화 → 자동 `release`**. 상대는 `join` 필수, B·C·D 규칙 그대로 |
-| ④ | 공동 구간 안 `talk` = 그 구간의 참여자가 대상 |
-| ⑤ | 파이썬 검증: 공동 구간 밖 `talk`의 상대 시트에 짝 `join`이 없으면 오류 (없으면 B3 `busy`로 절대 성립 안 함) |
+| GT1 | 상대 루틴에 영향 없는 인사 = **`bark`**, 상대 시트 수정 없음 |
+| GT2 | 언제 만날지 모르는 인사 = **`bark` 트리거** (`near` + `always` + `cooldown`, 4.12) |
+| GT3 | 공동 구간 밖 `talk` = **자동 `gather` → 대화 → 자동 `release`**. 상대는 `join` 필수, GB·GC·GD 규칙 그대로 |
+| GT4 | 공동 구간 안 `talk` = 그 구간의 참여자가 대상 |
+| GT5 | 파이썬 검증: 공동 구간 밖 `talk`의 상대 시트에 짝 `join`이 없으면 오류 (없으면 GB3 `busy`로 절대 성립 안 함) |
 
 ```
 마리아 시트                                   브루스 시트
-talk | bruce | 5 | end 07:50 | maria_bruce_early    move | piano_acad_front
+talk | bruce | 5 | end 07:50 | ov016_bruce_early    move | piano_acad_front
   = gather bruce → 대화 5분 → release               join | maria | end 07:55
                                                    move | bank
 ```
-- 브루스가 안 옴 → 마리아 `absent` / 브루스 늦게 도착 → `timeout` (B5·B6)
+- 브루스가 안 옴 → 마리아 `absent` / 브루스 늦게 도착 → `timeout` (GB5·GB6)
 - 양쪽 시트 모두에 만남이 적힘 → 어느 시트만 봐도 동선이 보임
 - 동시 `bark` 두 개는 3D 연출에서 말풍선을 조금 늦춰 겹치지 않게 (로직 무관)
 
 
+**EX1. 엑스트라 ✅**
+- **루틴이 있는 NPC 이외의 인물은 등장하지 않는다** (관중·행인 등 배경 인물 없음)
+- 화면에 보이는 모든 인물 = `character.csv`의 행 → 모두 로직으로 계산됨
+
 ### 4.11 행동 정의 — `action.csv` ✅
 행동의 정의 자체를 데이터 테이블로 둔다. 파이썬은 이 표를 읽어 **모든 루틴 시트를 자동 검사**하고, Godot은 행동의 공통 규칙을 이 표에서 읽는다. 행동 추가·수정은 표만 고친다.
-- 초안: `csv_edited/action.csv` (25개 행동, 값은 논의하며 수정)
+- 파일: `csv_edited/action.csv` — **행동 목록과 값은 CSV가 기준**. 이 절은 컬럼의 뜻만 적음
 
 **정의 양식 (컬럼)**
 
 | 구분 | 키 | 타입 | 설명 |
 |---|---|---|---|
 | 기본 | `id` | string | 행동 이름 (루틴의 `action` 값) |
-| | `category` | enum: `move` `stay` `talk` `player` `state` `flow` `scene` `group` | 분류 |
+| | `category` | enum: `move` `stay` `talk` `player` `state` `flow` `scene` `group` `combat` `item` | 분류 |
 | | `name` | string | 한글 이름 |
-| | `user` | enum: `npc` `event` `both` | 쓸 수 있는 시트 (4.10 E1-4) |
-| | `actor` | enum: `none` `optional` `required` | 이벤트 시트에서 수행자 지정 (4.10 E1-4) |
-| 입력 | `target` | enum: `none` `place` `character` `characters` `phil` `variable` `leader` | 대상 종류 (`characters` = 여러 명 `a\|b?`, `leader` = 주관자: 캐릭터 또는 이벤트) |
-| | `param` | enum: `none` `place` `value` `bark_id` `situation_id` `scene_id` | `param` 종류 (`situation_id` = 플레이어 상황, `event.csv`의 이벤트와 다름) |
+| | `user` | enum: `npc` `event` `both` | 쓸 수 있는 시트 (4.10 ET4) |
+| | `actor` | enum: `none` `optional` `required` | 이벤트 시트에서 수행자 지정 (4.10 ET4) |
+| 입력 | `target` | enum: `none` `place` `character` `characters` `phil` `variable` `leader` `container` `lockable` | 대상 종류 (`characters` = 여러 명 `a\|b?`, `leader` = 주관자: 캐릭터 또는 이벤트, `container` = 보관함 — 비우면 바닥, `lockable` = 장소 또는 보관함) |
+| | `param` | enum: `none` `place` `value` `bark_id` `situation_id` `scene_id` `item` | `param` 종류 (`situation_id` = 플레이어 상황, `event.csv`의 이벤트와 다름) |
 | | `talk` | enum: `none` `optional` `required` | `talk_id`(참여 대화) 연결 |
 | | `overhear` | enum: `none` `optional` `required` | `overhear_id`(엿듣기 대화) 연결 |
-| | `journal` | bool | 노드 `journal`(일지) 허용 (4.14 J6) |
-| 시간 | `base_time` | enum: `travel` `time` `dialogue` `zero` `event` `scene` `leader` `forever` | 고유 시간 (이동 시간 / 시간 컬럼 / 대화 길이 / 0분 / 이벤트 / 컷신 / 주관자 / 무한) |
+| | `journal` | bool | 노드 `journal`(일지) 허용 (4.13 JN6) |
+| 시간 | `base_time` | enum: `travel` `time` `dialogue` `zero` `event` `scene` `leader` `forever` `item_act` `item_use` | 고유 시간 (이동 시간 / 시간 컬럼 / 대화 길이 / 0분 / `situation` 길이 / 컷신 / 주관자 / 무한 / `item_act_minutes` / 아이템의 `use_minutes`) |
 | | `start` | bool | `start` 사용 가능 |
 | | `duration` | enum: `forbid` `allow` | `duration` 사용 가능 |
 | | `end` | enum: `forbid` `general` `deadline` `wait_limit` `auto_open` | `end`의 의미 (4.7 일반 규칙 / 마감 / 최대 대기 / 자동 해제 시각) |
 | | `time_required` | bool | `duration`·`end` 중 하나 필수 |
 | 판정 | `fail_pre` | list:fail | 행동 고유 사전 실패 코드 |
-| | `fail_run` | list:fail | 행동 고유 진행 중 실패 코드 (`dlg_*` = 대화 실패 코드 전체) |
+| | `fail_run` | list:fail | 행동 고유 진행 중 실패 코드 |
 | 상호작용 | `interruptible` | bool | 트리거로 끊길 수 있는가 (기본값) |
 | | `resume` | enum: `continue` `remain` `restart` `none` | 복귀 처리 (현재 위치에서 계속 / 남은 시간만 / 처음부터 / 없음) |
-| | `player_talk` | enum: `absorb` `pause` `block` `none` | 진행 중 플레이어 말 걸기 — 대화 시간을 노드에 흡수 / 노드 정지 / 불가 / 해당 없음 (5.6) |
+| | `player_talk` | enum: `absorb` `pause` `block` `none` | 진행 중 플레이어 말 걸기 — 대화 시간을 노드에 흡수 / 노드 정지 / 불가 / 해당 없음 (7.6) |
 | 상태·연출 | `state` | list:state | 진행 중 상태값 (`moving`, `waiting`, `talking`, `following` …) |
 | | `default_anim` | string | `anim` 칸이 비었을 때의 동작 |
 | | `clears_fail` | bool | 성공 시 실패 정보 삭제 (4.9) |
 | 메모 | `_purpose` | 메모 | 목적·성공 조건 |
 
 **공통 규칙**
-- 시간 실패(T1~T4)는 **모든 행동 공통** → `fail_pre`/`fail_run`에는 행동 고유 실패만 적는다.
+- **공통 실패는 `fail_pre`/`fail_run`에 적지 않는다** (행동 고유 실패만): 시간 FT1~FT4 (모든 행동) · 대화 FD1 (대화를 실행한 노드) · 엿듣기 FD2 `overheard` (`overhear_id`가 있는 노드) · 잠김 FA1 `locked` (`base_time` = `travel`인 이동 행동)
 - 파이썬 검사 예: `target` 종류 불일치, 금지된 시간 컬럼 사용, `time_required`인데 시간 없음, `talk`/`overhear = required`인데 해당 칸이 비어 있음.
-- **`actor` 공통 규칙**: 이벤트 시트에서 `actor`가 같은 장소에 없으면 행동 종류와 관계없이 `absent` (4.10 E1-4 ④) → `fail_pre`에 반복해서 적지 않음
-- `return`은 추가됨 (4.13 T2). 루틴 안 `call`은 4.12 S5
+- **`actor` 공통 규칙**: 이벤트 시트에서 `actor`가 같은 장소에 없으면 행동 종류와 관계없이 `absent` (4.10 ET4-4) → `fail_pre`에 반복해서 적지 않음
+- 처리 구간 복귀 `return` → 4.12 TR2 / 루틴 안 재사용은 런타임 `call` 대신 작성용 묶음 `tpl` → 4.16
 
-### 4.12 기본 골격 체크리스트
-
-**기본 골격** (먼저 확정)
-- [x] 노드 컬럼 구조 → 4.16
-- [x] `action.csv` 각 행동의 값 검토 (S4: `gather` 실패·끊김·대화, `execute` → `situation_id`, 잠금 위치 `far`, `show` 장소)
-- [x] 끊김을 노드마다 바꿀 수 있게 할지 → `interruptible` 노드 컬럼 (4.13 T8)
-- [x] 진행 중 플레이어 말 걸기 규칙 → 5.6
-- [x] NPC 상태값 → 4.5
-- [x] `cond`를 모든 노드에 둘지 → 예 (4.16)
-- [x] 같은 분(minute) 안의 처리 순서 → "분 시작 상태" 기준 (4.13 T13)
-
-**골격 확정 후**
-- [x] 루틴 안 재사용 → 런타임 `call` 없음, 작성용 묶음 `use` (4.17)
-- [x] 트리거 세부 정책 → 4.13
-- [x] 변수 테이블 구조 → 4.18 스탯·관계 / 4.19 독립 변수
-- [x] 플레이어 개입 → 4.20 조작 방향·`player_action.csv` / 4.21 전투·장착
-
-### 4.13 트리거 시트 ✅
+### 4.12 트리거 시트 ✅
 - 트리거(조건이 참이 되면 발동)는 루틴 시트와 **별도의 트리거 시트**에서 관리한다.
 
-**T1. 트리거 시트 파일 ✅**
+**TR1. 트리거 시트 파일 ✅**
 
 | # | 규칙 |
 |---|---|
-| ① | **NPC·이벤트 모두** 가질 수 있음: `npc_005_trg`, `event_001_trg` (짝이 되는 루틴 시트와 같은 번호) |
-| ② | **선택 사항** — 없으면 트리거 없음 (대부분의 이벤트는 없음) |
-| ③ | 트리거 시트는 있는데 짝이 되는 루틴 시트가 없으면 파이썬 오류 |
-| ④ | 이벤트 트리거의 `bark` 모드는 **화자(actor) 필수** (E1-4와 같음, 컬럼은 T3에서) |
+| TR1-1 | **NPC·이벤트 모두** 가질 수 있음: `npc_005_trg`, `event_001_trg` (짝이 되는 루틴 시트와 같은 번호) |
+| TR1-2 | **선택 사항** — 없으면 트리거 없음 (대부분의 이벤트는 없음) |
+| TR1-3 | 트리거 시트는 있는데 짝이 되는 루틴 시트가 없으면 파이썬 오류 |
+| TR1-4 | 이벤트 트리거의 `bark` 모드는 **화자(actor) 필수** (ET4와 같음, 컬럼 TR3) |
 
 - 이벤트에 트리거가 필요한 경우 = **참여자와 무관한 일이 노드 도중에 생길 때**
   - 예: 아서 연설(`stay 20`) 중 필이 무대 난입(`phil_on_stage`) → 즉시 소동 분기 / 파티 중 폭설(`blizzard`) → 조기 종료
-  - 참여자가 빠지거나(C1) 수행자가 없는(E1-4) 경우는 트리거 없이 자동 처리
+  - 참여자가 빠지거나(GC1) 수행자가 없는(ET4) 경우는 트리거 없이 자동 처리
 
-**T2. 처리 내용 위치 — 루틴 시트의 `on_` 구간 ✅**
+**TR2. 처리 내용 위치 — 루틴 시트의 `on_` 구간 ✅**
 - 트리거 시트 = **조건 목록** ("언제" + 어디로). 실제 행동 노드는 **루틴 시트의 `label` 구간**에 쓴다
 - 노드 형식·실행기·검증이 하나, 처리 구간 재사용 가능, NPC의 모든 행동이 루틴 시트 한 장에 보임
 
@@ -894,46 +891,85 @@ on_fire      | move   | hospital_front |
 
 | # | 규칙 |
 |---|---|
-| ① | 처리 구간 `label`은 **`on_`으로 시작** |
-| ② | 처리 구간은 **본 루틴 뒤** (마지막 `end` 아래) |
-| ③ | 행 순서로 흘러서 `on_` 구간에 들어가면 파이썬 **오류** (트리거·`goto`·`branch`로만 진입) |
-| ④ | 트리거 시트의 `label`이 루틴 시트에 없으면 오류 |
-| ⑤ | `call`로 들어간 구간은 `return`으로 끝남 (없으면 경고) / `jump` 구간의 `return`은 오류 (T4) |
-| ⑥ | `return` 행동을 `action.csv`에 추가 (flow, 0분) |
+| TR2-1 | 처리 구간 `label`은 **`on_`으로 시작** |
+| TR2-2 | 처리 구간은 **본 루틴 뒤** (마지막 `end` 아래) |
+| TR2-3 | 행 순서로 흘러서 `on_` 구간에 들어가면 파이썬 **오류** (트리거·`goto`·`branch`로만 진입) |
+| TR2-4 | 트리거 시트의 `label`이 루틴 시트에 없으면 오류 |
+| TR2-5 | `call`로 들어간 구간은 `return`으로 끝남 (없으면 경고) / `jump` 구간의 `return`은 오류 (TR4) |
+| TR2-6 | `return` 행동을 `action.csv`에 추가 (flow, 0분) |
 
-**T4. 발동 방식 `mode` ✅**
+**TR3. 트리거 시트 컬럼 ✅**
+
+| 키 | 타입 | 필수 | 기본값 | 설명 |
+|---|---|---|---|---|
+| `id` | string | ✅ | — | 시트 안에서 고유. 로그·세이브(보류 목록, `once` 소모)에 사용 |
+| `cond` | 조건식 | ✅ | — | 발동 조건 (빈 칸 금지) |
+| `mode` | enum: `jump` `call` `bark` | ✅ | — | 발동 방식 (TR4) |
+| `label` | ref:label | `jump`·`call` | — | 처리 구간 (`on_`), `bark`이면 비움 |
+| `param` | ref:bark | `bark` | — | 짧은 대사, `jump`·`call`이면 비움 |
+| `actor` | ref:character | 이벤트 `bark` | — | 화자 — **이벤트 트리거 시트 전용** |
+| `priority` | int | | `0` | 큰 숫자가 이김 (TR7) |
+| `repeat` | enum: `once` `always` | | **`once`** | 안전한 쪽이 기본값, 반복은 명시 (TR6) |
+| `cooldown` | int (분) | | `0` | 재발동 금지 시간 (TR6) |
+| `force` | bool | | `FALSE` | 끊길 수 없는 노드도 끊음 (TR8) |
+| `_note` | 메모 | | | |
+
+```
+npc_015_trg (낸시)
+id,cond,mode,label,param,actor,priority,repeat,cooldown,force,_note
+string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|always,int,bool,string
+아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
+fire,hospital_fire,call,on_fire,,,80,once,,TRUE,병원 화재 → 대피
+help_ned,ned_knocked_out,call,on_help_ned,,,50,once,,,네드 응급 처치
+hi_phil,near(nancy, phil),bark,,bk015_hi,,5,always,30,,필 보면 인사
+```
+
+**파이썬 검증**
+
+| 검사 | 결과 |
+|---|---|
+| `id` 중복 (시트 안) | 오류 |
+| `cond` 빈 칸 / 식 오류 / 없는 변수·id | 오류 |
+| `jump`·`call`인데 `label` 없음 / 루틴 시트에 없는 `label` / `on_`으로 시작하지 않음 | 오류 |
+| `jump` 처리 구간에 `return` | 오류 |
+| `bark`인데 `param` 없음 또는 `label` 있음 | 오류 |
+| NPC 트리거 시트에 `actor` / 이벤트 `bark`에 `actor` 없음 | 오류 |
+| `bark`에 `force` | 경고 |
+| 같은 `priority`·같은 조건의 트리거 | 경고 |
+
+**TR4. 발동 방식 `mode` ✅**
 
 | `mode` | 진행 중 노드 | 처리 | 끝난 뒤 | 쓰임 |
 |---|---|---|---|---|
 | `jump` | 끊음 | `on_` 구간 | **돌아오지 않음** — 구간 안에서 `goto`로 본 루틴에 이어 붙임 | 루틴이 바뀌는 큰 사건 |
-| `call` | 끊음 (복귀 지점 저장) | `on_` 구간 | `return` → **끊긴 노드로** (T9) | 잠깐 반응 후 하던 일로 |
-| `bark` | **끊지 않음** | `param`의 `bark_id`만 재생 | 그대로 진행 | 인사·혼잣말 (F1) |
+| `call` | 끊음 (복귀 지점 저장) | `on_` 구간 | `return` → **끊긴 노드로** (TR9) | 잠깐 반응 후 하던 일로 |
+| `bark` | **끊지 않음** | `param`의 `bark_id`만 재생 | 그대로 진행 | 인사·혼잣말 (GT) |
 
 - 예: 낸시 근무(`stay 240`) 중 `ned_knocked_out` → `jump`: 응급 처치 후 점심 일정으로 / `call`: 응급 처치 후 남은 시간 근무 / `bark`: "어머, 네드가?"만
 
 | # | 규칙 |
 |---|---|
-| ① | `jump`·`call`로 끊긴 노드는 **실패가 아님** (4.8). `fail` 정보 변화 없음 |
-| ② | `jump` 구간의 `return` = 파이썬 오류 |
-| ③ | `call` 구간에서 `goto`로 본 루틴에 나가면 복귀 지점 버림 → 그때부터 `jump`와 같음 |
-| ④ | 이동 중 끊기면 **길 위의 현재 위치**(진행도 %)에서 처리 시작, 처리 구간의 `move`는 거기서 출발 |
-| ⑤ | `bark` 모드는 끊김 막기(T8)와 무관하게 발동 (플레이어 대화 중에는 평가 안 함, T13) |
-| ⑥ | 이벤트의 `bark` 모드는 화자(`actor`) 필요, 이벤트 장소에 없으면 건너뜀 |
-| ⑦ | 공동 구간과의 관계는 T12 |
+| TR4-1 | `jump`·`call`로 끊긴 노드는 **실패가 아님** (4.8). `fail` 정보 변화 없음 |
+| TR4-2 | `jump` 구간의 `return` = 파이썬 오류 |
+| TR4-3 | `call` 구간에서 `goto`로 본 루틴에 나가면 복귀 지점 버림 → 그때부터 `jump`와 같음 |
+| TR4-4 | 이동 중 끊기면 **길 위의 현재 위치**(진행도 %)에서 처리 시작, 처리 구간의 `move`는 거기서 출발 |
+| TR4-5 | `bark` 모드는 끊김 막기(TR8)와 무관하게 발동 (플레이어 대화 중에는 평가 안 함, TR13) |
+| TR4-6 | 이벤트의 `bark` 모드는 화자(`actor`) 필요, 이벤트 장소에 없으면 건너뜀 |
+| TR4-7 | 공동 구간과의 관계는 TR12 |
 
 - `set` 모드(끊지 않고 변수만 변경)는 두지 않음 → 다른 시트가 원래 조건을 직접 읽음 (변수 출처를 늘리지 않음)
 
-**T5. 발동 시점 — 참이 되는 순간 ✅**
+**TR5. 발동 시점 — 참이 되는 순간 ✅**
 - 직전 분 거짓 → 이번 분 참일 때만 발동 (참인 동안 계속 발동하면 `call` 복귀 직후 재발동 → 무한 반복)
 
 | # | 상황 | 처리 |
 |---|---|---|
-| ① | 루프 시작에 이미 참 (예: `loop >= 4`) | 시작 직전은 거짓으로 간주 → 첫 평가 때 발동 |
-| ② | 끊길 수 없는 노드 중 (T8) | **보류** → 노드 종료 시 아직 참이면 발동, 거짓이 됐으면 취소 |
-| ③ | 같은 분 우선순위에서 밀림 (T7) | ②와 같이 보류 → 이긴 트리거 처리 후 재판정 (T7에서 확정) |
-| ④ | 플레이어 대화 중 (시간 정지) | 평가 안 함. 대화 효과는 노드 종료 시 적용(5.3) → 다음 분에 판정 |
+| TR5-1 | 루프 시작에 이미 참 (예: `loop >= 4`) | 시작 직전은 거짓으로 간주 → 첫 평가 때 발동 |
+| TR5-2 | 끊길 수 없는 노드 중 (TR8) | **보류** → 노드 종료 시 아직 참이면 발동, 거짓이 됐으면 취소 |
+| TR5-3 | 같은 분 우선순위에서 밀림 (TR7) | TR5-2와 같이 보류 → 이긴 트리거 처리 후 재판정 |
+| TR5-4 | 플레이어 대화 중 (시간 정지) | 평가 안 함. 대화 효과는 노드 종료 시 적용(7.3) → 다음 분에 판정 |
 
-**T6. 반복 `repeat` / `cooldown` ✅**
+**TR6. 반복 `repeat` / `cooldown` ✅**
 
 | 컬럼·값 | 의미 | 예 |
 |---|---|---|
@@ -944,16 +980,16 @@ on_fire      | move   | hospital_front |
 - "여러 루프에 걸쳐 한 번"은 조건식에 기억 사용 (`!mem.nancy_met_phil`) — `repeat` 값을 늘리지 않음
 - `cooldown`은 경계를 들락날락할 때의 깜빡임(인사 폭주) 방지용
 
-**T7. 우선순위 `priority` ✅**
+**TR7. 우선순위 `priority` ✅**
 
 | # | 규칙 |
 |---|---|
-| ① | 정수, **큰 숫자가 이김**. 비우면 `0` |
-| ② | 같은 분에 `jump`·`call`이 여럿 → **가장 높은 하나만** 실행 |
-| ③ | 같은 우선순위 → **트리거 시트의 행 순서** (위쪽 먼저) |
-| ④ | 밀린 트리거는 **보류** → 매분 재판정, 조건이 거짓이 되면 취소 |
-| ⑤ | 보류된 트리거는 **처리 구간이 끝난 뒤** 발동. 지금 처리 중인 것보다 높으면 바로 발동 (T10) |
-| ⑥ | `bark` 트리거는 `jump`·`call`과 **따로 경쟁**. 같은 분에 여럿이면 가장 높은 하나만, 나머지는 **버림** |
+| TR7-1 | 정수, **큰 숫자가 이김**. 비우면 `0` |
+| TR7-2 | 같은 분에 `jump`·`call`이 여럿 → **가장 높은 하나만** 실행 |
+| TR7-3 | 같은 우선순위 → **트리거 시트의 행 순서** (위쪽 먼저) |
+| TR7-4 | 밀린 트리거는 **보류** → 매분 재판정, 조건이 거짓이 되면 취소 |
+| TR7-5 | 보류된 트리거는 **처리 구간이 끝난 뒤** 발동. 지금 처리 중인 것보다 높으면 바로 발동 (TR10) |
+| TR7-6 | `bark` 트리거는 `jump`·`call`과 **따로 경쟁**. 같은 분에 여럿이면 가장 높은 하나만, 나머지는 **버림** |
 
 - "처리 구간이 끝남" = `call`은 `return` 시 / `jump`(또는 `call`에서 `goto`로 나감)는 **본 루틴 `label`에 도착한 순간**
 - 우선순위는 **한 NPC 안에서만** 비교
@@ -966,18 +1002,18 @@ on_fire      | move   | hospital_front |
 | 0~9 | `bark` |
 | 10~49 | `call` 작은 반응 |
 | 50~89 | `jump`·`call` 큰 사건 |
-| 90~100 | `force` 응급 (T8) |
+| 90~100 | `force` 응급 (TR8) |
 
-**T8. 끊김 막기 — `interruptible` / `force` ✅**
+**TR8. 끊김 막기 — `interruptible` / `force` ✅**
 
 | # | 규칙 |
 |---|---|
-| ① | 루틴 노드에 **`interruptible` 컬럼**. 비우면 `action.csv` 기본값, `TRUE`/`FALSE`로 그 노드만 변경 |
-| ② | 끊길 수 없는 노드 → `jump`·`call` **보류**, 노드 종료 시 재판정 (T5 ②) |
-| ③ | 트리거 시트 **`force`** = `TRUE` → 끊길 수 없는 노드도 끊음 (응급) |
-| ④ | `force`로도 못 끊음: **`scene`**(끝나면 판정) / **플레이어 대화 중**(평가 안 함, T13) |
-| ⑤ | `bark` 모드는 무관 (T4 ⑤) |
-| ⑥ | `start` 전 대기는 앞 노드의 연장(4.7) → 끊김 여부도 앞 노드를 따름 |
+| TR8-1 | 루틴 노드에 **`interruptible` 컬럼**. 비우면 `action.csv` 기본값, `TRUE`/`FALSE`로 그 노드만 변경 |
+| TR8-2 | 끊길 수 없는 노드 → `jump`·`call` **보류**, 노드 종료 시 재판정 (TR5-2) |
+| TR8-3 | 트리거 시트 **`force`** = `TRUE` → 끊길 수 없는 노드도 끊음 (응급) |
+| TR8-4 | `force`로도 못 끊음: **`scene`**(끝나면 판정) / **플레이어 대화 중**(평가 안 함, TR13) |
+| TR8-5 | `bark` 모드는 무관 (TR4-5) |
+| TR8-6 | `start` 전 대기는 앞 노드의 연장(4.7) → 끊김 여부도 앞 노드를 따름 |
 
 ```
 브루스 시트
@@ -988,21 +1024,21 @@ drunk | bar_open      | jump | on_bar  |              ← 수송 중이면 보�
 fire  | hospital_fire | jump | on_fire | force: TRUE  ← 수송 중이어도 끊음
 ```
 
-**공동 구간에서의 끊김 (C3)**
+**공동 구간에서의 끊김 (GC3)**
 
 | 참여자 `join` | 주관자 현재 노드 | 참여자 트리거 |
 |---|---|---|
-| 끊김 가능 | 끊김 가능 | 발동 → 빠짐 (C1) |
+| 끊김 가능 | 끊김 가능 | 발동 → 빠짐 (GC1) |
 | 끊김 가능 | **끊김 금지** | **보류** — 주관자 노드가 "아무도 못 빠짐"을 정함 |
 | **끊김 금지** | 무관 | 보류 (이 참여자만 끝까지) |
 
 - `force` 트리거는 표와 무관하게 빠짐
 
 **`action.csv` 기본값 변경**
-- `talk` → `interruptible = TRUE` (5.3 #2: 트리거가 `talk`을 끊어 상황 변화 처리). 끊긴 대화의 **효과는 적용 안 함**, 이미 들은 대사의 기억은 유지 (5.4)
-- `join` → `interruptible = TRUE` (C3). 막을 때는 주관자 노드나 `join` 노드에 `FALSE`
+- `talk` → `interruptible = TRUE` (7.3 DC2: 트리거가 `talk`을 끊어 상황 변화 처리). 끊긴 대화의 **효과는 적용 안 함**, 이미 들은 대사의 기억은 유지 (7.4)
+- `join` → `interruptible = TRUE` (GC3). 막을 때는 주관자 노드나 `join` 노드에 `FALSE`
 
-**T9. 복귀 규칙 (`call` → `return`) ✅**
+**TR9. 복귀 규칙 (`call` → `return`) ✅**
 
 | `resume` | 의미 | 행동 |
 |---|---|---|
@@ -1013,31 +1049,31 @@ fire  | hospital_fire | jump | on_fire | force: TRUE  ← 수송 중이어도 �
 
 | # | 규칙 |
 |---|---|
-| ① | `return` → 끊긴 노드로 가서 `resume` 값대로 |
-| ② | 시간 재검사: 마감(`deadline`) 또는 `duration`+`end` 노드는 남은 일이 `end`를 넘으면 **`overtime`** / `duration` 없는 일반 `end`가 지났으면 **그냥 끝남** (실패 아님) |
-| ③ | `start` 전 대기 중 끊겼는데 복귀 시 `start`가 지남 → **`late`** |
-| ④ | `none` → 다음 행(또는 `next`)으로, 성공이 아니므로 대화 효과 미적용·실패 정보 유지 |
-| ⑤ | 처리 중 `!HH:MM`이 지난 경우 → T11 |
-| ⑥ | **자동 복귀 이동**: 끊긴 노드가 실행되던 장소와 지금 장소가 다르면 먼저 그곳으로 걸어감. 이동 시간은 노드 시간에 포함 (`remain` 감소, `end` 검사 반영). 잠겨 있으면 `locked` 실패. `continue`(이동 행동)는 경로 재계산이라 불필요 |
+| TR9-1 | `return` → 끊긴 노드로 가서 `resume` 값대로 |
+| TR9-2 | 시간 재검사: 마감(`deadline`) 또는 `duration`+`end` 노드는 남은 일이 `end`를 넘으면 **`overtime`** / `duration` 없는 일반 `end`가 지났으면 **그냥 끝남** (실패 아님) |
+| TR9-3 | `start` 전 대기 중 끊겼는데 복귀 시 `start`가 지남 → **`late`** |
+| TR9-4 | `none` → 다음 행(또는 `next`)으로, 성공이 아니므로 대화 효과 미적용·실패 정보 유지 |
+| TR9-5 | 처리 중 `!HH:MM`이 지난 경우 → TR11 |
+| TR9-6 | **자동 복귀 이동**: 끊긴 노드가 실행되던 장소와 지금 장소가 다르면 먼저 그곳으로 걸어감. 이동 시간은 노드 시간에 포함 (`remain` 감소, `end` 검사 반영). 잠겨 있으면 `locked` 실패. `continue`(이동 행동)는 경로 재계산이라 불필요 |
 
 - 예: 낸시 병원 근무 중 `call on_help_ned` → 광장에서 처치 → `return` → 병원으로 자동 이동 → 남은 근무
-- 자동 이동은 **복귀 전용** (공동 행동의 "자동 이동 없음" B1과 별개)
-- `action.csv` 조정: `join` → `restart` (다시 합류 시도, B4·B5) / `end` → `remain` (`none`이면 `on_` 구간으로 흘러드는 오류)
+- 자동 이동은 **복귀 전용** (공동 행동의 "자동 이동 없음" GB1과 별개)
+- `action.csv` 조정: `join` → `restart` (다시 합류 시도, GB4·GB5) / `end` → `remain` (`none`이면 `on_` 구간으로 흘러드는 오류)
 
-**T10. 중첩 — 깊이 1 ✅**
+**TR10. 중첩 — 깊이 1 ✅**
 
 | # | 규칙 |
 |---|---|
-| ① | 처리 구간 중에는 **지금 처리 중인 트리거보다 높은** `jump`·`call`만 발동. 같거나 낮으면 보류 |
-| ② | **중첩 없음 (깊이 1)** — 복귀 지점은 항상 하나 |
-| ③ | 높은 `call`이 끼어듦 → 기존 처리 구간 버림, 새 구간 실행. 복귀 지점은 **원래 본 루틴의 끊긴 노드** 유지 |
-| ④ | 높은 `jump`가 끼어듦 → 처리 구간·복귀 지점 모두 버림 |
-| ⑤ | **버려진 처리 구간의 트리거는 "발동 안 한 것"으로 되돌려 보류** (`once` 소모 안 함) → 조건이 아직 참이면 새 처리 후 다시 발동 |
-| ⑥ | `jump` 구간 중(복귀 지점 없음) 높은 `call` → 복귀 지점 = 지금 실행 중인 jump 구간 노드 |
-| ⑦ | 처리 구간 노드도 `interruptible`(T8)을 따름 |
+| TR10-1 | 처리 구간 중에는 **지금 처리 중인 트리거보다 높은** `jump`·`call`만 발동. 같거나 낮으면 보류 |
+| TR10-2 | **중첩 없음 (깊이 1)** — 복귀 지점은 항상 하나 |
+| TR10-3 | 높은 `call`이 끼어듦 → 기존 처리 구간 버림, 새 구간 실행. 복귀 지점은 **원래 본 루틴의 끊긴 노드** 유지 |
+| TR10-4 | 높은 `jump`가 끼어듦 → 처리 구간·복귀 지점 모두 버림 |
+| TR10-5 | **버려진 처리 구간의 트리거는 "발동 안 한 것"으로 되돌려 보류** (`once` 소모 안 함) → 조건이 아직 참이면 새 처리 후 다시 발동 |
+| TR10-6 | `jump` 구간 중(복귀 지점 없음) 높은 `call` → 복귀 지점 = 지금 실행 중인 jump 구간 노드 |
+| TR10-7 | 처리 구간 노드도 `interruptible`(TR8)을 따름 |
 
-- 예: 낸시 `help_ned`(50) 처리 중 `fire`(80) → 화재 처리 → `return` 직후 보류된 `help_ned` 재발동 → 네드 돕기 → 병원 복귀 (⑤가 없으면 네드를 잊음)
-- 깊이 2 이상은 시간 재검사·자동 복귀 이동이 겹쳐 예측이 어려움 → ⑤의 "처음부터 다시"로 대신함
+- 예: 낸시 `help_ned`(50) 처리 중 `fire`(80) → 화재 처리 → `return` 직후 보류된 `help_ned` 재발동 → 네드 돕기 → 병원 복귀 (TR10-5가 없으면 네드를 잊음)
+- 깊이 2 이상은 시간 재검사·자동 복귀 이동이 겹쳐 예측이 어려움 → TR10-5의 "처음부터 다시"로 대신함
 
 **처리 구간 판별**
 - 루틴 시트는 **본 루틴 영역 / 처리 구간 영역**(첫 `on_` label부터 끝까지)으로 나뉜다 → **현재 행이 첫 `on_` label 아래면 처리 구간 중**
@@ -1057,119 +1093,80 @@ fire  | hospital_fire | jump | on_fire | force: TRUE  ← 수송 중이어도 �
 - 파이썬 검증 추가: **첫 `on_` label 아래에 `on_`이 아닌 label이 있으면 오류**
 - 세이브에 `handler_priority`, `return_point`, 보류 목록 함께 저장
 
-**T11. 처리 구간 vs 고정 일정(`!HH:MM`) ✅**
+**TR11. 처리 구간 vs 고정 일정(`!HH:MM`) ✅**
 - 일반 트리거 → **강제 시작이 이김** / `force` 트리거 → **처리 구간이 이김**, 끝난 직후 일정 시작
 
 | # | 규칙 |
 |---|---|
-| ① | 감시하는 `!` 노드 = 본 루틴에서 **기준 행보다 아래**. 기준 행 = 지금 본 루틴 행 (처리 구간 중이면 트리거가 끊은 행) |
-| ② | 시각이 지난 `!` 노드가 여럿 → **가장 아래 행**으로, 사이 행은 건너뜀 |
-| ③ | 일반 처리 구간 중 `!` 시각 → 처리 구간·복귀 지점 **버리고** `!` 노드 시작. 버려진 트리거는 **소모** (보류로 되돌리지 않음 — 되돌리면 일정 노드를 바로 끊음) |
-| ④ | `force` 처리 구간 중 `!` 시각 → `!` 노드 **대기**, 처리 구간이 끝나는 순간(`return`·본 루틴 도착) 바로 시작. 늦어도 **`late` 아님** |
-| ⑤ | `scene` 중 → 컷신 종료 후 시작 (실패 아님) |
-| ⑥ | 플레이어 대화 중에는 시간이 멈추므로 충돌 없음 |
+| TR11-1 | 감시하는 `!` 노드 = 본 루틴에서 **기준 행보다 아래**. 기준 행 = 지금 본 루틴 행 (처리 구간 중이면 트리거가 끊은 행) |
+| TR11-2 | 시각이 지난 `!` 노드가 여럿 → **가장 아래 행**으로, 사이 행은 건너뜀 |
+| TR11-3 | 일반 처리 구간 중 `!` 시각 → 처리 구간·복귀 지점 **버리고** `!` 노드 시작. 버려진 트리거는 **소모** (보류로 되돌리지 않음 — 되돌리면 일정 노드를 바로 끊음) |
+| TR11-4 | `force` 처리 구간 중 `!` 시각 → `!` 노드 **대기**, 처리 구간이 끝나는 순간(`return`·본 루틴 도착) 바로 시작. 늦어도 **`late` 아님** |
+| TR11-5 | `scene` 중 → 컷신 종료 후 시작 (실패 아님) |
+| TR11-6 | 플레이어 대화 중에는 시간이 멈추므로 충돌 없음 |
 
-- 예: 아서 `!09:00 join ceremony`, 08:50 화재 트리거 → 일반 `call`: 09:00 행사로, 화재 트리거 소모 / `force call`: 09:15 `return` 직후 행사 합류 (B4·B5, 행사가 떠났으면 `timeout`)
+- 예: 아서 `!09:00 join ceremony`, 08:50 화재 트리거 → 일반 `call`: 09:00 행사로, 화재 트리거 소모 / `force call`: 09:15 `return` 직후 행사 합류 (GB4·GB5, 행사가 떠났으면 `timeout`)
 
-**T12. 트리거와 공동 구간 ✅**
+**TR12. 트리거와 공동 구간 ✅**
 
 **참여자에게 걸릴 때**
 
 | 단계 | 처리 | 근거 |
 |---|---|---|
-| 발동 가능 | `join` 노드 + 주관자 현재 노드 모두 끊김 가능 | T8 |
-| 발동 | 공동 구간에서 빠짐 (필수 → 주관자 `absent` / 선택 → 계속) | C1 |
-| `call` 복귀 | `join` = `restart` → 자동 복귀 이동 → 재합류 시도. 구간이 열려 있고 주관자가 그곳에 있으면 합류, 아니면 `join`의 `end`에서 `timeout` | T9 ⑥, B4·B5 |
-| `bark` | 빠지지 않음 | T4 |
+| 발동 가능 | `join` 노드 + 주관자 현재 노드 모두 끊김 가능 | TR8 |
+| 발동 | 공동 구간에서 빠짐 (필수 → 주관자 `absent` / 선택 → 계속) | GC1 |
+| `call` 복귀 | `join` = `restart` → 자동 복귀 이동 → 재합류 시도. 구간이 열려 있고 주관자가 그곳에 있으면 합류, 아니면 `join`의 `end`에서 `timeout` | TR9-6, GB4·GB5 |
+| `bark` | 빠지지 않음 | TR4 |
 
 **주관자에게 걸릴 때 — `jump` = 취소, `call` = 일시 정지**
 
 | # | 규칙 |
 |---|---|
-| ① | 주관자 `call` → 공동 구간 **일시 정지**, 참여자는 `join` 노드에서 대기 (`waiting`) |
-| ② | 주관자 `return` → 자동 복귀 이동(T9 ⑥) 후 끊긴 노드부터 이어감, 참여자 다시 따라감 |
-| ③ | 정지 중에도 참여자의 트리거·`!` 강제 시작은 동작 → 자기 일정대로 빠짐 (C1). 정지가 무한정 길어지지 않는 자연스러운 한계 |
-| ④ | 정지 중 참여자에게 말 걸기 → 참여자 `join` 노드의 `talk_id`/`overhear_id` (D2) |
-| ⑤ | 주관자의 `call` 구간이 본 루틴으로 나가거나(T4 ③), 높은 `jump`로 바뀌거나(T10 ④), 강제 시작에 버려지면(T11 ③) → 그 순간 **취소** (C2) |
-| ⑥ | 이벤트 주관자도 같음 (예: 경매 중 소동 `call` → 진정 후 재개) |
+| TR12-1 | 주관자 `call` → 공동 구간 **일시 정지**, 참여자는 `join` 노드에서 대기 (`waiting`) |
+| TR12-2 | 주관자 `return` → 자동 복귀 이동(TR9-6) 후 끊긴 노드부터 이어감, 참여자 다시 따라감 |
+| TR12-3 | 정지 중에도 참여자의 트리거·`!` 강제 시작은 동작 → 자기 일정대로 빠짐 (GC1). 정지가 무한정 길어지지 않는 자연스러운 한계 |
+| TR12-4 | 정지 중 참여자에게 말 걸기 → 참여자 `join` 노드의 `talk_id`/`overhear_id` (GD2) |
+| TR12-5 | 주관자의 `call` 구간이 본 루틴으로 나가거나(TR4-3), 높은 `jump`로 바뀌거나(TR10-4), 강제 시작에 버려지면(TR11-3) → 그 순간 **취소** (GC2) |
+| TR12-6 | 이벤트 주관자도 같음 (예: 경매 중 소동 `call` → 진정 후 재개) |
 
 - 예: 마리아 가족 식사 중 07:40 초인종 `call`(3분) → 브루스·토미 대기 → 07:43 복귀 후 남은 식사 / 토미의 `!07:45 move school` → 토미만 빠짐
 
-**T13. 평가 시점·같은 분 처리 순서 — "분 시작 상태" 기준 ✅**
+**TR13. 평가 시점·같은 분 처리 순서 — "분 시작 상태" 기준 ✅**
 - 같은 분에 **다른 NPC가 바꾼 것은 다음 분부터** 보인다 → 처리 순서와 무관하게 결과가 같다 (결정성)
 
 | 단계 | 매 로직 1분 |
 |---|---|
 | 0 | 분 시작 상태 **기록** (변수, 위치, 문 상태, 노드, 공동 구간) |
-| 1 | 예약된 세계 변화 적용 (`seal` 자동 해제 S1 등) |
-| 2 | **트리거 평가** — 모든 NPC·이벤트 조건을 기록된 상태로 계산, 직전 분과 비교 (T5) |
-| 3 | 트리거 결과 적용 (끊기·처리 구간 이동·보류, T7·T8·T10·T11) |
+| 1 | 예약된 세계 변화 적용 (`seal` 자동 해제 DL1 등) |
+| 2 | **트리거 평가** — 모든 NPC·이벤트 조건을 기록된 상태로 계산, 직전 분과 비교 (TR5) |
+| 3 | 트리거 결과 적용 (끊기·처리 구간 이동·보류, TR7·TR8·TR10·TR11) |
 | 4 | **노드 실행** — 0분 노드를 이어 처리, 시간이 드는 노드에서 멈춤. 사전 검사는 **기록된 상태**로 |
 | 5 | 진행 (이동 진행도, 남은 시간) → 다음 분 |
 
 | # | 규칙 |
 |---|---|
-| ① | **자기 자신이 바꾼 것은 즉시** 보임 (루시 `unlock` → 바로 `branch restaurant.state == open` 참) |
-| ② | **다른 NPC가 바꾼 것은 다음 분** (23:00 루시 `unlock` / 네드 `move restaurant` → 네드 `locked`, 23:01이면 성공) |
-| ③ | 같은 분에 같은 변수에 다른 값 → 고정 순서(**이벤트 → NPC, `sheet_num` 오름차순**)로 처리해 나중 것이 남음 + 실행 로그 경고 |
-| ④ | 공동 구간도 같음 — 07:30 `join` 도착 → `gather`는 07:31에 봄 (B2) |
-| ⑤ | 플레이어 대화 중(시간 정지) → 0~5단계 전체 멈춤. 대화 효과는 노드 종료 시 적용, 다음 분 기록에 반영 |
-| ⑥ | 플레이어 개입 이벤트는 **발생한 분의 다음 분** 기록에 들어감 |
+| TR13-1 | **자기 자신이 바꾼 것은 즉시** 보임 (루시 `unlock` → 바로 `branch restaurant.state == open` 참) |
+| TR13-2 | **다른 NPC가 바꾼 것은 다음 분** (23:00 루시 `unlock` / 네드 `move restaurant` → 네드 `locked`, 23:01이면 성공) |
+| TR13-3 | 같은 분에 같은 변수에 다른 값 → 고정 순서(**이벤트 → NPC, `sheet_num` 오름차순**)로 처리해 나중 것이 남음 + 실행 로그 경고 |
+| TR13-4 | 공동 구간도 같음 — 07:30 `join` 도착 → `gather`는 07:31에 봄 (GB2) |
+| TR13-5 | 플레이어 대화 중(시간 정지) → 0~5단계 전체 멈춤. 대화 효과는 노드 종료 시 적용, 다음 분 기록에 반영 |
+| TR13-6 | 플레이어 개입 이벤트는 **발생한 분의 다음 분** 기록에 들어감 |
 
 > 작성 요령: **"다른 사람이 바꾼 것을 보려면 1분 걸린다."** 23:00에 문을 여는 NPC가 있으면 들어갈 NPC는 23:01 이후로 쓴다.
 
-**T3. 트리거 시트 컬럼 ✅**
-
-| 키 | 타입 | 필수 | 기본값 | 설명 |
-|---|---|---|---|---|
-| `id` | string | ✅ | — | 시트 안에서 고유. 로그·세이브(보류 목록, `once` 소모)에 사용 |
-| `cond` | 조건식 | ✅ | — | 발동 조건 (빈 칸 금지) |
-| `mode` | enum: `jump` `call` `bark` | ✅ | — | 발동 방식 (T4) |
-| `label` | ref:label | `jump`·`call` | — | 처리 구간 (`on_`), `bark`이면 비움 |
-| `param` | ref:bark | `bark` | — | 짧은 대사, `jump`·`call`이면 비움 |
-| `actor` | ref:character | 이벤트 `bark` | — | 화자 — **이벤트 트리거 시트 전용** |
-| `priority` | int | | `0` | 큰 숫자가 이김 (T7) |
-| `repeat` | enum: `once` `always` | | **`once`** | 안전한 쪽이 기본값, 반복은 명시 (T6) |
-| `cooldown` | int (분) | | `0` | 재발동 금지 시간 (T6) |
-| `force` | bool | | `FALSE` | 끊길 수 없는 노드도 끊음 (T8) |
-| `_note` | 메모 | | | |
-
-```
-npc_015_trg (낸시)
-id,cond,mode,label,param,actor,priority,repeat,cooldown,force,_note
-string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|always,int,bool,string
-아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
-fire,hospital_fire,call,on_fire,,,80,once,,TRUE,병원 화재 → 대피
-help_ned,ned_knocked_out,call,on_help_ned,,,50,once,,,네드 응급 처치
-hi_phil,near(nancy, phil),bark,,nancy_hi,,5,always,30,,필 보면 인사
-```
-
-**파이썬 검증**
-
-| 검사 | 결과 |
-|---|---|
-| `id` 중복 (시트 안) | 오류 |
-| `cond` 빈 칸 / 식 오류 / 없는 변수·id | 오류 |
-| `jump`·`call`인데 `label` 없음 / 루틴 시트에 없는 `label` / `on_`으로 시작하지 않음 | 오류 |
-| `jump` 처리 구간에 `return` | 오류 |
-| `bark`인데 `param` 없음 또는 `label` 있음 | 오류 |
-| NPC 트리거 시트에 `actor` / 이벤트 `bark`에 `actor` 없음 | 오류 |
-| `bark`에 `force` | 경고 |
-| 같은 `priority`·같은 조건의 트리거 | 경고 |
-
-### 4.14 필의 일지 — `journal` 노드 컬럼 ✅
+### 4.13 필의 일지 — `journal` 노드 컬럼 ✅
 - 필이 **루프마다 겪은 일**을 시간 순으로 모아 플레이어에게 보여 준다. **시스템(분기·판정)에는 영향 없음**
 - `mem.키`(4.5, 조건식에서 읽는 시스템 기억)와 별개 → `journal`은 조건식에서 읽을 수 없음
 
 | # | 규칙 |
 |---|---|
-| J1 | **기록 조건**: 노드 진행 중 **한 번이라도** 필과 같은 장소(이동 중이면 같은 길)에 있었고 + 노드 **성공**. 필이 직접 참여한 노드(`talk_id` 대화, `interrupt`·`escort`·`command`)는 항상 해당. 플레이어 대화 중(시간 정지)도 같은 장소로 봄 |
-| J2 | **시각·순서**: 일지에는 **노드 시작 시각**을 적고 그 순서로 정렬. 기록은 성공 판정 순간 |
-| J3 | **작성**: 셀에 **문장을 직접** 씀, **필의 시점** ("네드에게 붙잡혀 보험 이야기를 들었다"). 다국어는 나중에 파이썬이 문자열 테이블로 추출 (6장 다국어와 함께) |
-| J4 | **공동 구간**: **주관자 노드의 `journal`만** 기록 (C4와 같은 원칙). 참여자 `join`의 `journal`은 `gather` 대기 중에만. 이벤트도 이벤트 노드에 씀 |
-| J5 | **중복**: 같은 노드는 한 루프에 **처음 한 번만** 기록 (`goto` 반복, `always` 트리거 처리 구간 등) |
-| J6 | **쓸 수 있는 행동**: 흐름 노드(`branch` `goto` `return`)는 금지 (파이썬 오류). 나머지는 0분 행동 포함 가능 (예: `lock` → "루시가 식당 문을 잠그는 걸 봤다") |
-| J7 | **저장·보기**: 루프별 목록 `loop, time, place, who(노드 주인 id), text`. **루프가 바뀌어도 지우지 않음**, 세이브에 저장. 화면은 루프별 탭 → 시간 순 목록 (UI는 나중에) |
+| JN1 | **기록 조건**: 노드 진행 중 **한 번이라도** 필과 같은 장소(이동 중이면 같은 길)에 있었고 + 노드 **성공**. 필이 직접 참여한 노드(`talk_id` 대화, `interrupt`·`escort`·`command`)는 항상 해당. 플레이어 대화 중(시간 정지)도 같은 장소로 봄 |
+| JN2 | **시각·순서**: 일지에는 **노드 시작 시각**을 적고 그 순서로 정렬. 기록은 성공 판정 순간 |
+| JN3 | **작성**: 셀에 **문장을 직접** 씀, **필의 시점** ("네드에게 붙잡혀 보험 이야기를 들었다"). 다국어는 나중에 파이썬이 문자열 테이블로 추출 (8장 다국어와 함께) |
+| JN4 | **공동 구간**: **주관자 노드의 `journal`만** 기록 (GC4와 같은 원칙). 참여자 `join`의 `journal`은 `gather` 대기 중에만. 이벤트도 이벤트 노드에 씀 |
+| JN5 | **중복**: 같은 노드는 한 루프에 **처음 한 번만** 기록 (`goto` 반복, `always` 트리거 처리 구간 등) |
+| JN6 | **쓸 수 있는 행동**: 흐름 노드(`branch` `goto` `return`)는 금지 (파이썬 오류). 나머지는 0분 행동 포함 가능 (예: `lock` → "루시가 식당 문을 잠그는 걸 봤다") |
+| JN7 | **저장·보기**: 루프별 목록 `loop, time, place, who(노드 주인 id), text`. **루프가 바뀌어도 지우지 않음**, 세이브에 저장. 화면은 루프별 탭 → 시간 순 목록 (UI는 나중에) |
 
 ```
 label | start | duration | action | target   | journal
@@ -1177,45 +1174,45 @@ label | start | duration | action | target   | journal
 work  |       | 240      | stay   |          | 병원에서 바쁘게 일하는 낸시를 봤다
 ```
 
-**나중에 연결할 것 (J8)**
-- ✅ 필 혼자 한 일(네드를 때림 등) → `player_action.csv`의 `journal` (4.20 PA8)
-- ✅ 대화 안의 선택 결과 → 대사 시트의 `journal` 컬럼 (아래 J9~J14)
+**나중에 연결할 것 (JN8)**
+- ✅ 필 혼자 한 일(네드를 때림 등) → `player_action.csv`의 `journal` (5.1 PA8)
+- ✅ 대화 안의 선택 결과 → 대사 시트의 `journal` 컬럼 (아래 JN9~JN15)
 
-**대사 시트의 일지 (J9~J14)** ✅
+**대사 시트의 일지 (JN9~JN15)** ✅
 | # | 규칙 |
 |---|---|
-| J9 | 대사 시트에 `journal` 컬럼. 어느 줄에나 (주로 선택지 줄·대답 줄) |
-| J10 | 필이 고른 **경로가 그 줄을 지나가면** 기록 (`*poem` → "리타에게 시를 읊어 줬다") |
-| J11 | 기록 시각 = **대화 시작 시각** (J2). 한 대화에서 여러 줄이면 행 순서 |
-| J12 | 엿들은 대화(`npc`·`mono`)도 가능 — 필이 그 줄을 **들은 순간** 기록 (`mem`과 같은 시점, 5.4) |
-| J13 | 같은 줄은 한 루프에 한 번 (J5) — `->` 반복해도 한 번 |
-| J14 | 노드 `journal`과 대사 `journal`이 둘 다 있으면 **둘 다** 기록 (노드 = 큰 줄기 "낸시와 이야기했다", 대사 = 세부 "낸시의 출신 학교를 알아냈다") |
-| J15 | **책갈피로 시작한 루프**: 탭 첫 줄에 고정 문구 "기억을 따라 {time}까지 같은 하루를 보냈다" → 그 뒤는 불러온 순간부터 기록. 재현 구간은 기록하지 않음 (4.27 BM7) |
+| JN9 | 대사 시트에 `journal` 컬럼. 어느 줄에나 (주로 선택지 줄·대답 줄) |
+| JN10 | 필이 고른 **경로가 그 줄을 지나가면** 기록 (`*poem` → "리타에게 시를 읊어 줬다") |
+| JN11 | 기록 시각 = **대화 시작 시각** (JN2). 한 대화에서 여러 줄이면 행 순서 |
+| JN12 | 엿들은 대화(`npc`·`mono`)도 가능 — 필이 그 줄을 **들은 순간** 기록 (`mem`과 같은 시점, 7.4) |
+| JN13 | 같은 줄은 한 루프에 한 번 (JN5) — `->` 반복해도 한 번 |
+| JN14 | 노드 `journal`과 대사 `journal`이 둘 다 있으면 **둘 다** 기록 (노드 = 큰 줄기 "낸시와 이야기했다", 대사 = 세부 "낸시의 출신 학교를 알아냈다") |
+| JN15 | **책갈피로 시작한 루프**: 탭 첫 줄에 고정 문구 "기억을 따라 {time}까지 같은 하루를 보냈다" → 그 뒤는 불러온 순간부터 기록. 재현 구간은 기록하지 않음 (6.4 BM7) |
 
-### 4.15 장소 안의 위치 — `spot` ✅
+### 4.14 장소 안의 위치 — `spot` ✅
 
 | # | 규칙 |
 |---|---|
-| P1 | **원칙**: 로직에 영향을 주면 **장소**, 보이기만 하면 **spot** (예: 식당 카운터·테이블 = spot / 유치장 = 장소). 장소 안 위치가 판정에 영향을 주기 시작하면 장소로 쪼갬 |
-| P2 | **정의**: Godot 장소 장면의 `Marker3D` (위치·방향·기본 동작·하위 slot). Godot 도구가 spot 목록을 내보내고 파이썬이 루틴의 spot 이름 검사. 모든 장소에 **`entry`**(캐릭터)와 **`i_entry`**(아이템) spot 필수 (P8) |
-| P3 | **노드 컬럼 `spot`** 추가 |
-| P4 | **빈 값**: `move` → 그 장소의 `entry` / 머무는 행동 → **지금 자리 그대로** / `anim` → spot 기본 동작 → `action.csv`의 `default_anim` 순 |
-| P5 | **장소 안 이동 시간은 노드 시간에 흡수** (로직 시간 없음). 플레이어가 나중에 오면 NPC는 이미 그 spot에 배치 |
-| P6 | **여러 명**: 하위 slot에 고정 순서(먼저 온 순, 같으면 `sheet_num` 순)로 배정, 없거나 모자라면 주변 자동 배치. 공동 구간은 **주관자 노드의 spot** 공유. 대화 중 서로 마주 봄 |
-| P7 | **이벤트**: 노드 spot = `actor`의 위치, `actor`가 없으면 참여자 집합 위치 |
-| P8 | **아이템 spot 분리** ✅ — 아래 P8-1~P8-7 |
-| P9 | **침대 spot** ✅ — 캐릭터 spot(`Spots`) 중 **`bed_` 접두어** = 잘 수 있는 곳. 한 spot에 한 명 (2인용 침대 = `bed_1`·`bed_2` 두 개, 소파 = `bed_sofa`), 하위 slot 없음. 규칙은 4.24 BD1~BD6 |
+| SP1 | **원칙**: 로직에 영향을 주면 **장소**, 보이기만 하면 **spot** (예: 식당 카운터·테이블 = spot / 유치장 = 장소). 장소 안 위치가 판정에 영향을 주기 시작하면 장소로 쪼갬 |
+| SP2 | **정의**: Godot 장소 장면의 `Marker3D` (위치·방향·기본 동작·하위 slot). Godot 도구가 spot 목록을 내보내고 파이썬이 루틴의 spot 이름 검사. 모든 장소에 **`entry`**(캐릭터)와 **`i_entry`**(아이템) spot 필수 (SP8) |
+| SP3 | **노드 컬럼 `spot`** 추가 |
+| SP4 | **빈 값**: `move` → 그 장소의 `entry` / 머무는 행동 → **지금 자리 그대로** / `anim` → spot 기본 동작 → `action.csv`의 `default_anim` 순 |
+| SP5 | **장소 안 이동 시간은 노드 시간에 흡수** (로직 시간 없음). 플레이어가 나중에 오면 NPC는 이미 그 spot에 배치 |
+| SP6 | **여러 명**: 하위 slot에 고정 순서(먼저 온 순, 같으면 `sheet_num` 순)로 배정, 없거나 모자라면 주변 자동 배치. 공동 구간은 **주관자 노드의 spot** 공유. 대화 중 서로 마주 봄 |
+| SP7 | **이벤트**: 노드 spot = `actor`의 위치, `actor`가 없으면 참여자 집합 위치 |
+| SP8 | **아이템 spot 분리** ✅ — 아래 SP8-1~SP8-7 |
+| SP9 | **침대 spot** ✅ — 캐릭터 spot(`Spots`) 중 **`bed_` 접두어** = 잘 수 있는 곳. 한 spot에 한 명 (2인용 침대 = `bed_1`·`bed_2` 두 개, 소파 = `bed_sofa`), 하위 slot 없음. 규칙은 6.1 BD1~BD6 |
 
-**P8 아이템 spot** ✅
+**SP8 아이템 spot** ✅
 | # | 규칙 |
 |---|---|
-| P8-1 | Godot 장소 장면에서 노드를 **`Spots`(캐릭터) / `ItemSpots`(아이템)**로 나눔. 아이템 spot 이름은 **`i_` 접두어** |
-| P8-2 | 모든 장소에 `entry`와 **`i_entry`** 둘 다 필수. `i_entry`는 바닥 구석·테이블 위처럼 아이템이 놓여도 자연스러운 곳 |
-| P8-3 | 여러 개가 놓이는 아이템 spot은 **하위 slot** → 순서대로 놓고 모자라면 주변 자동 배치 (P6 방식) |
-| P8-4 | **필이 떨어뜨린 아이템** = 3D에서 실제 떨어진 위치. 로직은 장소만, 위치는 연출 데이터로 따로 저장 (세이브 포함) → 다시 와도 같은 자리 |
-| P8-5 | **NPC가 놓은·떨어뜨린 아이템, 처음 배치 아이템** = 지정한 아이템 spot, 비우면 `i_entry` |
-| P8-6 | NPC가 아이템을 주우러 갈 때 = 아이템 근처로 걸어감 (장소 안 이동, 로직 시간 없음 P5) |
-| P8-7 | 파이썬 검사: 캐릭터 행동에 `i_` spot, 아이템 행동에 캐릭터 spot → 오류 |
+| SP8-1 | Godot 장소 장면에서 노드를 **`Spots`(캐릭터) / `ItemSpots`(아이템)**로 나눔. 아이템 spot 이름은 **`i_` 접두어** |
+| SP8-2 | 모든 장소에 `entry`와 **`i_entry`** 둘 다 필수. `i_entry`는 바닥 구석·테이블 위처럼 아이템이 놓여도 자연스러운 곳 |
+| SP8-3 | 여러 개가 놓이는 아이템 spot은 **하위 slot** → 순서대로 놓고 모자라면 주변 자동 배치 (SP6 방식) |
+| SP8-4 | **필이 떨어뜨린 아이템** = 3D에서 실제 떨어진 위치. 로직은 장소만, 위치는 연출 데이터로 따로 저장 (세이브 포함) → 다시 와도 같은 자리 |
+| SP8-5 | **NPC가 놓은·떨어뜨린 아이템, 처음 배치 아이템** = 지정한 아이템 spot, 비우면 `i_entry` |
+| SP8-6 | NPC가 아이템을 주우러 갈 때 = 아이템 근처로 걸어감 (장소 안 이동, 로직 시간 없음 SP5) |
+| SP8-7 | 파이썬 검사: 캐릭터 행동에 `i_` spot, 아이템 행동에 캐릭터 spot → 오류 |
 
 ```
 restaurant (Godot 장면)
@@ -1236,69 +1233,70 @@ stay   |            | 30       | kitchen | cook    ← 주방으로 옮겨 요�
 
 - 동작 결정 순서: **노드 `anim` → spot 기본 동작 → `default_anim`**
 - `stay`는 노드 `anim`과 spot 기본 동작이 **둘 다 없으면 파이썬 오류** (기존 "anim 필수"를 대체)
-**spot 이름 규칙 (N2)** ✅ — P2·P8·P9를 한곳에
+
+**spot 이름 규칙 (SP10~SP15)** ✅ — SP2·SP8·SP9를 한곳에
 
 | # | 규칙 |
 |---|---|
-| N2-1 | 영어 snake_case, **장소 이름을 붙이지 않음** (`counter`, `restaurant_counter` 아님). 전체 이름 `restaurant/counter`는 보고서·오류 메시지에만 |
-| N2-2 | 장소 안에서만 고유 (다른 장소의 `counter`와 겹쳐도 됨) |
-| N2-3 | 예약 이름·접두어 — 아래 표 |
-| N2-4 | **하위 slot**: 자식 노드 이름 `1`, `2`, `3` … (P6·P8-3) |
-| N2-5 | 예약 접두어가 아닌 이름(`counter`, `window`)은 자유. 기본 동작은 Marker3D 메타데이터 (P2) |
-| N2-6 | 파이썬 검사: 루틴·`container.csv`의 spot이 장면 목록에 없음 → 오류 / `Spots`에 `i_`, `ItemSpots`에 `i_` 아닌 이름 → 오류 |
+| SP10 | 영어 snake_case, **장소 이름을 붙이지 않음** (`counter`, `restaurant_counter` 아님). 전체 이름 `restaurant/counter`는 보고서·오류 메시지에만 |
+| SP11 | 장소 안에서만 고유 (다른 장소의 `counter`와 겹쳐도 됨) |
+| SP12 | 예약 이름·접두어 — 아래 표 |
+| SP13 | **하위 slot**: 자식 노드 이름 `1`, `2`, `3` … (SP6·SP8-3) |
+| SP14 | 예약 접두어가 아닌 이름(`counter`, `window`)은 자유. 기본 동작은 Marker3D 메타데이터 (SP2) |
+| SP15 | 파이썬 검사: 루틴·`container.csv`의 spot이 장면 목록에 없음 → 오류 / `Spots`에 `i_`, `ItemSpots`에 `i_` 아닌 이름 → 오류 |
 
 | 이름 | 노드 | 의미 | 근거 |
 |---|---|---|---|
-| `entry` | `Spots` | 캐릭터 도착 위치 (필수) | P2 |
-| `i_entry` | `ItemSpots` | 아이템 기본 위치 (필수) | P8-2 |
-| `i_…` | `ItemSpots` | 아이템·보관함 spot | P8-1 |
-| `bed_…` | `Spots` | 잘 수 있는 곳, 한 명 | P9 |
+| `entry` | `Spots` | 캐릭터 도착 위치 (필수) | SP2 |
+| `i_entry` | `ItemSpots` | 아이템 기본 위치 (필수) | SP8-2 |
+| `i_…` | `ItemSpots` | 아이템·보관함 spot | SP8-1 |
+| `bed_…` | `Spots` | 잘 수 있는 곳, 한 명 | SP9 |
 | `seat_…` | `Spots` | 앉을 수 있는 곳 → 필의 [기다리기] (TS4), NPC 앉는 동작 기본값 | TS4 |
 
-### 4.16 루틴 시트 노드 컬럼 ✅
-- 시트 이름: `npc_{nnn}` / `event_{nnn}` (4.10 E1-1). 행 번호는 파이썬이 자동 부여 (4.6)
+### 4.15 루틴 시트 노드 컬럼 ✅
+- 시트 이름: `npc_{nnn}` / `event_{nnn}` (4.10 ET1). 행 번호는 파이썬이 자동 부여 (4.6)
 - 판정에 쓰는 컬럼(1~15)은 왼쪽, 보이기만 하는 컬럼(16~18)은 오른쪽 → 구글 시트에서 16번부터 접으면 로직만 보임
 
 | # | 키 | 타입 | 그룹 | 설명 |
 |---|---|---|---|---|
-| 1 | `label` | string | 구분 | 점프 대상·구간 시작, 처리 구간은 `on_` (4.6, 4.13 T2) |
+| 1 | `label` | string | 구분 | 점프 대상·구간 시작, 처리 구간은 `on_` (4.6, 4.12 TR2) |
 | 2 | `cond` | 조건식 | 언제 | 실행 조건 (4.5) |
 | 3 | `start` | 시각 | 언제 | `HH:MM` / `!HH:MM` 강제 시작 (4.7) |
 | 4 | `duration` | int (분) | 언제 | 지속 시간 |
 | 5 | `end` | 시각 | 언제 | 행동별 의미 (`action.csv`의 `end`) |
 | 6 | `action` | ref:action | 무엇을 | 행동 (4.11) |
-| 7 | `actor` | ref:character | 누가 | **이벤트 전용** (4.10 E1-4) |
+| 7 | `actor` | ref:character | 누가 | **이벤트 전용** (4.10 ET4) |
 | 8 | `target` | 행동별 | 누구에게·어디로 | 장소·캐릭터·`a\|b?`·변수 |
-| 9 | `param` | 행동별 | 추가 값 | 장소·값·bark_id·event_id·scene_id |
-| 10 | `talk_id` | ref:dialogue | 대화 | 플레이어 참여 (5.1) |
-| 11 | `overhear_id` | ref:dialogue | 대화 | 엿듣기 (5.1) |
+| 9 | `param` | 행동별 | 추가 값 | 장소·값·bark_id·situation_id·scene_id·아이템 |
+| 10 | `talk_id` | ref:dialogue | 대화 | 플레이어 참여 (7.1) |
+| 11 | `overhear_id` | ref:dialogue | 대화 | 엿듣기 (7.1) |
 | 12 | `next` | ref:label | 결과 | 성공 (4.8) |
 | 13 | `else` | ref:label | 결과 | `cond` 거짓 |
 | 14 | `fail` | ref:label | 결과 | 실패 |
-| 15 | `interruptible` | bool | 규칙 | 비우면 `action.csv` 기본값 (4.13 T8) |
-| 16 | `spot` | string | 연출 | 장소 안 위치 (4.15) |
-| 17 | `anim` | string | 연출 | 동작 (4.15 P4) |
-| 18 | `journal` | string | 일지 | 필의 일지 문장 (4.14) |
+| 15 | `interruptible` | bool | 규칙 | 비우면 `action.csv` 기본값 (4.12 TR8) |
+| 16 | `spot` | string | 연출 | 장소 안 위치 (4.14) |
+| 17 | `anim` | string | 연출 | 동작 (4.14 SP4) |
+| 18 | `journal` | string | 일지 | 필의 일지 문장 (4.13) |
 | 19 | `_note` | 메모 | 메모 | |
 
 | # | 규칙 |
 |---|---|
-| ① | **모든 노드에 `cond`**. 비우면 참, 거짓이면 건너뜀 (`else`, 비면 다음 행). 예외: `wait_until`의 `cond` = 기다리는 조건 |
-| ② | `set`의 `param`은 **식 허용** (예: `ned_anger + 1`), 파이썬 검사 |
-| ③ | `cond` 거짓으로 건너뛴 노드는 실패 정보·일지에 영향 없음 |
-| ④ | `talk_id`·`overhear_id`·`journal` 사용 가능 여부는 `action.csv` 값으로 파이썬 검사 |
+| NC1 | **모든 노드에 `cond`**. 비우면 참, 거짓이면 건너뜀 (`else`, 비면 다음 행). 예외: `wait_until`의 `cond` = 기다리는 조건 |
+| NC2 | `set`의 `param`은 **식 허용** (예: `ned_anger + 1`), 파이썬 검사 |
+| NC3 | `cond` 거짓으로 건너뛴 노드는 실패 정보·일지에 영향 없음 |
+| NC4 | `talk_id`·`overhear_id`·`journal` 사용 가능 여부는 `action.csv` 값으로 파이썬 검사 |
 
 ```
 label | cond      | start  | duration | action | target     | param      | talk_id         | fail    | spot    | anim  | journal
       |           | 06:30  |          | move   | hospital   |            |                 | late_in |         |       |
 work  |           |        | 240      | stay   |            |            | tk015_work |         | desk    | write | 병원에서 바쁘게 일하는 낸시를 봤다
-      | loop >= 3 |        |          | bark   |            | nancy_sigh |                 |         |         |       |
+      | loop >= 3 |        |          | bark   |            | bk015_sigh |                 |         |         |       |
       |           | !12:00 |          | move   | restaurant |            |                 |         |         |       |
 ```
 
-### 4.17 묶음 — `tpl` 시트 / `use` ✅
-- 같은 행동 묶음을 여러 곳에서 쓸 때 **런타임 `call`은 두지 않는다** (복귀 지점이 두 종류가 되어 4.13 T10 "깊이 1"이 깨짐)
-- 대신 **작성용 묶음**: 구글 시트 **`tpl` 한 장**에 모든 묶음을 넣고, 루틴에서는 `use` 한 줄 → **파이썬이 변환할 때 그 자리에 행을 펼침** → 실행기는 펼친 행만 봄 (결정성·T10 그대로)
+### 4.16 묶음 — `tpl` 시트 / `tpl` 행 ✅
+- 같은 행동 묶음을 여러 곳에서 쓸 때 **런타임 `call`은 두지 않는다** (복귀 지점이 두 종류가 되어 4.12 TR10 "깊이 1"이 깨짐)
+- 대신 **작성용 묶음**: 구글 시트 **`tpl` 한 장**에 모든 묶음을 넣고, 루틴에서는 `tpl` 한 줄 → **파이썬이 변환할 때 그 자리에 행을 펼침** → 실행기는 펼친 행만 봄 (결정성·TR10 그대로)
 - 파일: `csv_edited/tpl.csv` (`breakfast`, `go_home`)
 
 ```
@@ -1309,35 +1307,35 @@ breakfast | work   |       | move   | lodg_dining |          |       | 아침 �
           |        |       | move   | {work}      |          |       |
 #────────── go_home
 go_home   |        |       | move   | {self.home} |          |       | 집에 가서 잠
-          |        | sleep | sleep  |             |          |       | spot = {self.bed}, 시간 비움 = day_end까지 (4.24)
+          |        | sleep | sleep  |             |          |       | spot = {self.bed}, 시간 비움 = day_end까지 (6.1)
           |        |       | end    |             |          |       |
 
 루시 시트
 label | cond      | action | target    | param
-      |           | use    | breakfast | work=restaurant
-      | loop >= 3 | use    | go_home   |
+      |           | tpl    | breakfast | work=restaurant
+      | loop >= 3 | tpl    | go_home   |
 ```
 
 | # | 규칙 |
 |---|---|
-| ① | `tpl` 시트 컬럼 = **`tpl`, `params` + 노드 컬럼 19개** (4.16). `tpl` 칸에 이름이 있는 행 = 묶음 시작, 다음 이름까지 같은 묶음 |
-| ② | `params`(첫 행만) = 받는 값 이름 (여러 개는 `\|`). 본문에서 `{work}`로 사용 |
-| ③ | **예약 이름 `{self.…}`** = 쓰는 NPC의 `character.csv` 값 자동 대입 (예: `{self.home}`, `{self.bed}`, `{self.id}`) |
-| ④ | `use` 행: `target` = 묶음 이름, `param` = `key=value` (여러 개는 `\|`). `use`의 `cond`·`start`·`label`은 **펼친 첫 행**에 붙음 |
-| ⑤ | 묶음 안 `label`은 펼칠 때 자동 고유화 (예: `breakfast#1.sleep`) → 여러 번 써도 충돌 없음 |
-| ⑥ | 묶음 안에서 다른 묶음 `use` 허용, 순환은 오류 |
-| ⑦ | `use`는 **작성용** — `action.csv`의 런타임 행동이 아님. `data/`에는 펼친 행만 남고, 파이썬이 펼친 결과를 보고서로 출력 |
-| ⑧ | 모든 NPC·이벤트가 공유하는 공용 라이브러리. `#` 주석 행으로 묶음 구분 |
+| TP1 | `tpl` 시트 컬럼 = **`tpl`, `params` + 노드 컬럼 19개** (4.15). `tpl` 칸에 이름이 있는 행 = 묶음 시작, 다음 이름까지 같은 묶음 |
+| TP2 | `params`(첫 행만) = 받는 값 이름 (여러 개는 `\|`). 본문에서 `{work}`로 사용 |
+| TP3 | **예약 이름 `{self.…}`** = 쓰는 NPC의 `character.csv` 값 자동 대입 (예: `{self.home}`, `{self.bed}`, `{self.id}`) |
+| TP4 | `tpl` 행: `target` = 묶음 이름, `param` = `key=value` (여러 개는 `\|`). `tpl` 행의 `cond`·`start`·`label`은 **펼친 첫 행**에 붙음 |
+| TP5 | 묶음 안 `label`은 펼칠 때 자동 고유화 (예: `breakfast#1.sleep`) → 여러 번 써도 충돌 없음 |
+| TP6 | 묶음 안에서 다른 묶음 `tpl` 허용, 순환은 오류 |
+| TP7 | `tpl`은 **작성용** — `action.csv`의 런타임 행동이 아님 (아이템 사용 행동 `use`와 다름, 5.4 IA). `data/`에는 펼친 행만 남고, 파이썬이 펼친 결과를 보고서로 출력 |
+| TP8 | 모든 NPC·이벤트가 공유하는 공용 라이브러리. `#` 주석 행으로 묶음 구분 |
 
 | 파이썬 검증 | 결과 |
 |---|---|
-| 묶음 이름 중복 / `use`한 묶음이 없음 | 오류 |
-| 본문 `{x}`가 `params`에 없음 (예약 이름 제외) / `use`에서 값 누락·없는 이름 | 오류 |
+| 묶음 이름 중복 / `tpl`로 부른 묶음이 없음 | 오류 |
+| 본문 `{x}`가 `params`에 없음 (예약 이름 제외) / `tpl` 행에서 값 누락·없는 이름 | 오류 |
 | 묶음 안 `on_` label | 오류 (처리 구간은 루틴 시트에만) |
 | 펼친 뒤 `user`(npc/event) 불일치 | 오류 |
 | 행이 없는 묶음 | 경고 |
 
-### 4.18 스탯·관계 — `stat.csv` / `npc_stat.csv` / `relation.csv` ✅
+### 4.17 스탯·관계 — `stat.csv` / `npc_stat.csv` / `relation.csv` ✅
 - 사람의 **수치·감정**은 독립 변수(`variable.csv`)와 분리해 세 장으로 관리. **모두 `int`** (같음 비교·문턱값·저장 변환에서 `float` 오차 없음. 세밀함이 필요하면 범위를 넓힘)
 
 | 시트 | 내용 | 형식 |
@@ -1346,41 +1344,30 @@ label | cond      | action | target    | param
 | `npc_stat.csv` | NPC별 **개인 스탯 초기값** | 행 = 캐릭터, 열 = 스탯. 빈 칸 = 기본값 |
 | `relation.csv` | **관계 초기값** (`from` → `to`, 방향 있음) + 관계 **종류** `tie` | 기본값과 다른 쌍만 |
 
-**스탯 (개인)**
+**종류 — `stat.csv`** (종류·이름·범위·기본값·그룹은 CSV가 기준)
 
-| id | 이름 | 범위 | 기본값 |
-|---|---|---|---|
-| `mood` | 기분 | −100 (슬픔) ~ 100 (기쁨) | 0 |
-| `anger` | 분노 | 0~100 | 0 |
-| `curiosity` | 호기심 | 0~100 | 50 |
-| `courage` | 용기 | 0~100 | 50 |
-| `drunk` | 취기 | 0~100 | 0 |
-| `fatigue` | 피로 | 0~100 | 0 |
-| `health` | 건강 | 0~100 (0 = 쓰러짐) | 100 |
+```
+id, kind, group, name, min, max, default, phil_wake, phil_cap, name_eng, _desc
+```
 
-**관계 (A → B)**
-
-| id | 이름 | 범위 | 기본값 |
-|---|---|---|---|
-| `affinity` | 호감도 | −100 ~ 100 | 0 |
-| `love` | 연애감정 | 0~100 | 0 |
-| `kill` | 살의 | 0~100 | 0 |
-| `trust` | 신뢰 | 0~100 | 20 |
-| `jealousy` | 질투 | 0~100 | 0 |
-| `fear` | 두려움 | 0~100 | 0 |
+| `kind` | 뜻 | 예 |
+|---|---|---|
+| `stat` | 개인 스탯. `group` = `mind` `body` `combat` `skill` `asset` (5.2 그룹 표) | `mood`, `anger`, `health`, `attack`, `dexterity`, `money` |
+| `relation` | 관계 A → B. `group` = `none` | `affinity` 호감도 · `love` 연애감정 · `kill` 살의 · `trust` 신뢰 · `jealousy` 질투 · `fear` 두려움 |
 
 - 범위 원칙: 반대 방향이 의미 있는 값(기분·호감도)만 −100~100
 - 범위를 넘으면 **자동으로 잘림**
-**관계 종류 — `tie`** ✅ (N3)
+
+**관계 종류 — `tie`** ✅ (TI1~TI6)
 
 | # | 규칙 |
 |---|---|
-| N3-1 | `relation.csv`에 `tie` 컬럼 = **`from` 입장에서 본 관계** |
-| N3-2 | `spouse` 배우자 · `fiance` 약혼 · `lover` 연인 · `ex` 옛 연인 · `parent` 부모 · `child` 자녀 · `sibling` 형제 · `friend` 친구 · `boss` 상사 · `staff` 부하 · `colleague` 동료 · `teacher` 스승 · `student` 제자 |
-| N3-3 | **짝 검사**: `spouse`·`fiance`·`lover`·`ex`·`sibling`·`friend`·`colleague`는 반대쪽도 같음 / `parent`↔`child` / `boss`↔`staff` / `teacher`↔`student` → 맞지 않으면 파이썬 오류. `to` = `phil`인 행은 반대쪽이 없으므로 제외 (R6) |
-| N3-4 | 수치 없이 종류만 있는 행도 허용 |
-| N3-5 | 조건식 `tie(a, b)` (예: `tie(maria, tommy) == parent`) |
-| N3-6 | 종류는 루프 안에서 **바뀌지 않음** (사실 정보). 약혼 파기 같은 사건은 `loop` 변수로 |
+| TI1 | `relation.csv`에 `tie` 컬럼 = **`from` 입장에서 본 관계** |
+| TI2 | `spouse` 배우자 · `fiance` 약혼 · `lover` 연인 · `ex` 옛 연인 · `parent` 부모 · `child` 자녀 · `sibling` 형제 · `friend` 친구 · `boss` 상사 · `staff` 부하 · `colleague` 동료 · `teacher` 스승 · `student` 제자 |
+| TI3 | **짝 검사**: `spouse`·`fiance`·`lover`·`ex`·`sibling`·`friend`·`colleague`는 반대쪽도 같음 / `parent`↔`child` / `boss`↔`staff` / `teacher`↔`student` → 맞지 않으면 파이썬 오류. `to` = `phil`인 행은 반대쪽이 없으므로 제외 (RS6) |
+| TI4 | 수치 없이 종류만 있는 행도 허용 |
+| TI5 | 조건식 `tie(a, b)` (예: `tie(maria, tommy) == parent`) |
+| TI6 | 종류는 루프 안에서 **바뀌지 않음** (사실 정보). 약혼 파기 같은 사건은 `loop` 변수로 |
 
 - `relation.csv`의 `from`은 NPC만, `to`는 필 포함 모든 캐릭터. `npc_stat.csv`에는 필도 포함 (조건식용: 취기·피로 등)
 
@@ -1398,12 +1385,12 @@ label | cond      | action | target    | param
 
 | # | 규칙 |
 |---|---|
-| R1 | NPC의 스탯·관계는 **루프마다 초기화** (루프를 기억하는 건 필뿐). 🔄 **필의 스탯은 기본값을 남기고**, 깨어날 때 `stat.csv`의 `phil_wake`로 조정 (아래 "필이 깨어날 때"). NPC → 필 관계도 초기화 |
-| R2 | NPC `set`은 **자기 스탯(`self.*`)과 자기에게서 나가는 관계(`rel(self, x, …)`)만** 변경 → 감정 변화의 원인을 그 NPC 시트에서 추적 가능 |
-| R3 | 다른 사람의 감정 변화는 **대화 효과**(`talk` 노드 종료 시, 5.3)·공동 행동·플레이어 개입이 담당 |
-| R4 | `param`이 **`+`/`-`로 시작하면 변화량** → 같은 분의 여러 변화는 **합산** (순서 무관). 그 외는 덮어쓰기 (T13 ③ 순서) |
-| R5 | 필에게 수치를 보여 줄지는 UI 단계에서 |
-| R6 | **필 → NPC 관계는 두지 않음** — 필의 감정은 플레이어가 정함. `relation.csv`의 `from`에 `phil` 금지 (파이썬 오류). 필의 변화는 필의 스탯과 `mem`으로 (예: `mem.rita_dates`, `mem.barney_tries`) |
+| RS1 | NPC의 스탯·관계는 **루프마다 초기화** (루프를 기억하는 건 필뿐). **필의 스탯은 기본값을 남기고**, 깨어날 때 `stat.csv`의 `phil_wake`로 조정 (아래 "필이 깨어날 때"). NPC → 필 관계도 초기화 |
+| RS2 | NPC `set`은 **자기 스탯(`self.*`)과 자기에게서 나가는 관계(`rel(self, x, …)`)만** 변경 → 감정 변화의 원인을 그 NPC 시트에서 추적 가능 |
+| RS3 | 다른 사람의 감정 변화는 **대화 효과**(`talk` 노드 종료 시, 7.3)·공동 행동·플레이어 개입이 담당 |
+| RS4 | `param`이 **`+`/`-`로 시작하면 변화량** → 같은 분의 여러 변화는 **합산** (순서 무관). 그 외는 덮어쓰기 (TR13-3 순서) |
+| RS5 | 필에게 수치를 보여 줄지는 UI 단계에서 |
+| RS6 | **필 → NPC 관계는 두지 않음** — 필의 감정은 플레이어가 정함. `relation.csv`의 `from`에 `phil` 금지 (파이썬 오류). 필의 변화는 필의 스탯과 `mem`으로 (예: `mem.rita_dates`, `mem.barney_tries`) |
 
 **필이 깨어날 때 — `phil_wake`** ✅
 - 필의 스탯 기본값은 루프를 넘어 남는다. 장착 보너스는 아이템과 함께 사라지므로 **기본값만** 저장
@@ -1417,25 +1404,20 @@ label | cond      | action | target    | param
 | `조건 ? +N` | 조건이 참일 때만 변화 |
 | `~N` | **기본값 쪽으로 N만큼 돌아옴** (기본값을 넘지 않음, GR6) |
 
-- `end.` 값 (확정은 4.24 LE) — **지난 루프가 끝난 결과**. `phil_wake`뿐 아니라 다음 루프 동안 **어느 조건식에서나** 읽을 수 있음 (깨어날 때 반응 4.26 WK6, 대화·트리거 등). 다음 루프가 끝나면 새 값으로 바뀜
+- `end.` 값 (확정은 6.1 LE) — **지난 루프가 끝난 결과**. `phil_wake`뿐 아니라 다음 루프 동안 **어느 조건식에서나** 읽을 수 있음 (깨어날 때 반응 6.3 WK6, 대화·트리거 등). 다음 루프가 끝나면 새 값으로 바뀜
 
 | 값 | 의미 |
 |---|---|
-| `end.reason` | `none`(첫 루프) · `rewound`(책갈피를 불러와 포기, 4.27) · `died`(사고·싸움 등 사망 `situation`) · `suicide`(스스로 고른 죽음, 4.24 SD) · `slept`(`30:00`에 자는 중) · `passed_out`(`30:00`에 기절·`situation` 중) · `stayed_up`(`30:00`에 깨어 있음) |
+| `end.reason` | `none`(첫 루프) · `rewound`(책갈피를 불러와 포기, 6.4) · `died`(사고·싸움 등 사망 `situation`) · `suicide`(스스로 고른 죽음, 6.1 SD) · `slept`(`30:00`에 자는 중) · `passed_out`(`30:00`에 기절·`situation` 중) · `stayed_up`(`30:00`에 깨어 있음) |
 | `end.time` | 끝난 시각 (사망이 아니면 항상 `day_end`) |
 | `end.sleep` | 이번 루프에서 잔 시간 합계 (분) |
 | `end.스탯` | 루프가 끝난 순간 필의 최종값 |
 | 첫 루프 | 지난 루프가 없음 → `end.reason` = **`none`**, `end.time` = `06:00`, `end.sleep` = 0, `end.스탯` = 기본값 |
-- 모든 행을 **같은 `end` 값으로 판정 → 한꺼번에 적용**, 변화량 합산 (R4) → 행 순서 무관. 결과는 min~max로 자름
+- 모든 행을 **같은 `end` 값으로 판정 → 한꺼번에 적용**, 변화량 합산 (RS4) → 행 순서 무관. 결과는 min~max로 자름
 - 한 원인이 여러 스탯에 퍼지면 **각 스탯 행에 나눠** 적음 (그 스탯이 언제 바뀌는지 한 행에서 보이게)
-- `health`·`drunk`·`fatigue` = `reset`
+- 몸 그룹(`health`·`drunk`·`fatigue`)·`alert`·`money`는 `reset` (6.2 표와 같음, 값은 `stat.csv`)
 
-| 스탯 | `phil_wake` 예 |
-|---|---|
-| `mood` | `~10 / end.reason == died ? -20 / end.drunk >= 70 ? +5 / end.fatigue >= 70 && end.reason != slept ? -10` |
-| `anger` | `~10 / end.reason == died ? +10` |
-| `courage` | `~5 / end.reason == died ? +3` |
-| `curiosity` · `aggression` | `~5` |
+- 예: `mood` = `~10 / end.reason == died ? -20 / end.drunk >= 70 ? +5` → 기본값 쪽으로 10 돌아오고, 죽었으면 −20, 많이 취했으면 +5 (현재 값은 `stat.csv`)
 
 - 파이썬 검사: 없는 `end.` 값, `reset`과 다른 항목이 섞임 → 오류
 
@@ -1449,24 +1431,24 @@ label | cond      | action | target    | param
 | GR4 | UI: 스탯 화면에 `값 / 상한`과 오늘 성장량 `+2/3`. 상한에 막히면 힌트 ("더 배우려면 누군가 가르쳐 줘야 할 것 같다") |
 | GR5 | 책갈피 재현 구간의 성장은 다시 더하지 않음 (BM4). 루프당 한도는 새 루프 기준으로 다시 셈 |
 | GR6 | `phil_wake`의 **`~N`** = 기본값 쪽으로 N만큼 회복 (넘어가지 않음) → 매일 아침 조금씩 회복, 큰 사건의 흔적은 남음 |
-| GR7 | `mind` 초안: `mood`·`anger` `~10`, `courage`·`curiosity`·`aggression` `~5` (`alert`는 `reset`) |
-| GR8 | 한 스탯 안에서 `~N`과 `±N`이 함께 있으면 **회복 먼저 → 변화 더하기** (행 사이의 "순서 무관" R4는 그대로) |
+| GR7 | `mind` 그룹은 `~N`으로 회복 (`alert`만 `reset`). 회복량은 `stat.csv` |
+| GR8 | 한 스탯 안에서 `~N`과 `±N`이 함께 있으면 **회복 먼저 → 변화 더하기** (행 사이의 "순서 무관" RS4는 그대로) |
 | GR9 | 파이썬 검사: `phil_cap`이 `default`보다 작음 · `max`보다 큼 → 오류 / 정의 안 된 `mem` → 오류 / `~N`을 `combat`·`skill`·`body`에 씀 → 경고 |
 
-- 초안 `phil_cap`: `combat` = `60 / mem.frank_training ? 80`, `skill` = `60` (이야기가 정해지면 스승 `mem` 추가)
-- 감각: 기본 30 → 60까지 루프당 +3이면 약 10루프, 상한이 열린 뒤 90까지 다시 약 10루프 → **스승을 찾는 것이 진행 목표**
-- 상수: `grow_cap_per_loop` 3 / 변수: `frank_training` (`mem`, 예시)
+- `phil_cap` 현재 값은 `stat.csv` — `combat`은 `mem.frank_training`으로 상한이 열리는 예 (이야기가 정해지면 스승 `mem` 추가)
+- 감각 (현재 값 기준): 기본 30 → 60까지 루프당 +3이면 약 10루프, 상한이 열린 뒤 90까지 다시 약 10루프 → **스승을 찾는 것이 진행 목표**
+- 상수: `grow_cap_per_loop` / 변수: `frank_training` (`mem`, 예시)
 
 **경계**: `stat`·`relation` = 사람의 수치 / `variable.csv` = 사건·세상의 사실 (`ned_knocked_out`, `blizzard`, `mem.…`)
 
-### 4.19 독립 변수 — `variable.csv` ✅
-- 사건·세상의 사실과 **필의 기억**만 담는다 (사람의 수치는 4.18)
+### 4.18 독립 변수 — `variable.csv` ✅
+- 사건·세상의 사실과 **필의 기억**만 담는다 (사람의 수치는 4.17)
 - 파일: `csv_edited/variable.csv`
 
 | `scope` | 의미 | 조건식 | 초기화 | 쓰는 주체 |
 |---|---|---|---|---|
 | `loop` | 세상의 사실·사건 | `ned_knocked_out` | **매 루프** | NPC `set`, 대화 효과, 플레이어 개입 |
-| `mem` | **필의 기억** | `mem.nancy_school` | **게임 전체 유지** | 대화(들은 순간, 5.4), 플레이어 개입만 — **NPC `set` 금지** |
+| `mem` | **필의 기억** | `mem.nancy_school` | **게임 전체 유지** | 대화(들은 순간, 7.4), 플레이어 개입만 — **NPC `set` 금지** |
 
 | 키 | 타입 | 설명 |
 |---|---|---|
@@ -1478,7 +1460,7 @@ label | cond      | action | target    | param
 | `_desc` | 메모 | |
 
 - `loop`(루프 횟수)·`time`은 내장 값 → 테이블에 없음
-- 변화량 표기(`+1`)와 같은 분 합산은 4.18 R4 그대로
+- 변화량 표기(`+1`)와 같은 분 합산은 4.17 RS4 그대로
 
 | 검사·보고 | 결과 |
 |---|---|
@@ -1489,12 +1471,16 @@ label | cond      | action | target    | param
 | 변수·스탯·관계별 쓰는 곳·읽는 곳 목록 | 보고서 (나비효과 추적) |
 | 값이 바뀐 시각과 원인 (`10:20 ned_knocked_out = TRUE (npc_015 12행)`) | 개발용 **실행 로그** |
 
-### 4.20 플레이어 조작 방향 — 혼합형(B안) ✅
+---
+
+## 5. 플레이어 행동·전투·아이템
+
+### 5.1 플레이어 조작 방향 — 혼합형(B안) ✅
 3인칭 3D 액션 RPG처럼 즐길 수 있게, **입력은 실시간 · 결과는 사건**으로 나눈다.
 
 - **원칙**: 3D 층(Godot)이 실시간으로 "맞았다·집었다·열었다"를 판정 → 그 순간 **사건 하나**(`acted(punch, ned)`)로 로직에 넘김 → 결과(스탯·관계·트리거)는 로직이 테이블대로 결정
   - 결정성 = **같은 사건이 같은 분에 오면 같은 결과**. 플레이어 실력(맞힘·빗나감)은 입력이므로 결정성을 깨지 않음
-  - 분 중간에 일어난 사건은 그 분에 모아 두고, 다음 분 시작에 반영 (4.13 T13 스냅샷과 같음)
+  - 분 중간에 일어난 사건은 그 분에 모아 두고, 다음 분 시작에 반영 (4.12 TR13 스냅샷과 같음)
 
 | 층 | 내용 | 로직이 보는 것 |
 |---|---|---|
@@ -1504,11 +1490,11 @@ label | cond      | action | target    | param
 | ④ 상황 (`situation`) | 넘어짐·기절·체포·추락사 — 조작을 빼앗음 | 애니메이션·컷신 후 시간 경과 |
 
 - **맞은 NPC의 반응**: 즉각적인 움찔·넘어짐 = 3D 연출 / 그다음 행동(도망·신고·반격) = 다음 분의 **트리거**
-- **전투는 가볍게**: 공격·방어·회피만 쓰는 간단한 실시간 전투. 싸울지 도망갈지는 NPC의 **호전성**으로 결정 (4.21)
-- **성장 = 루프를 넘어 남는 것**: 레벨 대신 ① **필의 스탯**(기본값이 남음, 4.18 `phil_wake`) — 예: 샌드백 치기 → `phil.attack +1` ② **`mem`** — 스탯으로 나타내기 어려운 기술·지식 (`mem.piano`, `nancy_school`). `cond` 문턱으로 새 행동·대화 선택지가 열림 (영화의 피아노·얼음 조각·프랑스어)
+- **전투는 가볍게**: 공격·방어·회피만 쓰는 간단한 실시간 전투. 싸울지 도망갈지는 NPC의 **호전성**으로 결정 (5.2)
+- **성장 = 루프를 넘어 남는 것**: 레벨 대신 ① **필의 스탯**(기본값이 남음, 4.17 `phil_wake`) — 예: 샌드백 치기 → `phil.attack +1` ② **`mem`** — 스탯으로 나타내기 어려운 기술·지식 (`mem.piano`, `nancy_school`). `cond` 문턱으로 새 행동·대화 선택지가 열림 (영화의 피아노·얼음 조각·프랑스어)
 - **상호작용 선택 — 한 대상에 행동이 여럿일 때** ✅
   - 짧게 누르기 = **대표 행동** 즉시 실행 / 길게 누르기 = **원형 메뉴**에서 고름. 안내 표시는 `[E] 대화  +2` (대표 + 나머지 개수)
-  - 대표 = `player_action.csv`의 `priority`(int, 높을수록 대표, 같으면 행 순서). 내장 행동: 대화 `prio_talk` / 거래 `prio_trade` / 훔치기 `prio_steal` (4.23)
+  - 대표 = `player_action.csv`의 `priority`(int, 높을수록 대표, 같으면 행 순서). 내장 행동: 대화 `prio_talk` / 거래 `prio_trade` / 훔치기 `prio_steal` (5.4)
   - 원형 메뉴가 열려 있는 동안 게임 시간 정지 (대화와 같음)
   - 근처 대상이 여럿이면 필이 **바라보는 방향에서 가장 가까운** 하나
   - `cond`가 거짓인 행동은 숨김. 단 `show_locked` = TRUE인 행은 회색으로 보여 줌 (예: "자물쇠 따기 (기술 부족)" → 성장 목표가 보임)
@@ -1516,17 +1502,17 @@ label | cond      | action | target    | param
 **플레이어 행동 테이블 — `player_action.csv`** ✅
 | # | 규칙 |
 |---|---|
-| PA1 | 컬럼 `id, kind, name, target, item, cond, minutes, effect, damage, bark, react_anim, anim, range, priority, show_locked, journal, witness, ends_loop, _note` / `kind` = `interact`(버튼, ②) · `strike`(타격 판정, ③) · `situation`(조작을 빼앗음, ④ — NPC의 `execute`가 발동) / `target` = `character`·`place`·`item`·`none` / `damage` = TRUE면 맞았을 때 CB5 피해 공식으로 건강 감소 (건강 피해는 `effect`에 쓰지 않음) / `react_anim` = 대상의 즉각 반응 (연출) / `range` = 버튼 안내 거리(m, 비우면 `interact_range`, 연출) / `ends_loop` = 루프를 끝냄: `died`(`situation`만, 사고) · `suicide`(`interact`만, 스스로 고름) (4.24 LE3·SD1) / `witness` = 목격 판정 `none`(비움)·`stealth`(은신 판정)·`always`(같은 장소 모두 봄) (4.28 WT) / `item` = 이 아이템을 가졌을 때만 가능, 소지품 화면 [사용] 아래에도 나옴 (4.24 SD4) |
-| PA2 | `effect` = 한 칸에 ` / `로 나열, `set`과 같은 표기 (`rel(target, phil, fear) +10 / target.anger +10`). 대화 효과도 같은 표기. 플레이어 행동은 남의 스탯을 바꿀 수 있음 (R3) |
+| PA1 | 컬럼 `id, kind, name, target, item, cond, minutes, effect, damage, bark, react_anim, anim, range, priority, show_locked, journal, witness, ends_loop, _note` / `kind` = `interact`(버튼, ②) · `strike`(타격 판정, ③) · `situation`(조작을 빼앗음, ④ — NPC의 `execute`가 발동) / `target` = `character`·`place`·`item`·`none` / `damage` = TRUE면 맞았을 때 CB5 피해 공식으로 건강 감소 (건강 피해는 `effect`에 쓰지 않음) / `react_anim` = 대상의 즉각 반응 (연출) / `range` = 버튼 안내 거리(m, 비우면 `interact_range`, 연출) / `ends_loop` = 루프를 끝냄: `died`(`situation`만, 사고) · `suicide`(`interact`만, 스스로 고름) (6.1 LE3·SD1) / `witness` = 목격 판정 `none`(비움)·`stealth`(은신 판정)·`always`(같은 장소 모두 봄) (5.5 WT) / `item` = 이 아이템을 가졌을 때만 가능, 소지품 화면 [사용] 아래에도 나옴 (6.1 SD4) |
+| PA2 | `effect` = 한 칸에 ` / `로 나열, `set`과 같은 표기 (`rel(target, phil, fear) +10 / target.anger +10`). 대화 효과도 같은 표기. 플레이어 행동은 남의 스탯을 바꿀 수 있음 (RS3) |
 | PA3 | `acted(행동, 대상)` / `acted(행동)` = 일어난 **다음 1분 동안만** 참 → 트리거는 한 번 반응 |
 | PA4 | `interact` = 3D `range` 안 **그리고** `cond` 참일 때 안내 / `strike` = 언제든 휘두르고, 맞혔을 때만 사건. `cond`는 "이 대상에게 효과가 있는가" |
 | PA5 | `strike`는 `minutes` 0. `interact`·`situation`은 `minutes`만큼 경과, 대상 노드는 `player_talk` 규칙 (absorb·pause). 대상이 `block` 노드면 `interact` 불가(거절 bark), `strike`는 맞으면 인정 |
-| PA6 | 연타 = 맞을 때마다 효과 적용, 같은 분은 합산(R4) 후 min~max로 자름. `acted`는 그 분 한 번 |
-| PA7 | NPC의 반격은 `fight` 노드가 담당 (4.21). `execute punched` 등 상황은 전투 결과·트리거 연출에만 |
-| PA8 | `journal`에 `{target}` 자리 표시. `bark`도 `{target}` 치환 (`{target}_hit` → 대상 번호로 `bk006_hit`, 5.9 ID4), 없으면 생략 + 파이썬 경고 |
+| PA6 | 연타 = 맞을 때마다 효과 적용, 같은 분은 합산(RS4) 후 min~max로 자름. `acted`는 그 분 한 번 |
+| PA7 | NPC의 반격은 `fight` 노드가 담당 (5.2). `execute punched` 등 상황은 전투 결과·트리거 연출에만 |
+| PA8 | `journal`에 `{target}` 자리 표시. `bark`도 `{target}` 치환 (`{target}_hit` → 대상 번호로 `bk006_hit`, 7.8 ID4), 없으면 생략 + 파이썬 경고 |
 
 - 반응 순서: 효과 적용 → 대상 `bark` → 다음 분 트리거 판정
-- 대화·엿듣기는 내장(5장)이라 테이블에 넣지 않음 (대표 순위 `prio_talk`). 거래·훔치기·몰래 넣기는 내장 교환 화면 (4.23). 줍기·떨어뜨리기는 아이템 행동에서
+- 대화·엿듣기는 내장(5장)이라 테이블에 넣지 않음 (대표 순위 `prio_talk`). 거래·훔치기·몰래 넣기는 내장 교환 화면 (5.4). 줍기·떨어뜨리기는 아이템 행동에서
 
 ```
 id      | kind      | target    | cond                | minutes | effect                                          | bark         | react_anim | anim
@@ -1535,18 +1521,18 @@ pick_lock | interact | place    | phil.dexterity >= 60 | 5      | target.state =
 arrest  | situation | none      |                     | 10      | phil.place = holding_cell                        |              |            |
 ```
 
-- 시간 비율 → 4.22
+- 시간 비율 → 5.3
 
-### 4.21 전투·스탯·장착 ✅
+### 5.2 전투·스탯·장착 ✅
 **스탯 구성** — `stat.csv`에 `group` 컬럼
 
 | group | 스탯 |
 |---|---|
-| `mind` 마음 | `mood` 기분, `anger` 분노, `curiosity` 호기심, `courage` 용기, `aggression` 호전성, `alert` 경계 (4.23) |
+| `mind` 마음 | `mood` 기분, `anger` 분노, `curiosity` 호기심, `courage` 용기, `aggression` 호전성, `alert` 경계 (5.4) |
 | `body` 몸 | `health` 건강, `drunk` 취기, `fatigue` 피로 |
 | `combat` 전투 | `attack` 공격력, `defense` 방어력, `agility` 민첩 |
 | `skill` 능력 | `dexterity` 손재주, `speed` 이동속도, `speech` 화술, `perception` 관찰력, `stealth` 은신, `charm` 매력, `strength` 힘 |
-| `asset` 재산 | `money` 소지금 (4.23 M3) |
+| `asset` 재산 | `money` 소지금 (5.4 MO3) |
 
 - 능력 쓰임: 손재주 = 자물쇠 따기·소매치기·피아노·얼음 조각 / 화술 = 대화 선택지 / 관찰력 = 숨은 단서·아이템, 엿듣기 거리 / 은신 = 훔치기·엿듣기 들키지 않음 / 매력 = 호감도 상승량·첫인상 / 힘 = 밀치기·문 부수기·옮기기
 - **판정은 주사위가 아닌 문턱**(`cond`) → 결정적. `show_locked`로 "손재주 부족" 표시
@@ -1555,8 +1541,8 @@ arrest  | situation | none      |                     | 10      | phil.place = h
 - ① **기본 반응 = 최종 호전성**: 필의 `strike`에 맞았을 때 — **`fight_min` 이상 `fight`** / **`flee_min` 이상 `flee`** / **그 미만 `cower`**
   - 내장 반응이며 `call` 방식(priority `react_priority`). 같은 사건에 반응하는 트리거가 priority가 더 높으면 트리거가 이김
   - `flee` = 다른 장소로 이동 (목적지는 `place_link`와 함께, 임시로 `home`) / `cower` = 그 자리에서 `cower_minutes`분 웅크림 / 끝나면 `return` 규칙으로 복귀
-- ② 트리거로 덮어쓰기 / ③ NPC가 먼저 싸움을 걸 수 있음 (예: `rel(ned, phil, anger) >= 80` → `fight phil`)
-- 호전성은 `set`(R2)·대화·공동 행동·플레이어 행동(R3)으로 바뀜 → 나비효과 (예: 아침에 네드를 놀림 → 호전성↑ → 오후에 맞섬)
+- ② 트리거로 덮어쓰기 / ③ NPC가 먼저 싸움을 걸 수 있음 (예: `ned.anger >= 80` → `fight phil`)
+- 호전성은 `set`(RS2)·대화·공동 행동·플레이어 행동(RS3)으로 바뀜 → 나비효과 (예: 아침에 네드를 놀림 → 호전성↑ → 오후에 맞섬)
 
 **CB2 `fight` 행동** (`action.csv`, 분류 `combat`)
 - 대상 = `phil`만 (CB10) / 상태값 `fighting` (`.fighting` = 상대 id) / duration 허용 = 최대 전투 시간 / 플레이어 말걸기 `block`
@@ -1569,12 +1555,11 @@ arrest  | situation | none      |                     | 10      | phil.place = h
 - 기본값 = `npc_stat.csv` / 읽으면 최종값, `set`은 기본값을 바꿈
 - **장착 슬롯 5개**: `weapon`(방망이·우산) / `hand`(장갑) / `head`(모자·안경) / `body`(코트·조끼·정장) / `foot`(운동화·구두)
 - `item.csv`의 보너스 = **한 칸에 PA2 표기** (`attack +15 / agility -5`) → 스탯이 늘어도 컬럼 추가 없음. `body` 그룹 스탯(건강·취기·피로)에는 보너스 금지
-- **상태 보정 = `stat_mod.csv`** (`id, cond, bonus, _note`). `cond`의 `self` = 판정 대상. 모든 인물에 공통
-  - `drunk_mod`: `self.drunk >= 50` → `attack +10 / defense -10 / aggression +30 / speech -20`
-  - `tired_mod`: `self.fatigue >= 70` → `agility -20 / speed -20`
+- **상태 보정 = `stat_mod.csv`** (`id, cond, bonus, name, _note`). `cond`의 `self` = 판정 대상. 모든 인물에 공통
+  - 예: `drunk_mod`(취함) → 공격↑·방어↓·호전성↑·화술↓·경계↓·관찰력↓ / `tired_mod`(피곤) → 민첩↓·이동속도↓ (값은 CSV)
 
 **CB5 피해 공식** (정수) — `피해 = max(1, 최종 공격력 − 최종 방어력 ÷ def_div)` / 방어 중 = 피해 ÷ `guard_div` (버림, 0 가능)
-- 필의 스탯은 루프를 넘어 남음 (4.18 `phil_wake`) → 훈련으로 직접 성장
+- 필의 스탯은 루프를 넘어 남음 (4.17 `phil_wake`) → 훈련으로 직접 성장
 
 **CB6 종료** — 결과는 NPC의 `fight` 노드 기준
 | 상황 | NPC 노드 결과 |
@@ -1587,44 +1572,45 @@ arrest  | situation | none      |                     | 10      | phil.place = h
 
 **CB7 전투 중 시계** — 로직 시계를 `combat_clock_pct`%로 느리게. 모든 대상에 똑같이 적용 → 결정성 유지
 
-**CB8 표시** — 체력 바는 맞는 즉시 줄어듦 / 로직 반영은 다음 분 시작 (T13)
+**CB8 표시** — 체력 바는 맞는 즉시 줄어듦 / 로직 반영은 다음 분 시작 (TR13)
 
-**CB9 주변 반응** — 목격 트리거는 **`saw(a, 행동)`으로 통일** (4.28 WT8): 예: 프랭크 `saw(frank, punch)` → `on_stop_fight` → 제압 → `execute arrest`. "지금 싸우는 중인가"는 `fighting(a)`·`.fighting` 그대로 (예: `fighting(phil) && frank.place == phil.place` → 말리러 감)
+**CB9 주변 반응** — 목격 트리거는 **`saw(a, 행동)`으로 통일** (5.5 WT8): 예: 프랭크 `saw(frank, punch)` → `on_stop_fight` → 제압 → `execute arrest`. "지금 싸우는 중인가"는 `fighting(a)`·`.fighting` 그대로 (예: `fighting(phil) && frank.place == phil.place` → 말리러 감)
 
 **CB10 범위** — 실시간 전투는 **필이 한쪽일 때만**. NPC끼리의 싸움은 결과가 정해진 `scene`·공동 행동으로. 무기 보너스는 아이템으로
 
-**SP 이동속도 → NPC 로직 이동 시간** (단계만 둠, 루틴 작성자가 예측하기 쉽게)
+**MV 이동속도 → NPC 로직 이동 시간** (단계만 둠, 루틴 작성자가 예측하기 쉽게)
 | 최종 `speed` | 이동 시간 |
 |---|---|
 | `speed_fast` 이상 | × `speed_fast_pct`% (올림) |
 | 그 사이 | 그대로 |
 | `speed_slow` 이하 | × `speed_slow_pct`% (올림) |
+
 - 예: 네드에게 운동화 → 5분 일찍 도착 (나비효과). 시간이 달라지는 경우는 파이썬 보고서에 표시 / 필은 3D 걷기 속도에 반영
 
 **V 장착 3D 표시**
 | # | 규칙 |
 |---|---|
-| V1 | 장착 아이템은 필·NPC 모두 **3D 모델에 보임**. 소지품에만 있으면 안 보임 |
-| V2 | `weapon`·`hand`·`head` = 뼈에 붙임 (`BoneAttachment3D`) / `body`·`foot` = 옷 메시 교체 |
-| V3 | `item.csv`에 `model`(Godot 씬 경로)·`attach`(뼈 이름, 비우면 슬롯 기본: `weapon` → 오른손, `head` → 머리) |
-| V4 | 장착이 바뀌면 3D도 즉시. NPC는 로직의 `equip` 결과를 따름 |
-| V5 | 화면 밖 NPC는 로직 값만 → 3D 캐릭터 생성 시 현재 장착 적용 (4.4) |
-| V6 | 바닥에 떨어진 아이템 = 줍기 오브젝트. 위치 규칙은 4.15 P8 |
-| V7 | 표시는 연출 전용 → 모델이 없거나 늦어도 판정 영향 없음. 모델 없음 = 파이썬 경고 |
+| EQ1 | 장착 아이템은 필·NPC 모두 **3D 모델에 보임**. 소지품에만 있으면 안 보임 |
+| EQ2 | `weapon`·`hand`·`head` = 뼈에 붙임 (`BoneAttachment3D`) / `body`·`foot` = 옷 메시 교체 |
+| EQ3 | `item.csv`에 `model`(Godot 씬 경로)·`attach`(뼈 이름, 비우면 슬롯 기본: `weapon` → 오른손, `head` → 머리) |
+| EQ4 | 장착이 바뀌면 3D도 즉시. NPC는 로직의 `equip` 결과를 따름 |
+| EQ5 | 화면 밖 NPC는 로직 값만 → 3D 캐릭터 생성 시 현재 장착 적용 (4.4) |
+| EQ6 | 바닥에 떨어진 아이템 = 줍기 오브젝트. 위치 규칙은 4.14 SP8 |
+| EQ7 | 표시는 연출 전용 → 모델이 없거나 늦어도 판정 영향 없음. 모델 없음 = 파이썬 경고 |
 
-**필과 NPC의 아이템 규칙 차이** — 7장 아이템 시스템 메모 참고
+**필과 NPC의 아이템 규칙 차이** — 스탯 계산은 공통 / 장착: 필은 소지품 화면(전투 중 금지), NPC는 처음 장착(`item_init.csv`)·루틴·트리거의 `equip` / NPC는 받은 아이템을 소지만 하고 장착은 트리거로 / 소지 한도는 필만 (5.4) / 훔치기는 필만 (NPC는 루틴에 쓴 경우만)
 
-### 4.22 시간 비율 ✅
+### 5.3 시간 비율 ✅
 | # | 규칙 |
 |---|---|
-| TS1 | **게임 1분 = 실제 `sec_per_min`초** (초기값 1.5 → 루프 06:00~`day_end` 30:00 = 24시간 ≈ 36분, 잠·기다리기로 더 짧아짐). 테스트로 1~2초 사이 조정 |
+| TS1 | **게임 1분 = 실제 `sec_per_min`초** (하루 1,440분 × `sec_per_min` = 실제 플레이 길이, 잠·기다리기로 더 짧아짐). 테스트로 조정 |
 | TS2 | CSV에는 항상 **게임 분**만 씀 (실제 초 금지) → 비율을 바꿔도 루틴·대화·이동 시간과 결정성은 그대로 |
 | TS3 | 상황별 시계 속도: 평소 ×1 / 전투 `combat_clock_pct`% (CB7) / 대화·원형 메뉴·소지품 화면 = 정지 / 기다리기·잠자기 = 빨리 감기 × `fast_forward_mul`. 로직은 분만 세므로 결과 동일 |
 | TS4 | **기다리기**: 벤치·의자에서 "○시까지 기다리기" → 빨리 감기. NPC 로직은 정상 진행, 트리거가 필을 부르면(난입 등) 자동으로 멈춤 → 아는 구간을 건너뛰어 반복 피로를 줄임 |
 | TS5 | 이동 시간 = 3D 거리에서 자동 계산 + 확정 컬럼 `fixed` → 3.2 `place_link`. NPC의 3D 걷는 속도 = 거리 ÷ (분 × 비율) |
-| TS6 | 말풍선은 대화 노드 시간에 고르게 배치 (5.3). 한 줄이 `bubble_min_sec`초 미만이면 파이썬 경고 |
+| TS6 | 말풍선은 대화 노드 시간에 고르게 배치 (7.3). 한 줄이 `bubble_min_sec`초 미만이면 파이썬 경고 |
 
-### 4.23 아이템·거래·훔치기 ✅
+### 5.4 아이템·거래·훔치기 ✅
 **아이템 테이블 — `item.csv`**
 | 컬럼 | 타입 | 설명 |
 |---|---|---|
@@ -1633,14 +1619,14 @@ arrest  | situation | none      |                     | 10      | phil.place = h
 | `name` | string | 이름 |
 | `slot` | enum | `weapon`·`hand`·`head`·`body`·`foot`·`none` |
 | `bonus` | expr | 장착 보너스 (PA2 표기, `body`·`asset` 그룹 스탯 금지) |
-| `key_for` | list:place\|container | 열 수 있는 장소·보관함 (3.1, BX3) |
+| `key_for` | list:place\|container | 열 수 있는 장소·보관함 (3.1, BX5) |
 | `stack` | int | 한 칸 최대 개수 |
 | `price` | int | 기준 가격. 비우면 거래 불가 |
 | `no_sell` | bool | 필이 팔 수 없음 → 몰래 넣기로만 NPC에게 넘김 |
 | `no_keep` | bool | `persist` 보관함에 넣을 수 없음 (그 루프에서만 의미 있는 이야기 아이템, PB6) |
 | `alert_cost` | int | 훔치기·몰래 넣기 때 경계가 오르는 양 |
 | `use_effect` / `use_minutes` / `use_anim` | expr / int / string | 사용 효과 (`self` = 사용한 사람, `mem` 변경은 필이 쓸 때만) · 시간 · 동작 |
-| `model` / `attach` / `icon` | string | 3D 모델 · 붙일 뼈 · 아이콘 (V3) |
+| `model` / `attach` / `icon` | string | 3D 모델 · 붙일 뼈 · 아이콘 (EQ3) |
 | `name_eng` / `_desc` | string | 영문 이름 / 설명 |
 
 - **기능은 채워진 컬럼이 결정**: `slot` → 장착 / `key_for` → 열쇠 / `use_effect` → 사용 / `price` → 거래. `kind`는 소지품 탭 분류
@@ -1649,11 +1635,11 @@ arrest  | situation | none      |                     | 10      | phil.place = h
 **화폐** ✅
 | # | 규칙 |
 |---|---|
-| M1 | 데이터 금액은 **정수 1 = 1,000원** (조건식도 숫자만: `phil.money >= 5`) |
-| M2 | 표시는 언어별: 한국어 `{n},000원` (3 → 3,000원) / 영어 `${n}` (3 → $3). 형식은 다국어 문자열에서 (6장) |
-| M3 | 소지금 = `money` 스탯 (`group` `asset`, 0~99999), 인물별 처음 금액은 `npc_stat.csv` |
-| M4 | 필의 소지금은 **매 루프 초기화** (`phil_wake` = `reset`) |
-| M5 | 돈 주고받기도 효과 표기 (뇌물: `phil.money -5 / target.money +5 / rel(target, phil, trust) +10`) |
+| MO1 | 데이터 금액은 **정수 1 = 1,000원** (조건식도 숫자만: `phil.money >= 5`) |
+| MO2 | 표시는 언어별: 한국어 `{n},000원` (3 → 3,000원) / 영어 `${n}` (3 → $3). 형식은 다국어 문자열에서 (8장) |
+| MO3 | 소지금 = `money` 스탯 (`group` `asset`, 0~99999), 인물별 처음 금액은 `npc_stat.csv` |
+| MO4 | 필의 소지금은 **매 루프 초기화** (`phil_wake` = `reset`) |
+| MO5 | 돈 주고받기도 효과 표기 (뇌물: `phil.money -5 / target.money +5 / rel(target, phil, trust) +10`) |
 
 **상점 — `shop.csv` + `shop_item.csv`** ✅ (상점과 상품을 나눔 → 판매자·영업 조건을 한 곳에서 관리)
 
@@ -1663,20 +1649,20 @@ shop_item.csv  shop, item, price, stock, cond, _note                            
 ```
 | # | 규칙 |
 |---|---|
-| SH-ID1 | 상점 `id` = **`shop_{장소 id}`** (`shop_restaurant`, `shop_hospital`) |
-| SH-ID2 | 한 장소에 상점이 여럿이면 뒤에 이름을 붙임 (`shop_restaurant_souvenir`) |
-| SH-ID3 | 파이썬 검사: 접두어 뒤 장소 이름 ≠ `place` → 오류. 상점 `id`도 전역 중복 금지 (1.3) |
-| SH1 | `seller` = 루틴 NPC 목록. **한 명이라도 그 장소에 있으면** 영업 |
-| SH2 | 상품이 보이는 조건 = 상점 `cond` **그리고** 상품 `cond` |
-| SH4 | 같은 장소에 상점 여러 개 가능 (판매자에 따라 보이는 상품이 나뉨) |
-| SH5 | 상품 `price` 비우면 기준 가격 / `stock` 비우면 무한, 매 루프 초기화 |
-| SH6 | **거래 인터랙션은 항상 가능** — 개인 소지품은 언제든 (TD6 신뢰 조건은 그대로). 상점 칸만 영업 조건을 따름 |
-| SH7 | 거래 인터랙션을 누르면 **항상 교환 화면이 열림**. 판매자인데 상점 칸이 안 보이는 상황(영업 외·가게 밖)이면 상점 칸 자리에 **"영업 종료" + [협상하기] 버튼** (`closed_talk`가 비면 "영업 종료"만). [협상하기] → 교환 화면이 닫히고 협상 대화 시작 (시간은 계속 정지) |
-| SH7-1 | 대화 결과: **성공 + 판매자가 가게에 있음** → 교환 화면이 다시 열리고 상점 칸 표시 (`price_pct` 적용) / **성공 + 가게 밖** → 트리거로 판매자가 가게로 이동, 가게에서 다시 거래하면 열림 / **실패** → 교환 화면으로 돌아감 (개인 거래는 계속 가능) |
-| SH8 | 협상 결과는 **루프 변수**에 남기고 상점 `cond`에 넣음 (`… \|\| hospital_late_open`) → 따로 "상점 열기" 행동 없음 |
-| SH9 | 루틴 변화는 **트리거**가 담당 (판매자가 가게로 이동·문 열기·필 기다리기) |
-| SH10 | 상점 `price_pct` (식, 비우면 100) → 상품 가격에 곱함 (영업 외 할증) |
-| SH11 | 협상 실패 → `acted(trade_closed, 대상)` → 트리거로 짜증 bark·관계 변화 가능 |
+| SH1 | 상점 `id` = **`shop_{장소 id}`** (`shop_restaurant`, `shop_hospital`) |
+| SH2 | 한 장소에 상점이 여럿이면 뒤에 이름을 붙임 (`shop_restaurant_souvenir`) |
+| SH3 | 파이썬 검사: 접두어 뒤 장소 이름 ≠ `place` → 오류. 상점 `id`도 전역 중복 금지 (1.3) |
+| SH4 | `seller` = 루틴 NPC 목록. **한 명이라도 그 장소에 있으면** 영업 |
+| SH5 | 상품이 보이는 조건 = 상점 `cond` **그리고** 상품 `cond` |
+| SH6 | 같은 장소에 상점 여러 개 가능 (판매자에 따라 보이는 상품이 나뉨) |
+| SH7 | 상품 `price` 비우면 기준 가격 / `stock` 비우면 무한, 매 루프 초기화 |
+| SH8 | **거래 인터랙션은 항상 가능** — 개인 소지품은 언제든 (TD6 신뢰 조건은 그대로). 상점 칸만 영업 조건을 따름 |
+| SH9 | 거래 인터랙션을 누르면 **항상 교환 화면이 열림**. 판매자인데 상점 칸이 안 보이는 상황(영업 외·가게 밖)이면 상점 칸 자리에 **"영업 종료" + [협상하기] 버튼** (`closed_talk`가 비면 "영업 종료"만). [협상하기] → 교환 화면이 닫히고 협상 대화 시작 (시간은 계속 정지) |
+| SH10 | 대화 결과: **성공 + 판매자가 가게에 있음** → 교환 화면이 다시 열리고 상점 칸 표시 (`price_pct` 적용) / **성공 + 가게 밖** → 트리거로 판매자가 가게로 이동, 가게에서 다시 거래하면 열림 / **실패** → 교환 화면으로 돌아감 (개인 거래는 계속 가능) |
+| SH11 | 협상 결과는 **루프 변수**에 남기고 상점 `cond`에 넣음 (`… \|\| hospital_late_open`) → 따로 "상점 열기" 행동 없음 |
+| SH12 | 루틴 변화는 **트리거**가 담당 (판매자가 가게로 이동·문 열기·필 기다리기) |
+| SH13 | 상점 `price_pct` (식, 비우면 100) → 상품 가격에 곱함 (영업 외 할증) |
+| SH14 | 협상 실패 → `acted(trade_closed, 대상)` → 트리거로 짜증 bark·관계 변화 가능 |
 
 **예시: 밤 10시에 약이 급하게 필요함** (`csv_edited/shop.csv`·`shop_item.csv`·`variable.csv`에 반영)
 ```
@@ -1685,7 +1671,7 @@ shop_hospital | hospital | fred|nancy | (time >= 09:00 && time < 18:00) || hospi
 ```
 1. 22:00 필이 프레드 집에서 프레드에게 거래 → 교환 화면 (프레드 개인 소지품 + "병원 (영업 종료) [협상하기]")
 2. [협상하기] → `tk012_after_hours` 대화. 선택지: "급해요" (화술 60 이상 → 성공) / "돈을 더 드릴게요" (소지금 조건) / "그냥 갈게요" (교환 화면으로 돌아감) — 성공 효과 `hospital_late_open = TRUE`
-3. 프레드 트리거 `chose(tk012_after_hours, urgent)` → `on_open_hospital`: `move hospital` → `unlock hospital` (프레드가 열쇠 소지, 3.1) → `wait_until phil.place == hospital` (제한 60분) → `return`
+3. 프레드 트리거 `hospital_late_open` (협상 성공 — "급해요"·"돈을 더 드릴게요" 어느 쪽이든) → `on_open_hospital`: `move hospital` → `unlock hospital` (프레드가 열쇠 소지, 3.1) → `wait_until phil.place == hospital` (제한 60분) → `return`
 4. 병원에서 프레드에게 거래 → 상점 칸이 열림, 약값 1.5배
 
 **처음 소지품·배치 — `item_init.csv`** ✅
@@ -1701,7 +1687,7 @@ box_piano_acad_shelf, poem_book,   1, FALSE, ,        ,            보관함 속
 | IN1 | `holder` = 인물(소지품) / 장소(놓인 아이템) / 보관함(내용물). `id` 전역 중복 금지라 한 칸으로 구분 |
 | IN2 | **매 루프 06:00에 모든 아이템을 이 표대로 되돌림** (거래·떨어뜨림·이동 모두). **유일한 예외 = `persist` 보관함** (내용물이 남음, PB1). 그 보관함의 행은 **게임 시작 때 한 번만** 배치 (PB4) |
 | IN3 | `equipped` = TRUE는 인물만. 슬롯마다 하나, `slot` = `none` 아이템 장착 → 오류 |
-| IN4 | `spot`은 장소일 때만 (`i_` spot, 비우면 `i_entry`, P8). 보관함은 보관함 자체의 spot |
+| IN4 | `spot`은 장소일 때만 (`i_` spot, 비우면 `i_entry`, SP8). 보관함은 보관함 자체의 spot |
 | IN5 | `cond`는 **루프 시작 때 한 번만** 판정 (결정성). 비우면 항상 배치 |
 | IN6 | 필의 처음 소지품도 `holder` = `phil`로. **기본은 빈손** (매일 같은 아침 · 아이템 모으기가 매 루프의 공략). 소지금은 `money` 스탯 |
 | IN7 | 파이썬 검사: 없는 id·슬롯 겹침·`count` < 1 → 오류 / **잠긴 장소·보관함인데 열쇠가 어디에도 없음**(보관함은 `lock_level`도 없음) → 경고 (막다른 상태 방지) |
@@ -1716,30 +1702,30 @@ box_lodg_rm1_safe,       lodg_rm1,       i_safe,    낡은 금고,   phil,  lock
 ```
 | # | 규칙 |
 |---|---|
-| BX1 | **보관함은 장소가 아님** — 사람이 들어갈 수 없고 `place_link`에 없음. 로직은 내용물과 잠금 상태만. 3D 위치 = `spot` (`i_`, P8) → P1 원칙 유지 |
+| BX1 | **보관함은 장소가 아님** — 사람이 들어갈 수 없고 `place_link`에 없음. 로직은 내용물과 잠금 상태만. 3D 위치 = `spot` (`i_`, SP8) → SP1 원칙 유지 |
 | BX2 | `id`는 **`box_` 접두어**, 전역 중복 금지. 상태 `box_x.state` (`open`/`locked`), 내용물 `has(box_x, item)` |
-| BX2-1 | `id` = **`box_{place}_{spot에서 i_를 뺀 이름}`** (`place` = police_station, `spot` = i_desk → `box_police_station_desk`) → 상점 `shop_{장소}_{이름}`·아이템 spot `i_`와 같은 모양. 주인은 `owner` 칸 (주인이 없거나 바뀌어도 id 그대로) |
-| BX2-2 | 한 spot에 보관함 하나. 같은 장소에 같은 종류가 여럿이면 spot부터 다르게 (`i_desk_frank`, `i_desk_2`) / 파이썬 검사: 규칙과 다른 id·한 spot에 보관함 둘 → 오류 |
-| BX3 | 열쇠: `item.csv` `key_for`에 보관함 id도 (`key_hospital` → `hospital\|box_hospital_cabinet`) |
-| BX4 | `lock`/`unlock` 대상으로 보관함 가능. `far` 판정 = **같은 장소**여야 함 (장소는 바로 붙은 장소까지). `seal`은 보관함에 쓰지 않음 |
-| BX5 | **열기** = 내장 인터랙션 → **교환 화면 보관함 모드** (왼쪽 필 · 오른쪽 보관함 / 보관함 아이템 선택 = 꺼내기, 필 아이템 선택 = 넣기). 돈 없음, `box_minutes`분 경과 |
-| BX6 | 잠겨 있음: 열쇠 있으면 바로 열림 / 없으면 "잠김" + **[자물쇠 따기]** (필 최종 손재주 ≥ `lock_level`, `pick_minutes`분). 모자라면 회색 "손재주 부족" / `lock_level` 비면 못 땀 / **비밀번호 자물쇠**(`unlock_cond`)는 PB2 |
-| BX7 | **주인이 같은 장소에 있으면 훔치기 판정** — 꺼내기 = 주인의 경계 게이지 (ST5~ST8), 넣기 = 몰래 넣기. 주인이 없으면 자유. 나중에 트리거로 알아챌 수 있음 (`!has(box_piano_acad_shelf, poem_book)` → 마리아 소란). 주인이 없어도 **다른 목격자 판정**은 함 (4.28) |
-| BX8 | NPC도 루틴에서 넣기·꺼내기 (아이템 행동에서), 열쇠가 있으면 `lock`/`unlock` (예: 프랭크가 퇴근 때 열쇠를 책상에 넣고 잠금 → 필이 훔칠 기회) |
-| BX9 | 루프 초기화: 내용물 = `item_init.csv` (`holder` = 보관함), 잠금 = `lock_init`. **`persist` 보관함은 잠금만 초기화, 내용물은 남음** (PB1) |
-| BX10 | 파이썬 검사: 없는 장소·`i_` 아닌 spot → 오류 / 잠겼는데 열쇠도 `lock_level`도 `unlock_cond`도 없음 → 경고 / `capacity` 초과로 넣기 → 확정 버튼 꺼짐 |
+| BX3 | `id` = **`box_{place}_{spot에서 i_를 뺀 이름}`** (`place` = police_station, `spot` = i_desk → `box_police_station_desk`) → 상점 `shop_{장소}_{이름}`·아이템 spot `i_`와 같은 모양. 주인은 `owner` 칸 (주인이 없거나 바뀌어도 id 그대로) |
+| BX4 | 한 spot에 보관함 하나. 같은 장소에 같은 종류가 여럿이면 spot부터 다르게 (`i_desk_frank`, `i_desk_2`) / 파이썬 검사: 규칙과 다른 id·한 spot에 보관함 둘 → 오류 |
+| BX5 | 열쇠: `item.csv` `key_for`에 보관함 id도 (`key_hospital` → `hospital\|box_hospital_cabinet`). **`owner`는 자동 열쇠** (3.1 KY4와 같음, 예: 프랭크 책상) — 단 `unlock_cond`가 있는 보관함(비밀번호 자물쇠)은 주인도 비밀번호로만 (PB2) |
+| BX6 | `lock`/`unlock` 대상으로 보관함 가능. `far` 판정 = **같은 장소**여야 함 (장소는 바로 붙은 장소까지). `seal`은 보관함에 쓰지 않음 |
+| BX7 | **열기** = 내장 인터랙션 → **교환 화면 보관함 모드** (왼쪽 필 · 오른쪽 보관함 / 보관함 아이템 선택 = 꺼내기, 필 아이템 선택 = 넣기). 돈 없음, `box_minutes`분 경과 |
+| BX8 | 잠겨 있음: 열쇠 있으면 바로 열림 / 없으면 "잠김" + **[자물쇠 따기]** (필 최종 손재주 ≥ `lock_level`, `pick_minutes`분). 모자라면 회색 "손재주 부족" / `lock_level` 비면 못 땀 / **비밀번호 자물쇠**(`unlock_cond`)는 PB2 |
+| BX9 | **주인이 같은 장소에 있으면 훔치기 판정** — 꺼내기 = 주인의 경계 게이지 (ST5~ST8), 넣기 = 몰래 넣기. 주인이 없으면 자유. 나중에 트리거로 알아챌 수 있음 (`!has(box_piano_acad_shelf, poem_book)` → 마리아 소란). 주인이 없어도 **다른 목격자 판정**은 함 (5.5) |
+| BX10 | NPC도 루틴에서 넣기·꺼내기 (아이템 행동에서), 열쇠가 있으면 `lock`/`unlock` (예: 프랭크가 퇴근 때 열쇠를 책상에 넣고 잠금 → 필이 훔칠 기회) |
+| BX11 | 루프 초기화: 내용물 = `item_init.csv` (`holder` = 보관함), 잠금 = `lock_init`. **`persist` 보관함은 잠금만 초기화, 내용물은 남음** (PB1) |
+| BX12 | 파이썬 검사: 없는 장소·`i_` 아닌 spot → 오류 / 잠겼는데 열쇠도 주인도 `lock_level`도 `unlock_cond`도 없음 → 경고 / `capacity` 초과로 넣기 → 확정 버튼 꺼짐 |
 
-**루프를 넘는 보관함 — `persist`** ✅ (루프 시스템 ③. 해금 메뉴·아이템별 `keep` 대신 **세계 안의 장치**로)
+**루프를 넘는 보관함 — `persist`** ✅ (해금 메뉴 대신 **세계 안의 장치**로)
 
 | # | 규칙 |
 |---|---|
 | PB1 | `persist` = TRUE인 보관함의 **내용물**은 루프가 끝난 순간 그대로 다음 루프로 넘어감. **잠금 상태**는 매 루프 `lock_init` (다시 열어야 함) |
 | PB2 | **비밀번호 자물쇠** `unlock_cond` (보통 `mem.…`): 참이면 보관함 메뉴에 **[비밀번호 입력]** 버튼 → `box_minutes`분 뒤 열림 / 거짓이면 회색 "비밀번호를 모름". 따기 불가. 열쇠·`lock_level`과 함께 쓰면 오류 |
-| PB3 | 비밀번호는 대화·엿듣기·쪽지 등으로 `mem`을 얻어 앎 (5.4) → 한 번 알면 모든 루프에서 열 수 있음 |
+| PB3 | 비밀번호는 대화·엿듣기·쪽지 등으로 `mem`을 얻어 앎 (7.4) → 한 번 알면 모든 루프에서 열 수 있음 |
 | PB4 | **처음 내용물**: `item_init.csv`에서 `holder`가 `persist` 보관함인 행은 **게임 시작 때 한 번만** → 꺼내 버리면 영영 사라짐 |
 | PB5 | `capacity` 필수 (비우면 오류). 보관함을 늘리는 것이 곧 성장 |
 | PB6 | `item.csv` `no_keep` = TRUE인 아이템은 넣을 수 없음 (회색 "넣을 수 없음") |
-| PB7 | 소지금(`money`)은 스탯이라 보관 불가 (M 규칙). 지갑 같은 아이템은 가능 |
+| PB7 | 소지금(`money`)은 스탯이라 보관 불가 (MO 규칙). 지갑 같은 아이템은 가능 |
 | PB8 | **NPC 접근 금지**: 루틴·트리거에서 `persist` 보관함을 쓰면 오류 (NPC가 루프를 넘는 상태를 바꾸지 못함). `owner` = `phil` |
 | PB9 | **복제 허용**: 보관함 속 아이템과 세상의 같은 아이템이 함께 있어도 됨 (세상은 되돌아가고 필의 것만 넘어옴) |
 | PB10 | 루프 도중 꺼낸 아이템은 다시 넣지 않으면 루프가 끝날 때 사라짐. 사망(`died`·`suicide`)으로 끝나도 보관함 내용물은 남음 |
@@ -1765,10 +1751,10 @@ box_lodg_rm1_safe,       lodg_rm1,       i_safe,    낡은 금고,   phil,  lock
 | IA3 | **나비효과**: 필이 먼저 가져간 아이템을 NPC가 `take` → `no_item` → `fail` 분기 (예: 브루스가 벤치의 방망이를 못 찾고 맨손으로 술집에) |
 | IA4 | 잠긴 보관함은 저절로 안 열림 → 앞 노드에 `unlock`을 명시 (루틴에서 추적 가능) |
 | IA5 | `give`는 받는 쪽 동의 없이 이동 (공동 행동 아님), 받는 쪽은 앎 (몰래 넣기와 다름). 필이 가득 차 있으면 필의 발밑에 떨어짐 |
-| IA6 | NPC `use`의 `mem` 효과 → 오류 (4.19) |
+| IA6 | NPC `use`의 `mem` 효과 → 오류 (4.18) |
 | IA7 | 받음·주움 전용 사건은 두지 않음 → 트리거는 `has()`의 거짓→참으로 충분 |
 | IA8 | 조건식 `equipped(a, 아이템)` 추가 (4.5) |
-| IA9 | `take`·`drop`·`give`·`equip`·`unequip` = `item_act_minutes`분 (장소 안 이동은 이 안에 흡수, P5). `lock`·`unlock`은 0분 그대로 → "열기 → 넣기 → 잠그기" = 1분 |
+| IA9 | `take`·`drop`·`give`·`equip`·`unequip` = `item_act_minutes`분 (장소 안 이동은 이 안에 흡수, SP5). `lock`·`unlock`은 0분 그대로 → "열기 → 넣기 → 잠그기" = 1분 |
 | IA10 | **아이템은 행동이 끝나는 순간 이동** (그 전까지는 원래 자리) |
 | IA11 | **필이 먼저 하면 필이 이김** — 그 사이 필이 줍거나 훔치면 NPC 행동은 끝나는 순간 `no_item`. 필 입력은 그 분 안에 반영, NPC 완료는 그 분 끝 → 결정성 유지 |
 | IA12 | 3D: 시간 안에 spot까지 못 가면 걸음을 빠르게 하거나 위치 보정 (4.4 따라잡기) |
@@ -1786,9 +1772,9 @@ label | action | target                  | param        | fail
 | # | 조작 | 방식 |
 |---|---|---|
 | PI1 | 줍기 | 바닥 아이템 근처 `[E] 줍기` (대표 순위 `prio_pickup`, 0분). 여럿이면 바라보는 방향의 가장 가까운 것 |
-| PI2 | 소지품 화면 | 단축키, 열려 있는 동안 시간 정지 (TS3), 전투 중 금지. 아이템마다 [장착/해제] [사용] [버리기]. [사용]은 `use_effect` + 그 아이템을 `item` 칸에 쓴 `player_action` 행(조건이 맞을 때만)을 함께 보여 줌 (4.24 SD4) |
+| PI2 | 소지품 화면 | 단축키, 열려 있는 동안 시간 정지 (TS3), 전투 중 금지. 아이템마다 [장착/해제] [사용] [버리기]. [사용]은 `use_effect` + 그 아이템을 `item` 칸에 쓴 `player_action` 행(조건이 맞을 때만)을 함께 보여 줌 (6.1 SD4) |
 | PI3 | 사용 | 화면을 닫으면 `use_minutes`분 경과 + `use_anim`. 0분 아이템은 즉시 |
-| PI4 | 버리기 | 필의 발밑 실제 위치 (P8-4) |
+| PI4 | 버리기 | 필의 발밑 실제 위치 (SP8-4) |
 | PI5 | **보이게 선물하기** | 거래 모드 이동 목록에서 아이템마다 **[선물]** 표시 → 돈 없이 이동 + `gifted(아이템, 대상)` → 트리거로 반응 (호감 등). `no_sell` 아이템은 선물도 불가 → 몰래 넣기만 (TD3) |
 
 **필의 소지 한도 — 칸 수** ✅
@@ -1810,8 +1796,8 @@ label | action | target                  | param        | fail
 | XC1 | 내장 인터랙션 `trade`(거래) / `steal`(훔치기) — `player_action`에 행 없음. 대표 순위 `prio_talk` > `prio_trade` > `prio_steal` |
 | XC2 | 화면을 열면 시간 정지 → 확정 = 이동 처리 후 시간 다시 흐름 / 취소 = 아무 일 없음 |
 | XC3 | 왼쪽 필 · 오른쪽 NPC · 가운데 이동 목록. 여러 개 담기·맞교환 가능 |
-| XC4 | NPC 장착품은 회색이지만 고를 수 있음 → 사는 가격 × `equip_price_pct`%, 경계 상승 × `equip_alert_pct`%. 빼앗기면 슬롯이 비고 3D 반영 (V4) |
-| XC5 | 대상 NPC가 그 장소 상점의 `seller`이고 SH1·SH2를 만족 → `[상점]` 아이템이 NPC 창 아래에 따로 묶여 보임 (상점이 여럿이면 상점별로 묶음) |
+| XC4 | NPC 장착품은 회색이지만 고를 수 있음 → 사는 가격 × `equip_price_pct`%, 경계 상승 × `equip_alert_pct`%. 빼앗기면 슬롯이 비고 3D 반영 (EQ4) |
+| XC5 | 대상 NPC가 그 장소 상점의 `seller`이고 SH4·SH5를 만족 → `[상점]` 아이템이 NPC 창 아래에 따로 묶여 보임 (상점이 여럿이면 상점별로 묶음) |
 | XC6 | 확정 후 `trade_minutes` / `steal_minutes`분 경과, 대상 노드는 `player_talk` 규칙. 대상이 `block`이면 열 수 없음 |
 | XC7 | 회색 구분: "장착 중" = 회색 + 장착 테두리 (고를 수 있음, 어려움) / "불가" = 어둡게 + 자물쇠 (고를 수 없음) |
 | XC8 | 필의 장착품은 이동 목록에 담는 순간 자동으로 장착 해제 |
@@ -1825,7 +1811,7 @@ label | action | target                  | param        | fail
 | TD4 | 내는 쪽 `money`가 모자라면 확정 불가. NPC도 돈이 있어야 삼 |
 | TD5 | 상점은 돈 무한, 판매자 `money` 변화 없음 (개인 소지품 거래만 판매자 돈이 바뀜). 상점이 사들이는 아이템 = 그 상점이 파는 아이템뿐. 재고는 매 루프 초기화 |
 | TD6 | `rel(target, phil, trust) < cfg.trade_trust_min` → 거절 bark, 화면 안 열림 (트리거로 덮어쓰기 가능) |
-| TD7 | 거래 후 `acted(trade, 대상)` / 영업 외 협상 실패 `acted(trade_closed, 대상)` (SH11) |
+| TD7 | 거래 후 `acted(trade, 대상)` / 영업 외 협상 실패 `acted(trade_closed, 대상)` (SH14) |
 
 | | 필이 사기 | 필이 팔기 | 훔치기 / 몰래 넣기 |
 |---|---|---|---|
@@ -1844,24 +1830,64 @@ label | action | target                  | param        | fail
 | ST7 | 능력을 넘어도 실행 가능 (게이지 빨간색 + 경고). 확정하면 **아이템은 이동하고 즉시 들킴** |
 | ST8 | 들킴 내장 반응: `rel(target, phil, trust) + cfg.caught_trust / target.anger + cfg.caught_anger / target.alert = cfg.caught_alert` + `{target}_caught` bark + `acted(steal_caught, 대상)` → 그다음은 트리거 (경찰 부르기, 호전성에 따라 되찾으러 싸움 등) |
 | ST9 | 몰래 넣은 아이템은 NPC가 모르는 채 소지품에 들어감 → 트리거가 `has(ned, poem_book)` 등으로 반응 |
-| ST10 | `stat_mod.csv` `drunk_mod`에 `alert -30` → 취한 사람은 훔치기 쉬움 |
-| ST11 | **다른 목격자 판정** → 4.28 (WT). 교환 화면 게이지 옆에 목격자 아이콘 |
+| ST10 | `stat_mod.csv` `drunk_mod`가 `alert`를 낮춤 → 취한 사람은 훔치기 쉬움 |
+| ST11 | **다른 목격자 판정** → 5.5 (WT). 교환 화면 게이지 옆에 목격자 아이콘 |
 
-- 밸런스 감각: 게임 초반 필 능력 (30 + 30) ÷ 2 = 30 → 거의 불가능 / 상한 60까지 키우고 장갑 +10 → (70 + 60) ÷ 2 = 65 → 가능 (상한은 4.18 GR3)
+- 밸런스 감각: 게임 초반 필 능력 (30 + 30) ÷ 2 = 30 → 거의 불가능 / 상한 60까지 키우고 장갑 +10 → (70 + 60) ÷ 2 = 65 → 가능 (상한은 4.17 GR3)
 
-### 4.24 루프의 끝·잠·침대·스스로 죽음 ✅
-루프 시스템 ① (남는 것은 4.25, 해금 아이템·시작 연출은 7장 루프 시스템 ③~④)
+### 5.5 목격자 판정 ✅
+피해자 판정(ST 경계 게이지)과 별도로, **그 자리에 있던 다른 사람이 봤는가**. 원칙: 주사위 없는 **문턱** · **미리 보여 줌** · **장소 단위** (SP1)
+
+**어떤 행동에 — `player_action`의 `witness`**
+
+| 값 | 의미 | 예 |
+|---|---|---|
+| `none` (비움) | 목격과 관계없음 | 운동 · 잠 · 칭찬 · 라디오 끄기 |
+| `stealth` | **은신 판정** — 안 들킬 수 있음 | 자물쇠 따기 · (내장) 훔치기·몰래 넣기·보관함 꺼내기·넣기 |
+| `always` | 같은 장소의 모두가 봄 (판정 없음) | 주먹 · 밀치기 |
+
+| # | 규칙 |
+|---|---|
+| WT1 | **목격자 후보**: 필과 같은 장소 · `.shown` · 자는 중 아님. **피해자 제외** (ST 게이지가 맡음). `object`·`animal` 제외 |
+| WT2 | **필의 능력 = 최종 `stealth`(은신)** (피해자 판정의 소매치기 능력 ST2와 분리 → 은신이 따로 의미를 가짐) |
+| WT3 | **목격 수치** = 목격자 최종 `perception` + 담은 아이템 `alert_cost` 합 × `witness_cost_pct`% (큰 물건일수록 눈에 띔). 자물쇠 따기는 아이템 대신 `pick_witness_cost` |
+| WT4 | **산만함**: 대화 중인 목격자는 관찰력 −`witness_talk_pen`. 취하면 `stat_mod` `drunk_mod`가 관찰력을 낮춤 |
+| WT5 | 목격 수치 > 필의 은신 → 그 목격자는 **봄**. 목격자마다 따로, 확정한 분의 시작 상태로 판정 (TR13) |
+| WT6 | **미리 보여 줌**: 교환 화면 게이지 옆(자물쇠 따기는 버튼 옆)에 목격자 얼굴 아이콘 🟢 못 봄 / 🔴 봄. 빨강이 있어도 실행 가능 (ST7과 같음) |
+| WT7 | **본 결과**: 행동 자체는 성공 (아이템 이동·문 열림). 목격자 내장 `call` 반응 **`saw_crime`** → `rel(목격자, phil, trust) + cfg.saw_trust` + bark `{witness}_saw`. 그다음(신고·피해자에게 알리기·체포)은 트리거로 덮어씀 |
+| WT8 | **`saw(a, 행동[, 대상])`** = 오늘 a가 필의 그 행동을 봤는가 (루프마다 초기화). `always` 행동은 같은 장소의 모두에게 기록 → **전투 목격 트리거(CB9)도 이 함수로 통일**. 내장 훔치기 행동 이름 = `steal` · `slip`(몰래 넣기) · `box_take` · `box_put` · `eavesdrop`(엿듣다 들킴, 7.2 OH8) |
+| WT9 | **자는 피해자**: 경계 × `asleep_alert_pct`% → 훔치기 쉬움. 들키면 깨어나 ST8 반응 |
+| WT10 | **시끄러운 행동**(`always`)은 같은 장소에서 자는 NPC를 깨움 → 내장 반응 `woken` |
+| WT11 | **자는 NPC 깨우기** `wake_npc` (`interact`, `asleep(target)`): 내장 반응 `woken` → `anger + cfg.woken_anger` + bark `{target}_woken` → `call`이라 끝나면 남은 `sleep`으로 복귀 (TR9). 트리거로 덮어쓰기 가능 (깨우면 대화가 열리는 등) |
+| WT12 | 파이썬 보고서: 행동별 목격 처리 방식 · `saw()`를 쓰는 트리거 목록 |
+
+```
+식당 — 루시(관찰력 50) · 클레어(관찰력 40, 네드와 대화 중 −30 → 10)
+필 은신 45, 피해자 네드에게서 지갑(alert_cost 20) 훔치기
+  루시   50 + 20×50% = 60 > 45 → 봄 🔴
+  클레어 10 + 10     = 20 ≤ 45 → 못 봄 🟢
+→ 루시가 나간 뒤 훔치면 성공 / 아니면 루시 saw_crime → 루시 트리거가 프랭크에게 알리러 감
+```
+
+- 상수: `witness_cost_pct` · `witness_talk_pen` · `pick_witness_cost` · `saw_trust` · `asleep_alert_pct` · `woken_anger`
+
+---
+
+## 6. 루프 시스템
+
+### 6.1 루프의 끝·잠·침대·스스로 죽음 ✅
+남는 것은 6.2 · 루프를 넘는 보관함은 5.4 PB · 시작 연출은 6.3
 
 **루프가 끝나는 조건 (LE)**
 
 | # | 규칙 |
 |---|---|
-| LE1 | 루프는 06:00에 시작해 **`day_end`(`30:00` = 다음 날 06:00)에 반드시 끝남**. 예외는 사망과 책갈피 불러오기(`rewound`, 4.27)뿐. 잠으로 하루를 끝내는 버튼은 없음 |
+| LE1 | 루프는 06:00에 시작해 **`day_end`(`30:00` = 다음 날 06:00)에 반드시 끝남**. 예외는 사망과 책갈피 불러오기(`rewound`, 6.4)뿐. 잠으로 하루를 끝내는 버튼은 없음 |
 | LE2 | **마감**: `day_end`가 되면 필이 무엇을 하고 있든 **갑자기 끊는 연출** (화면이 끊기고 라디오 음악 → 숙소 침대에서 06:00, 원작 연출) |
 | LE3 | **사망**: `player_action`의 `ends_loop`가 `died`(사고 `situation`, 예: `fall_death`) 또는 `suicide`(스스로 고른 `interact`, 아래 SD)인 행. 그 자리에서 끝남 → 사망 연출 후 바로 06:00, 남은 시간은 진행하지 않음 |
 | LE4 | **기절은 사망이 아님**: 건강 0(`punched`) 등은 기절 후 깨어남, 루프 계속 |
 | LE5 | **결정성**: 판정은 분 경계에서만. 같은 분에 겹치면 사망(`suicide`·`died`) 우선 |
-| LE6 | 순서: 끝 판정 → NPC 로직 정지 → 연출 → `end.` 값 확정 → **엔딩 판정 (4.29)** → `phil_wake` 적용 (4.18) → 초기화 → 06:00 |
+| LE6 | 순서: 끝 판정 → NPC 로직 정지 → 연출 → `end.` 값 확정 → **엔딩 판정 (6.5)** → `phil_wake` 적용 (4.17) → 초기화 → 06:00 |
 
 | `end.reason` | 조건 |
 |---|---|
@@ -1869,17 +1895,17 @@ label | action | target                  | param        | fail
 | `suicide` | LE3 스스로 고른 죽음 (`interact`, SD) |
 | `slept` | `day_end`에 자는 중 (`.sleeping`) |
 | `passed_out` | `day_end`에 기절·`situation` 중 (취해 쓰러진 채 아침 등) |
-| `stayed_up` | `day_end`에 깨어 있음 (이전 이름 `timeout` → 실패 코드 `timeout`과 헷갈려서 바꿈) |
-| `rewound` | 책갈피를 불러와 그 루프를 포기 (4.27 BM1) — `day_end`를 기다리지 않고 그 자리에서 끝남 |
+| `stayed_up` | `day_end`에 깨어 있음 |
+| `rewound` | 책갈피를 불러와 그 루프를 포기 (6.4 BM1) — `day_end`를 기다리지 않고 그 자리에서 끝남 |
 
-- 그 밖의 `end.` 값: `end.time`(사망이 아니면 `day_end`) · `end.sleep`(잔 시간 합계, 분) · `end.스탯` → 4.18
-- 게임 엔딩(루프 탈출)은 `end.reason`과 별개 → 4.29 (`day_end`에 끝난 날만 판정)
+- 그 밖의 `end.` 값: `end.time`(사망이 아니면 `day_end`) · `end.sleep`(잔 시간 합계, 분) · `end.스탯` → 4.17
+- 게임 엔딩(루프 탈출)은 `end.reason`과 별개 → 6.5 (`day_end`에 끝난 날만 판정)
 
 **침대 (BD)**
 
 | # | 규칙 |
 |---|---|
-| BD1 | 침대 = 캐릭터 spot, **`bed_` 접두어** (4.15 P9). **한 spot에 한 명**. 2인용 = spot 두 개 (`bed_1`·`bed_2`), 소파 등도 `bed_sofa`처럼 |
+| BD1 | 침대 = 캐릭터 spot, **`bed_` 접두어** (4.14 SP9). **한 spot에 한 명**. 2인용 = spot 두 개 (`bed_1`·`bed_2`), 소파 등도 `bed_sofa`처럼 |
 | BD2 | **NPC는 침대를 직접 고름**: `sleep` 노드의 `spot` 칸에 필수. 장소 = 노드를 실행할 때 NPC가 있는 곳 → 다른 집에서 자려면 앞에 `move` |
 | BD3 | **기본 침대**: `character.csv`의 `bed` (자기 `home`의 `bed_` spot) → 묶음에서 `{self.bed}`. 다른 곳에서 잘 때는 노드에 직접 적음 |
 | BD4 | **부부·가족**: 같은 방, 각자 다른 spot (예: 남편 `bed_1`, 아내 `bed_2`) |
@@ -1906,7 +1932,7 @@ label | cond                    | action | target   | spot     | _note
 | SL6 | **회복**: 1시간마다 `fatigue −sleep_fatigue_per_h`, `drunk −sleep_drunk_per_h`. 침대가 아니면 × `sleep_rough_pct` |
 | SL7 | **침대 주인이 옴**: NPC의 `sleep`이 **필이 누운 침대**를 지정하면 내장 `call` 반응 **`found_sleeper`** → 필을 깨움 + bark `bk{nnn}_sleeper` + 그 NPC의 `anger + cfg.sleeper_anger` · `alert + cfg.sleeper_alert` → NPC는 그 침대에서 잠. 트리거로 덮어쓰기 가능 (CB1과 같은 방식) / 필은 그 자리에서 일어선 상태 |
 | SL8 | 그 밖에 깨는 경우: 고른 시간이 다 됨 / 공격받음 (깬 첫 1분은 방어 불가) / 트리거의 `wake` |
-| SL9 | 조건식 `.sleeping` · `asleep(a)` (4.5) → 자는 NPC에게서 훔치기 같은 기회. 자는 피해자·깨우기는 4.28 WT9~WT11 |
+| SL9 | 조건식 `.sleeping` · `asleep(a)` (4.5) → 자는 NPC에게서 훔치기 같은 기회. 자는 피해자·깨우기는 5.5 WT9~WT11 |
 | SL10 | 자는 중에 `day_end` → `slept`로 끝남 (깨우지 않음) |
 
 - 상수 (`config.csv`): `day_end` · `sleep_max_min` · `sleep_step_min` · `sleep_fatigue_per_h` · `sleep_drunk_per_h` · `sleep_rough_pct` · `sleeper_anger` · `sleeper_alert`
@@ -1932,19 +1958,18 @@ label | cond                    | action | target   | spot     | _note
 
 - `pistol` (`item.csv`): 슬롯 없음(장착·전투에 안 씀), `no_sell`, 처음 위치 `box_police_station_desk`
 
-### 4.25 루프를 넘어 남는 것 ✅
-루프 시스템 ②
+### 6.2 루프를 넘어 남는 것 ✅
 
 | 구분 | 대상 | 다음 루프 | 근거 |
 |---|---|---|---|
-| **필의 기억** | `mem` 변수 · 일지 | **남음** | 4.19 · J7 |
-| **필의 몸** | 스탯 기본값 | **남음** + `phil_wake` 조정 | R1 |
-| | `health`·`drunk`·`fatigue`·`money`·`alert` | 초기화 | 4.18 |
+| **필의 기억** | `mem` 변수 · 일지 | **남음** | 4.18 · JN7 |
+| **필의 몸** | 스탯 기본값 | **남음** + `phil_wake` 조정 | RS1 |
+| | `health`·`drunk`·`fatigue`·`money`·`alert` | 초기화 | 4.17 |
 | | 소지품·장착품 | 초기화 (빈손) | IN2 |
-| **루프를 넘는 보관함** | `persist` 보관함 내용물 (필의 방 금고) | **남음** (잠금은 초기화) | PB1 |
 | | 위치 | 06:00 `lodg_rm1`의 `bed_` | LE2 |
-| **NPC** | 스탯·관계(NPC → 필 포함)·루틴·노드·실패 정보·상태값·소지품 | 초기화 (루틴 처음부터, `item_init.csv`대로) | R1 · IN2 |
-| **세상** | `loop` 범위 변수 · 문 · 보관함 · 바닥 아이템(P8-4 위치 포함) · 트리거 소모 · 이벤트 진행 | 초기화 | 4.19 · 3.1 · BX9 · IN2 |
+| **루프를 넘는 보관함** | `persist` 보관함 내용물 (필의 방 금고) | **남음** (잠금은 초기화) | PB1 |
+| **NPC** | 스탯·관계(NPC → 필 포함)·루틴·노드·실패 정보·상태값·소지품 | 초기화 (루틴 처음부터, `item_init.csv`대로) | RS1 · IN2 |
+| **세상** | `loop` 범위 변수 · 문 · 보관함 · 바닥 아이템(SP8-4 위치 포함) · 트리거 소모 · 이벤트 진행 | 초기화 | 4.18 · 3.1 · BX11 · IN2 |
 | **오늘 기록** | `met`·`talked`·`chose`·`acted`·`gifted` | 초기화 | 4.5 |
 | **지난 루프 기록** | `ever_talked`·`ever_chose`·`ends()` | **남음** | LP3 · LP4 |
 | **내장 값** | `loop` | +1 | LP1 |
@@ -1954,19 +1979,19 @@ label | cond                    | action | target   | spot     | _note
 | LP1 | `loop`는 **첫 루프가 1**, 06:00 새 루프 시작 때 +1. 사망으로 끝난 루프도 한 번으로 셈 |
 | LP2 | 루프 도중 얻은 `mem`·스탯 성장은 **끝난 방식과 관계없이 남음** (죽어도 남음). 대가는 `phil_wake`로만 |
 | LP3 | **지난 루프 기록** `ever_talked(대화 id)` · `ever_chose(대화 id, 선택지)` → ① UI: 읽은 대사 빨리 넘기기, 선택지에 "고른 적 있음" 표시 ② 조건식 ("처음 들을 때만 놀람" 등). 남는 것은 **기록뿐**, 세상은 그대로 → `mem`과 역할이 겹치지 않음 |
-| LP4 | **끝난 방식 횟수** `ends(reason)` → 루프 시작 연출(4.26), **필의 반응·연출** 변화 |
-| LP5 | `mem` · 일지 · 필 스탯 기본값 · LP3·LP4 기록 · 지난 루프 `end.` · `persist` 보관함 = **세이브의 핵심** (4.27 ① 층) |
-| LP6 | NPC 루틴·트리거에서 `ever_…`·`ends()`·`end.` 사용은 허용하되 **꼭 필요할 때만** ("세상은 매번 같음" 원칙, 4.26). **보고서에 따로 모아** 루프 사이 의존을 추적 |
+| LP4 | **끝난 방식 횟수** `ends(reason)` → 루프 시작 연출(6.3), **필의 반응·연출** 변화 |
+| LP5 | `mem` · 일지 · 필 스탯 기본값 · LP3·LP4 기록 · 지난 루프 `end.` · `persist` 보관함 = **세이브의 핵심** (6.4 ① 층) |
+| LP6 | NPC 루틴·트리거에서 `ever_…`·`ends()`·`end.` 사용은 허용하되 **꼭 필요할 때만** ("세상은 매번 같음" 원칙, 6.3). **보고서에 따로 모아** 루프 사이 의존을 추적 |
 
-### 4.26 루프 시작 연출 ✅
-루프 시스템 ④. **원칙: 세상은 매번 똑같고, 달라지는 것은 필의 반응뿐** (같은 라디오·같은 아침 속에서 필만 변하는 대비)
+### 6.3 루프 시작 연출 ✅
+**원칙: 세상은 매번 똑같고, 달라지는 것은 필의 반응뿐** (같은 라디오·같은 아침 속에서 필만 변하는 대비)
 
 **순서**
 
 | # | 규칙 |
 |---|---|
 | WK1 | **끝 연출**(`end.reason`별) → 암전 → 시계 `05:59` → `06:00` 장면 → 필이 침대(`lodg_rm1`의 `bed_`)에서 깨어남 → **필의 반응**(가변) → 조작 시작 |
-| WK2 | 끝 연출: `stayed_up` = 갑자기 끊김 (LE2) / `slept` = 조용히 암전 / `passed_out` = 흐려지며 암전 / `died`·`suicide` = 화면이 끊기고 소리만 (SD5) / `rewound` = 되감기 효과 (4.27 BM6) |
+| WK2 | 끝 연출: `stayed_up` = 갑자기 끊김 (LE2) / `slept` = 조용히 암전 / `passed_out` = 흐려지며 암전 / `died`·`suicide` = 화면이 끊기고 소리만 (SD5) / `rewound` = 되감기 효과 (6.4 BM6) |
 | WK3 | 시계 장면까지는 로직 시간 밖 (시계 정지). **깨어나는 순간 = 06:00**, NPC 로직도 이때 시작 |
 | WK4 | **라디오는 세상의 일부이고 고정**: `radio`(`npc_002`) 루틴이 06:00에 방송 시작 (음악 → DJ 멘트, 매 루프 똑같음). 필이 방을 나가도 방송은 계속. `loop`·`ends()`로 방송을 바꾸지 않음 |
 | WK5 | 음악은 **오리지널 곡** (원작 곡 사용 안 함) |
@@ -1975,8 +2000,8 @@ label | cond                    | action | target   | spot     | _note
 
 | # | 규칙 |
 |---|---|
-| WK6 | `ctl`의 `?` 조건 묶음 → 위에서부터 처음 참인 것 하나 (5.8, 새 테이블 없음). 깨어나는 동작 = `anim` 칸 |
-| WK7 | 조건: `loop` · `ends()` · `mem.…` · `ever_…` · 지난 루프의 `end.…` (4.18) |
+| WK6 | `ctl`의 `?` 조건 묶음 → 위에서부터 처음 참인 것 하나 (7.7, 새 테이블 없음). 깨어나는 동작 = `anim` 칸 |
+| WK7 | 조건: `loop` · `ends()` · `mem.…` · `ever_…` · 지난 루프의 `end.…` (4.17) |
 | WK8 | **첫 루프**(`loop == 1`): 평범한 아침 (기시감 없음). 조작 안내를 여기에 붙임 |
 | WK9 | 첫 루프의 `end.reason` = `none` → `end.`를 쓰는 줄은 `loop == 1` 줄보다 아래에 |
 
@@ -2010,13 +2035,13 @@ ctl | cond                                         | speaker | text             
 
 - 상수: `wake_skip_from` · `wake_short_from`
 
-### 4.27 세이브·책갈피 ✅
+### 6.4 세이브·책갈피 ✅
 
 **저장의 세 층**
 
 | 층 | 내용 | 칸 수 |
 |---|---|---|
-| ① 루프를 넘는 데이터 | `loop` · `mem` · 일지 · 필 스탯 기본값 · `ever_…` 기록 · `ends()` · 지난 루프 `end.` · `persist` 보관함 (LP5) · 본 엔딩 목록 (4.29 ED5) | 프로필마다 1 |
+| ① 루프를 넘는 데이터 | `loop` · `mem` · 일지 · 필 스탯 기본값 · `ever_…` 기록 · `ends()` · 지난 루프 `end.` · `persist` 보관함 (LP5) · 본 엔딩 목록 (6.5 ED5) | 프로필마다 1 |
 | ② 자동 저장 | ① + 지금 루프의 재실행 기록 (일반 "이어하기") | 프로필마다 1 |
 | ③ **책갈피** | 지나간 하루의 **한 순간**. 불러오면 **지금 루프를 포기하고, 새 루프에서 그 순간까지 같은 하루를 다시 살아 낸 것**이 됨 (원작적 연출 + 편의) | 프로필마다 `bookmark_slots` |
 
@@ -2027,11 +2052,11 @@ ctl | cond                                         | speaker | text             
 | SV1 | **자동 저장 한 칸**: 06:00 · 게임 종료 · `save_interval_min`마다. 일반적인 수동 저장은 없음 → 죽음·선택을 되돌릴 수 없음 |
 | SV2 | 프로필 `save_profiles`개, 각각 별도 게임 |
 | SV3 | **루프 도중 상태 = 재실행 기록**: 필이 일으킨 로직 사건만 `분, 사건 종류, 대상, 값` (상호작용·대화 선택·거래·전투 **결과**·장소 이동·잠). 불러오면 06:00부터 로직만 빠르게 다시 돌림 (결정성 → 파일이 작고 빠뜨리는 상태 없음) |
-| SV4 | 3D 연출 정보는 따로: 필의 위치·방향, 떨어뜨린 아이템 위치 (P8-4) |
+| SV4 | 3D 연출 정보는 따로: 필의 위치·방향, 떨어뜨린 아이템 위치 (SP8-4) |
 | SV5 | 대화·전투·`situation` 도중에는 자동 저장하지 않음 → 끝난 다음 분에 |
 | SV6 | 데이터 버전(CSV 해시)이 다르면 ②를 버리고 **그 루프 06:00부터**. ①은 id 기준으로 유지 (없어진 id는 버리고 경고) |
 | SV7 | 형식 `user://save_{n}.json`, `version` 필드 (형식이 바뀌어도 변환 가능) |
-| SV8 | 개발용: 재실행 기록 = 버그 재현 파일 (4.19 실행 로그와 연결) |
+| SV8 | 개발용: 재실행 기록 = 버그 재현 파일 (4.18 실행 로그와 연결) |
 
 **책갈피 (BM)**
 
@@ -2052,7 +2077,7 @@ ctl | cond                                         | speaker | text             
 | BM4 | 재현 뒤 적용하는 값 — 아래 표 |
 | BM5 | **복제 방지**: 책갈피 순간 필이 `persist` 보관함에서 꺼내 들고 있던 아이템은 불러올 때 소지품에서 빠짐 (보관함 쪽 = 지금 값). 출처는 재실행 기록으로 앎 |
 | BM6 | **연출**: 되감기 끝 연출 → 06:00 기상 컷씬 (`mo001_wake`의 `end.reason == rewound` 줄) → **시간이 흐르는 연출** `bookmark_montage_sec`초 (그날 일지 기록에서 장면 몇 개) → 그 순간에서 조작 |
-| BM7 | **일지**: 새 루프 탭 첫 줄 고정 문구 → 불러온 순간부터 기록 (J15) |
+| BM7 | **일지**: 새 루프 탭 첫 줄 고정 문구 → 불러온 순간부터 기록 (JN15) |
 | BM8 | 책갈피는 **루프를 넘어 유지**, 프로필에 속함. 목록 = `루프 N · 시각 · 장소 · 일지 마지막 줄`. 덮어쓰기·삭제 가능 |
 | BM9 | **대화 중 저장 가능**: 대화는 시간 정지 → 로직은 "대화 시작 분"에 고정. 추가로 **대화 id · 지금 줄 · 지금까지 고른 선택지 경로**만 저장 → 불러올 때 대화 시작 분까지 재현 → 고른 경로를 화면 없이 다시 적용 (효과·`mem`도 같게) → 그 줄을 보여 줌. 엿듣는 대화는 노드 시간이라 일반 분 저장과 같음 |
 | BM10 | **불러오기는 언제든** (대화·전투·`situation` 중에도 — 지금 루프를 포기하는 것이므로). 끝 연출 도중만 불가 |
@@ -2070,46 +2095,10 @@ ctl | cond                                         | speaker | text             
 | 필의 스탯 기본값 | **지금 값** (이번 깨어남의 `phil_wake` 후). 재현 구간의 성장(운동 +1 등)은 **다시 더하지 않음** | 중복 계산 방지 · 반복 불러오기로 성장을 쌓는 남용 방지 |
 | `mem` · `ever_…` · `ends()` · `persist` 보관함 | **지금 값** | 필의 기억은 되돌아가지 않음 |
 
-- 상수 (`config.csv`): `save_profiles` 3 · `save_interval_min` 30 · `bookmark_slots` 3 · `bookmark_montage_sec` 4
+- 상수 (`config.csv`): `save_profiles` · `save_interval_min` · `bookmark_slots` · `bookmark_montage_sec`
 - 변수: `bookmark_unlocked` (`mem`)
 
-### 4.28 목격자 판정 ✅
-피해자 판정(ST 경계 게이지)과 별도로, **그 자리에 있던 다른 사람이 봤는가**. 원칙: 주사위 없는 **문턱** · **미리 보여 줌** · **장소 단위** (P1)
-
-**어떤 행동에 — `player_action`의 `witness`**
-
-| 값 | 의미 | 예 |
-|---|---|---|
-| `none` (비움) | 목격과 관계없음 | 운동 · 잠 · 칭찬 · 라디오 끄기 |
-| `stealth` | **은신 판정** — 안 들킬 수 있음 | 자물쇠 따기 · (내장) 훔치기·몰래 넣기·보관함 꺼내기·넣기 |
-| `always` | 같은 장소의 모두가 봄 (판정 없음) | 주먹 · 밀치기 |
-
-| # | 규칙 |
-|---|---|
-| WT1 | **목격자 후보**: 필과 같은 장소 · `.shown` · 자는 중 아님. **피해자 제외** (ST 게이지가 맡음). `object`·`animal` 제외 |
-| WT2 | **필의 능력 = 최종 `stealth`(은신)** (피해자 판정의 소매치기 능력 ST2와 분리 → 은신이 따로 의미를 가짐) |
-| WT3 | **목격 수치** = 목격자 최종 `perception` + 담은 아이템 `alert_cost` 합 × `witness_cost_pct`% (큰 물건일수록 눈에 띔). 자물쇠 따기는 아이템 대신 `pick_witness_cost` |
-| WT4 | **산만함**: 대화 중인 목격자는 관찰력 −`witness_talk_pen`. 취기는 `stat_mod` `drunk_mod`의 `perception -20` |
-| WT5 | 목격 수치 > 필의 은신 → 그 목격자는 **봄**. 목격자마다 따로, 확정한 분의 시작 상태로 판정 (T13) |
-| WT6 | **미리 보여 줌**: 교환 화면 게이지 옆(자물쇠 따기는 버튼 옆)에 목격자 얼굴 아이콘 🟢 못 봄 / 🔴 봄. 빨강이 있어도 실행 가능 (ST7과 같음) |
-| WT7 | **본 결과**: 행동 자체는 성공 (아이템 이동·문 열림). 목격자 내장 `call` 반응 **`saw_crime`** → `rel(목격자, phil, trust) + cfg.saw_trust` + bark `{witness}_saw`. 그다음(신고·피해자에게 알리기·체포)은 트리거로 덮어씀 |
-| WT8 | **`saw(a, 행동[, 대상])`** = 오늘 a가 필의 그 행동을 봤는가 (루프마다 초기화). `always` 행동은 같은 장소의 모두에게 기록 → **전투 목격 트리거(CB9)도 이 함수로 통일**. 내장 훔치기 행동 이름 = `steal` · `slip`(몰래 넣기) · `box_take` · `box_put` · `eavesdrop`(엿듣다 들킴, 5.2 EV8) |
-| WT9 | **자는 피해자**: 경계 × `asleep_alert_pct`% → 훔치기 쉬움. 들키면 깨어나 ST8 반응 |
-| WT10 | **시끄러운 행동**(`always`)은 같은 장소에서 자는 NPC를 깨움 → 내장 반응 `woken` |
-| WT11 | **자는 NPC 깨우기** `wake_npc` (`interact`, `asleep(target)`): 내장 반응 `woken` → `anger + cfg.woken_anger` + bark `{target}_woken` → `call`이라 끝나면 남은 `sleep`으로 복귀 (T9). 트리거로 덮어쓰기 가능 (깨우면 대화가 열리는 등) |
-| WT12 | 파이썬 보고서: 행동별 목격 처리 방식 · `saw()`를 쓰는 트리거 목록 |
-
-```
-식당 — 루시(관찰력 50) · 클레어(관찰력 40, 네드와 대화 중 −30 → 10)
-필 은신 45, 피해자 네드에게서 지갑(alert_cost 20) 훔치기
-  루시   50 + 20×50% = 60 > 45 → 봄 🔴
-  클레어 10 + 10     = 20 ≤ 45 → 못 봄 🟢
-→ 루시가 나간 뒤 훔치면 성공 / 아니면 루시 saw_crime → 루시 트리거가 프랭크에게 알리러 감
-```
-
-- 상수: `witness_cost_pct` · `witness_talk_pen` · `pick_witness_cost` · `saw_trust` · `asleep_alert_pct` · `woken_anger`
-
-### 4.29 게임 엔딩 — 루프 탈출 ✅
+### 6.5 게임 엔딩 — 루프 탈출 ✅
 **틀만** 정함. 엔딩의 내용·조건 변수는 plan.md 정리 때 (부록 C)
 
 ```
@@ -2124,7 +2113,7 @@ resign_end, loop >= 100 && end.reason == stayed_up,                             
 | ED1 | `ending.csv` 컬럼 `id, cond, priority, scene, name, _note`. `cond`가 참이면 그 엔딩, 여럿이 참이면 `priority`가 높은 것 (같으면 행 순서) |
 | ED2 | **판정 시점 = 루프가 `day_end`에 끝날 때만** (LE6 순서). 그날을 끝까지 살아 낸 결과로 판정 → 원작처럼 "완벽한 하루를 보내고 아침을 맞는" 구조, 루프 도중 판정 없음 (결정적) |
 | ED3 | `end.reason`이 `slept`·`passed_out`·`stayed_up`일 때만 판정. `died`·`suicide`·`rewound`로 끝난 날은 판정 안 함 |
-| ED4 | 조건식은 기존 식 모두 사용: `loop` 변수 · `mem` · `rel()` · `tie()` · `saw()` · `talked()` · `chose()` · `end.` · `ends()` · `loop` |
+| ED4 | 조건식은 기존 식 모두 사용: 월드 변수(`loop` 범위) · `mem` · `rel()` · `tie()` · `saw()` · `talked()` · `chose()` · `end.` · `ends()` · 루프 횟수 `loop` |
 | ED5 | **엔딩이 나면**: 06:00 대신 **다음 날(루프 밖) 아침** 장면 → 엔딩 장면(`scene`) → 크레디트. `phil_wake`·초기화는 하지 않음. 세이브 ①층에 **본 엔딩 목록** 기록 (프로필 단위) |
 | ED6 | **엔딩 뒤**: [이어서 놀기] = 엔딩이 난 루프의 다음 루프 06:00으로 (그 루프가 보통 끝난 것처럼 `phil_wake`·초기화 후 `loop` +1, 다른 엔딩 찾기) / [처음부터] = 새 프로필. 이어서 놀기에서도 ①층 데이터 유지 |
 | ED7 | 나쁜 엔딩·가짜 엔딩도 같은 표 (예: `resign_end`) |
@@ -2134,10 +2123,10 @@ resign_end, loop >= 100 && end.reason == stayed_up,                             
 
 ---
 
-## 5. 대화 시스템
+## 7. 대화 시스템
 
-### 5.1 노드의 대화 컬럼 — `talk_id` / `overhear_id` ✅
-대화를 "플레이어가 참여하는가"로 나눈다. (기존 `dialogue_id`는 이 두 칸으로 대체)
+### 7.1 노드의 대화 컬럼 — `talk_id` / `overhear_id` ✅
+대화를 "플레이어가 참여하는가"로 나눈다.
 
 | 컬럼 | 성격 | 강제 실행하는 행동 | 그 외 행동 |
 |---|---|---|---|
@@ -2157,7 +2146,7 @@ action | target            | overhear_id  | talk_id
 move   | house_nancy_front | mo015_hum | tk015_walk   ← 혼잣말 / 말 걸기
 ```
 
-### 5.2 엿듣기 두 단계 ✅
+### 7.2 엿듣기 두 단계 ✅
 
 | 단계 | 화면 | 시간 | 진입 |
 |---|---|---|---|
@@ -2167,25 +2156,25 @@ move   | house_nancy_front | mo015_hum | tk015_walk   ← 혼잣말 / 말 걸기
 - **읽은 만큼 시간이 흐른다**: 그래픽 노블에서 나올 때 `노드 시간 × 읽은 퍼센트`만큼 경과 → 빨리 읽든 천천히 읽든 결과 동일 (결정성)
   - 예: 10분짜리 대화를 30%에서 시작해 80%까지 읽고 나옴 → 5분 경과, 남은 20%는 다시 말풍선
 - **도중 진입**: 현재 퍼센트의 대사부터 보인다 (앞부분은 놓침). 말풍선으로 이미 본 대사는 흐리게 앞에 표시
-- **끼어들기**: 그래픽 노블 엿듣기 화면의 "끼어들기" → `talk_id` 대화로 전환. 이후 처리는 5.3 #6
-- **혼잣말**: 짧은 것은 말풍선만. 대화 테이블에 "그래픽 노블 엿듣기 가능" 표시가 있는 것만 진입
+- **끼어들기**: 그래픽 노블 엿듣기 화면의 "끼어들기" → `talk_id` 대화로 전환. 이후 처리는 7.3 DC6
+- **혼잣말**: 짧은 것은 말풍선만. 대사 시트 `opt`에 `novel`이 있는 것만 진입 (7.8)
 - **동시에 여러 대화**: 말풍선은 모두 표시, 그래픽 노블 엿듣기는 가장 가까운 대화 하나
 - **들키기** ✅ — 아래 EV
 
-**엿듣기 들키기 (EV)** ✅ — 목격자 판정(4.28)과 같은 틀 (은신 대 관찰력 · 문턱 · 미리 보여 줌)
+**엿듣기 들키기 (EV)** ✅ — 목격자 판정(5.5)과 같은 틀 (은신 대 관찰력 · 문턱 · 미리 보여 줌)
 
 | # | 규칙 |
 |---|---|
-| EV1 | **그래픽 노블 엿듣기에 들어갈 때만** 판정. 말풍선으로 듣는 것은 판정 없음 (같은 장소면 누구나 들음) |
-| EV2 | 판정하는 사람 = **그 대화의 참여자** (혼잣말은 말하는 사람). 같은 장소의 다른 사람은 판정 안 함 |
-| EV3 | **알아챔 수치** = 참여자 최종 `perception` − `witness_talk_pen`(대화 중 산만, WT4) + 대화의 `secret` → 필 최종 `stealth`보다 크면 알아챔 |
-| EV4 | **비밀도** `secret=N`: 대화 시작 줄 `opt` 칸 (5.9), 비우면 0 |
-| EV5 | **미리 보여 줌**: [엿듣기] 버튼 옆 참여자 얼굴 아이콘 🟢/🔴 (WT6). 빨강이어도 들어갈 수 있음 |
-| EV6 | **알아채면** 들어가는 순간 대화가 끊김 → **내용을 하나도 얻지 못함** (`mem`·일지 없음). 참여자 내장 반응 `caught_listening` → bark `{npc}_noticed` + `rel(참여자, phil, trust) + cfg.listen_trust` |
-| EV7 | 그 대화 노드는 실패 코드 **`overheard`** → `fail` 분기 (자리를 옮겨 이야기함, 필에게 따지러 옴 등). 비우면 4.8 기본 처리 |
-| EV8 | `saw(참여자, eavesdrop)` 기록 → 트리거에서 사용 (4.28 WT8) |
-| EV9 | 들어가는 분의 시작 상태로 판정 (T13). 참여자마다 따로, **한 명이라도** 알아채면 EV6 |
-| EV10 | 자는 사람의 잠꼬대(혼잣말)는 판정 안 함 |
+| OH1 | **그래픽 노블 엿듣기에 들어갈 때만** 판정. 말풍선으로 듣는 것은 판정 없음 (같은 장소면 누구나 들음) |
+| OH2 | 판정하는 사람 = **그 대화의 참여자** (혼잣말은 말하는 사람). 같은 장소의 다른 사람은 판정 안 함 |
+| OH3 | **알아챔 수치** = 참여자 최종 `perception` − `witness_talk_pen`(대화 중 산만, WT4) + 대화의 `secret` → 필 최종 `stealth`보다 크면 알아챔 |
+| OH4 | **비밀도** `secret=N`: 대화 시작 줄 `opt` 칸 (7.8), 비우면 0 |
+| OH5 | **미리 보여 줌**: [엿듣기] 버튼 옆 참여자 얼굴 아이콘 🟢/🔴 (WT6). 빨강이어도 들어갈 수 있음 |
+| OH6 | **알아채면** 들어가는 순간 대화가 끊김 → **내용을 하나도 얻지 못함** (`mem`·일지 없음). 참여자 내장 반응 `caught_listening` → bark `{npc}_noticed` + `rel(참여자, phil, trust) + cfg.listen_trust` |
+| OH7 | 그 대화 노드는 실패 코드 **`overheard`** → `fail` 분기 (자리를 옮겨 이야기함, 필에게 따지러 옴 등). 비우면 4.8 기본 처리 |
+| OH8 | `saw(참여자, eavesdrop)` 기록 → 트리거에서 사용 (5.5 WT8) |
+| OH9 | 들어가는 분의 시작 상태로 판정 (TR13). 참여자마다 따로, **한 명이라도** 알아채면 OH6 |
+| OH10 | 자는 사람의 잠꼬대(혼잣말)는 판정 안 함 |
 
 ```
 경찰서 — 프랭크(관찰력 50) · 브루스(관찰력 40), 대화 opt: secret=30, 필 은신 45
@@ -2195,7 +2184,7 @@ move   | house_nancy_front | mo015_hum | tk015_walk   ← 혼잣말 / 말 걸기
 ```
 - 상수: `listen_trust`
 
-### 5.3 대화 시간 — 노드가 시간의 주인 ✅
+### 7.3 대화 시간 — 노드가 시간의 주인 ✅
 **원칙: 대화 내용을 고쳐도 루틴 시간은 변하지 않는다.** 정확한 종료 시각과 나비효과 통제가 말풍선 속도보다 우선.
 
 | 항목 | 규칙 |
@@ -2206,68 +2195,60 @@ move   | house_nancy_front | mo015_hum | tk015_walk   ← 혼잣말 / 말 걸기
 | 퍼센트 입력 | 중요한 대사에만 입력, **빈칸은 글자 수 비율로 자동 배분** |
 | 말풍선 속도 | 경로·노드 시간에 따라 달라질 수 있음 (감수) |
 
-**대화 블록**: 대화는 분기 없이 이어지는 대사 묶음(블록)으로 나누고, 블록마다 `cond`를 둔다. 위에서부터 첫 번째로 조건이 맞는 블록을 고른다. 분기마다 **조건 없는 기본 블록**이 있어야 한다.
-
-```
-블록     | cond         | next
-open     |              |
-fed      | barney_fed   | close    ← 바니가 밥을 먹은 루프
-not_fed  |              | close    ← 기본 블록
-close    |              |
-```
+**조건 분기**: 대화 안의 분기는 `ctl`의 **`?` 조건 묶음** (7.7). 위에서부터 첫 번째로 `cond`가 참인 갈래를 고르고, **맞는 갈래가 없으면 묶음을 건너뜀** (빈 `?` = 그 외. 없으면 파이썬 경고)
 
 **주의 사항과 보완**
 
 | # | 주의 사항 | 보완 |
 |---|---|---|
-| 1 | 대화 효과(변수 변경)가 대사 시점에 적용되면, 대화를 고칠 때 효과 시각도 바뀜 | NPC끼리 대화에서 세상을 바꾸는 효과는 **`talk` 노드가 끝날 때 한꺼번에** 적용. 플레이어 기억(`mem`)은 대사를 듣는 순간 획득 |
-| 2 | 시작 시 경로가 확정되므로 도중 상황 변화가 반영되지 않음 | 도중 변화는 **트리거가 `talk` 노드를 끊고 새 노드로** (예: `near(phil, lucy)` → 화제 돌리기). "들키기"도 이 방식 |
-| 3 | 경로마다 퍼센트가 모순될 수 있음 | 파이썬이 **모든 경로를 펼쳐** 경로별로 퍼센트 증가 검사. 경로 수가 많으면 대화를 나누라고 경고 |
-| 4 | 말풍선 속도의 극단 (너무 빠름/느림) | 파이썬이 경로별 **실제 1초당 글자 수** 보고 + 경고. 대사 사이에 **침묵 대사**(`...`, 동작만) 삽입 가능 |
-| 5 | `end` 슬롯은 시작이 늦으면 짧아짐 | 대화마다 **최소 진행 시간**. 남은 시간이 그보다 짧으면 `overtime` 실패 |
-| 6 | 끼어들기 후 남은 시간 | 기본: **원래 대화가 시간에 맞춰 이어짐** (흐른 만큼 건너뛰고 그 위치부터 말풍선). 끼어든 대화 결과로 "끝냄"(남은 시간은 함께 있는 동작만) / "실패" 지정 가능 |
-| 7 | 혼잣말을 긴 노드에 맞춰 늘이면 어색함 | 퍼센트 배분은 **`talk` 노드에만**. `stay`·`move`의 혼잣말은 **자기 길이로 재생** + 반복/1회 지정 |
-| 8 | 그래픽 노블 엿듣기 | 퍼센트가 노드 시간 기준이므로 "읽은 퍼센트 = 흐른 시간" 규칙 그대로 |
-| 9 | 조건에 맞는 블록이 없음 | 첫 번째로 맞는 블록 선택, 기본 블록 필수 (파이썬 검사) |
+| DC1 | 대화 효과(변수 변경)가 대사 시점에 적용되면, 대화를 고칠 때 효과 시각도 바뀜 | NPC끼리 대화에서 세상을 바꾸는 효과는 **`talk` 노드가 끝날 때 한꺼번에** 적용. 플레이어 기억(`mem`)은 대사를 듣는 순간 획득 |
+| DC2 | 시작 시 경로가 확정되므로 도중 상황 변화가 반영되지 않음 | 도중 변화는 **트리거가 `talk` 노드를 끊고 새 노드로** (예: `near(phil, lucy)` → 화제 돌리기). "들키기"도 이 방식 |
+| DC3 | 경로마다 퍼센트가 모순될 수 있음 | 파이썬이 **모든 경로를 펼쳐** 경로별로 퍼센트 증가 검사. 경로 수가 많으면 대화를 나누라고 경고 |
+| DC4 | 말풍선 속도의 극단 (너무 빠름/느림) | 파이썬이 경로별 **실제 1초당 글자 수** 보고 + 경고. 대사 사이에 **침묵 대사**(`...`, 동작만) 삽입 가능 |
+| DC5 | `end` 슬롯은 시작이 늦으면 짧아짐 | 대화마다 **최소 진행 시간**. 남은 시간이 그보다 짧으면 `overtime` 실패 |
+| DC6 | 끼어들기 후 남은 시간 | 기본: **원래 대화가 시간에 맞춰 이어짐** (흐른 만큼 건너뛰고 그 위치부터 말풍선). 끼어든 대화 결과로 "끝냄"(남은 시간은 함께 있는 동작만) / "실패" 지정 가능 |
+| DC7 | 혼잣말을 긴 노드에 맞춰 늘이면 어색함 | 퍼센트 배분은 **`talk` 노드에만**. `stay`·`move`의 혼잣말은 **자기 길이로 재생** + 반복/1회 지정 |
+| DC8 | 그래픽 노블 엿듣기 | 퍼센트가 노드 시간 기준이므로 "읽은 퍼센트 = 흐른 시간" 규칙 그대로 |
+| DC9 | 조건에 맞는 `?` 갈래가 없음 | 묶음을 건너뛰고 `--` 다음 줄로. 빈 `?`(그 외)가 없으면 파이썬 경고 (7.7) |
 
-### 5.4 기억 획득 ✅
+### 7.4 기억 획득 ✅
 - 엿듣기 **두 단계 모두** 기억(`mem`)을 얻을 수 있다. 얻을 때 화면에 알림
 - 엿듣기는 **플레이어의 기억만** 바꾸고 NPC 세계는 바꾸지 않는다 → 결정성 유지
-- 기억은 대사를 듣는 순간 획득 (NPC 세계를 바꾸는 효과는 노드 종료 시 — 5.3 #1)
+- 기억은 대사를 듣는 순간 획득 (NPC 세계를 바꾸는 효과는 노드 종료 시 — 7.3 DC1)
 
-### 5.5 `bark` / 들리는 범위 ✅
+### 7.5 `bark` / 들리는 범위 ✅
 
 **`bark`와 `overhear_id` 둘 다 유지**
 
 | | `bark` | `overhear_id` (머무는·이동 노드) |
 |---|---|---|
 | 언제 | 특정 순간 **한 번** | 노드 **진행 동안** |
-| 쓰는 곳 | `bark` 행동(0분), `bark` 트리거 (4.13) | 노드의 `overhear_id` 칸 |
-| 길이 | 한두 마디 | 여러 줄, 자기 길이로 재생 + 반복/1회 (5.3 #7) |
-| 그래픽 노블 엿듣기 | 불가 (말풍선만) | "엿듣기 가능" 표시가 있으면 가능 (5.2) |
+| 쓰는 곳 | `bark` 행동(0분), `bark` 트리거 (4.12) | 노드의 `overhear_id` 칸 |
+| 길이 | 한두 마디 | 여러 줄, 자기 길이로 재생 + 반복/1회 (7.3 DC7) |
+| 그래픽 노블 엿듣기 | 불가 (말풍선만) | `opt`에 `novel`이 있으면 가능 (7.2) |
 
 **들리는 범위**
 
 | 구분 | 기준 | 영향 |
 |---|---|---|
-| 판정 (로직) | **같은 장소** (이동 중이면 같은 길) | 기억 획득(5.4), 일지(4.14 J1), `talked()` |
+| 판정 (로직) | **같은 장소** (이동 중이면 같은 길) | 기억 획득(7.4), 일지(4.13 JN1), `talked()` |
 | 연출 (3D) | **실제 거리** | 가까우면 또렷·크게, 멀면 흐리게, 너무 멀면 "…" |
 
 - 장소 안 어디에 서 있든 판정 결과가 같음 (결정성)
-- 넓은 장소에서 거리가 판정에 중요해지면 장소를 쪼갬 (4.15 P1)
-- 그래픽 노블 엿듣기의 "가장 가까운 대화 하나"(5.2)는 플레이어의 입력 선택 → 3D 거리 사용해도 로직 무관
+- 넓은 장소에서 거리가 판정에 중요해지면 장소를 쪼갬 (4.14 SP1)
+- 그래픽 노블 엿듣기의 "가장 가까운 대화 하나"(7.2)는 플레이어의 입력 선택 → 3D 거리 사용해도 로직 무관
 
-### 5.6 노드 진행 중 플레이어 말 걸기 ✅
-- **대화마다 정해진 분이 흐른다**: 대화 테이블에 **경로별 소요 시간(분)** 정의 → 대화를 마치면 그만큼 한 번에 경과 (0분이면 나비효과 불가, 실제 읽은 시간이면 결정성 위반)
+### 7.6 노드 진행 중 플레이어 말 걸기 ✅
+- **대화마다 정해진 분이 흐른다**: **경로별 소요 시간(분)** = 대사 줄 수로 자동 계산 또는 `opt`의 `minutes=` (7.8 DT1~DT3) → 대화를 마치면 그만큼 한 번에 경과 (0분이면 나비효과 불가, 실제 읽은 시간이면 결정성 위반)
   - 예: `tk015_work` 끝까지 3분 / 중간에 "그만 가볼게" 1분
 
 **그 시간 동안의 노드 — `action.csv`의 `player_talk`**
 
-| 값 | 의미 | 행동 | 예 |
+| 값 | 의미 | 행동 예 (기준은 `action.csv` `player_talk`) | 예 |
 |---|---|---|---|
-| `absorb` | 대화 시간이 **노드 시간에 포함**, 노드는 원래 시간에 끝남 | `stay` `wait_until` `command` `end` `follow` `talk`(끼어들기) `join`(대기) | 낸시 근무 중 3분 대화 → 근무는 그대로 13:00 종료 |
-| `pause` | 대화 동안 **노드 정지**, 그만큼 늦어짐 | `move` `seek` | 출근하는 네드를 5분 붙잡음 → 도착 5분 지연 → 마감 넘으면 `overtime` |
-| `block` | 말 걸기 불가 | `escort` `interrupt` `scene` | |
+| `absorb` | 대화 시간이 **노드 시간에 포함**, 노드는 원래 시간에 끝남 | `stay` `wait_until` `command` `end` `follow` `talk`(끼어들기) `join`(대기) `gather` | 낸시 근무 중 3분 대화 → 근무는 그대로 13:00 종료 |
+| `pause` | 대화 동안 **노드 정지**, 그만큼 늦어짐 | `move` `seek` 아이템 행동 | 출근하는 네드를 5분 붙잡음 → 도착 5분 지연 → 마감 넘으면 `overtime` |
+| `block` | 말 걸기 불가 | `escort` `interrupt` `scene` `sleep` `fight` | |
 | `none` | 해당 없음 (0분 행동) | `set` `branch` 등 | |
 
 - `pause` = 필이 누군가를 붙잡아 일정이 어긋나는 **나비효과의 핵심 도구**
@@ -2275,20 +2256,14 @@ close    |              |
 
 | # | 규칙 |
 |---|---|
-| ① | `talk_id`가 없거나 `block` → **거절 `bark`** (캐릭터별 기본 `bk{nnn}_busy`, 5.9 ID4, 파이썬 존재 검사) |
-| ② | 공동 구간 중 → 주관자 노드의 `talk_id`, 시간 처리도 **주관자 노드의 `player_talk`**, 참여자도 함께 (C4) |
-| ③ | NPC끼리 `talk`에 끼어들기 → 5.3 #6 (원래 대화가 시간에 맞춰 이어짐 = `absorb`) |
-| ④ | 대화 중 트리거·로직 정지 (4.13 T13 ⑤), 대화 효과는 **대화가 끝나는 순간** 적용 |
-| ⑤ | 대화가 실패 출력 (D1) → 그 노드 `fail` |
-| ⑥ | 다시 말을 걸 때의 내용 차이는 대화 블록 `cond`(`talked(id)`)로 |
+| PT1 | `talk_id`가 없거나 `block` → **거절 `bark`** (캐릭터별 기본 `bk{nnn}_busy`, 7.8 ID4, 파이썬 존재 검사) |
+| PT2 | 공동 구간 중 → 주관자 노드의 `talk_id`, 시간 처리도 **주관자 노드의 `player_talk`**, 참여자도 함께 (GC4) |
+| PT3 | NPC끼리 `talk`에 끼어들기 → 7.3 DC6 (원래 대화가 시간에 맞춰 이어짐 = `absorb`) |
+| PT4 | 대화 중 트리거·로직 정지 (4.12 TR13-5), 대화 효과는 **대화가 끝나는 순간** 적용 |
+| PT5 | 대화가 실패 출력 (FD1) → 그 노드 `fail` |
+| PT6 | 다시 말을 걸 때의 내용 차이는 `?` 조건(`talked(id)`)으로 (7.7) |
 
-### 5.7 다음에 정할 것 💬
-- [x] 게임 1분 = 실제 1.5초 → 4.22
-- [x] 대사 흐름 표기 → 5.8 `ctl`
-- [x] 대화 테이블 구조 → 5.9
-
-
-### 5.8 대사 흐름 표기 — `ctl` 컬럼 ✅
+### 7.7 대사 흐름 표기 — `ctl` 컬럼 ✅
 대사 시트에서 **블록 이름 대신 "선택지 아래 줄 = 그 선택지의 대답"**으로 흐름을 정한다 (Ink·Yarn 같은 개요 방식). 대부분의 줄은 `ctl`이 비어 있고, 이름은 **점프 도착점과 바깥에서 참조하는 선택지에만** 붙인다.
 
 | `ctl` | 뜻 |
@@ -2296,17 +2271,17 @@ close    |              |
 | (비움) | 대사 한 줄, 위에서 아래로 진행 |
 | `*` / `*이름` | **선택지**. 같은 단계 `*`가 연달아 나오면 메뉴 하나. 선택지 줄의 말하는 사람 = 필 |
 | `**` / `**이름` | 선택지 안의 선택지 (2단계, **최대 2단계**) |
-| `?` | **조건 묶음** — 위에서부터 첫 번째로 `cond`가 참인 것 실행. `cond`가 빈 `?` = 그 외 |
+| `?` | **조건 묶음** — 위에서부터 첫 번째로 `cond`가 참인 것 실행. `cond`가 빈 `?` = 그 외. 참인 것이 없으면 묶음을 건너뜀 (7.3 DC9) |
 | `--` | **가장 안쪽의 열린 묶음을 닫음** → 점프하지 않은 갈래는 이 줄 다음으로 합류 |
 | `=이름` | 점프 도착점 (그 줄에 대사도 같이 쓸 수 있음) |
-| `->이름` / `->end` / `->back` / `->fail:코드` | 점프 / 정상 종료 / 원래 화면으로 (교환 화면에서 연 대화, SH7-1) / 실패 종료 (D1 → 노드 `fail`) |
+| `->이름` / `->end` / `->back` / `->fail:코드` | 점프 / 정상 종료 / 원래 화면으로 (교환 화면에서 연 대화, SH10) / 실패 종료 (FD1 → 노드 `fail`) |
 
 **범위 규칙**
 - 선택지(또는 `?`)의 대답 = 바로 아래 줄부터 **다음 같은 단계 `*`(`?`), `--`, 대화 끝 중 먼저 오는 곳** 전까지
 - 대답이 끝나면 그 묶음을 닫는 `--` 다음 줄로. **묶음 뒤에 공통 대사가 있으면 `--` 필수** (없으면 그 대사가 마지막 갈래의 대답으로 읽힘)
-- 경로를 따라 모은 효과는 대화가 끝날 때 적용 (`->fail`이어도 지나온 효과는 적용), `mem`은 듣는 순간 (5.4)
+- 경로를 따라 모은 효과는 대화가 끝날 때 적용 (`->fail`이어도 지나온 효과는 적용), `mem`은 듣는 순간 (7.4)
 
-**예시 — 낸시 (`tk015_work`)**
+**예시 — 낸시 (`tk015_work`)** — `csv_edited/dlg_015.csv`
 ```
 행 | ctl      | cond                             | speaker | text                          | 효과·기억
 1  | ?        | talked(tk015_work)          | nancy   | 또 왔어요? 저 바빠요.
@@ -2314,7 +2289,7 @@ close    |              |
 3  | --       |
 4  | =ask     |                                  | nancy   | 무슨 일이세요?
 5  | *praise  | phil.charm >= 40                 |         | 오늘 정말 멋져 보이세요.
-6  |          |                                  | nancy   | 어머, 정말요? 호호.            | nancy.mood +10
+6  |          |                                  | nancy   | 어머, 정말요? 호호.            | nancy.mood +10 / rel(nancy, phil, affinity) +10
 7  | *school  |                                  |         | 어느 학교 나오셨어요?
 8  |          |                                  | nancy   | 그건 왜 물어요?
 9  | **close  | rel(nancy, phil, affinity) >= 30 |         | 친해지고 싶어서요.
@@ -2334,7 +2309,7 @@ close    |              |
 
 **선택지 이름과 `chose()`**
 - 이름 = 대화 **바깥에서** "필이 무엇을 골랐는지" 알아야 할 때 붙이는 이름표. `chose(대화 id, 선택지 이름)` (4.5)은 이 루프에서 그 선택지를 골랐으면 참
-- 쓰는 곳: NPC 트리거 (`chose(tk012_after_hours, urgent)` → 병원으로) / 다른 NPC 루틴 `branch` (`chose(tk015_work, rude)` → 프랭크에게 불평) / 다른 대화의 `?` 조건 / 미리보기 보고서
+- 쓰는 곳: NPC 트리거 (`chose(tk015_work, praise)` → 다음에 만나면 낸시가 먼저 인사) / 다른 NPC 루틴 `branch` (`chose(tk015_work, rude)` → 프랭크에게 불평) / 다른 대화의 `?` 조건 / 미리보기 보고서
 - 이름 없는 `*` = 바깥에서 알 필요 없는 선택지. 이름은 **대화 안에서만** 중복 금지. 루프를 넘어 기억하려면 효과에 `mem` (`mem.nancy_praised = TRUE`)
 
 **단점과 보완**
@@ -2347,7 +2322,7 @@ close    |              |
 | 오타 (`- >`, `*  urgent`) | 모르는 기호·없는 도착점·닫히지 않은 묶음 → 파이썬 오류 |
 
 
-### 5.9 대사 시트 — `dlg_{nnn}` ✅
+### 7.8 대사 시트 — `dlg_{nnn}` ✅
 **설정 파일 없음** — 대화 설정은 대사 시트 안 **대화 시작 줄의 `opt` 칸**. 전체 대화 목록(대화 id → 시트)은 파이썬이 자동으로 만들어 보고서·`data/`에 넣음
 
 **시트**
@@ -2363,8 +2338,8 @@ close    |              |
 | 접두어 | 종류 | NPC 예 | 이벤트 예 | 시간 |
 |---|---|---|---|---|
 | `tk` | 필과의 대화 (`talk_id`, `interrupt`, `closed_talk`) | `tk015_work` | `tke001_…` | 줄 수 자동 계산 (DT) |
-| `ov` | NPC끼리 대화 (엿듣기) | `ov009_claire_gossip` | `ove001_speech` | 노드 시간에 퍼센트 배치 (5.3) |
-| `mo` | 혼잣말 (`overhear_id`) | `mo015_hum` | `moe001_…` | 자기 길이 (5.3 #7) |
+| `ov` | NPC끼리 대화 (엿듣기) | `ov009_claire_gossip` | `ove001_speech` | 노드 시간에 퍼센트 배치 (7.3) |
+| `mo` | 혼잣말 (`overhear_id`) | `mo015_hum` | `moe001_…` | 자기 길이 (7.3 DC7) |
 | `bk` | 한두 마디 | `bk015_busy` | `bke001_…` | 0분, 말풍선만 |
 
 | # | 규칙 |
@@ -2372,7 +2347,7 @@ close    |              |
 | ID1 | 이름은 영문 소문자·숫자·`_` (1.3) |
 | ID2 | **접두어 = 종류** → `kind` 컬럼 없음 |
 | ID3 | id의 번호 ≠ 시트 번호 → 오류 (`dlg_015`에 `tk009_…`) |
-| ID4 | **bark 참조**: `{target}_hit`처럼 쓰면 파이썬이 `bk{대상 번호}_hit`으로 바꿔 찾음 (네드 6번 → `bk006_hit`). 거절 bark 기본 = `bk{nnn}_busy` (5.6 ①) |
+| ID4 | **bark 참조**: `{target}_hit`처럼 쓰면 파이썬이 `bk{대상 번호}_hit`으로 바꿔 찾음 (네드 6번 → `bk006_hit`). 거절 bark 기본 = `bk{nnn}_busy` (PT1) |
 
 **컬럼**
 ```
@@ -2381,18 +2356,18 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
 | 컬럼 | 뜻 |
 |---|---|
 | `dlg` | 대화 id. **채워진 줄 = 대화 시작**, 비우면 위 대화에 이어짐 |
-| `opt` | 대화 설정 (시작 줄만, ` / `로 나열) — `min=3` 최소 진행 시간(`ov`) / `minutes=5` 모든 경로 고정(`tk`) / `loop` 반복 재생(`mo`, 비우면 한 번) / `novel` 그래픽 노블 엿듣기 가능(`ov`·`mo`) / `secret=30` 비밀도 — 엿듣기 들키기 판정에 더함 (`novel`인 대화, 비우면 0, 5.2 EV4) |
-| `ctl` / `cond` | 흐름 표시 (5.8) / `*`·`?` 줄의 조건 |
-| `speaker` | 말하는 사람 (E1·E3, 선택지 줄은 `phil`) |
-| `text` | 대사. **비우면 침묵 대사** (`anim`만, 5.3 #4). 한 줄짜리 `bk`는 시작 줄의 `text`만 쓰면 끝 (E6) |
-| `face` / `anim` | 그래픽 노블 표정 (E2) / 3D 동작 |
-| `pct` | `ov` 대화의 시간 위치 0~100 (빈칸은 글자 수로 자동 배분, 5.3) |
+| `opt` | 대화 설정 (시작 줄만, ` / `로 나열) — `min=3` 최소 진행 시간(`ov`) / `minutes=5` 모든 경로 고정(`tk`) / `loop` 반복 재생(`mo`, 비우면 한 번) / `novel` 그래픽 노블 엿듣기 가능(`ov`·`mo`) / `secret=30` 비밀도 — 엿듣기 들키기 판정에 더함 (`novel`인 대화, 비우면 0, 7.2 OH4) |
+| `ctl` / `cond` | 흐름 표시 (7.7) / `*`·`?` 줄의 조건 |
+| `speaker` | 말하는 사람 (DE1·DE3, 선택지 줄은 `phil`) |
+| `text` | 대사. **비우면 침묵 대사** (`anim`만, 7.3 DC4). 한 줄짜리 `bk`는 시작 줄의 `text`만 쓰면 끝 (DE6) |
+| `face` / `anim` | 그래픽 노블 표정 (DE2) / 3D 동작 |
+| `pct` | `ov` 대화의 시간 위치 0~100 (빈칸은 글자 수로 자동 배분, 7.3) |
 | `time` | 이 줄의 분을 직접 지정 (DT2) |
-| `mem` | 듣는 순간 얻는 기억 (bool 키, 5.4) |
+| `mem` | 듣는 순간 얻는 기억 (bool 키, 7.4) |
 | `effect` | 효과 (PA2 표기, 대화가 끝날 때 적용) |
-| `journal` | 일지 (4.14 J9~J14) |
+| `journal` | 일지 (4.13 JN9~JN15) |
 
-- 다국어(`text_eng` 등)는 나중에 로컬라이징 논의에서 (6장)
+- 다국어(`text_eng` 등)는 나중에 로컬라이징 논의에서 (8장)
 
 **시트 나누기**
 | # | 규칙 |
@@ -2413,61 +2388,35 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
 **편의 기능**
 | # | 기능 |
 |---|---|
-| E1 | `speaker` 비움 = 위와 같음 |
-| E2 | `face` 비움 = 그 인물의 직전 표정 유지 |
-| E3 | NPC 시트의 `ov`·`mo`·`bk` 기본 말하는 사람 = 시트 주인. **이벤트 시트는 기본값 없음** → 대화 첫 줄 `speaker` 필수 (비면 오류), 이후는 E1 |
-| E4 | 파이썬 미리보기 보고서 — 대화를 나무 모양으로 펼쳐 경로마다 시간·효과·기억·일지 |
-| E5 | 구글 시트 보조 — `speaker`·`face`·`ctl` 드롭다운, 단계별 색칠, 오류 강조 (구글 시트 작업 지시 후) |
-| E6 | 한 줄 `bk`는 시작 줄 `text`만 |
+| DE1 | `speaker` 비움 = 위와 같음 |
+| DE2 | `face` 비움 = 그 인물의 직전 표정 유지 |
+| DE3 | NPC 시트의 `ov`·`mo`·`bk` 기본 말하는 사람 = 시트 주인. **이벤트 시트는 기본값 없음** → 대화 첫 줄 `speaker` 필수 (비면 오류), 이후는 DE1 |
+| DE4 | 파이썬 미리보기 보고서 — 대화를 나무 모양으로 펼쳐 경로마다 시간·효과·기억·일지 |
+| DE5 | 구글 시트 보조 — `speaker`·`face`·`ctl` 드롭다운, 단계별 색칠, 오류 강조 (구글 시트 작업 지시 후) |
+| DE6 | 한 줄 `bk`는 시작 줄 `text`만 |
 
 **예시** — `csv_edited/dlg_015.csv` (낸시), `csv_edited/dlg_012.csv` (프레드)
 
 ---
 
-## 6. 미정 사항 ❓
+## 8. 미정 사항 ❓
 
 **데이터 공통**
-- [ ] ⏸ 다국어 (**사용자가 다시 꺼낼 때까지 보류**): `*_eng` 유지 / `string.csv` 분리 · 대사 시트 영문 칸 · 일지 문장 · 화폐 표시 (M2)
-- [x] 인물 관계의 **종류** 표기 → `relation.csv` `tie` (4.18 N3)
+- [ ] ⏸ 다국어 (**사용자가 다시 꺼낼 때까지 보류**): `*_eng` 유지 / `string.csv` 분리 · 대사 시트 영문 칸 · 일지 문장 · 화폐 표시 (MO2)
+- [ ] ⏸ 구글 시트 다운로드·파이썬 변환 스크립트 — **사용자 지시 대기** (만들 검사 목록은 부록 D)
 
 **장소**
-- [x] `lock_init` 값 채우기 → 3.1 초안 (`bar`는 임시 `open`)
-- [x] `place_link.csv` 채택 (3.2) / [ ] 값 채우기는 맵 제작 후 Godot 도구로
-- [x] `owner` 값 (3.1 K4·K5) / `place_id` → `scene` (N1) / spot 이름 규칙 (4.15 N2)
+- [ ] `place_link.csv` 값 — 맵 제작 후 Godot 도구로 (지금 값은 모두 임시, 3.2)
+- [ ] `bar`의 `lock_init` 임시 `open` → 술집 주인(부록 B)이 정해지면 `locked` + 주인 루틴
 - [ ] 📝 plan.md 업데이트 때 (장소·NPC·스토리 종합) — `(장소)앞` 외 거리 구역 필요 여부 — 현금 수송차, 차에 뛰어들기, 나무에서 떨어지는 아이
 - [ ] 📝 plan.md 업데이트 때 — 시계탑, 숙소거실 추가 여부
 - [ ] 📝 plan.md 업데이트 때 — 지도에 마못굴, 마을밖 출구 표시
 
-## 7. 다음에 논의할 시스템
-- [x] 장소 연결 테이블 (3.2)
-- [x] NPC 루틴 테이블 — 세부 구조 (4.12~4.19)
-- [x] 대화 테이블 → 5.8 `ctl` · 5.9 대사 시트
-- [x] 기억 시스템 테이블 → 필의 기억 `mem` (4.19) / 일지 `journal` (4.14)
-- [x] **아이템 시스템** (4.23) — 아이템 테이블(열쇠가 어느 장소용인지), NPC 초기 소지품·루프 초기화, 아이템 이동(훔치기·건네주기·줍기)을 로직 이벤트로 (결정성)
-  - ✅ 필과 NPC의 차이: 스탯 계산은 공통 / 장착 결정 = 필은 소지품 화면(전투 중 금지), NPC는 처음 장착(`item_init.csv`)·루틴·트리거의 `equip` / NPC는 받은 아이템을 소지만 하고 장착은 트리거로 / 소지 한도는 필만 / 훔치기는 필(`stealth`·`dexterity` 문턱), NPC는 루틴에 쓰인 경우만
-  - ✅ 루프: NPC 아이템은 처음 상태로 / 필의 아이템은 **기본적으로 남지 않음**, 해금 요소로 일부 아이템을 가지고 루프를 다시 할 **가능성 있음** (방법 미정)
-  - ✅ 장착은 필·NPC 모두 **3D 모델에 표시** (4.21 표시 정책)
-  - ✅ 슬롯 `weapon/hand/head/body/foot`, `item.csv` 보너스 한 칸 표기·`model`·`attach`, `stat_mod.csv` 상태 보정 (4.21)
-  - ✅ 처음 소지품·배치 `item_init.csv` (IN1~IN7, 필은 빈손) / 보관함 `container.csv` (BX1~BX10) → 4.23
-  - ✅ NPC 아이템 행동 (IA1~IA12) · 필 조작 (PI1~PI5) · 소지 한도 칸 수 → 4.23
-  - ✅ 루프를 넘어 아이템을 가져가는 방식 → `persist` 보관함 (4.23 PB)
-  - ✅ 화폐: 정수 1 = 1,000원 (영어 표시 $1) / 소지금 = `money` 스탯 (`group` `asset`) / **필의 소지금은 매 루프 초기화**
-  - ✅ 소매치기 능력 = (최종 손재주 + 최종 은신) ÷ 2 (새 스탯 없음)
-  - ✅ 능력을 넘어 훔치면 **아이템은 이동하고 즉시 들킴**
-  - ✅ 다른 목격자 판정 → 4.28 (WT1~WT12)
-  - ✅ `item.csv`·`shop.csv`·`shop_item.csv`·교환 화면(XC)·거래(TD)·훔치기(ST) → 4.23
-- [x] **세이브/로드** → 4.27 (자동 저장 SV1~SV8 · 책갈피 BM1~BM14)
-- [x] **목격자 판정** → 4.28 (WT1~WT12, `witness` 컬럼, `saw()`, 자는 NPC 깨우기 `wake_npc`)
-- [x] **성장 밸런스** → 4.18 GR1~GR9 (루프당 한도 `grow_cap_per_loop`, 상한 `phil_cap`, 회복 `~N`)
-- [x] **엿듣기 들키기** → 5.2 EV1~EV10 (`secret=N`, 실패 코드 `overheard`)
-- [x] **게임 엔딩(루프 탈출) 판정** → 4.29 ED1~ED8 (`ending.csv`). 엔딩 내용·조건 변수는 plan.md 정리 때
-- [x] **루프 시스템** (4.24~4.26)
-  - ✅ ① 끝나는 조건·`end.reason`·잠·침대 → 4.24 (LE·BD·SL). 마감 `day_end` 30:00, `timeout` → `stayed_up`, `passed_out` 추가
-  - ✅ 스스로 죽음 → 4.24 SD (`end.reason` = `suicide`, "오늘 포기" 메뉴는 없음)
-  - ✅ ② 남는 것·초기화되는 것 → 4.25 (LP1~LP6, `ever_talked`·`ever_chose`·`ends()`)
-  - ✅ ③ 아이템을 다음 루프로 → `persist` 보관함 (4.23 PB1~PB12, 필의 방 금고). 아이템별 `keep` 방식은 쓰지 않음
-  - ✅ ④ 루프 시작 연출 → 4.26 (WK1~WK14, `mo001_wake`, 라디오 고정, `radio_off`)
-- [ ] 파이썬 변환 스크립트 — ⏸ 지시 대기
+**루틴·데이터 미완**
+- [ ] `character.csv`의 `bed` — 장소 장면이 생기면 채움. 비어 있는 동안 `tpl` `go_home`(`{self.bed}`)을 쓰면 변환 때 BD6 오류
+- [ ] 라디오 루틴·트리거 (`npc_002`, `npc_002_trg`) — 6.3 WK4·WK13. 방송 내용은 부록 C
+- [ ] 마못(`npc_018`)과 나머지 NPC의 루틴·트리거·대사 시트
+- [ ] 밸런스 확인 (플레이 때): `speed`·`agility` 기본값 50인데 `phil_cap` 60 → 성장 여유 10 / `speed_fast`(70)가 상한보다 높아 필은 장비 없이는 빠른 단계에 못 감 — 의도인지 확인
 
 ---
 
@@ -2493,7 +2442,7 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
 | 얼음 조각 배우기 | 낸시에게 | ❓ 데비(조각가)? |
 
 ## 부록 B. 추가가 필요해 보이는 인물 (plan.md 정리 때 함께)
-F2 규칙(루틴이 있는 NPC 외 엑스트라 없음) 때문에, 이야기·시스템상 필요한 역할은 루틴 NPC로 추가해야 한다.
+EX1 규칙(루틴이 있는 NPC 외 엑스트라 없음) 때문에, 이야기·시스템상 필요한 역할은 루틴 NPC로 추가해야 한다.
 
 | 역할 | 필요한 이유 | 나온 곳 |
 |---|---|---|
@@ -2506,8 +2455,199 @@ F2 규칙(루틴이 있는 NPC 외 엑스트라 없음) 때문에, 이야기·�
 
 | 항목 | 지금 상태 | 정할 것 | 나온 곳 |
 |---|---|---|---|
-| 필의 방 금고 비밀번호 단서 | 변수 `safe_code`(`mem`)만 있음 | 누가·어디서 알려 주는가 (예: 라디오 DJ가 말하는 날짜, 숙소 주인의 옛날이야기) → 그 대사의 `mem` 칸에 `safe_code` | 4.23 PB3 |
-| 금고 처음 내용물의 의미 | `stopped_watch`·`old_ticket` 기능 없음 | 의미를 붙일지 (예: 시계를 리타에게 보여 주는 대화) 또는 끝까지 수수께끼로 둘지 | 4.23 PB4 |
-| 라디오 방송 | `npc_002` 루틴·대사 없음 | 06:00 방송 내용 (오리지널 곡, DJ 멘트, 날씨·행사 안내) — 매 루프 고정. 금고 비밀번호 단서를 여기에 숨길지 | 4.26 WK4 |
-| 책갈피 튜토리얼 | 변수 `bookmark_unlocked`(`mem`)만 있음 | 누가·언제 기능을 알려 주는가 (예: 정신과 의사와의 상담, 반복되는 기시감 장면) → 그 대사의 `mem` 칸에 `bookmark_unlocked` | 4.27 BM12 |
-| 엔딩 내용·조건 | `ending.csv` 틀 + 예시 (`true_end`는 주석 행) | 엔딩 종류·조건 변수(`ned_helped`, `tommy_saved` 등)·엔딩 장면 | 4.29 |
+| 필의 방 금고 비밀번호 단서 | 변수 `safe_code`(`mem`)만 있음 | 누가·어디서 알려 주는가 (예: 라디오 DJ가 말하는 날짜, 숙소 주인의 옛날이야기) → 그 대사의 `mem` 칸에 `safe_code` | 5.4 PB3 |
+| 금고 처음 내용물의 의미 | `stopped_watch`·`old_ticket` 기능 없음 | 의미를 붙일지 (예: 시계를 리타에게 보여 주는 대화) 또는 끝까지 수수께끼로 둘지 | 5.4 PB4 |
+| 라디오 방송 | `npc_002` 루틴·대사 없음 | 06:00 방송 내용 (오리지널 곡, DJ 멘트, 날씨·행사 안내) — 매 루프 고정. 금고 비밀번호 단서를 여기에 숨길지 | 6.3 WK4 |
+| 책갈피 튜토리얼 | 변수 `bookmark_unlocked`(`mem`)만 있음 | 누가·언제 기능을 알려 주는가 (예: 정신과 의사와의 상담, 반복되는 기시감 장면) → 그 대사의 `mem` 칸에 `bookmark_unlocked` | 6.4 BM12 |
+| 엔딩 내용·조건 | `ending.csv` 틀 + 예시 (`true_end`는 주석 행) | 엔딩 종류·조건 변수(`ned_helped`, `tommy_saved` 등)·엔딩 장면 | 6.5 |
+
+---
+
+## 부록 D. 파이썬 검사 목록
+각 절에 흩어진 검사를 한곳에 모은 것. **변환 스크립트는 이 표를 그대로 구현**한다 (스크립트 작업은 지시 대기). 결과: **오류** = 변환하지 않고 시트·행·컬럼 출력 / **경고** = 변환은 하되 알림 / **보고** = 보고서 파일에 목록 출력
+
+**D1. 형식·참조 (모든 시트)**
+| 검사 | 결과 | 근거 |
+|---|---|---|
+| 타입 (`int`·`enum`·`bool`·`time`) 불일치 | 오류 | 1.1 · 1.2 |
+| `id` 중복 / `sheet_num` 중복 (테이블 안) | 오류 | 1.3 · ET1-5 |
+| `character`·`event`·`place`·`item`·`shop`·`container` `id` 전역 중복 | 오류 | 1.3 · ET2 · SH3 · BX2 |
+| `ref:` 값이 대상 테이블에 없음 | 오류 | 1.1 |
+| `sheet_num` 999 초과 | 오류 | SN3 |
+| 시트 이름 접두사 없음 / `sheet_num`마다 시트가 정확히 하나가 아님 (필 제외) / 짝 없는 트리거 시트 | 오류 | ET1-2 · ET1-3 · TR1-3 |
+| 정의 안 된 `cfg.` / `cfg.`를 `set`으로 바꿈 | 오류 | CF2 · CF5 |
+| 아무도 안 쓰는 상수 | 경고 | CF5 |
+
+**D2. 조건식·효과 (`cond`·`effect`·`set`·`phil_wake`·`phil_cap`·`unlock_cond`)**
+| 검사 | 결과 | 근거 |
+|---|---|---|
+| 식 문법·괄호 짝 / 정의 안 된 변수·`mem` / 없는 `id` | 오류 | 4.5 · 4.18 |
+| 예약어(enum 값·상태값·함수·행동 이름)를 id·변수 이름으로 씀 / 변수 이름에 `.` | 오류 | 4.5 |
+| 상태값을 쓸 수 없는 대상에 씀 (필의 `.node`, NPC의 `.active`, 이벤트의 `.talking`) | 오류 | 4.5 · ET5-2 · ET5-3 |
+| id와 같은 이름의 변수 | 오류 | 4.5 |
+| `target ==` 비교 id 종류가 `target` 칸 종류와 다름 | 경고 | 4.5 |
+| 조건식의 실패 코드가 목록에 없음 | 오류 | 4.9 |
+| `set` 값 타입 불일치 / NPC `set`이 `mem`을 씀 / NPC `use`의 `mem` 효과 | 오류 | 4.18 · IA6 |
+| NPC `set`이 남의 스탯·남에게서 나가는 관계를 바꿈 | 오류 | RS2 |
+| 스탯 이름이 상태값과 겹침 | 오류 | 4.17 |
+| `phil_wake`: 없는 `end.` 값 / `reset`과 다른 항목이 섞임 | 오류 | 4.17 |
+| `phil_cap`이 `default`보다 작거나 `max`보다 큼 | 오류 | GR9 |
+| `~N`을 `combat`·`skill`·`body` 그룹에 씀 | 경고 | GR9 |
+
+**D3. 루틴 시트 (`npc_{nnn}` · `event_{nnn}`)**
+| 검사 | 결과 | 근거 |
+|---|---|---|
+| 가리키는 `label` 없음 / 파일 안 `label` 중복 | 오류 | 4.6 |
+| 아무도 가리키지 않는 `label` | 경고 | 4.6 |
+| 0분 고리 | 경고 | 4.8 |
+| `target`·`param` 종류 불일치 / 금지된 시간 컬럼 / `time_required`인데 시간 없음 / `talk`·`overhear` = `required`인데 칸이 빔 | 오류 | 4.11 |
+| `talk_id`·`overhear_id`·`journal` 사용 불가 행동에 씀 / 흐름 노드에 `journal` | 오류 | NC4 · JN6 |
+| `stay`에 노드 `anim`도 spot 기본 동작도 없음 | 오류 | 4.14 |
+| `user` = `npc` 행동을 이벤트 시트에 씀 / NPC 시트에 `actor` / 이벤트의 `interrupt`·`command`·`bark`에 `actor` 없음 | 오류 | ET4 · ET4-1 · ET4-2 |
+| `actor`가 그 이벤트의 `gather` 대상에 없음 | 오류 | ET4-5 |
+| `actor`가 대화 화자에 없음 | 경고 | ET4-6 |
+| 캐릭터만 받는 대상에 이벤트 id (`talk ceremony`) / `join` 대상이 캐릭터·이벤트 표에 없음 | 오류 | ET2-2 · ET2-3 |
+| 이벤트 시트의 `actor` 없는 `lock`·`unlock`·`seal` (세계 차원 잠금) | 경고 | ET6-3 |
+| 공동 구간 밖 `talk`의 상대 시트에 짝 `join`이 없음 | 오류 | GT5 |
+| `seal`된 장소를 여는 `unlock`·`end`·열쇠 소지자가 없음 / `locked`로 시작하는 가게에 여는 루틴이 없음 | 경고 | DL2 · 3.1 |
+| `sleep`의 `spot`이 비었거나 `bed_`가 아님 / `{self.bed}`인데 `bed`가 빔 | 오류 | BD6 |
+| 같은 `home`·같은 `bed`를 쓰는 사람이 둘 | 경고 | BD6 |
+| 루틴·트리거가 `persist` 보관함을 씀 | 오류 | PB8 · PB12 |
+
+**D4. 처리 구간·트리거 (`npc_{nnn}_trg`)**
+| 검사 | 결과 | 근거 |
+|---|---|---|
+| 행 순서로 `on_` 구간에 흘러듦 / 첫 `on_` label 아래에 `on_`이 아닌 label | 오류 | TR2-3 · TR10 |
+| 트리거 `id` 중복 / `cond` 빈 칸·식 오류 | 오류 | TR3 |
+| `jump`·`call`인데 `label` 없음·루틴에 없음·`on_`으로 시작 안 함 | 오류 | TR2-4 · TR3 |
+| `jump` 구간에 `return` | 오류 | TR2-5 · TR4-2 |
+| `call` 구간에 `return` 없음 / 처리 구간 안에서 `end` | 경고 | TR2-5 · TR10 |
+| `bark`인데 `param` 없음 또는 `label` 있음 / NPC 트리거에 `actor` / 이벤트 `bark`에 `actor` 없음 | 오류 | TR3 |
+| `bark`에 `force` / 같은 `priority`·같은 조건의 트리거 | 경고 | TR3 |
+
+**D5. 묶음 (`tpl`)**
+| 검사 | 결과 | 근거 |
+|---|---|---|
+| 묶음 이름 중복 / `tpl`로 부른 묶음이 없음 / 순환 | 오류 | TP6 · 4.16 |
+| 본문 `{x}`가 `params`에 없음 / `tpl` 행에서 값 누락·없는 이름 | 오류 | 4.16 |
+| 묶음 안 `on_` label / 펼친 뒤 `user` 불일치 | 오류 | 4.16 |
+| 행이 없는 묶음 | 경고 | 4.16 |
+| 펼친 결과 | 보고 | TP7 |
+
+**D6. 장소·spot·연결**
+| 검사 | 결과 | 근거 |
+|---|---|---|
+| Godot 도구 목록에 장소 노드가 없음 | 오류 | SC3 |
+| 루틴·`container.csv`의 spot이 장면 목록에 없음 / `Spots`에 `i_`·`ItemSpots`에 `i_` 아닌 이름 / 캐릭터 행동에 `i_` spot·아이템 행동에 캐릭터 spot | 오류 | SP15 · SP8-7 |
+| 연결이 `parent` 구조와 맞지 않음 / 연결 없는·고립된 장소 | 오류 | 3.2 |
+| `fixed`와 `auto` 차이가 `link_warn_pct`%·`link_warn_min`분 이상 | 경고 | 3.2 |
+| `auto` 변화 + 그 구간을 지나는 빠듯한 노드 / 이동속도로 시간이 달라지는 경우 | 보고 | 3.2 · MV |
+
+**D7. 스탯·관계·변수**
+| 검사 | 결과 | 근거 |
+|---|---|---|
+| `tie` 짝이 맞지 않음 (`to` = `phil` 제외) / `from`에 `phil` | 오류 | TI3 · RS6 |
+| 아무도 쓰지 않는·읽지 않는 변수 | 경고 | 4.18 |
+| 변수·스탯·관계별 쓰는 곳·읽는 곳 / 루틴의 `ever_…`·`ends()`·`end.` 사용 | 보고 | 4.18 · LP6 |
+
+**D8. 아이템·보관함·상점**
+| 검사 | 결과 | 근거 |
+|---|---|---|
+| `key`인데 `key_for` 빔 / `bonus`에 `body`·`asset` 스탯 | 오류 | 5.4 |
+| `equip`인데 `slot` = `none` | 경고 | 5.4 |
+| 상점 id 접두어 뒤 장소 이름 ≠ `place` | 오류 | SH3 |
+| `item_init`: 없는 id·슬롯 겹침·`count` < 1·`slot` = `none` 장착 | 오류 | IN3 · IN7 |
+| 잠긴 장소·보관함인데 열쇠·주인·`lock_level`·`unlock_cond` 모두 없음 | 경고 | IN7 · BX12 |
+| 보관함 id가 `box_{place}_{spot}` 규칙과 다름 / 한 spot에 보관함 둘 / 없는 장소·`i_` 아닌 spot | 오류 | BX4 · BX12 |
+| `persist`인데 `capacity` 빔 / `unlock_cond`와 열쇠·`lock_level`이 함께 있음 | 오류 | PB2 · PB5 · PB12 |
+| `persist` 보관함 목록 | 보고 | PB12 |
+| 장착 아이템 3D 모델 없음 | 경고 | EQ7 |
+
+**D9. 플레이어 행동·루프·엔딩**
+| 검사 | 결과 | 근거 |
+|---|---|---|
+| `ends_loop`: `interact` + `died` / `situation` + `suicide` / 스스로 죽음에 `show_locked` = TRUE | 오류 | SD1 · SD3 |
+| `{target}_…` bark가 없음 | 경고 | PA8 |
+| 행동별 목격 처리 방식 · `saw()`를 쓰는 트리거 | 보고 | WT12 |
+| 엔딩 조건 식 오류·정의 안 된 변수 | 오류 | ED8 |
+| 도달할 수 없어 보이는 엔딩 (쓰는 변수를 아무도 `set`하지 않음) | 경고 | ED8 |
+| 엔딩 목록·조건이 쓰는 변수 | 보고 | ED8 |
+
+**D10. 대사 시트 (`dlg_{nnn}`)**
+| 검사 | 결과 | 근거 |
+|---|---|---|
+| 대화 id 번호 ≠ 시트 번호 / 대화가 두 시트에 걸침 / 같은 인물 조각 시트끼리 대화 id 중복 | 오류 | ID3 · DS1 · DS2 |
+| 모르는 `ctl` 기호·없는 도착점·닫히지 않은 묶음 / 3단계 이상 | 오류 | 7.7 |
+| 거절 bark `bk{nnn}_busy` 없음 | 오류 | PT1 |
+| 이벤트 대사 첫 줄 `speaker` 빔 | 오류 | DE3 |
+| 빈 `?`(그 외)가 없는 `?` 묶음 | 경고 | DC9 |
+| `--` 빠짐 의심 패턴 / `->` 남용 / 행 순서가 크게 바뀜 | 경고 | 7.7 |
+| `ov` 경로별 퍼센트가 줄어듦 / 경로 수 과다 / 말풍선이 `bubble_min_sec`초 미만 | 경고 | DC3 · DC4 · TS6 |
+| 경로별 1초당 글자 수 / 경로 시간 변화 / 대화를 나무 모양으로 펼친 미리보기 / 전체 대화 목록 | 보고 | DC4 · DT4 · DE4 · 7.8 |
+
+---
+
+## 부록 E. 결정 이력·번호 대응표
+
+**E1. 규칙 접두어 목록** — 접두어는 문서 전체에서 하나의 묶음에만 쓴다. 묶음 안 항목은 `TR4-3`처럼 `-n`
+
+| 접두어 | 내용 | 절 | | 접두어 | 내용 | 절 |
+|---|---|---|---|---|---|---|
+| CF | 조절 상수 | 1.5 | | PA | 플레이어 행동 테이블 | 5.1 |
+| SN | 시트 이름 번호 | 1.6 | | CB | 전투 | 5.2 |
+| SC | 장면 `scene` | 3 | | MV | 이동속도 단계 | 5.2 |
+| KY | 열쇠 소지자 | 3.1 | | EQ | 장착 3D 표시 | 5.2 |
+| DL | 교착 방지 | 3.1 | | TS | 시간 비율 | 5.3 |
+| TL | 장소 연결 | 3.2 | | MO | 화폐 | 5.4 |
+| FT · FA · FD | 실패 규칙: 시간 · 행동 · 대화 | 4.8 | | SH | 상점 | 5.4 |
+| GB · GC · GD | 공동 구간: 시작 · 진행 중 · 끝 | 4.10 | | IN | 처음 소지품·배치 | 5.4 |
+| ET | 이벤트 | 4.10 | | BX | 보관함 | 5.4 |
+| GT | NPC끼리 인사·짧은 대화 | 4.10 | | PB | `persist` 보관함 | 5.4 |
+| EX | 엑스트라 | 4.10 | | IA | NPC 아이템 행동 | 5.4 |
+| TR | 트리거 | 4.12 | | PI | 필의 아이템 조작 | 5.4 |
+| JN | 일지 | 4.13 | | XC · TD · ST | 교환 화면 · 거래 · 훔치기 | 5.4 |
+| SP | spot (SP10~ 이름 규칙) | 4.14 | | WT | 목격자 판정 | 5.5 |
+| NC | 노드 컬럼 규칙 | 4.15 | | LE · BD · SL · SD | 루프 끝 · 침대 · 잠 · 스스로 죽음 | 6.1 |
+| TP | 묶음 `tpl` | 4.16 | | LP | 루프를 넘어 남는 것 | 6.2 |
+| TI | 관계 종류 `tie` | 4.17 | | WK | 루프 시작 연출 | 6.3 |
+| RS | 스탯·관계 규칙 | 4.17 | | SV · BM | 자동 저장 · 책갈피 | 6.4 |
+| GR | 성장 밸런스 | 4.17 | | ED | 게임 엔딩 | 6.5 |
+| OH | 엿듣기 들키기 | 7.2 | | DC | 대화 시간 주의 사항 | 7.3 |
+| PT | 진행 중 말 걸기 | 7.6 | | ID · DS · DT · DE | 대화 id · 시트 나누기 · 시간 · 편의 기능 | 7.8 |
+
+**E2. 옛 번호 → 새 번호** (2026-12-01 정리. 예전 메모·대화의 번호를 읽을 때)
+
+| 옛 규칙 번호 | 새 번호 | | 옛 절 | 새 절 |
+|---|---|---|---|---|
+| 3.1 K1~K5 / S1~S4 | KY1~KY5 / DL1~DL4 | | 4.12 체크리스트 | (삭제 → E3) |
+| N1-1~3 / N2-1~6 / N3-1~6 | SC1~3 / SP10~SP15 / TI1~6 | | 4.13~4.19 | 4.12~4.18 |
+| 4.8 T1~T4 / A1~A7 / D1 | FT1~4 / FA1~7 / FD1 (FD2 새로) | | 4.20 · 4.21 · 4.22 · 4.23 | 5.1 · 5.2 · 5.3 · 5.4 |
+| 4.10 B1~6 / C1~6 / D1~2 | GB1~6 / GC1~6 / GD1~2 | | 4.28 | 5.5 |
+| E1-1~E1-7 · E2 · E3 (표 안 ①~) | ET1~ET7 · ET8 · ET9 (ET1-1~) | | 4.24 · 4.25 · 4.26 · 4.27 · 4.29 | 6.1 · 6.2 · 6.3 · 6.4 · 6.5 |
+| F1 ①~⑤ / F2 | GT1~5 / EX1 | | 5.1~5.6 | 7.1~7.6 |
+| 4.13 T1~T13 (표 안 ①~) | TR1~TR13 (TR4-3 …) | | 5.7 | (삭제 → E3) |
+| J1~J15 / P1~P9 (P8-1~) | JN1~15 / SP1~9 (SP8-1~) | | 5.8 · 5.9 | 7.7 · 7.8 |
+| 4.16 ①~④ / 4.17 ①~⑧ | NC1~4 / TP1~8 | | 6장 미정 · 7장 다음 논의 | 8장 · (7장 삭제 → E3) |
+| R1~R6 / V1~V7 / M1~M5 / SP(이동속도) | RS1~6 / EQ1~7 / MO1~5 / MV | | | |
+| SH-ID1~3 · SH1~SH11 (SH3 결번) | SH1~3 · SH4~SH14 | | | |
+| BX2-1 · BX2-2 · BX3~BX10 | BX3 · BX4 · BX5~BX12 | | | |
+| EV1~EV10 (엿듣기 들키기) | OH1~OH10 | | | |
+| 5.3 #1~#9 / 5.6 ①~⑥ / 5.9 E1~E6 | DC1~9 / PT1~6 / DE1~6 | | | |
+
+**E3. 결정 이력** — 본문에는 현재 규칙만 두고, 바뀐 이름과 끝난 목록은 여기에
+
+| 무엇 | 예전 | 지금 |
+|---|---|---|
+| 장소의 Godot 장면 컬럼 | `place_id` | `scene` (SC1~SC3) |
+| 깨어 있는 채 끝난 루프 | `end.reason` = `timeout` | `stayed_up` (실패 코드 `timeout`과 헷갈려서) |
+| 처음 소지품 테이블 | `npc_equip.csv` | `item_init.csv` (5.4 IN) |
+| 루프를 넘는 아이템 | 아이템별 `keep` 컬럼 · 해금 메뉴 | `persist` 보관함 (5.4 PB) |
+| 노드의 대화 칸 | `dialogue_id` 하나 | `talk_id` / `overhear_id` (7.1) |
+| 대화 분기 | 블록 이름 + `cond` + `next` | `ctl`의 `?` 조건 묶음 (7.7). 맞는 갈래가 없으면 건너뜀 (DC9) |
+| 작성용 묶음을 부르는 행 | `use` | `tpl` (아이템 사용 행동 `use`와 충돌해서, 4.16) |
+| 스스로 죽음 | "오늘 포기" 메뉴 | 원형 메뉴의 `suicide` 행동 (6.1 SD) |
+| 보관함 주인 | 규칙 없음 | 자동 열쇠, 비밀번호 보관함은 제외 (KY4 · BX5) |
+| 공통 실패 | `move`의 `locked`, `talk`의 `dlg_*`를 `action.csv`에 적음 | FT·FD·FA1(이동)은 공통 → CSV에 적지 않음 (4.11) |
+
+- **끝난 논의 목록** (옛 4.12 · 5.7 · 7장): 노드 컬럼 구조 · `action.csv` 값 검토 · 노드별 끊김 설정 · 진행 중 말 걸기 · NPC 상태값 · 모든 노드에 `cond` · 같은 분 처리 순서 · 루틴 안 재사용(묶음) · 트리거 정책 · 변수 테이블 · 플레이어 개입·전투 · 시간 비율 · 대사 흐름 표기·대사 시트 · 장소 연결 · 기억·일지 · 아이템 시스템 · 세이브·책갈피 · 목격자 판정 · 성장 밸런스 · 엿듣기 들키기 · 게임 엔딩 · 루프 시스템(끝·남는 것·보관함·시작 연출) → 모두 본문에 반영됨
+- **2026-12-01 검수 반영**: 규칙 번호 전체 정리(E1·E2) · 장 재배치(5장 플레이어·아이템, 6장 루프, 7장 대화) · 문서에서 CSV 값 중복 제거(스탯 표·`stat_mod` 값·행동 목록) · 부록 D 검사 목록 · `md/cheatsheet.md` 작성 요약

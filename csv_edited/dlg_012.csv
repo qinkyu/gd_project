@@ -6,9 +6,9 @@ tk012_after_hours,,,,fred,이 시간에 무슨 일이죠?,tired,,,,,,,병원 영
 ,,*urgent,phil.speech >= 60,,"급해요, 약이 꼭 필요해요.",,,,,,,,
 ,,=ok,,fred,...알겠어요. 병원으로 오세요.,,,,,,hospital_late_open = TRUE,프레드를 설득해 밤에 병원 문을 열게 했다,
 ,,->end,,,,,,,,,,,
-,,*pay,phil.money >= 20,,돈을 더 드릴게요.,,,,,,phil.money -10 / fred.money +10,,
+,,*pay,phil.money >= 10,,돈을 더 드릴게요.,,,,,,phil.money -10 / fred.money +10,,
 ,,,,fred,흠... 좋아요.,doubt,,,,,,,
 ,,->ok,,,,,,,,,,,
 ,,*,,,그냥 갈게요.,,,,,,,,
 ,,,,fred,그럼 내일 오세요.,,,,,,,,
-,,->back,,,,,,,,,,,교환 화면으로 돌아감 (SH7-1)
+,,->back,,,,,,,,,,,교환 화면으로 돌아감 (SH10)

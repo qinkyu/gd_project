@@ -20,7 +20,7 @@ perception,stat,skill,관찰력,0,100,30,,60,Perception,숨은 단서·아이템
 stealth,stat,skill,은신,0,100,30,,60,Stealth,훔치기·엿듣기 들키지 않음
 charm,stat,skill,매력,0,100,30,,60,Charm,호감도 상승량·첫인상
 strength,stat,skill,힘,0,100,30,,60,Strength,밀치기·문 부수기·옮기기
-money,stat,asset,소지금,0,99999,20,reset,,Money,1 = 1000원 ($1) / 필도 매 루프 초기화 (M4)
+money,stat,asset,소지금,0,99999,20,reset,,Money,1 = 1000원 ($1) / 필도 매 루프 초기화 (MO4)
 affinity,relation,none,호감도,-100,100,0,,,Affinity,음수 = 싫어함
 love,relation,none,연애감정,0,100,0,,,Love,
 kill,relation,none,살의,0,100,0,,,Murderous Intent,싫어함(호감도 음수)과 별개

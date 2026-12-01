@@ -34,8 +34,8 @@ steal_minutes,steal,int,1,분,XC6 훔치기 소요 시간
 caught_alert,steal,int,100,,ST8 들켰을 때 경계 값
 caught_trust,steal,int,-30,,ST8 들켰을 때 신뢰 변화
 caught_anger,steal,int,20,,ST8 들켰을 때 분노 변화
-box_minutes,item,int,1,분,BX5 보관함 열기·넣고 꺼내기 시간
-pick_minutes,item,int,5,분,BX6 보관함 자물쇠 따기 시간
+box_minutes,item,int,1,분,BX7 보관함 열기·넣고 꺼내기 시간
+pick_minutes,item,int,5,분,BX8 보관함 자물쇠 따기 시간
 item_act_minutes,item,int,1,분,IA9 NPC 아이템 행동(take·drop·give·equip·unequip) 시간
 prio_pickup,ui,int,45,,PI1 줍기 대표 순위
 phil_slots,item,int,12,칸,소지 한도 (장착품은 칸 차지 안 함)
@@ -61,4 +61,4 @@ saw_trust,steal,int,-20,,WT7 목격자의 신뢰 변화
 asleep_alert_pct,steal,int,50,%,WT9 자는 피해자의 경계 배율
 woken_anger,steal,int,15,,WT11 깨워졌을 때 분노 변화
 grow_cap_per_loop,body,int,3,,GR2 필 성장 스탯의 루프당 최대 상승량
-listen_trust,steal,int,-10,,EV6 엿듣기를 들켰을 때 신뢰 변화
+listen_trust,steal,int,-10,,OH6 엿듣기를 들켰을 때 신뢰 변화
