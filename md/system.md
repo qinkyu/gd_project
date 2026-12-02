@@ -141,7 +141,7 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 | `age` | int | 나이 |
 | `sex` | enum: `m` `f` `none` | 성별 |
 | `occupation` | string | 직업 |
-| `home` | ref:place | 사는 곳 |
+| `home` | ref:place | **자는 방** — 집 안의 침실·아이방까지 적음 (예: `house_gus_amy`, 3장 RM6). 묶음 `go_home`이 여기로 감 |
 | `bed` | string | **잘 침대** = `home`의 `bed_` spot (4.14 SP9). 묶음에서 `{self.bed}` (6.1 BD3). 장소 장면이 생길 때까지 비움 |
 | `sheet_num` | int | **행동 루틴 문서 번호** — 테이블 안에서 고유. 시트 이름 `npc_{nnn}` (4.10 ET1). 필(`player`)은 루틴 시트가 없고 대사 시트 `dlg_001`에만 씀 (ET1-3) |
 | `name_eng` | string | 이름 영문 |
@@ -156,10 +156,10 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 |---|---|---|
 | `num` | int | 순번 |
 | `id` | string | 고유 키 |
-| `kind` | enum: `room` `building` `outdoor` | 방 / 건물 / 야외 |
+| `kind` | enum: `room` `building` `outdoor` `vehicle` | 방 / 건물 / 야외 / 차 (VH) |
 | `name` | string | 장소 이름 |
 | `parent` | ref:place | **나가면 도착하는 곳** |
-| `owner` | ref:character | 소유주 (거주자와 다를 수 있음). **자동 열쇠** (3.1 KY4·KY5). 주인이 없으면 비움 |
+| `owner` | ref:character | 소유주 (거주자와 다를 수 있음). **주인 표시만** — 열쇠와 무관 (3.1 KY4·KY5). 주인이 없으면 비움 |
 | `lock_init` | enum: `open` `locked` `sealed` | **루프 시작 시 문 상태**. 비우면 `open` (3.1) |
 | `scene` | string | **Godot 장면** — 비우면 `{id}` (SC1~SC3) |
 | `name_eng` | string | 장소 영어 |
@@ -171,18 +171,46 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 - 야외 장소는 `parent`가 없다. 야외끼리의 이동은 연결 테이블(3.2)이 담당.
 - 영업시간·출입 제한은 컬럼으로 두지 않고, **열쇠를 가진 인물이 열고 잠근다** (NPC 루틴 행동).
 
+**건물 안의 방 (RM)** ✅
+
+| # | 규칙 |
+|---|---|
+| RM1 | **건물 id = 입구 공간** (`house_gus` = 거스집 거실, `hospital` = 병원 로비). 다른 방은 그 안쪽에 붙음 → 루틴·상점·보관함이 쓰는 건물 id는 그대로 |
+| RM2 | 방 id = **`{건물 id}_{방 이름}`**. 방 이름 단어: `_bedroom` 침실·부부방 · `_{아이 id}` 아이방 · `_bath` 화장실 · `_living` 거실(입구가 따로 있을 때) · `_kitchen` 주방 · `_storage` 창고 · `_exam` 진료실 · `_ward` 병실 · `_office` 상담실·사무실 · `_studio` 작업실 · `_hall` 홀 · `_rectory` 사택 · `_tower` 종탑 · `_cell` 유치장. 숙소는 예외 (`lodg_` 접두어) |
+| RM3 | 방의 `parent` = 그 방을 나가면 도착하는 곳 (보통 입구 공간, 안쪽 방은 거실 등) |
+| RM4 | 방의 `scene` = 건물 id (한 장면 안의 여러 장소, SC2) |
+| RM5 | 방 문은 기본 `open`. 잠그는 방(창고·사택·종탑 등)만 `locked` + 그 방을 여는 열쇠 아이템 |
+| RM6 | `character.csv`의 `home` = **자는 방** (침대 `bed`는 `home` 안의 `bed_` spot, 6.1 BD3) |
+| RM7 | `name` = **건물 이름 + 방 이름** (`거스집 거실`, `병원 진료실`) — 일지·화면에 보이는 이름 |
+
+**차 (VH)** ✅ — 차는 **움직이지 않는 장소**. 달리는 모습은 보여 주지 않음 (차량 운행 시스템 없음)
+
+| # | 규칙 |
+|---|---|
+| VH1 | `kind` = `vehicle`: 방처럼 들어가는 공간. `parent` = **주차된 야외 장소 (고정)** → 차 한 대에 주차 자리 하나 |
+| VH2 | 문은 기존 잠금 규칙 그대로 (열쇠 아이템 `key_…`, `lock`·`unlock`) |
+| VH3 | **떠남 = `seal`** (`end` = 돌아오는 시각, 자동 해제). 봉인된 차 = 마을 밖으로 나감 → 겉모습을 숨기고 안의 인물도 화면에서 빠짐 |
+| VH4 | 떠날 때·돌아올 때는 엔진 소리와 함께 사라짐/나타남. **필이 안에 있으면 컷신**(`scene`) |
+| VH5 | 수금처럼 여러 곳을 도는 일은 **사람이 걸어서** 함 (차는 제자리) |
+
+- 차: `cash_truck`(경찰서앞, 브루스, 안에 `box_cash_truck`) · `van`(중계차앞, 리타). 노라의 차는 숙소앞의 배경 모델 (장소 아님)
+
+**CSV 정리 방식** — `#──────────` 구역 주석 행으로 나눔 · 구역 안은 **바깥 → 안쪽** (건물앞 → 입구 공간 → 방) · `num`은 구역마다 100 단위 (숙소 100번대 … 차 1800번대, 끼워 넣어도 다른 번호 그대로) · `place_link.csv`도 같은 구역 주석, 야외끼리 연결은 맨 아래
+
 **장면 — `scene`** ✅ (SC1~SC3)
 
 | # | 규칙 |
 |---|---|
 | SC1 | `scene` 비우면 `{id}` 장면 (`res://places/{id}.tscn`) |
-| SC2 | **여러 장소가 한 장면을 함께 씀** (숙소 방·복도·로비·식당 = `lodging`, 유치장 = `police_station`). 장면 안에서 장소마다 노드 `Places/{place id}` → 그 아래 `Spots`·`ItemSpots` |
+| SC2 | **여러 장소가 한 장면을 함께 씀** (숙소 방·복도·로비·식당 = `lodging`, 건물 안의 방 = 건물 id 장면 RM4). 장면 안에서 장소마다 노드 `Places/{place id}` → 그 아래 `Spots`·`ItemSpots` |
 | SC3 | 로직은 장소 id만 (장면은 연출 정보, SP1). 파이썬 검사: Godot 도구가 내보낸 목록에 장소 노드가 없음 → 오류 |
 
 ```
-숙소1~4 → 숙소복도 → 숙소로비 → 숙소앞
-숙소식당 → 숙소로비,  유치장 → 경찰서
-각 건물 → (건물)앞
+숙소1~4·욕실 → 숙소복도 → 숙소로비 → 숙소앞
+숙소식당 → 숙소로비
+각 방 → 입구 공간(건물 id) → (건물)앞      예: 거스집 에이미방 → 거스집 거실 → 거스집앞
+피아노학원 부부방·토미방·화장실 → 피아노학원 거실 → 레슨실 → 피아노학원앞
+차 → 주차된 야외 장소                      예: 현금 수송차 → 경찰서앞
 ```
 
 ### 3.1 잠금 — 문 상태와 열쇠 ✅
@@ -197,7 +225,7 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 | `sealed` | ❌ | ❌ | `seal` | 유치장, 감금 |
 
 - 막혔을 때 실패 코드는 들어오기·나가기 모두 **`locked`** (FA1)
-- 조건식에서 `장소id.state`로 읽음 (예: `holding_cell.state == sealed`)
+- 조건식에서 `장소id.state`로 읽음 (예: `police_station_cell.state == sealed`)
 - 루프 시작 시 `place.csv`의 `lock_init`으로 초기화
 
 **열쇠 소지자**
@@ -207,24 +235,28 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 | KY1 | 열쇠 소지자는 잠긴 문을 **통과** 가능, 문 상태는 유지 (`unlock` → `move` → `lock`을 따로 쓰지 않음) |
 | KY2 | `escort`와 공동 구간 `move`(4.10 GC6)는 **데려가는 사람의 열쇠로** 함께 통과 |
 | KY3 | 열쇠 소지자는 **안에서도** `unlock` 가능 (자기 열쇠로 탈출) |
-| KY4 | **자동 열쇠** ✅: 그 장소를 `home`으로 하는 인물과 `owner`는 열쇠 아이템 없이도 열쇠 소지자 (KY1~KY3) → 집마다 열쇠 아이템이 필요 없음. 필이 남의 집에 들어가려면 문 두드리기 · 자물쇠 따기 · 따로 만든 열쇠 아이템(훔칠 수 있는 열쇠). **보관함의 `owner`도 그 보관함의 자동 열쇠** (5.4 BX5) |
-| KY5 | `owner` = 자동 열쇠 + 주인. 상점처럼 주인이 없으면 비움 (열쇠 아이템을 가진 사람이 열고 닫음) |
+| KY4 | **자동 열쇠 없음** ✅ (2026-12-02): 잠긴 곳은 **주인·사는 사람이라도 열쇠 아이템**(`item.csv` `key_for`)이 있어야 통과 (KY1~KY3). 사는 사람·일하는 사람에게 `item_init.csv`로 열쇠를 나눠 줌 (한 열쇠가 여러 곳: `key_bar` → `bar\|bar_storage`). 필은 **자기 방 열쇠 `key_lodg_rm1`을 들고 루프 시작** (IN6 예외). 필이 남의 집에 들어가려면 문 두드리기 · 자물쇠 따기 · **열쇠 훔치기**. 보관함도 같음 (5.4 BX5) |
+| KY5 | `owner` = **주인 표시** (누구의 장소인지 → 훔치기·목격 판정, 대사, 관계). 열쇠와 무관. 상점처럼 주인이 없으면 비움 |
+| KY6 | 파이썬 검사: 잠긴 장소가 누군가(`npc`)의 `home`인데 그 사람에게 그 열쇠가 없음 → **오류** / 잠긴 장소·보관함을 여는 열쇠가 어디에도 없음 → 경고 (IN7) |
 
 **처음 문 상태·주인 (초안)** ✅
 | 장소 | `owner` | `lock_init` | 이유 |
 |---|---|---|---|
-| `lodg_rm1~4` | `martha` | `locked` | 객실 — 묵는 사람과 마사만 통과 (KY4) → 리타의 방에 들어가는 것이 과제 |
+| `lodg_rm1~4` | `martha` | `locked` | 객실 — 묵는 사람(각 방 열쇠)과 마사(마스터키 `key_lodging`)만 통과 → 리타의 방에 들어가는 것이 과제 |
 | `lodg_hall`·`lobby`·`dining` | `martha` | `open` | 민박 공용 |
-| `house_owner` · `house_ned`·`frank`·`fred`·`claire`·`nancy`·`gus` | 각 거주자 (`house_owner` = `arthur`, `house_gus` = `gus`) | `locked` | 개인 집 |
+| `lodg_owner` | `arthur` | `open` | 숙소 주인방 (아서·마사). 문이 열려 있음 |
+| `house_ned`·`frank`·`fred`·`claire`·`nancy`·`gus` | 각 거주자 (`house_gus` = `gus`) | `locked` | 개인 집 — 가족마다 `key_house_…` (집 안의 방은 `open`, RM5) |
 | `piano_acad` | `maria` | `locked` | 집이자 학원 → 마리아 루틴이 수업 때 엶 |
 | `psych_clinic` | `claire` | `locked` | 클레어 출근 때 엶 |
 | `restaurant` | (비움) | `locked` | 루시가 `key_restaurant`로 엶 |
 | `hospital` | `fred` | `locked` | 프레드가 엶 |
 | `police_station` | (비움) | `open` | 24시간 |
-| `holding_cell` | (비움) | `sealed` | |
+| `police_station_cell` | (비움) | `sealed` | |
 | `bar` | `gus` | `locked` | 거스 출근 때 엶 |
 | `general_store` | `olive` | `locked` | 올리브 출근 때 엶 |
-| `church` · `bell_tower` | `samuel` | `locked` | 사무엘이 엶. 종탑은 교회 안 방 |
+| `church` · `church_tower` · `church_rectory` | `samuel` | `locked` | 사무엘이 엶. 종탑·사택은 교회 안 방 |
+| `bar_storage` / `general_store_storage` | `gus` / `olive` | `locked` | 창고 |
+| `cash_truck` / `van` | `bruce` / `rita` | `locked` | 차 (VH) |
 | 야외 전체 | (비움) | `open` | |
 
 - `locked`로 시작하는 가게는 **여는 사람의 루틴에 `unlock` 노드** 필요 (없으면 DL2·IN7 경고) → NPC 루틴 작성 때
@@ -241,10 +273,10 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 ```
 프랭크 시트 (필 체포)
 action | target         | param        | duration
-escort | phil           | holding_cell |           ← KY2: 프랭크 열쇠로 함께 들어감
+escort | phil           | police_station_cell |           ← KY2: 프랭크 열쇠로 함께 들어감
 move   | police_station |              |           ← KY1: 프랭크만 나옴, 유치장은 sealed 유지
 stay   |                |              | 180
-unlock | holding_cell   |              |           ← 석방
+unlock | police_station_cell   |              |           ← 석방
 ```
 - 필이 갇힌 동안: 기다림 / 열쇠 아이템으로 탈출(KY3) / 대화로 설득 → 프랭크 시트 분기 / 루프 종료까지 갇힘
 
@@ -287,7 +319,8 @@ lodg_hall,lodg_lobby,1,,FALSE,
 - **일괄 확정**: 명령 하나로 비어 있는 `fixed`에 현재 `auto`를 복사 (출시 전 고정용)
 - 연결이 `place.csv`의 `parent` 구조와 맞지 않음 / 연결 없는 장소·고립된 장소 → 오류
 - 방 ↔ 출구 이동도 모든 연결을 측정하므로 함께 들어감
-- **임시 데이터**: `csv_edited/place_link.csv` 41행 — 값은 `auto`에만 (`fixed` 비움 → Godot 도구 첫 실행 때 덮어씀), `_note`에 `임시`. 방·건물 연결은 `parent` 그대로, 야외 연결은 `map/map.png` 배치를 보고 추측 (윗길·아랫길·왼쪽 길·오른쪽 길)
+- **임시 데이터**: `csv_edited/place_link.csv` 82행 (구역 주석 제외) — 값은 `auto`에만 (`fixed` 비움 → Godot 도구 첫 실행 때 덮어씀), `_note`에 `임시`. 방·건물 연결은 `parent` 그대로, 야외 연결은 `map/map.png` 배치를 보고 추측 (윗길·아랫길·왼쪽 길·오른쪽 길)
+- **임시 계산 도구 (2026-12-01)**: 맵이 생기기 전까지는 `map/` 배치 편집기가 Godot 도구 대신 연결·`auto`를 계산 (길·(건물)앞·야외만 걸을 수 있고 건물·방·차는 문으로만 드나듦 — 동선 규칙 W1~W7은 `map/README.md`). `fixed`·`oneway` 행은 건드리지 않음
 
 ---
 
@@ -1520,7 +1553,7 @@ id, kind, group, name, min, max, default, phil_wake, phil_cap, name_eng, _desc
 id      | kind      | target    | cond                | minutes | effect                                          | bark         | react_anim | anim
 punch   | strike    | character |                     | 0       | rel(target, phil, fear) +10 / target.anger +10  | {target}_hit | hit        | punch   ← 건강 피해는 damage = TRUE (CB5)
 pick_lock | interact | place    | phil.dexterity >= 60 | 5      | target.state = open                             |              |            | crouch
-arrest  | situation | none      |                     | 10      | phil.place = holding_cell                        |              |            |
+arrest  | situation | none      |                     | 10      | phil.place = police_station_cell                        |              |            |
 ```
 
 - 시간 비율 → 5.3
@@ -1691,7 +1724,7 @@ box_piano_acad_shelf, poem_book,   1, FALSE, ,        ,            보관함 속
 | IN3 | `equipped` = TRUE는 인물만. 슬롯마다 하나, `slot` = `none` 아이템 장착 → 오류 |
 | IN4 | `spot`은 장소일 때만 (`i_` spot, 비우면 `i_entry`, SP8). 보관함은 보관함 자체의 spot |
 | IN5 | `cond`는 **루프 시작 때 한 번만** 판정 (결정성). 비우면 항상 배치 |
-| IN6 | 필의 처음 소지품도 `holder` = `phil`로. **기본은 빈손** (매일 같은 아침 · 아이템 모으기가 매 루프의 공략). 소지금은 `money` 스탯 |
+| IN6 | 필의 처음 소지품도 `holder` = `phil`로. **기본은 빈손** (예외: 자기 방 열쇠 `key_lodg_rm1`, KY4) (매일 같은 아침 · 아이템 모으기가 매 루프의 공략). 소지금은 `money` 스탯 |
 | IN7 | 파이썬 검사: 없는 id·슬롯 겹침·`count` < 1 → 오류 / **잠긴 장소·보관함인데 열쇠가 어디에도 없음**(보관함은 `lock_level`도 없음) → 경고 (막다른 상태 방지) |
 
 **보관함 — `container.csv`** ✅ (서랍·금고·책장처럼 장소 안의 물건 담는 곳)
@@ -1708,7 +1741,7 @@ box_lodg_rm1_safe,       lodg_rm1,       i_safe,    낡은 금고,   phil,  lock
 | BX2 | `id`는 **`box_` 접두어**, 전역 중복 금지. 상태 `box_x.state` (`open`/`locked`), 내용물 `has(box_x, item)` |
 | BX3 | `id` = **`box_{place}_{spot에서 i_를 뺀 이름}`** (`place` = police_station, `spot` = i_desk → `box_police_station_desk`) → 상점 `shop_{장소}_{이름}`·아이템 spot `i_`와 같은 모양. 주인은 `owner` 칸 (주인이 없거나 바뀌어도 id 그대로) |
 | BX4 | 한 spot에 보관함 하나. 같은 장소에 같은 종류가 여럿이면 spot부터 다르게 (`i_desk_frank`, `i_desk_2`) / 파이썬 검사: 규칙과 다른 id·한 spot에 보관함 둘 → 오류 |
-| BX5 | 열쇠: `item.csv` `key_for`에 보관함 id도 (`key_hospital` → `hospital\|box_hospital_cabinet`). **`owner`는 자동 열쇠** (3.1 KY4와 같음, 예: 프랭크 책상) — 단 `unlock_cond`가 있는 보관함(비밀번호 자물쇠)은 주인도 비밀번호로만 (PB2) |
+| BX5 | 열쇠: `item.csv` `key_for`에 보관함 id도 (`key_hospital` → `hospital\|box_hospital_cabinet`, `key_police` → 프랭크 책상 포함). **주인도 열쇠가 있어야 엶** (3.1 KY4) — `unlock_cond`가 있는 보관함(비밀번호 자물쇠)은 비밀번호로만 (PB2) |
 | BX6 | `lock`/`unlock` 대상으로 보관함 가능. `far` 판정 = **같은 장소**여야 함 (장소는 바로 붙은 장소까지). `seal`은 보관함에 쓰지 않음 |
 | BX7 | **열기** = 내장 인터랙션 → **교환 화면 보관함 모드** (왼쪽 필 · 오른쪽 보관함 / 보관함 아이템 선택 = 꺼내기, 필 아이템 선택 = 넣기). 돈 없음, `box_minutes`분 경과 |
 | BX8 | 잠겨 있음: 열쇠 있으면 바로 열림 / 없으면 "잠김" + **[자물쇠 따기]** (필 최종 손재주 ≥ `lock_level`, `pick_minutes`분). 모자라면 회색 "손재주 부족" / `lock_level` 비면 못 땀 / **비밀번호 자물쇠**(`unlock_cond`)는 PB2 |
@@ -2409,8 +2442,8 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
 
 **장소**
 - [ ] `place_link.csv` 값 — 맵 제작 후 Godot 도구로 (지금 값은 모두 임시, 3.2)
-- [ ] 📝 plan.md 업데이트 때 (장소·NPC·스토리 종합) — `(장소)앞` 외 거리 구역 필요 여부 — 현금 수송차, 차에 뛰어들기, 나무에서 떨어지는 아이
-- [x] 시계탑 → 교회 `bell_tower`(종탑)로 해결 (2026-12-01) / [ ] 숙소거실 추가 여부 — plan.md 장소 정리 때
+- [x] 거리 구역 → 만들지 않음 (차 = 움직이지 않는 장소 VH, 수송차는 경찰서앞, 나무는 공원, 2026-12-01). 차에 뛰어들기는 plan.md 자살 방법 정리 때
+- [x] 시계탑 → 교회 `church_tower`(종탑) / 숙소거실 → 만들지 않음, 퀴즈 TV는 숙소 로비 (2026-12-01, plan.md 3장)
 - [ ] 📝 지도(`map/map.png`)에 마못굴, 마을밖 출구, 교회, 잡화점, 거스집 표시
 
 **루틴·데이터 미완**
@@ -2596,7 +2629,7 @@ EX1 규칙(루틴이 있는 NPC 외 엑스트라 없음) 때문에, 이야기·�
 |---|---|---|---|---|---|---|
 | CF | 조절 상수 | 1.5 | | PA | 플레이어 행동 테이블 | 5.1 |
 | SN | 시트 이름 번호 | 1.6 | | CB | 전투 | 5.2 |
-| SC | 장면 `scene` | 3 | | MV | 이동속도 단계 | 5.2 |
+| SC · RM · VH | 장면 `scene` · 건물 안의 방 · 차 | 3 | | MV | 이동속도 단계 | 5.2 |
 | KY | 열쇠 소지자 | 3.1 | | EQ | 장착 3D 표시 | 5.2 |
 | DL | 교착 방지 | 3.1 | | TS | 시간 비율 | 5.3 |
 | TL | 장소 연결 | 3.2 | | MO | 화폐 | 5.4 |
@@ -2647,7 +2680,11 @@ EX1 규칙(루틴이 있는 NPC 외 엑스트라 없음) 때문에, 이야기·�
 | 대화 분기 | 블록 이름 + `cond` + `next` | `ctl`의 `?` 조건 묶음 (7.7). 맞는 갈래가 없으면 건너뜀 (DC9) |
 | 작성용 묶음을 부르는 행 | `use` | `tpl` (아이템 사용 행동 `use`와 충돌해서, 4.16) |
 | 스스로 죽음 | "오늘 포기" 메뉴 | 원형 메뉴의 `suicide` 행동 (6.1 SD) |
-| 보관함 주인 | 규칙 없음 | 자동 열쇠, 비밀번호 보관함은 제외 (KY4 · BX5) |
+| 보관함 주인 | 규칙 없음 | 자동 열쇠 → **폐지** (2026-12-02): 주인도 열쇠 아이템 필요 (KY4 · BX5) |
+| 장소 주인·사는 사람의 열쇠 | 자동 열쇠 (`owner`·`home`) | **폐지** — 잠긴 곳은 누구나 열쇠 아이템 (KY4·KY5), `owner` = 주인 표시만 (2026-12-02) |
+| 주인집 | `house_owner` 건물 + 앞·방 | 숙소 안의 방 `lodg_owner`(숙소 주인방, 문 열림) (2026-12-02) |
+| 유치장 · 종탑 id | `holding_cell` · `bell_tower` | `police_station_cell` · `church_tower` (방 이름 규칙 RM2, 2026-12-01) |
+| 장소 구조 | 건물 = 공간 하나 | 건물 id = 입구 공간 + 안쪽 방 (RM1~RM7), `home` = 자는 방 / 차 = `vehicle` 장소 (VH) |
 | 공통 실패 | `move`의 `locked`, `talk`의 `dlg_*`를 `action.csv`에 적음 | FT·FD·FA1(이동)은 공통 → CSV에 적지 않음 (4.11) |
 
 - **끝난 논의 목록** (옛 4.12 · 5.7 · 7장): 노드 컬럼 구조 · `action.csv` 값 검토 · 노드별 끊김 설정 · 진행 중 말 걸기 · NPC 상태값 · 모든 노드에 `cond` · 같은 분 처리 순서 · 루틴 안 재사용(묶음) · 트리거 정책 · 변수 테이블 · 플레이어 개입·전투 · 시간 비율 · 대사 흐름 표기·대사 시트 · 장소 연결 · 기억·일지 · 아이템 시스템 · 세이브·책갈피 · 목격자 판정 · 성장 밸런스 · 엿듣기 들키기 · 게임 엔딩 · 루프 시스템(끝·남는 것·보관함·시작 연출) → 모두 본문에 반영됨

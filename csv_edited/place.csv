@@ -1,50 +1,98 @@
 num,id,kind,name,parent,owner,lock_init,scene,name_eng,_note
-int,string,enum:room|building|outdoor,string,ref:place,ref:character,enum:open|locked|sealed,string,string,string
+int,string,enum:room|building|outdoor|vehicle,string,ref:place,ref:character,enum:open|locked|sealed,string,string,string
 순번,아이디,종류,장소,상위(나가면 도착하는 곳),소유주,초기 문 상태(비우면 open),Godot 장면(비우면 id),장소 영어,메모
-0,lodg_rm1,room,숙소1,lodg_hall,martha,locked,lodging,Lodging Room 1,필·라디오
-1,lodg_rm2,room,숙소2,lodg_hall,martha,locked,lodging,Lodging Room 2,노라
-2,lodg_rm3,room,숙소3,lodg_hall,martha,locked,lodging,Lodging Room 3,루시
-3,lodg_rm4,room,숙소4,lodg_hall,martha,locked,lodging,Lodging Room 4,리타
-4,lodg_hall,room,숙소복도,lodg_lobby,martha,,lodging,Lodging Hallway,
-5,lodg_lobby,room,숙소로비,lodg_front,martha,,lodging,Lodging Lobby,숙소 입구
-6,lodg_dining,room,숙소식당,lodg_lobby,martha,,lodging,Lodging Dining Area,
-7,house_owner,building,주인집,house_owner_front,arthur,locked,,Owner's House,아서·마사
-8,piano_acad,building,피아노학원,piano_acad_front,maria,locked,,Piano Academy,마리아·브루스·토미
-9,house_nancy,building,낸시집,house_nancy_front,nancy,locked,,Nancy's House,
-10,house_frank,building,프랭크집,house_frank_front,frank,locked,,Frank's House,
-11,town_square,outdoor,광장,,,,,Town Square,
-12,park,outdoor,공원,,,,,Park,
-13,restaurant,building,식당,restaurant_front,,locked,,Restaurant,
-14,hospital,building,병원,hospital_front,fred,locked,,Hospital,
-15,bar,building,술집,bar_front,gus,locked,,Bar / Pub,거스의 일터
-16,psych_clinic,building,정신과,psych_clinic_front,claire,locked,,Psychiatric Clinic,
-17,house_fred,building,프레드집,house_fred_front,fred,locked,,Fred's House,프레드·데비
-18,house_claire,building,클레어집,house_claire_front,claire,locked,,Claire's House,
-19,police_station,building,경찰서,police_station_front,,,,Police Station,
-20,holding_cell,room,유치장,police_station,,sealed,police_station,Holding Cell,
-21,house_ned,building,네드집,house_ned_front,ned,locked,,Ned's House,
-22,cliff,outdoor,절벽,,,,,Cliff,
-23,slum_area,outdoor,거지구역,,,,,Slum Quarter,바니
-24,lodg_front,outdoor,숙소앞,,,,,Lodging Front,건물 앞
-25,van_front,outdoor,중계차앞,,,,,Broadcast Van,
-26,marmot_burrow,outdoor,마못굴,,,,,Marmot Burrow,마못 home / 지도에 추가 예정
-27,house_owner_front,outdoor,주인집앞,,,,,Owner's House Front,건물 앞
-28,piano_acad_front,outdoor,피아노학원앞,,,,,Piano Academy Front,건물 앞
-29,house_nancy_front,outdoor,낸시집앞,,,,,Nancy's House Front,건물 앞
-30,house_frank_front,outdoor,프랭크집앞,,,,,Frank's House Front,건물 앞
-31,restaurant_front,outdoor,식당앞,,,,,Restaurant Front,건물 앞
-32,hospital_front,outdoor,병원앞,,,,,Hospital Front,건물 앞
-33,bar_front,outdoor,술집앞,,,,,Bar Front,건물 앞
-34,psych_clinic_front,outdoor,정신과앞,,,,,Psychiatric Clinic Front,건물 앞
-35,house_fred_front,outdoor,프레드집앞,,,,,Fred's House Front,건물 앞
-36,house_claire_front,outdoor,클레어집앞,,,,,Claire's House Front,건물 앞
-37,police_station_front,outdoor,경찰서앞,,,,,Police Station Front,건물 앞
-38,house_ned_front,outdoor,네드집앞,,,,,Ned's House Front,건물 앞
-39,town_exit,outdoor,마을밖 출구,,,,,Town Exit,중계차 폭설 귀환 / 지도에 추가 예정
-40,church,building,교회,church_front,samuel,locked,,Church,결혼식 / 사무엘의 집
-41,bell_tower,room,종탑,church,samuel,locked,church,Bell Tower,원작의 투신 장소 (plan.md 시계탑 대신)
-42,church_front,outdoor,교회앞,,,,,Church Front,건물 앞
-43,general_store,building,잡화점,general_store_front,olive,locked,,General Store,올리브의 일터
-44,general_store_front,outdoor,잡화점앞,,,,,General Store Front,건물 앞
-45,house_gus,building,거스집,house_gus_front,gus,locked,,Gus's House,거스·올리브·에이미
-46,house_gus_front,outdoor,거스집앞,,,,,Gus's House Front,건물 앞
+#────────── 100 숙소 (lodging) ──────────,,,,,,,,,
+100,lodg_front,outdoor,숙소앞,,,,,Lodging Front,건물 앞 / 네드·웅덩이
+101,lodg_lobby,room,숙소 로비,lodg_front,martha,,lodging,Lodging Lobby,숙소 입구
+102,lodg_dining,room,숙소 식당,lodg_lobby,martha,,lodging,Lodging Dining Area,
+103,lodg_hall,room,숙소 복도,lodg_lobby,martha,,lodging,Lodging Hallway,
+104,lodg_bath,room,숙소 욕실,lodg_hall,,,lodging,Lodging Bathroom,공용 욕실 / 뜨거운 물이 안 나옴
+105,lodg_rm1,room,숙소1,lodg_hall,martha,locked,lodging,Lodging Room 1,필·라디오
+106,lodg_rm2,room,숙소2,lodg_hall,martha,locked,lodging,Lodging Room 2,노라
+107,lodg_rm3,room,숙소3,lodg_hall,martha,locked,lodging,Lodging Room 3,루시
+108,lodg_rm4,room,숙소4,lodg_hall,martha,locked,lodging,Lodging Room 4,리타
+109,lodg_owner,room,숙소 주인방,lodg_hall,arthur,,lodging,Owner's Room,아서·마사 / 문 열림
+#────────── 300 피아노학원 (piano_acad) ──────────,,,,,,,,,
+300,piano_acad_front,outdoor,피아노학원앞,,,,,Piano Academy Front,건물 앞
+301,piano_acad,building,피아노학원 레슨실,piano_acad_front,maria,locked,,Piano Academy Lesson Room,입구 공간 / 손님이 드나드는 곳
+302,piano_acad_living,room,피아노학원 거실,piano_acad,,,piano_acad,Piano Academy Living Room,가족 공간
+303,piano_acad_bedroom,room,피아노학원 부부방,piano_acad_living,,,piano_acad,Piano Academy Bedroom,브루스·마리아
+304,piano_acad_tommy,room,피아노학원 토미방,piano_acad_living,,,piano_acad,Tommy's Room,
+305,piano_acad_bath,room,피아노학원 화장실,piano_acad_living,,,piano_acad,Piano Academy Bathroom,
+#────────── 400 낸시집 (house_nancy) ──────────,,,,,,,,,
+400,house_nancy_front,outdoor,낸시집앞,,,,,Nancy's House Front,건물 앞
+401,house_nancy,building,낸시집 거실,house_nancy_front,nancy,locked,,Nancy's House Living Room,입구 공간
+402,house_nancy_bedroom,room,낸시집 침실,house_nancy,,,house_nancy,Nancy's House Bedroom,
+403,house_nancy_bath,room,낸시집 화장실,house_nancy,,,house_nancy,Nancy's House Bathroom,
+#────────── 500 프랭크집 (house_frank) ──────────,,,,,,,,,
+500,house_frank_front,outdoor,프랭크집앞,,,,,Frank's House Front,건물 앞
+501,house_frank,building,프랭크집 거실,house_frank_front,frank,locked,,Frank's House Living Room,입구 공간
+502,house_frank_bedroom,room,프랭크집 침실,house_frank,,,house_frank,Frank's House Bedroom,
+503,house_frank_bath,room,프랭크집 화장실,house_frank,,,house_frank,Frank's House Bathroom,
+#────────── 600 네드집 (house_ned) ──────────,,,,,,,,,
+600,house_ned_front,outdoor,네드집앞,,,,,Ned's House Front,건물 앞
+601,house_ned,building,네드집 거실,house_ned_front,ned,locked,,Ned's House Living Room,입구 공간
+602,house_ned_bedroom,room,네드집 침실,house_ned,,,house_ned,Ned's House Bedroom,
+603,house_ned_bath,room,네드집 화장실,house_ned,,,house_ned,Ned's House Bathroom,
+#────────── 700 거스집 (house_gus) ──────────,,,,,,,,,
+700,house_gus_front,outdoor,거스집앞,,,,,Gus's House Front,건물 앞
+701,house_gus,building,거스집 거실,house_gus_front,gus,locked,,Gus's House Living Room,입구 공간
+702,house_gus_bedroom,room,거스집 부부방,house_gus,,,house_gus,Gus's House Bedroom,거스·올리브
+703,house_gus_amy,room,거스집 에이미방,house_gus,,,house_gus,Amy's Room,
+704,house_gus_bath,room,거스집 화장실,house_gus,,,house_gus,Gus's House Bathroom,
+#────────── 800 프레드집 (house_fred) ──────────,,,,,,,,,
+800,house_fred_front,outdoor,프레드집앞,,,,,Fred's House Front,건물 앞
+801,house_fred,building,프레드집 거실,house_fred_front,fred,locked,,Fred's House Living Room,입구 공간
+802,house_fred_bedroom,room,프레드집 부부방,house_fred,,,house_fred,Fred's House Bedroom,프레드·데비
+803,house_fred_studio,room,프레드집 작업실,house_fred,,,house_fred,Debbie's Studio,데비의 조각 작업실
+804,house_fred_bath,room,프레드집 화장실,house_fred,,,house_fred,Fred's House Bathroom,
+#────────── 900 클레어집 (house_claire) ──────────,,,,,,,,,
+900,house_claire_front,outdoor,클레어집앞,,,,,Claire's House Front,건물 앞
+901,house_claire,building,클레어집 거실,house_claire_front,claire,locked,,Claire's House Living Room,입구 공간
+902,house_claire_bedroom,room,클레어집 침실,house_claire,,,house_claire,Claire's House Bedroom,
+903,house_claire_bath,room,클레어집 화장실,house_claire,,,house_claire,Claire's House Bathroom,
+#────────── 1000 식당 (restaurant) ──────────,,,,,,,,,
+1000,restaurant_front,outdoor,식당앞,,,,,Restaurant Front,건물 앞
+1001,restaurant,building,식당 홀,restaurant_front,,locked,,Restaurant Hall,입구 공간 / 루시가 key_restaurant로 엶
+1002,restaurant_kitchen,room,식당 주방,restaurant,,,restaurant,Restaurant Kitchen,
+1003,restaurant_bath,room,식당 화장실,restaurant,,,restaurant,Restaurant Bathroom,
+#────────── 1100 병원 (hospital) ──────────,,,,,,,,,
+1100,hospital_front,outdoor,병원앞,,,,,Hospital Front,건물 앞
+1101,hospital,building,병원 로비,hospital_front,fred,locked,,Hospital Lobby,입구 공간 / 접수·약장
+1102,hospital_exam,room,병원 진료실,hospital,,,hospital,Hospital Exam Room,3루프 진찰
+1103,hospital_ward,room,병원 병실,hospital,,,hospital,Hospital Ward,바니가 죽는 곳
+1104,hospital_bath,room,병원 화장실,hospital,,,hospital,Hospital Bathroom,
+#────────── 1200 정신과 (psych_clinic) ──────────,,,,,,,,,
+1200,psych_clinic_front,outdoor,정신과앞,,,,,Psychiatric Clinic Front,건물 앞
+1201,psych_clinic,building,정신과 대기실,psych_clinic_front,claire,locked,,Psychiatric Clinic Waiting Room,입구 공간
+1202,psych_clinic_office,room,정신과 상담실,psych_clinic,,,psych_clinic,Psychiatric Clinic Office,3루프 상담
+#────────── 1300 술집 (bar) ──────────,,,,,,,,,
+1300,bar_front,outdoor,술집앞,,,,,Bar Front,건물 앞
+1301,bar,building,술집 홀,bar_front,gus,locked,,Bar Hall,입구 공간 / 거스의 일터
+1302,bar_storage,room,술집 술 창고,bar,gus,locked,bar,Bar Storage,
+1303,bar_bath,room,술집 화장실,bar,,,bar,Bar Bathroom,
+#────────── 1400 잡화점 (general_store) ──────────,,,,,,,,,
+1400,general_store_front,outdoor,잡화점앞,,,,,General Store Front,건물 앞
+1401,general_store,building,잡화점 매장,general_store_front,olive,locked,,General Store Floor,입구 공간 / 올리브의 일터
+1402,general_store_storage,room,잡화점 창고,general_store,olive,locked,general_store,General Store Storage,
+#────────── 1500 교회 (church) ──────────,,,,,,,,,
+1500,church_front,outdoor,교회앞,,,,,Church Front,건물 앞
+1501,church,building,교회 예배당,church_front,samuel,locked,,Church Sanctuary,입구 공간 / 결혼식
+1502,church_hall,room,교회 홀,church,,,church,Church Hall,피로연·저녁 파티장 후보
+1503,church_rectory,room,교회 사택,church,samuel,locked,church,Church Rectory,사무엘의 방
+1504,church_tower,room,교회 종탑,church,samuel,locked,church,Church Bell Tower,원작의 투신 장소 (plan.md 시계탑 대신)
+#────────── 1600 경찰서 (police_station) ──────────,,,,,,,,,
+1600,police_station_front,outdoor,경찰서앞,,,,,Police Station Front,건물 앞
+1601,police_station,building,경찰서 사무실,police_station_front,,,,Police Station Office,입구 공간 / 24시간
+1602,police_station_cell,room,경찰서 유치장,police_station,,sealed,police_station,Holding Cell,
+#────────── 1700 야외 ──────────,,,,,,,,,
+1700,town_square,outdoor,광장,,,,,Town Square,마못 행사·방송
+1701,park,outdoor,공원,,,,,Park,
+1702,van_front,outdoor,중계차앞,,,,,Broadcast Van Front,중계차 주차
+1703,marmot_burrow,outdoor,마못굴,,,,,Marmot Burrow,마못 home / 지도에 추가 예정
+1704,slum_area,outdoor,거지구역,,,,,Slum Quarter,바니
+1705,cliff,outdoor,절벽,,,,,Cliff,
+1706,town_exit,outdoor,마을밖 출구,,,,,Town Exit,폭설 도로 봉쇄 / 지도에 추가 예정
+#────────── 1800 차 (vehicle) ──────────,,,,,,,,,
+1800,cash_truck,vehicle,현금 수송차,police_station_front,bruce,locked,,Cash Truck,봉인 = 마을 밖 운행 중
+1801,van,vehicle,중계차,van_front,rita,locked,,Broadcast Van,봉인 = 마을 밖 운행 중

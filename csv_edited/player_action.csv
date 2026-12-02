@@ -10,7 +10,7 @@ punch,strike,주먹,character,,,0,"rel(target, phil, fear) +10 / rel(target, phi
 shove,strike,밀치기,character,,,0,"target.anger +5 / rel(target, phil, affinity) -5",FALSE,{target}_shoved,stagger,shove,,,FALSE,{target}를 밀쳤다,always,,피해 없음 / 힘이 높으면 넘어뜨리기는 추후
 punched,situation,얻어맞음,none,,,2,phil.mood -5,FALSE,,,knocked_down,,,FALSE,얻어맞고 쓰러졌다,,,전투 패배 (CB6) 또는 NPC 트리거의 execute
 slip_ice,situation,빙판에 미끄러짐,none,,,1,phil.health -5 / phil.mood -5,FALSE,,,slip,,,FALSE,빙판에 미끄러졌다,,,필이 피하지 않으면 매번 같은 곳에서 (영화의 웅덩이 장면처럼)
-arrest,situation,체포,none,,,10,phil.place = holding_cell,FALSE,,,,,,FALSE,유치장에 갇혔다,,,프랭크 등의 execute / 필을 유치장으로 순간 이동 (sealed 장소)
+arrest,situation,체포,none,,,10,phil.place = police_station_cell,FALSE,,,,,,FALSE,유치장에 갇혔다,,,프랭크 등의 execute / 필을 유치장으로 순간 이동 (sealed 장소)
 sleep,interact,잠자기,none,,!fighting(phil) && !phil.talking,,,FALSE,,,sleep,,10,FALSE,잠들었다,,,시간은 선택 창에서 (SL3 · sleep_step_min 단위 최대 sleep_max_min) / 근처 빈 bed_ spot이 있으면 침대에 누움 (SL2)
 fall_death,situation,추락사,none,,,1,,FALSE,,,fall,,,FALSE,떨어져 죽었다,,died,LE3 예시 / ends_loop = died → 연출 후 바로 06:00
 shoot_self,interact,권총,none,pistol,,0,,FALSE,,,shoot_self,,,FALSE,권총을 머리에 댔다,,suicide,SD 예시 / item = pistol / 원형 메뉴에서만 + 확인 창 (SD2)

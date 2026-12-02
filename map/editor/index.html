@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>배치 편집기 — 마을 레이아웃 (임시)</title>
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <header id="toolbar">
+    <div class="tools" role="toolbar" aria-label="도구">
+      <button data-tool="select" title="선택·이동·크기 (V)">선택 <kbd>V</kbd></button>
+      <button data-tool="place" title="장소 사각형 — 오른쪽 목록에서 장소를 먼저 고름 (P)">장소 <kbd>P</kbd></button>
+      <button data-tool="road" title="길 사각형 (R)">길 <kbd>R</kbd></button>
+      <button data-tool="door" title="문 — 장소 가장자리를 따라 끌기, 클릭 = 1 m (D)">문 <kbd>D</kbd></button>
+      <button data-tool="spot" title="spot — 장소 안을 클릭 (S)">spot <kbd>S</kbd></button>
+    </div>
+    <div class="actions">
+      <button id="btn-undo" title="되돌리기 (Ctrl+Z)">↶</button>
+      <button id="btn-redo" title="다시 하기 (Ctrl+Shift+Z)">↷</button>
+      <button id="btn-fit" title="전체 보기 (F)">전체 보기</button>
+      <button id="btn-reload" title="편집 중인 배치는 두고 csv_edited/place.csv만 다시 읽음">장소 다시 읽기</button>
+      <span id="zoom">100%</span>
+    </div>
+    <div class="layers" aria-label="보기">
+      <label><input type="checkbox" data-layer="bg" checked> 밑그림</label>
+      <input id="bg-opacity" type="range" min="0" max="1" step="0.05" title="밑그림 투명도">
+      <label><input type="checkbox" data-layer="roads" checked> 길</label>
+      <label><input type="checkbox" data-layer="places" checked> 장소</label>
+      <label><input type="checkbox" data-layer="doors" checked> 문</label>
+      <label><input type="checkbox" data-layer="spots" checked> spot</label>
+      <label><input type="checkbox" data-layer="links" checked> 연결</label>
+    </div>
+    <div class="file">
+      <button id="btn-compute" title="연결·이동 시간·검사 계산 (파일은 안 씀)">연결 계산</button>
+      <button id="btn-write" title="계산 결과를 csv_edited/place_link.csv에 씀 (확인 후)">place_link에 쓰기</button>
+      <button id="btn-save" class="primary" title="map/layout.json 저장 (Ctrl+S)">저장</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="stage">
+      <svg id="canvas" xmlns="http://www.w3.org/2000/svg" aria-label="배치 캔버스">
+        <defs>
+          <pattern id="grid1" width="1" height="1" patternUnits="userSpaceOnUse">
+            <path d="M1 0H0V1" fill="none" stroke="#5a5a5a" stroke-width="1" vector-effect="non-scaling-stroke"/>
+          </pattern>
+          <pattern id="grid5" width="5" height="5" patternUnits="userSpaceOnUse">
+            <rect width="5" height="5" fill="url(#grid1)"/>
+            <path d="M5 0H0V5" fill="none" stroke="#6c6c6c" stroke-width="1" vector-effect="non-scaling-stroke"/>
+          </pattern>
+        </defs>
+        <g id="world"></g>
+      </svg>
+      <div id="hint"></div>
+    </section>
+
+    <aside id="side">
+      <div class="panel" id="panel-places">
+        <h2>장소 목록 <small id="place-count"></small></h2>
+        <input id="place-filter" type="search" placeholder="이름·id 찾기">
+        <div id="place-list"></div>
+      </div>
+      <div class="panel" id="panel-props">
+        <h2>속성</h2>
+        <div id="props"><p class="muted">선택한 것이 없음</p></div>
+      </div>
+      <div class="panel" id="panel-issues">
+        <h2>검사 <small id="issue-count"></small></h2>
+        <div id="issues"><p class="muted">[연결 계산]을 누르면 전체 검사</p></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer id="status">
+    <span id="st-pos">x – · y –</span>
+    <span id="st-tool"></span>
+    <span id="st-save"></span>
+  </footer>
+
+  <dialog id="dlg">
+    <form method="dialog">
+      <h2 id="dlg-title"></h2>
+      <div id="dlg-body"></div>
+      <menu>
+        <button value="cancel">취소</button>
+        <button value="ok" class="primary" id="dlg-ok">확인</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script src="editor.js"></script>
+</body>
+</html>

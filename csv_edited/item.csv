@@ -8,8 +8,26 @@ sneakers,equip,운동화,foot,speed +25,,1,60,FALSE,FALSE,30,,,,,,,Sneakers,spee
 glasses,equip,안경,head,perception +15,,1,40,FALSE,FALSE,15,,,,,,,Glasses,
 work_gloves,equip,작업 장갑,hand,dexterity +10,,1,10,FALSE,FALSE,10,,,,,,,Work Gloves,소매치기 능력에도 반영
 key_restaurant,key,식당 열쇠,none,,restaurant,1,,FALSE,FALSE,15,,,,,,,Restaurant Key,거래 불가 · 훔치기만
-key_police,key,경찰서 열쇠,none,,police_station|holding_cell,1,,FALSE,FALSE,25,,,,,,,Police Key,거래 불가 · 훔치기만
+key_police,key,경찰서 열쇠,none,,police_station|police_station_cell|box_police_station_desk,1,,FALSE,FALSE,25,,,,,,,Police Key,거래 불가 · 훔치기만
 key_hospital,key,병원 열쇠,none,,hospital|box_hospital_cabinet,1,,FALSE,FALSE,25,,,,,,,Hospital Key,거래 불가 · 훔치기만 / 프레드 소지
+key_lodg_rm1,key,숙소1 열쇠,none,,lodg_rm1,1,,FALSE,FALSE,15,,,,,,,Room 1 Key,거래 불가 · 훔치기만 / 필의 방 / 필이 루프마다 들고 시작 (IN6 예외)
+key_lodg_rm2,key,숙소2 열쇠,none,,lodg_rm2,1,,FALSE,FALSE,15,,,,,,,Room 2 Key,거래 불가 · 훔치기만 / 노라
+key_lodg_rm3,key,숙소3 열쇠,none,,lodg_rm3,1,,FALSE,FALSE,15,,,,,,,Room 3 Key,거래 불가 · 훔치기만 / 루시
+key_lodg_rm4,key,숙소4 열쇠,none,,lodg_rm4,1,,FALSE,FALSE,15,,,,,,,Room 4 Key,거래 불가 · 훔치기만 / 리타
+key_lodging,key,숙소 마스터키,none,,lodg_rm1|lodg_rm2|lodg_rm3|lodg_rm4,1,,FALSE,FALSE,15,,,,,,,Lodging Master Key,거래 불가 · 훔치기만 / 마사
+key_piano_acad,key,피아노학원 열쇠,none,,piano_acad,1,,FALSE,FALSE,15,,,,,,,Piano Academy Key,거래 불가 · 훔치기만 / 마리아·브루스·토미
+key_house_gus,key,거스집 열쇠,none,,house_gus,1,,FALSE,FALSE,15,,,,,,,"Gus's House Key",거래 불가 · 훔치기만 / 거스·올리브·에이미
+key_house_fred,key,프레드집 열쇠,none,,house_fred,1,,FALSE,FALSE,15,,,,,,,"Fred's House Key",거래 불가 · 훔치기만 / 프레드·데비
+key_house_nancy,key,낸시집 열쇠,none,,house_nancy,1,,FALSE,FALSE,15,,,,,,,"Nancy's House Key",거래 불가 · 훔치기만 / 낸시
+key_house_frank,key,프랭크집 열쇠,none,,house_frank,1,,FALSE,FALSE,15,,,,,,,"Frank's House Key",거래 불가 · 훔치기만 / 프랭크
+key_house_ned,key,네드집 열쇠,none,,house_ned,1,,FALSE,FALSE,15,,,,,,,"Ned's House Key",거래 불가 · 훔치기만 / 네드
+key_house_claire,key,클레어집 열쇠,none,,house_claire,1,,FALSE,FALSE,15,,,,,,,"Claire's House Key",거래 불가 · 훔치기만 / 클레어
+key_psych_clinic,key,정신과 열쇠,none,,psych_clinic,1,,FALSE,FALSE,15,,,,,,,Clinic Key,거래 불가 · 훔치기만 / 클레어
+key_bar,key,술집 열쇠,none,,bar|bar_storage,1,,FALSE,FALSE,15,,,,,,,Bar Key,거래 불가 · 훔치기만 / 거스
+key_general_store,key,잡화점 열쇠,none,,general_store|general_store_storage,1,,FALSE,FALSE,15,,,,,,,Store Key,거래 불가 · 훔치기만 / 올리브
+key_church,key,교회 열쇠,none,,church|church_rectory|church_tower,1,,FALSE,FALSE,15,,,,,,,Church Key,거래 불가 · 훔치기만 / 사무엘
+key_cash_truck,key,수송차 열쇠,none,,cash_truck,1,,FALSE,FALSE,15,,,,,,,Cash Truck Key,거래 불가 · 훔치기만 / 브루스
+key_van,key,중계차 열쇠,none,,van,1,,FALSE,FALSE,15,,,,,,,Van Key,거래 불가 · 훔치기만 / 리타
 wallet,misc,지갑,none,,,1,10,FALSE,FALSE,20,,,,,,,Wallet,
 whiskey,consume,위스키,none,,,5,5,FALSE,FALSE,10,self.drunk +30 / self.mood +5,2,drink,,,,Whiskey,
 coffee,consume,커피,none,,,3,2,FALSE,FALSE,5,self.fatigue -20,1,drink,,,,Coffee,

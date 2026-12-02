@@ -16,3 +16,28 @@ box_police_station_desk,whiskey,1,FALSE,,,프랭크가 숨겨 둔 술
 box_police_station_desk,pistol,1,FALSE,,,프랭크 책상의 권총 (SD 예시)
 box_lodg_rm1_safe,stopped_watch,1,FALSE,,,게임 시작 때 한 번만 (PB4)
 box_lodg_rm1_safe,old_ticket,1,FALSE,,,게임 시작 때 한 번만 (PB4)
+#────────── 열쇠 (자동 열쇠 폐지, 2026-12-02) ──────────,,,,,,
+phil,key_lodg_rm1,1,FALSE,,,필 방 열쇠 — 기본 빈손의 예외 (IN6)
+nora,key_lodg_rm2,1,FALSE,,,
+lucy,key_lodg_rm3,1,FALSE,,,
+rita,key_lodg_rm4,1,FALSE,,,
+martha,key_lodging,1,FALSE,,,
+martha,key_restaurant,1,FALSE,,,
+maria,key_piano_acad,1,FALSE,,,
+bruce,key_piano_acad,1,FALSE,,,
+tommy,key_piano_acad,1,FALSE,,,
+gus,key_house_gus,1,FALSE,,,
+olive,key_house_gus,1,FALSE,,,
+amy,key_house_gus,1,FALSE,,,
+fred,key_house_fred,1,FALSE,,,
+debbie,key_house_fred,1,FALSE,,,
+nancy,key_house_nancy,1,FALSE,,,
+frank,key_house_frank,1,FALSE,,,
+ned,key_house_ned,1,FALSE,,,
+claire,key_house_claire,1,FALSE,,,
+claire,key_psych_clinic,1,FALSE,,,
+gus,key_bar,1,FALSE,,,
+olive,key_general_store,1,FALSE,,,
+samuel,key_church,1,FALSE,,,
+bruce,key_cash_truck,1,FALSE,,,
+rita,key_van,1,FALSE,,,

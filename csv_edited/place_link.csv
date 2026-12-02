@@ -1,32 +1,84 @@
 from,to,auto,fixed,oneway,_note
 ref:place,ref:place,int,int,bool,string
 출발,도착,자동 계산(분·파이썬이 채움),확정(분·비우면 auto),한 방향만,메모
+#────────── 100 숙소 (lodging) ──────────,,,,,
+lodg_lobby,lodg_front,1,,FALSE,임시 / parent 연결
+lodg_dining,lodg_lobby,1,,FALSE,임시 / parent 연결
+lodg_hall,lodg_lobby,1,,FALSE,임시 / parent 연결
+lodg_bath,lodg_hall,1,,FALSE,임시 / parent 연결
 lodg_rm1,lodg_hall,1,,FALSE,임시 / parent 연결
 lodg_rm2,lodg_hall,1,,FALSE,임시 / parent 연결
 lodg_rm3,lodg_hall,1,,FALSE,임시 / parent 연결
 lodg_rm4,lodg_hall,1,,FALSE,임시 / parent 연결
-lodg_hall,lodg_lobby,1,,FALSE,임시 / parent 연결
-lodg_dining,lodg_lobby,1,,FALSE,임시 / parent 연결
-lodg_lobby,lodg_front,1,,FALSE,임시 / parent 연결
-house_owner,house_owner_front,1,,FALSE,임시 / parent 연결
+lodg_owner,lodg_hall,1,,FALSE,임시 / parent 연결
+#────────── 300 피아노학원 (piano_acad) ──────────,,,,,
 piano_acad,piano_acad_front,1,,FALSE,임시 / parent 연결
+piano_acad_living,piano_acad,1,,FALSE,임시 / parent 연결
+piano_acad_bedroom,piano_acad_living,1,,FALSE,임시 / parent 연결
+piano_acad_tommy,piano_acad_living,1,,FALSE,임시 / parent 연결
+piano_acad_bath,piano_acad_living,1,,FALSE,임시 / parent 연결
+#────────── 400 낸시집 (house_nancy) ──────────,,,,,
 house_nancy,house_nancy_front,1,,FALSE,임시 / parent 연결
+house_nancy_bedroom,house_nancy,1,,FALSE,임시 / parent 연결
+house_nancy_bath,house_nancy,1,,FALSE,임시 / parent 연결
+#────────── 500 프랭크집 (house_frank) ──────────,,,,,
 house_frank,house_frank_front,1,,FALSE,임시 / parent 연결
-restaurant,restaurant_front,1,,FALSE,임시 / parent 연결
-hospital,hospital_front,1,,FALSE,임시 / parent 연결
-bar,bar_front,1,,FALSE,임시 / parent 연결
-psych_clinic,psych_clinic_front,1,,FALSE,임시 / parent 연결
-house_fred,house_fred_front,1,,FALSE,임시 / parent 연결
-house_claire,house_claire_front,1,,FALSE,임시 / parent 연결
-police_station,police_station_front,1,,FALSE,임시 / parent 연결
-holding_cell,police_station,1,,FALSE,임시 / parent 연결
+house_frank_bedroom,house_frank,1,,FALSE,임시 / parent 연결
+house_frank_bath,house_frank,1,,FALSE,임시 / parent 연결
+#────────── 600 네드집 (house_ned) ──────────,,,,,
 house_ned,house_ned_front,1,,FALSE,임시 / parent 연결
+house_ned_bedroom,house_ned,1,,FALSE,임시 / parent 연결
+house_ned_bath,house_ned,1,,FALSE,임시 / parent 연결
+#────────── 700 거스집 (house_gus) ──────────,,,,,
+house_gus,house_gus_front,1,,FALSE,임시 / parent 연결
+house_gus_bedroom,house_gus,1,,FALSE,임시 / parent 연결
+house_gus_amy,house_gus,1,,FALSE,임시 / parent 연결
+house_gus_bath,house_gus,1,,FALSE,임시 / parent 연결
+#────────── 800 프레드집 (house_fred) ──────────,,,,,
+house_fred,house_fred_front,1,,FALSE,임시 / parent 연결
+house_fred_bedroom,house_fred,1,,FALSE,임시 / parent 연결
+house_fred_studio,house_fred,1,,FALSE,임시 / parent 연결
+house_fred_bath,house_fred,1,,FALSE,임시 / parent 연결
+#────────── 900 클레어집 (house_claire) ──────────,,,,,
+house_claire,house_claire_front,1,,FALSE,임시 / parent 연결
+house_claire_bedroom,house_claire,1,,FALSE,임시 / parent 연결
+house_claire_bath,house_claire,1,,FALSE,임시 / parent 연결
+#────────── 1000 식당 (restaurant) ──────────,,,,,
+restaurant,restaurant_front,1,,FALSE,임시 / parent 연결
+restaurant_kitchen,restaurant,1,,FALSE,임시 / parent 연결
+restaurant_bath,restaurant,1,,FALSE,임시 / parent 연결
+#────────── 1100 병원 (hospital) ──────────,,,,,
+hospital,hospital_front,1,,FALSE,임시 / parent 연결
+hospital_exam,hospital,1,,FALSE,임시 / parent 연결
+hospital_ward,hospital,1,,FALSE,임시 / parent 연결
+hospital_bath,hospital,1,,FALSE,임시 / parent 연결
+#────────── 1200 정신과 (psych_clinic) ──────────,,,,,
+psych_clinic,psych_clinic_front,1,,FALSE,임시 / parent 연결
+psych_clinic_office,psych_clinic,1,,FALSE,임시 / parent 연결
+#────────── 1300 술집 (bar) ──────────,,,,,
+bar,bar_front,1,,FALSE,임시 / parent 연결
+bar_storage,bar,1,,FALSE,임시 / parent 연결
+bar_bath,bar,1,,FALSE,임시 / parent 연결
+#────────── 1400 잡화점 (general_store) ──────────,,,,,
+general_store,general_store_front,1,,FALSE,임시 / parent 연결
+general_store_storage,general_store,1,,FALSE,임시 / parent 연결
+#────────── 1500 교회 (church) ──────────,,,,,
+church,church_front,1,,FALSE,임시 / parent 연결
+church_hall,church,1,,FALSE,임시 / parent 연결
+church_rectory,church,1,,FALSE,임시 / parent 연결
+church_tower,church,1,,FALSE,임시 / parent 연결
+#────────── 1600 경찰서 (police_station) ──────────,,,,,
+police_station,police_station_front,1,,FALSE,임시 / parent 연결
+police_station_cell,police_station,1,,FALSE,임시 / parent 연결
+#────────── 1800 차 (vehicle) ──────────,,,,,
+cash_truck,police_station_front,1,,FALSE,임시 / parent 연결
+van,van_front,1,,FALSE,임시 / parent 연결
+#────────── 야외끼리 연결 (지도 배치 추측) ──────────,,,,,
 van_front,house_frank_front,3,,FALSE,임시 / 윗길 (지도 배치 추측)
 house_frank_front,house_nancy_front,2,,FALSE,임시 / 윗길 (지도 배치 추측)
 house_nancy_front,piano_acad_front,2,,FALSE,임시 / 윗길 (지도 배치 추측)
 piano_acad_front,slum_area,2,,FALSE,임시 / 윗길 (지도 배치 추측)
-slum_area,house_owner_front,1,,FALSE,임시 / 윗길 (지도 배치 추측)
-house_owner_front,lodg_front,1,,FALSE,임시 / 윗길 (지도 배치 추측)
+slum_area,lodg_front,2,,FALSE,임시 / 윗길 (주인집앞 삭제로 이음)
 lodg_front,house_ned_front,3,,FALSE,임시 / 윗길 (지도 배치 추측)
 psych_clinic_front,police_station_front,2,,FALSE,임시 / 아랫길 (지도 배치 추측)
 police_station_front,bar_front,2,,FALSE,임시 / 아랫길 (지도 배치 추측)
@@ -42,10 +94,6 @@ town_square,town_exit,3,,FALSE,임시 / 기타 (지도 배치 추측)
 town_square,marmot_burrow,2,,FALSE,임시 / 기타 (지도 배치 추측)
 park,slum_area,1,,FALSE,임시 / 기타 (지도 배치 추측)
 park,hospital_front,2,,FALSE,임시 / 기타 (지도 배치 추측)
-church,church_front,1,,FALSE,임시 / parent 연결
-bell_tower,church,1,,FALSE,임시 / parent 연결
-general_store,general_store_front,1,,FALSE,임시 / parent 연결
-house_gus,house_gus_front,1,,FALSE,임시 / parent 연결
-church_front,town_square,2,,FALSE,임시 / 지도에 없음 (추측)
-general_store_front,town_square,1,,FALSE,임시 / 지도에 없음 (추측)
-house_gus_front,general_store_front,1,,FALSE,임시 / 지도에 없음 (추측)
+church_front,town_square,2,,FALSE,임시 / 지도에 없음 (지도 배치 추측)
+general_store_front,town_square,1,,FALSE,임시 / 지도에 없음 (지도 배치 추측)
+house_gus_front,general_store_front,1,,FALSE,임시 / 지도에 없음 (지도 배치 추측)
