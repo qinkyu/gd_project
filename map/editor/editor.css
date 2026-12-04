@@ -56,8 +56,9 @@ main {
   min-height: 0;
 }
 #stage { position: relative; overflow: hidden; }
-#canvas { width: 100%; height: 100%; display: block; background: #3a3a3a; touch-action: none; }
+#canvas { width: 100%; height: 100%; display: block; background: #3a3a3a; touch-action: none; user-select: none; -webkit-user-select: none; }
 #canvas.panning { cursor: grabbing; }
+#stage, #toolbar, #status { user-select: none; -webkit-user-select: none; }
 #hint {
   position: absolute;
   left: 10px;
@@ -81,7 +82,14 @@ main {
 .panel h2 small { color: var(--muted); font-weight: normal; }
 #panel-places { flex: 1 1 45%; display: flex; flex-direction: column; }
 #panel-props { flex: 0 0 auto; max-height: 34%; overflow: auto; }
-#panel-issues { flex: 1 1 25%; overflow: auto; }
+#panel-issues { flex: 1 1 20%; overflow: auto; }
+#panel-links { flex: 1 1 20%; overflow: auto; }
+.link { display: flex; gap: 6px; padding: 1px 4px; border-radius: 3px; cursor: pointer; }
+.link:hover { background: #3f3f3f; }
+.link.hl { background: #24465a; }
+.link .m { margin-left: auto; color: var(--muted); white-space: nowrap; }
+.link.parent { color: var(--muted); }
+#link-mode { background: #2a2a2a; border: 1px solid #555; border-radius: 3px; }
 #place-filter { width: 100%; padding: 4px 6px; background: #2a2a2a; border: 1px solid #555; border-radius: 4px; }
 #place-list { overflow: auto; margin-top: 6px; flex: 1; }
 .group > summary { cursor: pointer; padding: 2px 0; color: #cfcfcf; }
@@ -151,3 +159,11 @@ dialog menu { display: flex; gap: 8px; justify-content: flex-end; padding: 0; ma
 .handle { fill: #4fe0ff; stroke: #0b2a33; cursor: pointer; }
 .preview { fill: rgba(79, 179, 232, 0.25); stroke: #4fb3e8; pointer-events: none; }
 #dlg-body select { background: #2a2a2a; border: 1px solid #555; border-radius: 3px; padding: 2px 4px; width: 100%; }
+
+/* 장소 속성의 spot 목록 */
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; align-items: center; }
+.chips .kv { width: 100%; }
+.chip { padding: 1px 6px; font-size: 12px; border-radius: 10px; border: 1px dashed #777; background: #2a2a2a; }
+.chip.done { border-style: solid; border-color: #5fc46a; color: #bfe8c4; }
+.chip.active { background: var(--accent); color: #0e2230; border-color: var(--accent); }
+.chip.new { border: 1px solid var(--error); color: #f3b3ad; cursor: default; }

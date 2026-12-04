@@ -4,6 +4,8 @@
 - map/ 폴더를 그대로 보여 주고, 아래 API만 파일을 씀
   GET  /api/places        csv_edited/place.csv → 장소 목록·구역
   GET  /api/layout        map/layout.json
+  GET  /api/spots         csv_edited/spot.csv → spot 이름 목록 (SP16)
+  POST /api/spots_add     새 spot 이름을 spot.csv의 장소 묶음 자리에 추가 (이전 파일은 map/backup/)
   POST /api/layout        map/layout.json 저장 (이전 파일은 map/backup/에 최근 20개)
   POST /api/compute       보낸 배치로 연결·검사 계산 (파일은 안 씀) + place_link 변경 미리 보기
   POST /api/write_links   보낸 배치로 계산해 csv_edited/place_link.csv에 씀 + 지도 그림 갱신
@@ -58,6 +60,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json({'places': places, 'groups': groups})
             if self.path == '/api/layout':
                 return self.send_json(build_map.load_layout())
+            if self.path == '/api/spots':
+                return self.send_json({'spots': build_map.read_spots()})
             if self.path in ('/', '/editor'):
                 self.send_response(302)
                 self.send_header('Location', '/editor/')
@@ -73,6 +77,10 @@ class Handler(SimpleHTTPRequestHandler):
                 data = self.read_json()
                 save_layout(data)
                 return self.send_json({'ok': True, 'saved': time.strftime('%H:%M:%S')})
+            if self.path == '/api/spots_add':
+                rows = self.read_json().get('spots', [])
+                added = build_map.add_spots(rows)
+                return self.send_json({'added': added, 'spots': build_map.read_spots()})
             if self.path in ('/api/compute', '/api/write_links'):
                 layout = self.read_json()
                 places, groups = build_map.read_places()

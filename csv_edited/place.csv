@@ -3,7 +3,7 @@ int,string,enum:room|building|outdoor|vehicle,string,ref:place,ref:character,enu
 순번,아이디,종류,장소,상위(나가면 도착하는 곳),소유주,초기 문 상태(비우면 open),Godot 장면(비우면 id),장소 영어,메모
 #────────── 100 숙소 (lodging) ──────────,,,,,,,,,
 100,lodg_front,outdoor,숙소앞,,,,,Lodging Front,건물 앞 / 네드·웅덩이
-101,lodg_lobby,room,숙소 로비,lodg_front,martha,,lodging,Lodging Lobby,숙소 입구
+101,lodg_lobby,building,숙소 로비,lodg_front,martha,,lodging,Lodging Lobby,숙소 입구
 102,lodg_dining,room,숙소 식당,lodg_lobby,martha,,lodging,Lodging Dining Area,
 103,lodg_hall,room,숙소 복도,lodg_lobby,martha,,lodging,Lodging Hallway,
 104,lodg_bath,room,숙소 욕실,lodg_hall,,,lodging,Lodging Bathroom,공용 욕실 / 뜨거운 물이 안 나옴
@@ -14,11 +14,11 @@ int,string,enum:room|building|outdoor|vehicle,string,ref:place,ref:character,enu
 109,lodg_owner,room,숙소 주인방,lodg_hall,arthur,,lodging,Owner's Room,아서·마사 / 문 열림
 #────────── 300 피아노학원 (piano_acad) ──────────,,,,,,,,,
 300,piano_acad_front,outdoor,피아노학원앞,,,,,Piano Academy Front,건물 앞
-301,piano_acad,building,피아노학원 레슨실,piano_acad_front,maria,locked,,Piano Academy Lesson Room,입구 공간 / 손님이 드나드는 곳
-302,piano_acad_living,room,피아노학원 거실,piano_acad,,,piano_acad,Piano Academy Living Room,가족 공간
-303,piano_acad_bedroom,room,피아노학원 부부방,piano_acad_living,,,piano_acad,Piano Academy Bedroom,브루스·마리아
-304,piano_acad_tommy,room,피아노학원 토미방,piano_acad_living,,,piano_acad,Tommy's Room,
-305,piano_acad_bath,room,피아노학원 화장실,piano_acad_living,,,piano_acad,Piano Academy Bathroom,
+301,piano_acad,building,피아노학원 거실,piano_acad_front,maria,locked,,Piano Academy Living Room,입구 공간 / 손님이 드나드는 곳
+302,piano_acad_lesson,room,피아노학원 레슨실,piano_acad,,,piano_acad,Piano Academy Lesson Room,레슨실
+303,piano_acad_bedroom,room,피아노학원 부부방,piano_acad,,,piano_acad,Piano Academy Bedroom,브루스·마리아
+304,piano_acad_tommy,room,피아노학원 토미방,piano_acad,,,piano_acad,Tommy's Room,
+305,piano_acad_bath,room,피아노학원 화장실,piano_acad,,,piano_acad,Piano Academy Bathroom,
 #────────── 400 낸시집 (house_nancy) ──────────,,,,,,,,,
 400,house_nancy_front,outdoor,낸시집앞,,,,,Nancy's House Front,건물 앞
 401,house_nancy,building,낸시집 거실,house_nancy_front,nancy,locked,,Nancy's House Living Room,입구 공간
@@ -94,5 +94,5 @@ int,string,enum:room|building|outdoor|vehicle,string,ref:place,ref:character,enu
 1705,cliff,outdoor,절벽,,,,,Cliff,
 1706,town_exit,outdoor,마을밖 출구,,,,,Town Exit,폭설 도로 봉쇄 / 지도에 추가 예정
 #────────── 1800 차 (vehicle) ──────────,,,,,,,,,
-1800,cash_truck,vehicle,현금 수송차,police_station_front,bruce,locked,,Cash Truck,봉인 = 마을 밖 운행 중
+1800,cash_truck,vehicle,현금 수송차,piano_acad_front,bruce,locked,,Cash Truck,봉인 = 마을 밖 운행 중
 1801,van,vehicle,중계차,van_front,rita,locked,,Broadcast Van,봉인 = 마을 밖 운행 중

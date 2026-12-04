@@ -14,7 +14,7 @@
 | 대사 시트 (조각은 뒤에 이름) | NPC `dlg_{nnn}` / 이벤트 `dlg_e{nnn}` | `dlg_015`, `dlg_015_work` |
 | 대화 id | `{종류}{nnn}_{이름}` — `tk` 필과 대화 · `ov` NPC끼리 · `mo` 혼잣말 · `bk` 한두 마디 (이벤트는 `tke001_…`) | `tk015_work`, `bk015_busy` |
 | 처리 구간 label | `on_` 으로 시작, 본 루틴의 마지막 `end` 아래 (TR2) | `on_help_ned` |
-| spot | 장소 이름 없이 snake_case. 예약: `entry` · `i_entry` · `i_…`(아이템) · `bed_…` · `seat_…` (SP10~SP15) | `counter`, `bed_1` |
+| spot | 장소 이름 없이 snake_case. 예약: `entry` · `i_entry` · `i_…`(아이템) · `bed_…` · `seat_…` (SP10~SP16). 새 spot은 `csv_edited/spot.csv`에 먼저 (`entry`·`i_entry`는 안 적음) | `counter`, `bed_1` |
 | 보관함 / 상점 | `box_{장소}_{spot에서 i_ 뺀 이름}` / `shop_{장소}` | `box_police_station_desk` |
 | 묶음 | `tpl` 시트에 묶음 이름, 루틴에서 `tpl` 행으로 부름 (4.16) | `tpl breakfast work=restaurant` |
 
@@ -150,6 +150,7 @@ no_bat | move   | bar          |            ← 맨손으로 술집에
 - [ ] `locked`로 시작하는 장소를 여는 `unlock`이 누군가의 루틴에 있는가 (3.1)
 - [ ] `sleep`의 `spot`이 `bed_…`인가, `character.csv` `bed`가 채워졌는가 (BD6)
 - [ ] `stay`에 `anim` 또는 spot 기본 동작이 있는가
+- [ ] 쓴 spot이 `spot.csv`에 있는가 (SP15)
 - [ ] 대사의 `?`·`*` 묶음 뒤 공통 대사 앞에 `--`가 있는가
 - [ ] 대화 id 번호 = 시트 번호인가 (`dlg_015`에는 `…015_…`만, ID3)
 - [ ] 거절 bark `bk{nnn}_busy`가 있는가 (PT1)

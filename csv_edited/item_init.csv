@@ -10,7 +10,7 @@ bruce,wallet,1,FALSE,,,
 ned,wallet,1,FALSE,,,
 park,baseball_bat,1,FALSE,i_bench,,공원 벤치 옆
 lodg_rm1,glasses,1,FALSE,,loop >= 3,3번째 루프부터 나타남 (cond 예시)
-box_piano_acad_shelf,poem_book,1,FALSE,,,마리아의 책장
+box_piano_acad_lesson_shelf,poem_book,1,FALSE,,,마리아의 책장
 box_hospital_cabinet,medicine,3,FALSE,,,약장 속 약
 box_police_station_desk,whiskey,1,FALSE,,,프랭크가 숨겨 둔 술
 box_police_station_desk,pistol,1,FALSE,,,프랭크 책상의 권총 (SD 예시)

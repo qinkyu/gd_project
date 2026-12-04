@@ -1,104 +1,343 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1785 1210">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 1220">
 <rect width="100%" height="100%" fill="#4d4d4d"/>
 <text x="16" y="28" fill="#ddd" font-size="18" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">마을 지도 (임시) — map/layout.json에서 생성</text>
-<rect x="260.0" y="250.0" width="300.0" height="310.0" fill="#3e5a3e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="1555.0" y="455.0" width="170.0" height="435.0" fill="#3e5a3e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="1045.0" y="420.0" width="360.0" height="145.0" fill="#3e5a3e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="60.0" y="335.0" width="120.0" height="120.0" fill="#3e5a3e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="1175.0" y="285.0" width="110.0" height="60.0" fill="#3e5a3e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="320.0" y="575.0" width="100.0" height="60.0" fill="#3e5a3e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="560.0" y="385.0" width="85.0" height="140.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="1295.0" y="285.0" width="135.0" height="60.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="1170.0" y="715.0" width="240.0" height="20.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="785.0" y="825.0" width="220.0" height="20.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="300.0" y="670.0" width="220.0" height="20.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="950.0" y="715.0" width="205.0" height="20.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="1015.0" y="825.0" width="190.0" height="20.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="1220.0" y="825.0" width="190.0" height="20.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="785.0" y="715.0" width="160.0" height="20.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="340.0" y="195.0" width="160.0" height="20.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="1530.0" y="285.0" width="20.0" height="150.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="755.0" y="420.0" width="20.0" height="150.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="1030.0" y="280.0" width="130.0" height="20.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="530.0" y="195.0" width="130.0" height="20.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="780.0" y="270.0" width="125.0" height="20.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="920.0" y="270.0" width="90.0" height="20.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="785.0" y="850.0" width="220.0" height="240.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="300.0" y="695.0" width="220.0" height="240.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="775.0" y="420.0" width="255.0" height="150.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="1220.0" y="850.0" width="190.0" height="185.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="1170.0" y="580.0" width="240.0" height="135.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="950.0" y="575.0" width="205.0" height="135.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="1015.0" y="850.0" width="190.0" height="140.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="1550.0" y="285.0" width="160.0" height="150.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="1030.0" y="145.0" width="175.0" height="130.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="785.0" y="580.0" width="160.0" height="135.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="340.0" y="95.0" width="160.0" height="100.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="780.0" y="150.0" width="125.0" height="115.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="530.0" y="95.0" width="130.0" height="100.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="920.0" y="145.0" width="90.0" height="125.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="785.0" y="1010.0" width="220.0" height="75.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
-<rect x="1230.0" y="165.0" width="85.0" height="115.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
-<rect x="1405.0" y="195.0" width="110.0" height="85.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
-<rect x="1230.0" y="60.0" width="85.0" height="95.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
-<rect x="1315.0" y="215.0" width="85.0" height="65.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
-<rect x="1320.0" y="65.0" width="85.0" height="50.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
-<rect x="1405.0" y="115.0" width="45.0" height="75.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
-<rect x="1320.0" y="115.0" width="30.0" height="90.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
-<rect x="1350.0" y="115.0" width="55.0" height="40.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
-<rect x="1350.0" y="165.0" width="55.0" height="40.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
-<rect x="570.0" y="415.0" width="60.0" height="80.0" fill="#7a3b3b" stroke="#1c1c1c" stroke-width="1"/>
-<rect x="800.0" y="790.0" width="70.0" height="30.0" fill="#7a3b3b" stroke="#1c1c1c" stroke-width="1"/>
-<text x="1272.5" y="111.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">주인방</text>
-<text x="1362.5" y="93.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">숙소2</text>
-<text x="1335.0" y="163.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif" transform="rotate(-90 1335.0 160.0)">복도</text>
-<text x="1377.5" y="138.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">숙소3</text>
-<text x="1377.5" y="188.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">숙소4</text>
-<text x="1427.5" y="156.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">욕실</text>
-<text x="1272.5" y="226.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">숙소1</text>
-<text x="1357.5" y="251.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">로비</text>
-<text x="1460.0" y="241.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">식당</text>
-<text x="1362.5" y="318.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">숙소앞</text>
-<text x="1230.0" y="319.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">거지구역</text>
-<text x="842.5" y="212.2" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">프랭크집</text>
-<text x="842.5" y="283.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">프랭크집앞</text>
-<text x="965.0" y="212.2" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">낸시집</text>
-<text x="965.0" y="283.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">낸시집앞</text>
-<text x="1117.5" y="214.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">피아노학원</text>
-<text x="1095.0" y="293.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">피아노학원앞</text>
-<text x="1630.0" y="364.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">네드집</text>
-<text x="1540.0" y="363.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif" transform="rotate(-90 1540.0 360.0)">네드집앞</text>
-<text x="902.5" y="499.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">식당</text>
-<text x="765.0" y="498.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif" transform="rotate(-90 765.0 495.0)">식당앞</text>
-<text x="1225.0" y="497.2" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">공원</text>
-<text x="865.0" y="652.2" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">정신과</text>
-<text x="865.0" y="728.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">정신과앞</text>
-<text x="1052.5" y="647.2" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">술집</text>
-<text x="1052.5" y="728.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">술집앞</text>
-<text x="1290.0" y="652.2" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">병원</text>
-<text x="1290.0" y="728.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">병원앞</text>
-<text x="1640.0" y="677.2" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">절벽</text>
-<text x="895.0" y="870.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">경찰서</text>
-<text x="895.0" y="838.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">경찰서앞</text>
-<text x="1110.0" y="924.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">클레어집</text>
-<text x="1110.0" y="838.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">클레어집앞</text>
-<text x="1315.0" y="947.2" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">프레드집</text>
-<text x="1315.0" y="838.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">프레드집앞</text>
-<text x="410.0" y="409.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">광장</text>
-<text x="602.5" y="458.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">중계차앞</text>
-<text x="370.0" y="609.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">마못굴</text>
-<text x="120.0" y="399.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">마을밖 출구</text>
-<text x="420.0" y="149.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">잡화점</text>
-<text x="420.0" y="208.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">잡화점앞</text>
-<text x="595.0" y="149.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">거스집</text>
-<text x="595.0" y="208.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">거스집앞</text>
-<text x="410.0" y="819.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">교회</text>
-<text x="410.0" y="683.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">교회앞</text>
-<text x="600.0" y="458.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">중계차</text>
-<text x="835.0" y="808.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">현금 수송차</text>
-<text x="895.0" y="1051.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">유치장</text>
-<line x1="410.0" y1="405.0" x2="602.5" y2="455.0" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="506.2" cy="430.0" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="506.2" y="434.0" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
-<text x="20" y="1170" fill="#ddd" font-size="13" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">길 = 갈색 띠 · 문 = 주황 선 · 점선 숫자 = 야외 연결 이동 시간(분, 임시) · 10 m = 100px · 게임 1분 ≈ 6 m</text>
+<rect x="555.0" y="285.0" width="775.0" height="145.0" fill="#6d6658"/>
+<rect x="1190.0" y="430.0" width="140.0" height="430.0" fill="#6d6658"/>
+<rect x="555.0" y="725.0" width="635.0" height="135.0" fill="#6d6658"/>
+<rect x="360.0" y="285.0" width="195.0" height="690.0" fill="#6d6658"/>
+<rect x="60.0" y="165.0" width="300.0" height="510.0" fill="#3e5a3e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="1330.0" y="600.0" width="170.0" height="330.0" fill="#3e5a3e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="825.0" y="430.0" width="365.0" height="145.0" fill="#3e5a3e" stroke="#c9b27a" stroke-width="3"/>
+<rect x="360.0" y="975.0" width="195.0" height="120.0" fill="#3e5a3e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="990.0" y="285.0" width="155.0" height="55.0" fill="#3e5a3e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="170.0" y="105.0" width="100.0" height="60.0" fill="#3e5a3e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="360.0" y="690.0" width="55.0" height="160.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="595.0" y="815.0" width="155.0" height="45.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="1160.0" y="285.0" width="130.0" height="50.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="995.0" y="725.0" width="150.0" height="35.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="510.0" y="450.0" width="45.0" height="110.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="1025.0" y="825.0" width="130.0" height="35.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="1290.0" y="470.0" width="40.0" height="105.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="820.0" y="825.0" width="110.0" height="35.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="430.0" y="285.0" width="105.0" height="35.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="785.0" y="725.0" width="90.0" height="40.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="555.0" y="285.0" width="100.0" height="35.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="820.0" y="285.0" width="95.0" height="35.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="1300.0" y="310.0" width="30.0" height="110.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="590.0" y="725.0" width="100.0" height="30.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="715.0" y="285.0" width="75.0" height="30.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="360.0" y="455.0" width="40.0" height="45.0" fill="#5e6e5e" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="70.0" y="685.0" width="290.0" height="285.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="1020.0" y="60.0" width="310.0" height="225.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="565.0" y="860.0" width="220.0" height="240.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="555.0" y="430.0" width="255.0" height="150.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="1000.0" y="860.0" width="190.0" height="185.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="960.0" y="590.0" width="230.0" height="135.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="730.0" y="585.0" width="215.0" height="140.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="810.0" y="130.0" width="175.0" height="155.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="795.0" y="860.0" width="190.0" height="140.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="540.0" y="120.0" width="150.0" height="165.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="1330.0" y="295.0" width="160.0" height="150.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="555.0" y="585.0" width="170.0" height="140.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="360.0" y="185.0" width="170.0" height="100.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="1330.0" y="460.0" width="130.0" height="125.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="700.0" y="155.0" width="100.0" height="130.0" fill="#2f2f2f" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="70.0" y="745.0" width="210.0" height="225.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="1220.0" y="60.0" width="110.0" height="170.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="565.0" y="1015.0" width="220.0" height="85.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="600.0" y="585.0" width="125.0" height="95.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="1020.0" y="155.0" width="90.0" height="130.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="850.0" y="915.0" width="135.0" height="85.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="1090.0" y="945.0" width="100.0" height="100.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="1385.0" y="295.0" width="105.0" height="95.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="1000.0" y="945.0" width="90.0" height="100.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="1085.0" y="590.0" width="105.0" height="85.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="280.0" y="860.0" width="80.0" height="110.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="1020.0" y="60.0" width="90.0" height="95.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="605.0" y="120.0" width="85.0" height="100.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="960.0" y="590.0" width="95.0" height="85.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="740.0" y="430.0" width="70.0" height="110.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="70.0" y="685.0" width="125.0" height="60.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="890.0" y="130.0" width="95.0" height="75.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="360.0" y="185.0" width="70.0" height="100.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="1110.0" y="110.0" width="55.0" height="120.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="540.0" y="120.0" width="65.0" height="100.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="1390.0" y="460.0" width="70.0" height="85.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="1110.0" y="60.0" width="110.0" height="50.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="730.0" y="585.0" width="80.0" height="65.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="925.0" y="205.0" width="60.0" height="80.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="795.0" y="915.0" width="55.0" height="85.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="735.0" y="155.0" width="65.0" height="65.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="810.0" y="130.0" width="50.0" height="75.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="1435.0" y="390.0" width="55.0" height="55.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="1390.0" y="545.0" width="70.0" height="40.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="740.0" y="540.0" width="70.0" height="40.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="650.0" y="220.0" width="40.0" height="65.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="700.0" y="155.0" width="35.0" height="65.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="860.0" y="130.0" width="30.0" height="75.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="1165.0" y="110.0" width="55.0" height="40.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="1165.0" y="150.0" width="55.0" height="40.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="1165.0" y="190.0" width="55.0" height="40.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="1145.0" y="905.0" width="45.0" height="40.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="1055.0" y="590.0" width="30.0" height="55.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="730.0" y="650.0" width="50.0" height="30.0" fill="#3a3a3a" stroke="#1c1c1c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="360.0" y="500.0" width="40.0" height="60.0" fill="#7a3b3b" stroke="#1c1c1c" stroke-width="1"/>
+<rect x="915.0" y="290.0" width="70.0" height="30.0" fill="#7a3b3b" stroke="#1c1c1c" stroke-width="1"/>
+<line x1="1192.5" y1="285.0" x2="1252.5" y2="285.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1110.0" y1="230.0" x2="1165.0" y2="230.0" stroke="#ff9d3b" stroke-width="4" stroke-dasharray="3 2"/>
+<line x1="1110.0" y1="122.5" x2="1110.0" y2="140.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1110.0" y1="180.0" x2="1110.0" y2="202.5" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1130.0" y1="110.0" x2="1140.0" y2="110.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1165.0" y1="120.0" x2="1165.0" y2="130.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1165.0" y1="157.5" x2="1165.0" y2="167.5" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1165.0" y1="200.0" x2="1165.0" y2="210.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1255.0" y1="230.0" x2="1300.0" y2="230.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="847.5" y1="285.0" x2="875.0" y2="285.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="925.0" y1="252.5" x2="925.0" y2="262.5" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="902.5" y1="205.0" x2="912.5" y2="205.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="870.0" y1="205.0" x2="882.5" y2="205.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="832.5" y1="205.0" x2="845.0" y2="205.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="712.5" y1="220.0" x2="722.5" y2="220.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="750.0" y1="220.0" x2="760.0" y2="220.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="740.0" y1="285.0" x2="762.5" y2="285.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="582.5" y1="285.0" x2="605.0" y2="285.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="650.0" y1="260.0" x2="650.0" y2="270.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="620.0" y1="220.0" x2="630.0" y2="220.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="582.5" y1="220.0" x2="592.5" y2="220.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="430.0" y1="247.5" x2="430.0" y2="260.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="475.0" y1="285.0" x2="500.0" y2="285.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1390.0" y1="517.5" x2="1390.0" y2="527.5" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1390.0" y1="570.0" x2="1390.0" y2="580.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1330.0" y1="512.5" x2="1330.0" y2="542.5" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1385.0" y1="365.0" x2="1385.0" y2="375.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1435.0" y1="425.0" x2="1435.0" y2="435.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1330.0" y1="357.5" x2="1330.0" y2="390.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1110.0" y1="945.0" x2="1120.0" y2="945.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1060.0" y1="945.0" x2="1070.0" y2="945.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1145.0" y1="930.0" x2="1145.0" y2="940.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1075.0" y1="860.0" x2="1117.5" y2="860.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="880.0" y1="915.0" x2="890.0" y2="915.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="827.5" y1="915.0" x2="837.5" y2="915.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="852.5" y1="860.0" x2="885.0" y2="860.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="740.0" y1="515.0" x2="740.0" y2="525.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="740.0" y1="547.5" x2="740.0" y2="557.5" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="555.0" y1="482.5" x2="555.0" y2="535.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1115.0" y1="675.0" x2="1125.0" y2="675.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1027.5" y1="675.0" x2="1037.5" y2="675.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1060.0" y1="645.0" x2="1070.0" y2="645.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="1045.0" y1="725.0" x2="1087.5" y2="725.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="637.5" y1="680.0" x2="647.5" y2="680.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="617.5" y1="725.0" x2="650.0" y2="725.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="787.5" y1="650.0" x2="797.5" y2="650.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="780.0" y1="667.5" x2="780.0" y2="677.5" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="810.0" y1="725.0" x2="845.0" y2="725.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="652.5" y1="1015.0" x2="712.5" y2="1015.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="650.0" y1="860.0" x2="717.5" y2="860.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="280.0" y1="787.5" x2="280.0" y2="815.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="335.0" y1="860.0" x2="345.0" y2="860.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="195.0" y1="712.5" x2="195.0" y2="732.5" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="360.0" y1="745.0" x2="360.0" y2="792.5" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="372.5" y1="500.0" x2="395.0" y2="500.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="915.0" y1="300.0" x2="915.0" y2="310.0" stroke="#ff9d3b" stroke-width="4"/>
+<line x1="950.0" y1="430.0" x2="1032.5" y2="430.0" stroke="#ff9d3b" stroke-width="4" stroke-dasharray="3 2"/>
+<line x1="1190.0" y1="492.5" x2="1190.0" y2="532.5" stroke="#ff9d3b" stroke-width="4" stroke-dasharray="3 2"/>
+<text x="1065.0" y="111.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">주인방</text>
+<text x="1165.0" y="88.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">숙소2</text>
+<text x="1137.5" y="173.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">복도</text>
+<text x="1192.5" y="133.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">숙소3</text>
+<text x="1192.5" y="173.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">숙소4</text>
+<text x="1192.5" y="213.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">욕실</text>
+<text x="1065.0" y="223.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">숙소1</text>
+<text x="1175.0" y="80.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">숙소</text>
+<text x="1275.0" y="148.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">식당</text>
+<text x="1225.0" y="313.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">숙소앞</text>
+<text x="1067.5" y="317.2" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">거지구역</text>
+<text x="1395.0" y="480.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">프랭크집</text>
+<text x="1310.0" y="526.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">프랭크집앞</text>
+<text x="750.0" y="175.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">낸시집</text>
+<text x="752.5" y="303.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">낸시집앞</text>
+<text x="897.5" y="150.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">피아노학원</text>
+<text x="867.5" y="306.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">피아노학원앞</text>
+<text x="1410.0" y="315.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">네드집</text>
+<text x="1315.0" y="368.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif" transform="rotate(-90 1315.0 365.0)">네드집앞</text>
+<text x="682.5" y="450.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">식당</text>
+<text x="532.5" y="508.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">식당앞</text>
+<text x="1007.5" y="507.2" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">공원</text>
+<text x="640.0" y="605.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">정신과</text>
+<text x="640.0" y="743.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">정신과앞</text>
+<text x="837.5" y="605.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">술집</text>
+<text x="830.0" y="748.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">술집앞</text>
+<text x="1075.0" y="610.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">병원</text>
+<text x="1070.0" y="746.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">병원앞</text>
+<text x="1415.0" y="769.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">절벽</text>
+<text x="675.0" y="880.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">경찰서</text>
+<text x="672.5" y="841.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">경찰서앞</text>
+<text x="890.0" y="880.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">클레어집</text>
+<text x="875.0" y="846.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">클레어집앞</text>
+<text x="1095.0" y="880.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">프레드집</text>
+<text x="1090.0" y="846.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">프레드집앞</text>
+<text x="210.0" y="424.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">광장</text>
+<text x="380.0" y="481.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">중계차앞</text>
+<text x="220.0" y="139.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">마못굴</text>
+<text x="457.5" y="1039.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">마을밖 출구</text>
+<text x="445.0" y="205.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">잡화점</text>
+<text x="482.5" y="306.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">잡화점앞</text>
+<text x="615.0" y="140.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">거스집</text>
+<text x="605.0" y="306.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">거스집앞</text>
+<text x="215.0" y="705.7" fill="#f2f2f2" font-size="14" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">교회</text>
+<text x="387.5" y="773.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">교회앞</text>
+<text x="380.0" y="533.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">중계차</text>
+<text x="950.0" y="308.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">현금 수송차</text>
+<text x="675.0" y="1061.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">유치장</text>
+<text x="937.5" y="171.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">부부방</text>
+<text x="835.0" y="171.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">토미방</text>
+<text x="875.0" y="171.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif" transform="rotate(-90 875.0 167.5)">화장실</text>
+<text x="955.0" y="248.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">레슨실</text>
+<text x="767.5" y="191.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">침실</text>
+<text x="717.5" y="191.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">화장실</text>
+<text x="647.5" y="173.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">부부방</text>
+<text x="670.0" y="256.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">화장실</text>
+<text x="572.5" y="173.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">에이미방</text>
+<text x="395.0" y="238.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">창고</text>
+<text x="175.0" y="861.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">홀</text>
+<text x="132.5" y="718.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">종탑</text>
+<text x="320.0" y="918.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">사택</text>
+<text x="1425.0" y="506.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">침실</text>
+<text x="1425.0" y="568.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">화장실</text>
+<text x="1437.5" y="346.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">침실</text>
+<text x="1462.5" y="421.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">화장실</text>
+<text x="1140.0" y="998.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">부부방</text>
+<text x="1045.0" y="998.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">작업실</text>
+<text x="1167.5" y="928.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">화장실</text>
+<text x="917.5" y="961.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">침실</text>
+<text x="822.5" y="961.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">화장실</text>
+<text x="775.0" y="488.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">주방</text>
+<text x="775.0" y="563.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">화장실</text>
+<text x="1137.5" y="636.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">진료실</text>
+<text x="1007.5" y="636.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">병실</text>
+<text x="1070.0" y="621.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">화장실</text>
+<text x="662.5" y="636.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">상담실</text>
+<text x="770.0" y="621.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">술 창고</text>
+<text x="755.0" y="668.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">화장실</text>
+<polyline points="1222.5,307.5 1232.5,317.5 1237.5,317.5 1242.5,322.5 1252.5,322.5 1257.5,327.5 1272.5,327.5 1312.5,367.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1271.6" cy="327.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1271.6" y="331.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">2</text>
+<polyline points="1222.5,307.5 1212.5,317.5 1207.5,317.5 1202.5,322.5 1192.5,322.5 1187.5,327.5 1152.5,327.5 1147.5,332.5 1092.5,332.5 992.5,432.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1092.1" cy="332.9" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1092.1" y="336.9" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
+<polyline points="1222.5,307.5 1072.5,307.5 1067.5,312.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1144.0" cy="307.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1144.0" y="311.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
+<polyline points="867.5,302.5 752.5,302.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="810.0" cy="302.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="810.0" y="306.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">2</text>
+<polyline points="867.5,302.5 877.5,312.5 877.5,317.5 992.5,432.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="928.2" cy="368.2" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="928.2" y="372.2" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="867.5,302.5 877.5,312.5 882.5,312.5 887.5,317.5 897.5,317.5 902.5,322.5 1057.5,322.5 1067.5,312.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="965.4" cy="322.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="965.4" y="326.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="752.5,302.5 602.5,302.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="677.5" cy="302.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="677.5" y="306.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
+<polyline points="1307.5,522.5 1307.5,372.5 1312.5,367.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1307.5" cy="444.0" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1307.5" y="448.0" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
+<polyline points="1307.5,522.5 1297.5,512.5 1292.5,512.5 1287.5,507.5 1277.5,507.5 1272.5,502.5 1237.5,502.5 1232.5,497.5 1057.5,497.5 992.5,432.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1141.7" cy="497.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1141.7" y="501.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
+<polyline points="1307.5,522.5 1307.5,657.5 1412.5,762.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1312.3" cy="662.3" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1312.3" y="666.3" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
+<polyline points="1312.5,367.5 1302.5,377.5 1297.5,377.5 1292.5,382.5 1282.5,382.5 1277.5,387.5 1242.5,387.5 1237.5,392.5 1032.5,392.5 992.5,432.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1149.4" cy="392.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1149.4" y="396.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
+<polyline points="602.5,302.5 592.5,312.5 592.5,317.5 587.5,322.5 587.5,332.5 582.5,337.5 582.5,372.5 577.5,377.5 577.5,402.5 552.5,427.5 552.5,437.5 547.5,442.5 547.5,487.5 532.5,502.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="574.6" cy="405.4" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="574.6" y="409.4" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="602.5,302.5 482.5,302.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="542.5" cy="302.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="542.5" y="306.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">2</text>
+<polyline points="1087.5,842.5 872.5,842.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="980.0" cy="842.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="980.0" y="846.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="1087.5,842.5 1087.5,762.5 1067.5,742.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1087.5" cy="788.4" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1087.5" y="792.4" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">2</text>
+<polyline points="1087.5,842.5 1097.5,832.5 1102.5,832.5 1107.5,827.5 1117.5,827.5 1122.5,822.5 1157.5,822.5 1162.5,817.5 1357.5,817.5 1412.5,762.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1256.2" cy="817.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1256.2" y="821.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
+<polyline points="872.5,842.5 882.5,832.5 887.5,832.5 892.5,827.5 902.5,827.5 907.5,822.5 942.5,822.5 947.5,817.5 992.5,817.5 1067.5,742.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="980.4" cy="817.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="980.4" y="821.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="872.5,842.5 862.5,832.5 862.5,827.5 857.5,822.5 857.5,812.5 852.5,807.5 852.5,772.5 847.5,767.5 847.5,762.5 827.5,742.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="852.5" cy="791.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="852.5" y="795.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">2</text>
+<polyline points="872.5,842.5 677.5,842.5 672.5,837.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="771.5" cy="842.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="771.5" y="846.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="532.5,502.5 532.5,707.5 552.5,727.5 622.5,727.5 637.5,742.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="532.5" cy="664.7" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="532.5" y="668.7" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
+<polyline points="532.5,502.5 522.5,492.5 522.5,487.5 517.5,482.5 517.5,472.5 512.5,467.5 512.5,432.5 507.5,427.5 507.5,327.5 482.5,302.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="507.5" cy="402.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="507.5" y="406.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="532.5,502.5 522.5,512.5 522.5,517.5 517.5,522.5 517.5,532.5 512.5,537.5 512.5,572.5 507.5,577.5 507.5,652.5 387.5,772.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="504.2" cy="655.8" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="504.2" y="659.8" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
+<polyline points="532.5,502.5 522.5,492.5 517.5,492.5 512.5,487.5 502.5,487.5 497.5,482.5 462.5,482.5 457.5,477.5 267.5,477.5 207.5,417.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="362.8" cy="477.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="362.8" y="481.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">7</text>
+<polyline points="532.5,502.5 522.5,492.5 517.5,492.5 512.5,487.5 502.5,487.5 497.5,482.5 462.5,482.5 457.5,477.5 377.5,477.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="459.4" cy="479.4" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="459.4" y="483.4" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
+<polyline points="1067.5,742.5 827.5,742.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="947.5" cy="742.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="947.5" y="746.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="1067.5,742.5 1177.5,742.5 1192.5,727.5 1192.5,532.5 1092.5,532.5 992.5,432.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1192.5" cy="574.9" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1192.5" y="578.9" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">10</text>
+<polyline points="1067.5,742.5 1392.5,742.5 1412.5,762.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1244.1" cy="742.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1244.1" y="746.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
+<polyline points="637.5,742.5 827.5,742.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="732.5" cy="742.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="732.5" y="746.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="637.5,742.5 627.5,752.5 622.5,752.5 617.5,757.5 607.5,757.5 602.5,762.5 567.5,762.5 562.5,767.5 392.5,767.5 387.5,772.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="516.6" cy="767.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="516.6" y="771.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
+<polyline points="637.5,742.5 647.5,752.5 647.5,757.5 652.5,762.5 652.5,772.5 657.5,777.5 657.5,812.5 662.5,817.5 662.5,827.5 672.5,837.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="657.5" cy="789.0" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="657.5" y="793.0" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">2</text>
+<polyline points="827.5,742.5 817.5,752.5 812.5,752.5 807.5,757.5 797.5,757.5 792.5,762.5 757.5,762.5 752.5,767.5 742.5,767.5 672.5,837.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="741.2" cy="768.8" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="741.2" y="772.8" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="482.5,302.5 472.5,312.5 467.5,312.5 462.5,317.5 452.5,317.5 447.5,322.5 412.5,322.5 407.5,327.5 297.5,327.5 207.5,417.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="331.5" cy="327.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="331.5" y="331.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
+<polyline points="387.5,772.5 397.5,782.5 402.5,782.5 407.5,787.5 417.5,787.5 422.5,792.5 457.5,792.5 462.5,797.5 632.5,797.5 672.5,837.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="533.1" cy="797.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="533.1" y="801.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
+<polyline points="387.5,772.5 377.5,762.5 377.5,757.5 372.5,752.5 372.5,742.5 367.5,737.5 367.5,702.5 362.5,697.5 362.5,572.5 207.5,417.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="359.4" cy="569.4" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="359.4" y="573.4" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">8</text>
+<polyline points="387.5,772.5 397.5,782.5 397.5,787.5 402.5,792.5 402.5,802.5 407.5,807.5 407.5,842.5 412.5,847.5 412.5,987.5 457.5,1032.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="412.5" cy="906.6" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="412.5" y="910.6" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
+<polyline points="672.5,837.5 572.5,837.5 552.5,857.5 552.5,937.5 457.5,1032.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="552.5" cy="900.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="552.5" y="904.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
+<polyline points="207.5,417.5 217.5,427.5 222.5,427.5 227.5,432.5 237.5,432.5 242.5,437.5 277.5,437.5 282.5,442.5 342.5,442.5 377.5,477.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="294.6" cy="442.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="294.6" y="446.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="207.5,417.5 207.5,147.5 217.5,137.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="207.5" cy="275.4" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="207.5" y="279.4" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
+<polyline points="992.5,432.5 1002.5,422.5 1002.5,417.5 1007.5,412.5 1007.5,402.5 1012.5,397.5 1012.5,367.5 1067.5,312.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1014.1" cy="365.9" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1014.1" y="369.9" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
+<polyline points="992.5,432.5 1002.5,442.5 1007.5,442.5 1012.5,447.5 1022.5,447.5 1027.5,452.5 1062.5,452.5 1067.5,457.5 1117.5,457.5 1192.5,532.5 1192.5,542.5 1412.5,762.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1213.6" cy="563.6" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1213.6" y="567.6" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">10</text>
+<text x="20" y="1180" fill="#ddd" font-size="13" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">길 = 갈색 띠 · 문 = 주황 선 · 점선 숫자 = 야외 연결 이동 시간(분, 임시) · 10 m = 100px · 게임 1분 ≈ 6 m</text>
 </svg>

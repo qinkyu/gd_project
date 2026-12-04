@@ -1,0 +1,55 @@
+place,name,slots,anim,_note
+ref:place,string,int,string,string
+장소,spot 이름(장소 안에서 고유),하위 slot 수,기본 동작,메모
+# entry · i_entry는 모든 장소에 있다고 봄 — 적지 않음 (SP2·SP8-2),,,,
+# 종류는 접두어로: i_ = 아이템(ItemSpots) / bed_ = 침대 / seat_ = 의자 / 그 밖 = 캐릭터(Spots),,,,
+# 위치(좌표)는 적지 않음 — 지금은 map/layout.json · 나중엔 Godot 장면 (SP2),,,,
+#────────── 100 숙소 (lodging) ──────────,,,,
+lodg_rm1,bed_1,,,필
+lodg_rm1,i_safe,,,box_lodg_rm1_safe (금고)
+lodg_rm2,bed_1,,,노라
+lodg_rm3,bed_1,,,루시
+lodg_rm4,bed_1,,,리타
+lodg_owner,bed_1,,,아서
+lodg_owner,bed_2,,,마사
+#────────── 300 피아노학원 (piano_acad) ──────────,,,,
+piano_acad,bed_sofa,,,예비 침대 (거실 소파)
+piano_acad_lesson,i_shelf,,,box_piano_acad_lesson_shelf (마리아 책장)
+piano_acad_bedroom,bed_1,,,브루스
+piano_acad_bedroom,bed_2,,,마리아
+piano_acad_tommy,bed_1,,,토미
+#────────── 400 낸시집 (house_nancy) ──────────,,,,
+house_nancy,bed_sofa,,,예비 침대 (거실 소파)
+house_nancy_bedroom,bed_1,,,낸시
+#────────── 500 프랭크집 (house_frank) ──────────,,,,
+house_frank,bed_sofa,,,예비 침대 (거실 소파)
+house_frank_bedroom,bed_1,,,프랭크
+#────────── 600 네드집 (house_ned) ──────────,,,,
+house_ned,bed_sofa,,,예비 침대 (거실 소파)
+house_ned_bedroom,bed_1,,,네드
+#────────── 700 거스집 (house_gus) ──────────,,,,
+house_gus,bed_sofa,,,예비 침대 (거실 소파)
+house_gus_bedroom,bed_1,,,거스
+house_gus_bedroom,bed_2,,,올리브
+house_gus_amy,bed_1,,,에이미
+#────────── 800 프레드집 (house_fred) ──────────,,,,
+house_fred,bed_sofa,,,예비 침대 (거실 소파)
+house_fred_bedroom,bed_1,,,프레드
+house_fred_bedroom,bed_2,,,데비
+#────────── 900 클레어집 (house_claire) ──────────,,,,
+house_claire,bed_sofa,,,예비 침대 (거실 소파)
+house_claire_bedroom,bed_1,,,클레어
+#────────── 1100 병원 (hospital) ──────────,,,,
+hospital,i_cabinet,,,box_hospital_cabinet (약장)
+hospital_ward,bed_1,,,예비 침대 (병실)
+hospital_ward,bed_2,,,예비 침대 (병실)
+#────────── 1500 교회 (church) ──────────,,,,
+church_rectory,bed_1,,,사무엘
+#────────── 1600 경찰서 (police_station) ──────────,,,,
+police_station,i_desk,,,box_police_station_desk
+police_station_cell,bed_cell,,,예비 침대 (유치장)
+#────────── 1700 야외 ──────────,,,,
+park,i_bench,,,item_init 처음 배치
+slum_area,bed_box,,,바니 (상자 잠자리)
+#────────── 1800 차 (vehicle) ──────────,,,,
+cash_truck,i_cargo,,,box_cash_truck (돈가방 칸)

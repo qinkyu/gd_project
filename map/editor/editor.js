@@ -7,7 +7,8 @@
  * @typedef {Rect & {id:string}} PlaceRect           장소 사각형 (id = place.csv id)
  * @typedef {Rect & {id:string}} Road                길 사각형 (id = road_n)
  * @typedef {{id:string, place:string, side:'N'|'E'|'S'|'W', offset:number, width:number, opening?:boolean}} Door
- * @typedef {{id:string, place:string, name:string, x:number, y:number, slots?:number, anim?:string}} Spot
+ * @typedef {{id:string, place:string, name:string, x:number, y:number}} Spot   위치만 (이름 목록은 spot.csv, SP2)
+ * @typedef {{place:string, name:string, slots:string, anim:string, _note:string}} SpotDef   spot.csv 한 행 (SP16)
  * @typedef {{image:string, x:number, y:number, scale:number, opacity:number, visible:boolean}} Background
  * @typedef {{version:number, unit:string, grid:number, background:Background,
  *            places:PlaceRect[], roads:Road[], doors:Door[], spots:Spot[]}} Layout
@@ -20,6 +21,7 @@ const DOOR_SNAP = 0.25;    // 문 격자 (m)
 const DOOR_DEFAULT = 1.0;  // 클릭만 했을 때 문 폭 (m)
 const MIN_SIZE = 0.5;
 const SPOT_NAME = /^[a-z][a-z0-9_]*$/;
+const SPOT_IMPLICIT = ['entry', 'i_entry'];  // 모든 장소에 있음 — spot.csv에 안 적음 (SP2)
 const COLORS = {
   road: '#6d6658', outdoor: '#3e5a3e', front: '#5e6e5e', building: '#2f2f2f',
   room: '#3a3a3a', vehicle: '#7a3b3b', door: '#ff9d3b', link: '#6fb7dd',
@@ -37,8 +39,12 @@ const S = {
   tool: 'select',
   /** @type {Selection|null} */ sel: null,
   /** @type {string|null} */ pending: null,          // 장소 도구로 그릴 장소 id
+  /** @type {SpotDef[]} */ spotDefs: [],             // csv_edited/spot.csv
+  /** @type {{place:string, name:string}|null} */ pendingSpot: null,  // spot 도구로 찍을 spot
   view: { scale: 8, ox: 40, oy: 40 },                // 화면 px = 세계 m × scale + o
-  layers: { bg: true, roads: true, places: true, doors: true, spots: true, links: true },
+  layers: { bg: true, roads: true, places: true, doors: true, spots: true },
+  linkMode: 'sel',                                   // sel · all · num · off
+  /** @type {string|null} */ hl: null,              // 강조한 연결 'from|to'
   /** @type {string[]} */ undo: [],
   /** @type {string[]} */ redo: [],
   dirty: false,
@@ -74,6 +80,20 @@ function shortLabel(pid) {
 
 /** @param {string} pid */
 const rectOf = (pid) => S.layout.places.find((p) => p.id === pid) || null;
+
+/** 그 장소에 있어야 할 spot 이름: entry · i_entry + spot.csv 순서 */
+function spotNamesOf(pid) {
+  return [...SPOT_IMPLICIT, ...S.spotDefs.filter((d) => d.place === pid).map((d) => d.name)];
+}
+
+/** spot.csv 행 (entry·i_entry는 null) */
+const spotDef = (pid, name) => S.spotDefs.find((d) => d.place === pid && d.name === name) || null;
+
+/** spot.csv에 있거나 entry·i_entry인가 */
+const spotKnown = (s) => SPOT_IMPLICIT.includes(s.name) || !!spotDef(s.place, s.name);
+
+/** 위치를 찍은 spot */
+const placedSpot = (pid, name) => S.layout.spots.find((s) => s.place === pid && s.name === name) || null;
 
 /** @param {Rect} a @param {Rect} b  a가 b 안에 완전히 들어감 */
 const inside = (a, b) => a.x >= b.x - 1e-6 && a.y >= b.y - 1e-6
@@ -173,6 +193,7 @@ function renderAll() {
   renderWorld();
   renderPlaceList();
   renderProps();
+  renderLinks();
   renderIssues();
   updateStatus();
 }
@@ -198,8 +219,9 @@ function renderWorld() {
     for (const p of list) {
       const k = kindOf(p.id);
       const dash = k === 'room' ? ` stroke-dasharray="${4 * px} ${3 * px}"` : '';
-      const missing = S.places[p.id] ? '' : ' stroke="#e5645a"';
-      out.push(`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${COLORS[k]}" fill-opacity="${k === 'outdoor' || k === 'front' ? 0.85 : 0.95}" stroke="#151515" stroke-width="${px}"${dash}${missing} data-type="place" data-id="${p.id}"/>`);
+      const fence = isFenced(p.id);
+      const stroke = !S.places[p.id] ? '#e5645a' : fence ? '#c9b27a' : '#151515';  // 울타리 = 황토색 굵은 테두리
+      out.push(`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${COLORS[k]}" fill-opacity="${k === 'outdoor' || k === 'front' ? 0.85 : 0.95}" stroke="${stroke}" stroke-width="${(fence ? 3 : 1) * px}"${dash} data-type="place" data-id="${p.id}"/>`);
     }
     for (const p of list) {
       const k = kindOf(p.id);
@@ -215,16 +237,18 @@ function renderWorld() {
       out.push(`<text class="lbl" x="${cx}" y="${cy}" font-size="${fs}"${rot}>${esc(shortLabel(p.id))}</text>`);
     }
   }
-  if (L.links && S.result) {
-    for (const l of S.result.result.links) {
-      if (l.parent) continue;
-      const a = rectOf(l.from);
-      const b = rectOf(l.to);
-      if (!a || !b) continue;
-      const ax = a.x + a.w / 2, ay = a.y + a.h / 2, bx = b.x + b.w / 2, by = b.y + b.h / 2;
-      out.push(`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${COLORS.link}" stroke-width="${1.5 * px}" stroke-dasharray="${5 * px} ${4 * px}" style="pointer-events:none"/>`);
-      const mx = (ax + bx) / 2, my = (ay + by) / 2;
-      out.push(`<circle cx="${mx}" cy="${my}" r="${8 * px}" fill="#1f3f55" stroke="${COLORS.link}" stroke-width="${px}" style="pointer-events:none"/>`);
+  if (S.result && S.linkMode !== 'off') {
+    for (const l of visibleLinks()) {
+      if (!l.path || !l.path.length) continue;
+      const hl = S.hl === `${l.from}|${l.to}`;
+      const w = (hl ? 4 : 1.5) * px;
+      const col = hl ? '#ffe066' : COLORS.link;
+      if (S.linkMode !== 'num') {
+        const pts = l.path.map((q) => q.join(',')).join(' ');
+        out.push(`<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${hl ? 'none' : `${5 * px} ${4 * px}`}" stroke-linejoin="round" style="pointer-events:none"/>`);
+      }
+      const [mx, my] = pathMid(l.path);
+      out.push(`<circle cx="${mx}" cy="${my}" r="${8 * px}" fill="${hl ? '#5a4a10' : '#1f3f55'}" stroke="${col}" stroke-width="${px}" style="pointer-events:none"/>`);
       out.push(`<text class="lbl" x="${mx}" y="${my}" font-size="${10 * px}">${l.minutes}</text>`);
     }
   }
@@ -241,7 +265,8 @@ function renderWorld() {
     for (const s of S.layout.spots) {
       const c = s.name === 'entry' ? '#ffffff' : s.name.startsWith('i_') ? '#f2d14b'
         : s.name.startsWith('bed_') ? '#b689f0' : s.name.startsWith('seat_') ? '#4fd1c1' : '#5aa9f5';
-      out.push(`<circle cx="${s.x}" cy="${s.y}" r="${5 * px}" fill="${c}" stroke="#111" stroke-width="${px}" data-type="spot" data-id="${s.id}"/>`);
+      const st = spotKnown(s) ? '#111' : '#e5645a';  // spot.csv에 없는 이름 = 빨간 테두리
+      out.push(`<circle cx="${s.x}" cy="${s.y}" r="${5 * px}" fill="${c}" stroke="${st}" stroke-width="${(spotKnown(s) ? 1 : 3) * px}" data-type="spot" data-id="${s.id}"/>`);
       if (scale >= 6) out.push(`<text class="spot-lbl" x="${s.x + 7 * px}" y="${s.y + 4 * px}" font-size="${10 * px}">${esc(s.name)}</text>`);
     }
   }
@@ -282,8 +307,10 @@ function renderSelection(out, px) {
     const s = doorSegment(/** @type {Door} */ (o));
     if (!s) return;
     out.push(`<line x1="${s[0]}" y1="${s[1]}" x2="${s[2]}" y2="${s[3]}" stroke="#4fe0ff" stroke-width="${2 * px}" style="pointer-events:none"/>`);
-    out.push(`<rect class="handle" x="${s[0] - hs / 2}" y="${s[1] - hs / 2}" width="${hs}" height="${hs}" data-handle="d0"/>`);
-    out.push(`<rect class="handle" x="${s[2] - hs / 2}" y="${s[3] - hs / 2}" width="${hs}" height="${hs}" data-handle="d1"/>`);
+    // 문 양 끝 손잡이 (작은 원, 테두리는 화면 1px)
+    const r = 4 * px;
+    out.push(`<circle class="handle" cx="${s[0]}" cy="${s[1]}" r="${r}" stroke-width="${px}" data-handle="d0"/>`);
+    out.push(`<circle class="handle" cx="${s[2]}" cy="${s[3]}" r="${r}" stroke-width="${px}" data-handle="d1"/>`);
   } else {
     const s = /** @type {Spot} */ (o);
     out.push(`<circle class="sel-outline" cx="${s.x}" cy="${s.y}" r="${8 * px}" stroke-width="${2 * px}"/>`);
@@ -332,28 +359,42 @@ function renderProps() {
   if (S.sel.type === 'place') {
     const p = S.places[o.id];
     const doors = S.layout.doors.filter((d) => d.place === o.id).length;
-    const spots = S.layout.spots.filter((s) => s.place === o.id).map((s) => s.name);
     html = `<p><b>${esc(p?.name || o.id)}</b> <span class="kv">${o.id}</span></p>
-      <p class="kv">종류 ${p?.kind || '?'} · parent ${p?.parent || '-'} · 문 ${doors} · spot ${spots.length ? esc(spots.join(', ')) : '없음'}</p>
-      ${rectFields(o)}`;
+      <p class="kv">종류 ${p?.kind || '?'} · parent ${p?.parent || '-'} · 문 ${doors}</p>
+      ${rectFields(o)}${spotChips(o.id)}`;
     if (!p) html += '<p class="msg">place.csv에 없는 장소</p>';
     if (p && p.kind !== 'outdoor' && !doors) html += '<p class="msg">문이 없음 (W4)</p>';
+    if (p && canFence(o.id)) {
+      html += doors
+        ? `<p class="kv">울타리 (입구 ${doors}개) — 입구로만 드나듦 (W3a)</p>`
+        : '<p class="kv">열린 야외 — 선택한 채 문 도구로 면에 입구를 그리면 울타리가 됨 (W3a)</p>';
+    }
+    if (p && p.kind === 'outdoor' && !canFence(o.id) && doors) html += '<p class="msg">(건물)앞에는 입구를 그리지 않음 — 무시됨 (W3f)</p>';
   } else if (S.sel.type === 'road') {
     html = `<p><b>길</b> <span class="kv">${o.id}</span></p>${rectFields(o)}`;
   } else if (S.sel.type === 'door') {
     const d = /** @type {Door} */ (o);
     const side = { N: '위', E: '오른쪽', S: '아래', W: '왼쪽' }[d.side];
-    html = `<p><b>문</b> <span class="kv">${d.id} · ${esc(S.places[d.place]?.name || d.place)} · ${side} 면</span></p>
+    const gate = S.places[d.place]?.kind === 'outdoor';
+    html = `<p><b>${gate ? '입구 (울타리)' : '문'}</b> <span class="kv">${d.id} · ${esc(S.places[d.place]?.name || d.place)} · ${side} 면</span></p>
       <div class="row4">${num('offset', d.offset, DOOR_SNAP)}${num('width', d.width, DOOR_SNAP)}</div>
-      <label><span>문짝 없음</span><input type="checkbox" data-f="opening" ${d.opening ? 'checked' : ''}></label>`;
+      <label><span>문짝 없음</span><input type="checkbox" data-f="opening" ${d.opening ? 'checked' : ''}></label>
+      <p class="kv">문짝 없음 = 열린 통로 (벽 없이 공간만 나눔, 이 장소는 잠글 수 없음 RM8)</p>
+      <div class="buttons"><button id="btn-fullside" title="parent와 맞닿은 길이만큼 (parent가 야외·안 그림이면 면 전체)">면 전체</button></div>`;
   } else {
     const s = /** @type {Spot} */ (o);
     const kind = s.name.startsWith('i_') ? '아이템 spot (ItemSpots)' : '캐릭터 spot (Spots)';
     const err = spotProblems(s);
+    const def = spotDef(s.place, s.name);
+    const opts = spotNamesOf(s.place).map((n) => {
+      const used = n !== s.name && placedSpot(s.place, n);
+      return `<option value="${esc(n)}"${n === s.name ? ' selected' : ''}${used ? ' disabled' : ''}>${esc(n)}${used ? ' (찍음)' : ''}</option>`;
+    });
+    if (!spotKnown(s)) opts.push(`<option value="${esc(s.name)}" selected>${esc(s.name)} (새 이름 — 저장할 때 spot.csv에 추가)</option>`);
+    opts.push('<option value="__new">새 이름 입력…</option>');
     html = `<p><b>spot</b> <span class="kv">${s.id} · ${esc(S.places[s.place]?.name || s.place)} · ${kind}</span></p>
-      <label><span>이름</span><input type="text" data-f="name" value="${esc(s.name)}"></label>
-      <label><span>하위 slot</span><input type="number" min="0" step="1" data-f="slots" value="${s.slots || 0}"></label>
-      <label><span>기본 동작</span><input type="text" data-f="anim" value="${esc(s.anim || '')}" placeholder="(선택) 예: wipe, sit"></label>
+      <label><span>이름</span><select data-f="name">${opts.join('')}</select></label>
+      <p class="kv">${def ? `spot.csv: 하위 slot ${def.slots || 0} · 기본 동작 ${esc(def.anim || '-')}${def._note ? ` · ${esc(def._note)}` : ''}` : SPOT_IMPLICIT.includes(s.name) ? '모든 장소에 있는 spot (spot.csv에 안 적음)' : 'spot.csv에 아직 없음'}</p>
       <div class="row4">${num('x', s.x)}${num('y', s.y)}</div>
       ${err.map((e) => `<p class="msg">${esc(e)}</p>`).join('')}
       <p class="kv">예약: entry · i_entry · i_… (아이템) · bed_… (침대) · seat_… (의자)</p>`;
@@ -362,13 +403,27 @@ function renderProps() {
   box.innerHTML = html;
 }
 
+/** 장소 속성: 있어야 할 spot과 위치를 찍었는지. 안 찍은 것을 누르면 spot 도구로 바로 찍기 */
+function spotChips(pid) {
+  const names = spotNamesOf(pid);
+  const extra = S.layout.spots.filter((s) => s.place === pid && !names.includes(s.name)).map((s) => s.name);
+  const chip = (n) => {
+    const done = !!placedSpot(pid, n);
+    const pend = S.pendingSpot && S.pendingSpot.place === pid && S.pendingSpot.name === n;
+    return `<button class="chip${done ? ' done' : ''}${pend ? ' active' : ''}" data-spot-place="${esc(pid)}" data-spot-name="${esc(n)}" title="${done ? '찍음 — 누르면 선택' : '안 찍음 — 누르고 장소 안을 클릭'}">${done ? '✓' : '○'} ${esc(n)}</button>`;
+  };
+  const left = names.filter((n) => !placedSpot(pid, n)).length;
+  return `<div class="chips"><span class="kv">spot ${names.length - left}/${names.length}${left ? ` · 안 찍음 ${left}` : ''}</span>
+    ${names.map(chip).join('')}${extra.map((n) => `<span class="chip new" title="spot.csv에 없음">+ ${esc(n)}</span>`).join('')}</div>`;
+}
+
 /** spot 이름 규칙 (SP10·SP11·SP9) */
 function spotProblems(s) {
   const out = [];
   if (!SPOT_NAME.test(s.name)) out.push('이름은 영어 소문자 snake_case (SP10)');
   if (s.name.startsWith(`${s.place}_`)) out.push('장소 이름을 붙이지 않음 (SP10)');
   if (S.layout.spots.some((o) => o !== s && o.place === s.place && o.name === s.name)) out.push('같은 장소에 같은 이름이 있음 (SP11)');
-  if (s.name.startsWith('bed_') && s.slots) out.push('침대 spot은 하위 slot 없음 (SP9)');
+  if (!spotKnown(s)) out.push('spot.csv에 없음 — 저장할 때 추가할지 물음 (SP2)');
   const r = rectOf(s.place);
   if (r && !contains(r, s.x, s.y)) out.push('장소 사각형 밖');
   return out;
@@ -393,6 +448,51 @@ function localIssues() {
   return out;
 }
 
+/** 지금 보기 방식으로 그릴 연결 */
+function visibleLinks() {
+  if (!S.result) return [];
+  const all = S.result.result.links;
+  if (S.linkMode === 'sel') {
+    const pid = S.sel && S.sel.type === 'place' ? S.sel.id : null;
+    return all.filter((l) => (pid && (l.from === pid || l.to === pid)) || S.hl === `${l.from}|${l.to}`);
+  }
+  return all.filter((l) => !l.parent || S.hl === `${l.from}|${l.to}`);
+}
+
+/** 꺾은선 길이의 가운데 점 */
+function pathMid(pts) {
+  const seg = [];
+  for (let i = 0; i < pts.length - 1; i++) seg.push(Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]));
+  let half = seg.reduce((a, b) => a + b, 0) / 2;
+  for (let i = 0; i < seg.length; i++) {
+    if (half <= seg[i] && seg[i] > 0) {
+      const f = half / seg[i];
+      return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f];
+    }
+    half -= seg[i];
+  }
+  return pts[pts.length - 1];
+}
+
+function renderLinks() {
+  const box = $('#links');
+  if (!S.result) {
+    box.innerHTML = '<p class="muted">[연결 계산]을 누르면 목록이 나옴</p>';
+    $('#link-count').textContent = '';
+    return;
+  }
+  const pid = S.sel && S.sel.type === 'place' ? S.sel.id : null;
+  let list = S.result.result.links;
+  if (pid) list = list.filter((l) => l.from === pid || l.to === pid);
+  const name = (id) => esc(S.places[id]?.name || id);
+  $('#link-count').textContent = pid ? `${name(pid)} · ${list.length}개` : `전체 ${list.length}개 (장소를 고르면 그 장소만)`;
+  box.innerHTML = list.map((l) => {
+    const key = `${l.from}|${l.to}`;
+    const cls = ['link', S.hl === key ? 'hl' : '', l.parent ? 'parent' : ''].join(' ');
+    return `<div class="${cls}" data-key="${esc(key)}">${name(l.from)} ↔ ${name(l.to)}${l.opening ? ' (통로)' : ''}<span class="m">${l.minutes}분 · ${l.meters} m</span></div>`;
+  }).join('') || '<p class="muted">연결 없음</p>';
+}
+
 function renderIssues() {
   const list = S.result ? S.result.result.issues.filter((i) => !(i.level === 'info' && i.msg.endsWith('아직 그리지 않음')))
     : localIssues();
@@ -410,8 +510,10 @@ function updateStatus() {
     select: '클릭 = 선택 · 끌기 = 이동 (건물은 안의 방·spot도 함께) · 손잡이 = 크기 · 화면 이동 = 휠/스페이스+끌기 · 확대 = Ctrl+휠/핀치',
     place: S.pending ? `「${S.places[S.pending]?.name}」 사각형을 끌어서 그리기` : '오른쪽 목록에서 그릴 장소를 먼저 고르세요',
     road: '끌어서 길 사각형 그리기 — 길·(건물)앞·야외만 걸을 수 있음 (W1)',
-    door: '건물·방·차의 가장자리를 따라 끌기 (클릭 = 1 m 문)',
-    spot: '장소 안을 클릭 — 이름은 속성에서 (entry · i_entry 필수)',
+    door: S.sel && S.sel.type === 'place'
+      ? `「${S.places[S.sel.id]?.name || S.sel.id}」의 가장자리에만 문을 냄 — 끌기 = 폭, 클릭 = 1 m (다른 장소: 선택 도구로 고르기 · Esc = 선택 해제)`
+      : '건물·방·차의 가장자리를 따라 끌기 (클릭 = 1 m 문). 먼저 장소를 선택해 두면 그 장소에만 문이 생김',
+    spot: '장소 안을 클릭 — entry · i_entry · spot.csv 순서로 안 찍은 이름이 붙음 (장소 속성의 ○ 버튼으로 골라 찍기)',
   };
   $('#st-tool').textContent = hints[S.tool];
   $('#hint').textContent = S.tool === 'place' && !S.pending ? hints.place : '';
@@ -476,12 +578,25 @@ function placeAt(x, y, filter = () => true) {
   return best;
 }
 
-/** 문 도구: 점 근처의 장소 가장자리 (건물·방·차만) */
+/** 울타리를 칠 수 있는 야외 장소 (W3a·W3f): (건물)앞이 아닌 야외 */
+function canFence(pid) {
+  return S.places[pid]?.kind === 'outdoor' && !pid.endsWith('_front');
+}
+
+/** 입구가 있는 울타리 야외인가 */
+function isFenced(pid) {
+  return canFence(pid) && S.layout.doors.some((d) => d.place === pid);
+}
+
+/** 문 도구: 점 근처의 장소 가장자리 (건물·방·차, 선택한 야외는 입구). 장소가 선택돼 있으면 그 장소의 면만 */
 function edgeAt(x, y) {
   const tol = 8 / S.view.scale;
   let best = null;
+  const only = S.sel && S.sel.type === 'place' ? S.sel.id : null;
   for (const p of S.layout.places) {
-    if (S.places[p.id]?.kind === 'outdoor') continue;
+    if (only && p.id !== only) continue;
+    // 야외는 선택해 둔 경우에만 입구를 그림 (건물 문 그릴 때 방해하지 않게)
+    if (S.places[p.id]?.kind === 'outdoor' && !(only === p.id && canFence(p.id))) continue;
     const cand = [
       { side: 'N', d: Math.abs(y - p.y), t: x - p.x, len: p.w, ok: x >= p.x - tol && x <= p.x + p.w + tol },
       { side: 'S', d: Math.abs(y - (p.y + p.h)), t: x - p.x, len: p.w, ok: x >= p.x - tol && x <= p.x + p.w + tol },
@@ -502,6 +617,7 @@ function edgeAt(x, y) {
 svg.addEventListener('pointerdown', (ev) => {
   const w = toWorld(ev);
   const target = /** @type {Element} */ (ev.target);
+  ev.preventDefault();  // 끌 때 글자가 선택되지 않게
   svg.setPointerCapture(ev.pointerId);
   if (ev.button === 1 || ev.button === 2 || S.space) {
     S.drag = { mode: 'pan', sx: ev.clientX, sy: ev.clientY, ox: S.view.ox, oy: S.view.oy };
@@ -538,25 +654,33 @@ svg.addEventListener('pointerdown', (ev) => {
   }
   if (S.tool === 'door') {
     const e = edgeAt(w.x, w.y);
-    if (!e) { flash('건물·방·차의 가장자리를 눌러 주세요'); return; }
+    if (!e) {
+      const only = S.sel && S.sel.type === 'place' ? S.places[S.sel.id]?.name : null;
+      flash(only ? `선택한 「${only}」의 가장자리를 눌러 주세요 (Esc = 선택 해제)` : '건물·방·차의 가장자리를 눌러 주세요');
+      return;
+    }
     S.drag = { mode: 'door', edge: e, t0: snap(e.t, DOOR_SNAP), t1: snap(e.t, DOOR_SNAP) };
     S.drag.doorPreview = previewDoor(S.drag);
     renderWorld();
     return;
   }
   if (S.tool === 'spot') {
-    const p = placeAt(w.x, w.y);
-    if (!p) { flash('장소 안을 눌러 주세요'); return; }
+    // 고른 spot이 있으면 그 장소 안에 찍음, 없으면 누른 곳의 가장 작은 장소에 안 찍은 이름 순서대로
+    const pend = S.pendingSpot;
+    const pr = pend ? rectOf(pend.place) : null;
+    const p = pr && contains(pr, w.x, w.y) ? pr : pend ? null : placeAt(w.x, w.y);
+    if (!p) { flash(pend ? `「${S.places[pend.place]?.name || pend.place}」 안을 눌러 주세요` : '장소 안을 눌러 주세요'); return; }
     snapshot();
     const names = new Set(S.layout.spots.filter((s) => s.place === p.id).map((s) => s.name));
-    const name = !names.has('entry') ? 'entry' : !names.has('i_entry') ? 'i_entry' : newSpotName(names);
-    const s = { id: newId('spot'), place: p.id, name, x: snap(w.x, 0.25), y: snap(w.y, 0.25), slots: 0, anim: '' };
+    const name = pend && pend.place === p.id && !names.has(pend.name) ? pend.name
+      : spotNamesOf(p.id).find((n) => !names.has(n)) || newSpotName(names);
+    const s = { id: newId('spot'), place: p.id, name, x: snap(w.x, 0.25), y: snap(w.y, 0.25) };
     S.layout.spots.push(s);
+    S.pendingSpot = null;
     S.sel = { type: 'spot', id: s.id };
     markDirty();
     renderAll();
-    const inp = /** @type {HTMLInputElement|null} */ (document.querySelector('#props [data-f="name"]'));
-    if (inp && name.startsWith('spot_')) { inp.focus(); inp.select(); }
+    if (!spotKnown(s)) flash(`${p.id}: spot.csv의 spot을 다 찍어서 새 이름 ${name} — 속성에서 이름을 고르거나 바꾸세요`);
   }
 });
 
@@ -691,10 +815,11 @@ svg.addEventListener('pointerup', () => {
     snapshot();
     let a = Math.min(dr.t0, dr.t1), b = Math.max(dr.t0, dr.t1);
     if (b - a < DOOR_SNAP) { a = dr.t0 - DOOR_DEFAULT / 2; b = a + DOOR_DEFAULT; }
-    const d = { id: newId('door'), place: dr.edge.place, side: dr.edge.side, offset: a, width: b - a, opening: false };
+    const d = { id: newId('door'), place: dr.edge.place, side: dr.edge.side, offset: a, width: b - a, opening: canFence(dr.edge.place) };  // 야외 입구는 문짝 없음이 기본 (W3b)
     clampDoor(d);
     S.layout.doors.push(d);
-    S.sel = { type: 'door', id: d.id };
+    // 장소를 골라 둔 상태였으면 그 장소 선택을 유지 (같은 장소에 문 연달아 내기). 아니면 새 문 선택
+    if (!(S.sel && S.sel.type === 'place')) S.sel = { type: 'door', id: d.id };
     markDirty();
     renderAll();
     return;
@@ -746,8 +871,15 @@ $('#props').addEventListener('change', (ev) => {
   if (!o) return;
   snapshot();
   if (f === 'opening') o.opening = inp.checked;
-  else if (f === 'name' || f === 'anim') o[f] = inp.value.trim();
-  else if (f === 'slots') o.slots = Math.max(0, Math.round(Number(inp.value) || 0));
+  else if (f === 'name') {
+    let v = inp.value;
+    if (v === '__new') {
+      v = (prompt('새 spot 이름 (영어 소문자 snake_case, 장소 이름 붙이지 않음) — 저장할 때 spot.csv에 추가', '') || '').trim();
+      if (!v) { renderProps(); return; }
+    }
+    if (S.layout.spots.some((x) => x !== o && x.place === o.place && x.name === v)) { alert('같은 장소에 이미 찍은 이름입니다'); renderProps(); return; }
+    o.name = v;
+  }
   else {
     const v = Number(inp.value);
     if (Number.isNaN(v)) return;
@@ -759,7 +891,39 @@ $('#props').addEventListener('change', (ev) => {
   renderAll();
 });
 $('#props').addEventListener('click', (ev) => {
-  if (/** @type {Element} */ (ev.target).id === 'btn-del') deleteSelection();
+  const bid = /** @type {Element} */ (ev.target).id;
+  if (bid === 'btn-del') deleteSelection();
+  if (bid === 'btn-fullside') fullSideDoor();
+  const c = /** @type {HTMLElement|null} */ (/** @type {Element} */ (ev.target).closest('[data-spot-name]'));
+  if (c) {
+    const pid = /** @type {string} */ (c.dataset.spotPlace), name = /** @type {string} */ (c.dataset.spotName);
+    const done = placedSpot(pid, name);
+    if (done) { S.sel = { type: 'spot', id: done.id }; S.pendingSpot = null; setTool('select'); }
+    else {
+      S.pendingSpot = { place: pid, name };
+      setTool('spot');
+      flash(`${name}: 「${S.places[pid]?.name || pid}」 안을 눌러 위치를 찍으세요 (Esc = 취소)`);
+    }
+    renderAll();
+  }
+});
+
+$('#links').addEventListener('click', (ev) => {
+  const el = /** @type {HTMLElement|null} */ (/** @type {Element} */ (ev.target).closest('[data-key]'));
+  if (!el || !S.result) return;
+  const key = /** @type {string} */ (el.dataset.key);
+  S.hl = S.hl === key ? null : key;
+  const l = S.result.result.links.find((x) => `${x.from}|${x.to}` === key);
+  if (S.hl && l && l.path?.length) {
+    const xs = l.path.map((q) => q[0]), ys = l.path.map((q) => q[1]);
+    centerOn({ x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) });
+  }
+  renderWorld();
+  renderLinks();
+});
+$('#link-mode').addEventListener('change', (ev) => {
+  S.linkMode = /** @type {HTMLSelectElement} */ (ev.target).value;
+  renderWorld();
 });
 
 $('#issues').addEventListener('click', (ev) => {
@@ -774,6 +938,33 @@ $('#issues').addEventListener('click', (ev) => {
   if (r) centerOn(r);
   renderAll();
 });
+
+/** 선택한 문을 parent와 맞닿은 길이만큼 펼침 (parent가 야외거나 안 그렸으면 면 전체) */
+function fullSideDoor() {
+  if (!S.sel || S.sel.type !== 'door') return;
+  const d = /** @type {Door} */ (findSel(S.sel));
+  const r = rectOf(d.place);
+  if (!d || !r) return;
+  const par = S.places[d.place]?.parent;
+  const q = par && S.places[par]?.kind !== 'outdoor' ? rectOf(par) : null;
+  const horiz = d.side === 'N' || d.side === 'S';
+  let a = 0;
+  let b = sideLength(r, d.side);
+  if (q) {
+    const r0 = horiz ? r.x : r.y;
+    const q0 = horiz ? q.x : q.y;
+    const q1 = q0 + (horiz ? q.w : q.h);
+    a = Math.max(a, q0 - r0);
+    b = Math.min(b, q1 - r0);
+    if (b - a < DOOR_SNAP) { flash('parent와 이 면이 맞닿지 않음 — 면 전체로 폄'); a = 0; b = sideLength(r, d.side); }
+  }
+  snapshot();
+  d.offset = a;
+  d.width = b - a;
+  clampDoor(d);
+  markDirty();
+  renderAll();
+}
 
 function deleteSelection() {
   if (!S.sel) return;
@@ -797,6 +988,7 @@ function deleteSelection() {
 function setTool(t) {
   S.tool = t;
   if (t !== 'place') S.pending = null;
+  if (t !== 'spot') S.pendingSpot = null;
   updateStatus();
 }
 
@@ -815,7 +1007,7 @@ window.addEventListener('keydown', (ev) => {
   if (mod) return;
   if (ev.key === ' ') { S.space = true; ev.preventDefault(); return; }
   if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); deleteSelection(); return; }
-  if (ev.key === 'Escape') { S.pending = null; S.sel = null; setTool('select'); renderAll(); return; }
+  if (ev.key === 'Escape') { S.pending = null; S.pendingSpot = null; S.sel = null; setTool('select'); renderAll(); return; }
   const k = ev.key.toLowerCase();
   const map = { v: 'select', p: 'place', r: 'road', d: 'door', s: 'spot' };
   if (map[k]) { setTool(map[k]); renderAll(); }
@@ -864,8 +1056,29 @@ async function api(url, body) {
   return data;
 }
 
+/** 배치에 찍었지만 spot.csv에 없는 이름 → 확인을 받고 spot.csv에 추가. 취소해도 저장은 계속 */
+async function syncNewSpots() {
+  const seen = new Set();
+  const fresh = S.layout.spots.filter((s) => {
+    const k = `${s.place}/${s.name}`;
+    if (spotKnown(s) || !S.places[s.place] || !SPOT_NAME.test(s.name) || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  if (!fresh.length) return;
+  const rows = fresh.map((s) => `<tr><td>${esc(S.places[s.place].name)}</td><td>${esc(s.place)}</td><td>${esc(s.name)}</td></tr>`).join('');
+  const ok = await confirmDialog(`spot.csv에 새 spot ${fresh.length}개를 추가할까요?`,
+    `<p>배치에 찍었지만 csv_edited/spot.csv에 없는 이름입니다. 장소 묶음 자리에 넣고, 하위 slot·기본 동작·메모는 비워 둡니다 (이전 파일은 map/backup/). 취소하면 배치만 저장합니다.</p>
+     <table><tr><th>장소</th><th>id</th><th>spot</th></tr>${rows}</table>`);
+  if (!ok) return;
+  const r = await api('/api/spots_add', { spots: fresh.map((s) => ({ place: s.place, name: s.name })) });
+  S.spotDefs = r.spots;
+  flash(`spot.csv에 ${r.added}개 추가함`);
+}
+
 async function save() {
   try {
+    await syncNewSpots();
     const r = await api('/api/layout', S.layout);
     S.dirty = false;
     updateStatus();
@@ -892,6 +1105,7 @@ async function compute(write) {
        <p>변경 ${r.changes.length}개 (배치도 함께 저장, 이전 place_link는 map/backup/에)</p>
        <table><tr><th></th><th>연결</th><th>분</th></tr>${rows}</table>`);
     if (!ok) return;
+    await syncNewSpots();
     const w = await api('/api/write_links', S.layout);
     S.result = w;
     S.dirty = false;
@@ -915,14 +1129,15 @@ function confirmDialog(title, html) {
 /** 편집 중인 배치는 그대로 두고 place.csv만 다시 읽음. 없어진 id는 지우거나 다른 장소로 바꿈 */
 async function reloadPlaces() {
   try {
-    const pl = await api('/api/places');
+    const [pl, sp] = await Promise.all([api('/api/places'), api('/api/spots')]);
+    S.spotDefs = sp.spots;
     const open = new Set(S.groups.filter((g) => g.open).map((g) => g.title));
     S.places = pl.places;
     S.groups = pl.groups.map((g) => ({ ...g, open: open.has(g.title) }));
     const missing = S.layout.places.map((p) => p.id).filter((id) => !S.places[id]);
     if (!missing.length) {
       renderAll();
-      flash(`장소 ${Object.keys(S.places).length}곳을 다시 읽음 — 없어진 장소 없음`);
+      flash(`장소 ${Object.keys(S.places).length}곳 · spot.csv ${S.spotDefs.length}개를 다시 읽음 — 없어진 장소 없음`);
       return;
     }
     const drawn = new Set(S.layout.places.map((p) => p.id));
@@ -970,11 +1185,14 @@ async function reloadPlaces() {
 
 async function init() {
   try {
-    const [pl, layout] = await Promise.all([api('/api/places'), api('/api/layout')]);
+    const [pl, layout, sp] = await Promise.all([api('/api/places'), api('/api/layout'), api('/api/spots')]);
+    S.spotDefs = sp.spots;
     S.places = pl.places;
     S.groups = pl.groups.map((g) => ({ ...g, open: false }));
     S.layout = layout;
     for (const k of ['places', 'roads', 'doors', 'spots']) S.layout[k] = S.layout[k] || [];
+    // 하위 slot·기본 동작은 spot.csv로 옮김 (SP16) — 배치에는 위치만
+    for (const s of S.layout.spots) { delete s.slots; delete s.anim; }
     const bg = S.layout.background;
     if (bg) {
       /** @type {HTMLInputElement} */ ($('#bg-opacity')).value = String(bg.opacity);

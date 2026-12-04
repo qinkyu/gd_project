@@ -1,25 +1,25 @@
 num,id,kind,name,age,sex,occupation,home,bed,sheet_num,name_eng,occupation_eng,_nick,_personality,_note
 int,string,enum:player|npc|object|animal,string,int,enum:m|f|none,string,ref:place,string,int,string,string,string,string,string
 순번,아이디,종류,이름,나이,성별,직업,사는곳(자는 방),잘 침대(spot),루틴문서번호,이름 영문,직업 영문,호칭(메모),성격(메모),특이사항(메모)
-0,phil,player,필,35,m,기상캐스터,lodg_rm1,,1,Phil,Forecaster,필35남 기상캐스터,시니컬,주인공
+0,phil,player,필,35,m,기상캐스터,lodg_rm1,bed_1,1,Phil,Forecaster,필35남 기상캐스터,시니컬,주인공
 1,radio,object,라디오,10,none,라디오,lodg_rm1,,2,Radio,Radio,라디오10남 라디오,기계,라디오 기계임
-2,rita,npc,리타,30,f,기상PD,lodg_rm4,,3,Rita,PD,리타30여 기상PD,낙천적,꽃밭
-3,arthur,npc,아서,64,m,마못회장,lodg_owner,,4,Arthur,Chief,아서64남 마못회장,거만함,마못협회 회장
-4,martha,npc,마사,60,f,민박주인,lodg_owner,,5,Martha,Hostess,마사60여 민박주인,친절함,항상 친절함
-5,ned,npc,네드,35,m,보험판매원,house_ned_bedroom,,6,Ned,Agent,네드35남 보험판매원,민폐형,말많고 막말을 함
-6,frank,npc,프랭크,32,m,경찰,house_frank_bedroom,,7,Frank,Cop,프랭크32남 경찰,인내심,고지식한 경찰
-7,barney,npc,바니,70,m,거지,slum_area,,8,Barney,Beggar,바니70남 거지,비관적,오늘 죽을 운명
-8,lucy,npc,루시,24,f,식당종업원,lodg_rm3,,9,Lucy,Waitress,루시24여 식당종업원,무기력,마을을 떠나고 싶음 / 숙소 딸
-9,tommy,npc,토미,11,m,동네꼬마,piano_acad_tommy,,10,Tommy,Kid,토미11남 동네꼬마,장난형,마리아의 아들
-10,bruce,npc,브루스,42,m,현금수송원,piano_acad_bedroom,,11,Bruce,Guard,브루스42남 현금수송원,술꾼,마리아의 남편 / 술에 쩔음
-11,fred,npc,프레드,32,m,의사,house_fred_bedroom,,12,Fred,Doctor,프레드32남 의사,의처가,데비와 약혼 상태
-12,debbie,npc,데비,27,f,조각가,house_fred_bedroom,,13,Debbie,Sculptor,데비27여 조각가,자유분방,결혼을 다시 생각중
-13,claire,npc,클레어,33,f,정신과의사,house_claire_bedroom,,14,Claire,Psych,클레어33여 정신과의사,이성적,피아노 배움
-14,nancy,npc,낸시,35,f,간호사,house_nancy_bedroom,,15,Nancy,Nurse,낸시35여 간호사,공주병,칭찬에 약함
-15,maria,npc,마리아,39,f,피아노선생,piano_acad_bedroom,,16,Maria,Pianist,마리아39여 피아노선생,의욕적,부업으로 하루한명 레슨
-16,nora,npc,노라,63,f,여행노인,lodg_rm2,,17,Nora,Tourist,노라63여 여행노인,쾌활함,여행가 마못 보러 들름
+2,rita,npc,리타,30,f,기상PD,lodg_rm4,bed_1,3,Rita,PD,리타30여 기상PD,낙천적,꽃밭
+3,arthur,npc,아서,64,m,마못회장,lodg_owner,bed_1,4,Arthur,Chief,아서64남 마못회장,거만함,마못협회 회장
+4,martha,npc,마사,60,f,민박주인,lodg_owner,bed_2,5,Martha,Hostess,마사60여 민박주인,친절함,항상 친절함
+5,ned,npc,네드,35,m,보험판매원,house_ned_bedroom,bed_1,6,Ned,Agent,네드35남 보험판매원,민폐형,말많고 막말을 함
+6,frank,npc,프랭크,32,m,경찰,house_frank_bedroom,bed_1,7,Frank,Cop,프랭크32남 경찰,인내심,고지식한 경찰
+7,barney,npc,바니,70,m,거지,slum_area,bed_box,8,Barney,Beggar,바니70남 거지,비관적,오늘 죽을 운명
+8,lucy,npc,루시,24,f,식당종업원,lodg_rm3,bed_1,9,Lucy,Waitress,루시24여 식당종업원,무기력,마을을 떠나고 싶음 / 숙소 딸
+9,tommy,npc,토미,11,m,동네꼬마,piano_acad_tommy,bed_1,10,Tommy,Kid,토미11남 동네꼬마,장난형,마리아의 아들
+10,bruce,npc,브루스,42,m,현금수송원,piano_acad_bedroom,bed_1,11,Bruce,Guard,브루스42남 현금수송원,술꾼,마리아의 남편 / 술에 쩔음
+11,fred,npc,프레드,32,m,의사,house_fred_bedroom,bed_1,12,Fred,Doctor,프레드32남 의사,의처가,데비와 약혼 상태
+12,debbie,npc,데비,27,f,조각가,house_fred_bedroom,bed_2,13,Debbie,Sculptor,데비27여 조각가,자유분방,결혼을 다시 생각중
+13,claire,npc,클레어,33,f,정신과의사,house_claire_bedroom,bed_1,14,Claire,Psych,클레어33여 정신과의사,이성적,피아노 배움
+14,nancy,npc,낸시,35,f,간호사,house_nancy_bedroom,bed_1,15,Nancy,Nurse,낸시35여 간호사,공주병,칭찬에 약함
+15,maria,npc,마리아,39,f,피아노선생,piano_acad_bedroom,bed_2,16,Maria,Pianist,마리아39여 피아노선생,의욕적,부업으로 하루한명 레슨
+16,nora,npc,노라,63,f,여행노인,lodg_rm2,bed_1,17,Nora,Tourist,노라63여 여행노인,쾌활함,여행가 마못 보러 들름
 17,marmot,animal,필,3,m,마못,marmot_burrow,,18,Phil,Groundhog,필3남 마못,천진함,행사 주인공
-18,gus,npc,거스,48,m,술집주인,house_gus_bedroom,,19,Gus,Barkeeper,거스48남 술집주인,투덜이,올리브의 연하 남편·에이미의 아빠 / 해군 출신·마을을 싫어함 / 브루스에게 외상을 줌
-19,samuel,npc,사무엘,61,m,목사,church_rectory,,20,Samuel,Pastor,사무엘61남 목사,위선적,바니를 챙기는 척하지만 거의 돌보지 않음·바니가 교회에 오는 것을 싫어함 / 결혼식 주례·종탑 관리
-20,amy,npc,에이미,10,f,동네꼬마,house_gus_amy,,21,Amy,Kid,에이미10여 동네꼬마,참견쟁이,거스·올리브의 늦둥이 딸 / 활발하고 참견을 좋아함·엄마와 함께 마을 소식통 / 토미의 단짝
-21,olive,npc,올리브,52,f,잡화점주인,house_gus_bedroom,,22,Olive,Shopkeeper,올리브52여 잡화점주인,수다쟁이,거스의 연상 아내·에이미의 엄마 / 마을 소식통 / 마사의 수다 친구
+18,gus,npc,거스,48,m,술집주인,house_gus_bedroom,bed_1,19,Gus,Barkeeper,거스48남 술집주인,투덜이,올리브의 연하 남편·에이미의 아빠 / 해군 출신·마을을 싫어함 / 브루스에게 외상을 줌
+19,samuel,npc,사무엘,61,m,목사,church_rectory,bed_1,20,Samuel,Pastor,사무엘61남 목사,위선적,바니를 챙기는 척하지만 거의 돌보지 않음·바니가 교회에 오는 것을 싫어함 / 결혼식 주례·종탑 관리
+20,amy,npc,에이미,10,f,동네꼬마,house_gus_amy,bed_1,21,Amy,Kid,에이미10여 동네꼬마,참견쟁이,거스·올리브의 늦둥이 딸 / 활발하고 참견을 좋아함·엄마와 함께 마을 소식통 / 토미의 단짝
+21,olive,npc,올리브,52,f,잡화점주인,house_gus_bedroom,bed_2,22,Olive,Shopkeeper,올리브52여 잡화점주인,수다쟁이,거스의 연상 아내·에이미의 엄마 / 마을 소식통 / 마사의 수다 친구

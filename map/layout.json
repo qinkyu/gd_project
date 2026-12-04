@@ -8,347 +8,1150 @@
   "y": 0,
   "scale": 0.1,
   "opacity": 0.35,
-  "visible": true
+  "visible": false
  },
  "places": [
   {
    "id": "lodg_owner",
-   "x": 101.0,
-   "y": 0.5,
-   "w": 8.5,
+   "x": 102,
+   "y": -0.5,
+   "w": 9,
    "h": 9.5
   },
   {
    "id": "lodg_rm2",
-   "x": 110.0,
-   "y": 1.0,
-   "w": 8.5,
-   "h": 5.0
+   "x": 111,
+   "y": -0.5,
+   "w": 11,
+   "h": 5
   },
   {
    "id": "lodg_hall",
-   "x": 110.0,
-   "y": 6.0,
-   "w": 3.0,
-   "h": 9.0
+   "x": 111,
+   "y": 4.5,
+   "w": 5.5,
+   "h": 12
   },
   {
    "id": "lodg_rm3",
-   "x": 113.0,
-   "y": 6.0,
+   "x": 116.5,
+   "y": 4.5,
    "w": 5.5,
-   "h": 4.0
+   "h": 4
   },
   {
    "id": "lodg_rm4",
-   "x": 113.0,
-   "y": 11.0,
+   "x": 116.5,
+   "y": 8.5,
    "w": 5.5,
-   "h": 4.0
+   "h": 4
   },
   {
    "id": "lodg_bath",
-   "x": 118.5,
-   "y": 6.0,
-   "w": 4.5,
-   "h": 7.5
+   "x": 116.5,
+   "y": 12.5,
+   "w": 5.5,
+   "h": 4
   },
   {
    "id": "lodg_rm1",
-   "x": 101.0,
-   "y": 11.0,
-   "w": 8.5,
-   "h": 11.5
+   "x": 102,
+   "y": 9,
+   "w": 9,
+   "h": 13
   },
   {
    "id": "lodg_lobby",
-   "x": 109.5,
-   "y": 16.0,
-   "w": 8.5,
-   "h": 6.5
+   "x": 102,
+   "y": -0.5,
+   "w": 31,
+   "h": 22.5
   },
   {
    "id": "lodg_dining",
-   "x": 118.5,
-   "y": 14.0,
-   "w": 11.0,
-   "h": 8.5
+   "x": 122,
+   "y": -0.5,
+   "w": 11,
+   "h": 17
   },
   {
    "id": "lodg_front",
-   "x": 107.5,
-   "y": 23.0,
-   "w": 13.5,
-   "h": 6.0
+   "x": 116,
+   "y": 22,
+   "w": 13,
+   "h": 5
   },
   {
    "id": "slum_area",
-   "x": 95.5,
-   "y": 23.0,
-   "w": 11.0,
-   "h": 6.0
+   "x": 99,
+   "y": 22,
+   "w": 15.5,
+   "h": 5.5
   },
   {
    "id": "house_frank",
-   "x": 56.0,
-   "y": 9.5,
-   "w": 12.5,
-   "h": 11.5
-  },
-  {
-   "id": "house_frank_front",
-   "x": 56.0,
-   "y": 21.5,
-   "w": 12.5,
-   "h": 2.0
-  },
-  {
-   "id": "house_nancy",
-   "x": 70.0,
-   "y": 9.0,
-   "w": 9.0,
+   "x": 133,
+   "y": 39.5,
+   "w": 13,
    "h": 12.5
   },
   {
+   "id": "house_frank_front",
+   "x": 129,
+   "y": 40.5,
+   "w": 4,
+   "h": 10.5
+  },
+  {
+   "id": "house_nancy",
+   "x": 70,
+   "y": 9,
+   "w": 10,
+   "h": 13
+  },
+  {
    "id": "house_nancy_front",
-   "x": 70.0,
-   "y": 21.5,
-   "w": 9.0,
-   "h": 2.0
+   "x": 71.5,
+   "y": 22,
+   "w": 7.5,
+   "h": 3
   },
   {
    "id": "piano_acad",
-   "x": 81.0,
-   "y": 9.0,
+   "x": 81,
+   "y": 6.5,
    "w": 17.5,
-   "h": 13.0
+   "h": 15.5
   },
   {
    "id": "piano_acad_front",
-   "x": 81.0,
-   "y": 22.5,
-   "w": 13.0,
-   "h": 2.0
+   "x": 82,
+   "y": 22,
+   "w": 9.5,
+   "h": 3.5
   },
   {
    "id": "house_ned",
-   "x": 133.0,
-   "y": 23.0,
-   "w": 16.0,
-   "h": 15.0
+   "x": 133,
+   "y": 23,
+   "w": 16,
+   "h": 15
   },
   {
    "id": "house_ned_front",
-   "x": 131.0,
-   "y": 23.0,
-   "w": 2.0,
-   "h": 15.0
+   "x": 130,
+   "y": 24.5,
+   "w": 3,
+   "h": 11
   },
   {
    "id": "restaurant",
    "x": 55.5,
    "y": 36.5,
    "w": 25.5,
-   "h": 15.0
+   "h": 15
   },
   {
    "id": "restaurant_front",
-   "x": 53.5,
-   "y": 36.5,
-   "w": 2.0,
-   "h": 15.0
+   "x": 51,
+   "y": 38.5,
+   "w": 4.5,
+   "h": 11
   },
   {
    "id": "park",
    "x": 82.5,
    "y": 36.5,
-   "w": 36.0,
+   "w": 36.5,
    "h": 14.5
   },
   {
    "id": "psych_clinic",
-   "x": 56.5,
-   "y": 52.5,
-   "w": 16.0,
-   "h": 13.5
+   "x": 55.5,
+   "y": 52,
+   "w": 17,
+   "h": 14
   },
   {
    "id": "psych_clinic_front",
-   "x": 56.5,
-   "y": 66.0,
-   "w": 16.0,
-   "h": 2.0
+   "x": 59,
+   "y": 66,
+   "w": 10,
+   "h": 3
   },
   {
    "id": "bar",
-   "x": 73.0,
-   "y": 52.0,
-   "w": 20.5,
-   "h": 13.5
+   "x": 73,
+   "y": 52,
+   "w": 21.5,
+   "h": 14
   },
   {
    "id": "bar_front",
-   "x": 73.0,
-   "y": 66.0,
-   "w": 20.5,
-   "h": 2.0
+   "x": 78.5,
+   "y": 66,
+   "w": 9,
+   "h": 4
   },
   {
    "id": "hospital",
-   "x": 95.0,
+   "x": 96,
    "y": 52.5,
-   "w": 24.0,
+   "w": 23,
    "h": 13.5
   },
   {
    "id": "hospital_front",
-   "x": 95.0,
-   "y": 66.0,
-   "w": 24.0,
-   "h": 2.0
+   "x": 99.5,
+   "y": 66,
+   "w": 15,
+   "h": 3.5
   },
   {
    "id": "cliff",
-   "x": 133.5,
-   "y": 40.0,
-   "w": 17.0,
-   "h": 43.5
+   "x": 133,
+   "y": 53.5,
+   "w": 17,
+   "h": 33
   },
   {
    "id": "police_station",
    "x": 56.5,
    "y": 79.5,
-   "w": 22.0,
-   "h": 24.0
+   "w": 22,
+   "h": 24
   },
   {
    "id": "police_station_front",
-   "x": 56.5,
-   "y": 77.0,
-   "w": 22.0,
-   "h": 2.0
+   "x": 59.5,
+   "y": 75,
+   "w": 15.5,
+   "h": 4.5
   },
   {
    "id": "house_claire",
    "x": 79.5,
    "y": 79.5,
-   "w": 19.0,
-   "h": 14.0
+   "w": 19,
+   "h": 14
   },
   {
    "id": "house_claire_front",
-   "x": 79.5,
-   "y": 77.0,
-   "w": 19.0,
-   "h": 2.0
+   "x": 82,
+   "y": 76,
+   "w": 11,
+   "h": 3.5
   },
   {
    "id": "house_fred",
-   "x": 100.0,
+   "x": 100,
    "y": 79.5,
-   "w": 19.0,
+   "w": 19,
    "h": 18.5
   },
   {
    "id": "house_fred_front",
-   "x": 100.0,
-   "y": 77.0,
-   "w": 19.0,
-   "h": 2.0
+   "x": 102.5,
+   "y": 76,
+   "w": 13,
+   "h": 3.5
   },
   {
    "id": "town_square",
-   "x": 4.0,
-   "y": 19.5,
-   "w": 30.0,
-   "h": 31.0
+   "x": 6,
+   "y": 10,
+   "w": 30,
+   "h": 51
   },
   {
    "id": "van_front",
-   "x": 34.0,
-   "y": 33.0,
-   "w": 8.5,
-   "h": 14.0
+   "x": 36,
+   "y": 39,
+   "w": 4,
+   "h": 4.5
   },
   {
    "id": "marmot_burrow",
-   "x": 10.0,
-   "y": 52.0,
-   "w": 10.0,
-   "h": 6.0
+   "x": 17,
+   "y": 4,
+   "w": 10,
+   "h": 6
   },
   {
    "id": "town_exit",
-   "x": -16.0,
-   "y": 28.0,
-   "w": 12.0,
-   "h": 12.0
+   "x": 36,
+   "y": 91,
+   "w": 19.5,
+   "h": 12
   },
   {
    "id": "general_store",
-   "x": 12.0,
-   "y": 4.0,
-   "w": 16.0,
-   "h": 10.0
+   "x": 36,
+   "y": 12,
+   "w": 17,
+   "h": 10
   },
   {
    "id": "general_store_front",
-   "x": 12.0,
-   "y": 14.0,
-   "w": 16.0,
-   "h": 2.0
+   "x": 43,
+   "y": 22,
+   "w": 10.5,
+   "h": 3.5
   },
   {
    "id": "house_gus",
-   "x": 31.0,
-   "y": 4.0,
-   "w": 13.0,
-   "h": 10.0
+   "x": 54,
+   "y": 5.5,
+   "w": 15,
+   "h": 16.5
   },
   {
    "id": "house_gus_front",
-   "x": 31.0,
-   "y": 14.0,
-   "w": 13.0,
-   "h": 2.0
+   "x": 55.5,
+   "y": 22,
+   "w": 10,
+   "h": 3.5
   },
   {
    "id": "church",
-   "x": 8.0,
-   "y": 64.0,
-   "w": 22.0,
-   "h": 24.0
+   "x": 7,
+   "y": 62,
+   "w": 29,
+   "h": 28.5
   },
   {
    "id": "church_front",
-   "x": 8.0,
-   "y": 61.5,
-   "w": 22.0,
-   "h": 2.0
+   "x": 36,
+   "y": 62.5,
+   "w": 5.5,
+   "h": 16
   },
   {
    "id": "van",
-   "x": 35.0,
-   "y": 36.0,
-   "w": 6.0,
-   "h": 8.0
+   "x": 36,
+   "y": 43.5,
+   "w": 4,
+   "h": 6
   },
   {
    "id": "cash_truck",
-   "x": 58.0,
-   "y": 73.5,
-   "w": 7.0,
-   "h": 3.0
+   "x": 91.5,
+   "y": 22.5,
+   "w": 7,
+   "h": 3
   },
   {
    "id": "police_station_cell",
    "x": 56.5,
-   "y": 95.5,
-   "w": 22.0,
+   "y": 95,
+   "w": 22,
+   "h": 8.5
+  },
+  {
+   "id": "piano_acad_bedroom",
+   "x": 89,
+   "y": 6.5,
+   "w": 9.5,
    "h": 7.5
+  },
+  {
+   "id": "piano_acad_tommy",
+   "x": 81,
+   "y": 6.5,
+   "w": 5,
+   "h": 7.5
+  },
+  {
+   "id": "piano_acad_bath",
+   "x": 86,
+   "y": 6.5,
+   "w": 3,
+   "h": 7.5
+  },
+  {
+   "id": "piano_acad_lesson",
+   "x": 92.5,
+   "y": 14,
+   "w": 6,
+   "h": 8
+  },
+  {
+   "id": "house_nancy_bedroom",
+   "x": 73.5,
+   "y": 9,
+   "w": 6.5,
+   "h": 6.5
+  },
+  {
+   "id": "house_nancy_bath",
+   "x": 70,
+   "y": 9,
+   "w": 3.5,
+   "h": 6.5
+  },
+  {
+   "id": "house_gus_bedroom",
+   "x": 60.5,
+   "y": 5.5,
+   "w": 8.5,
+   "h": 10
+  },
+  {
+   "id": "house_gus_bath",
+   "x": 65,
+   "y": 15.5,
+   "w": 4,
+   "h": 6.5
+  },
+  {
+   "id": "house_gus_amy",
+   "x": 54,
+   "y": 5.5,
+   "w": 6.5,
+   "h": 10
+  },
+  {
+   "id": "general_store_storage",
+   "x": 36,
+   "y": 12,
+   "w": 7,
+   "h": 10
+  },
+  {
+   "id": "church_hall",
+   "x": 7,
+   "y": 68,
+   "w": 21,
+   "h": 22.5
+  },
+  {
+   "id": "church_tower",
+   "x": 7,
+   "y": 62,
+   "w": 12.5,
+   "h": 6
+  },
+  {
+   "id": "church_rectory",
+   "x": 28,
+   "y": 79.5,
+   "w": 8,
+   "h": 11
+  },
+  {
+   "id": "house_frank_bedroom",
+   "x": 139,
+   "y": 39.5,
+   "w": 7,
+   "h": 8.5
+  },
+  {
+   "id": "house_frank_bath",
+   "x": 139,
+   "y": 48,
+   "w": 7,
+   "h": 4
+  },
+  {
+   "id": "house_ned_bedroom",
+   "x": 138.5,
+   "y": 23,
+   "w": 10.5,
+   "h": 9.5
+  },
+  {
+   "id": "house_ned_bath",
+   "x": 143.5,
+   "y": 32.5,
+   "w": 5.5,
+   "h": 5.5
+  },
+  {
+   "id": "house_fred_bedroom",
+   "x": 109,
+   "y": 88,
+   "w": 10,
+   "h": 10
+  },
+  {
+   "id": "house_fred_studio",
+   "x": 100,
+   "y": 88,
+   "w": 9,
+   "h": 10
+  },
+  {
+   "id": "house_fred_bath",
+   "x": 114.5,
+   "y": 84,
+   "w": 4.5,
+   "h": 4
+  },
+  {
+   "id": "house_claire_bedroom",
+   "x": 85,
+   "y": 85,
+   "w": 13.5,
+   "h": 8.5
+  },
+  {
+   "id": "house_claire_bath",
+   "x": 79.5,
+   "y": 85,
+   "w": 5.5,
+   "h": 8.5
+  },
+  {
+   "id": "restaurant_kitchen",
+   "x": 74,
+   "y": 36.5,
+   "w": 7,
+   "h": 11
+  },
+  {
+   "id": "restaurant_bath",
+   "x": 74,
+   "y": 47.5,
+   "w": 7,
+   "h": 4
+  },
+  {
+   "id": "hospital_exam",
+   "x": 108.5,
+   "y": 52.5,
+   "w": 10.5,
+   "h": 8.5
+  },
+  {
+   "id": "hospital_ward",
+   "x": 96,
+   "y": 52.5,
+   "w": 9.5,
+   "h": 8.5
+  },
+  {
+   "id": "hospital_bath",
+   "x": 105.5,
+   "y": 52.5,
+   "w": 3,
+   "h": 5.5
+  },
+  {
+   "id": "psych_clinic_office",
+   "x": 60,
+   "y": 52,
+   "w": 12.5,
+   "h": 9.5
+  },
+  {
+   "id": "bar_storage",
+   "x": 73,
+   "y": 52,
+   "w": 8,
+   "h": 6.5
+  },
+  {
+   "id": "bar_bath",
+   "x": 73,
+   "y": 58.5,
+   "w": 5,
+   "h": 3
   }
  ],
- "roads": [],
- "doors": [],
- "spots": []
+ "roads": [
+  {
+   "id": "road_1",
+   "x": 55.5,
+   "y": 22,
+   "w": 77.5,
+   "h": 14.5
+  },
+  {
+   "id": "road_2",
+   "x": 119,
+   "y": 36.5,
+   "w": 14,
+   "h": 43
+  },
+  {
+   "id": "road_3",
+   "x": 55.5,
+   "y": 66,
+   "w": 63.5,
+   "h": 13.5
+  },
+  {
+   "id": "road_4",
+   "x": 36,
+   "y": 22,
+   "w": 19.5,
+   "h": 69
+  }
+ ],
+ "doors": [
+  {
+   "id": "door_1",
+   "place": "lodg_lobby",
+   "side": "S",
+   "offset": 17.25,
+   "width": 6,
+   "opening": false
+  },
+  {
+   "id": "door_2",
+   "place": "lodg_hall",
+   "side": "S",
+   "offset": 0,
+   "width": 5.5,
+   "opening": true
+  },
+  {
+   "id": "door_3",
+   "place": "lodg_owner",
+   "side": "E",
+   "offset": 6.25,
+   "width": 1.75,
+   "opening": false
+  },
+  {
+   "id": "door_4",
+   "place": "lodg_rm1",
+   "side": "E",
+   "offset": 2.5,
+   "width": 2.25,
+   "opening": false
+  },
+  {
+   "id": "door_5",
+   "place": "lodg_rm2",
+   "side": "S",
+   "offset": 2,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_6",
+   "place": "lodg_rm3",
+   "side": "W",
+   "offset": 1,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_7",
+   "place": "lodg_rm4",
+   "side": "W",
+   "offset": 0.75,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_8",
+   "place": "lodg_bath",
+   "side": "W",
+   "offset": 1,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_9",
+   "place": "lodg_dining",
+   "side": "S",
+   "offset": 3.5,
+   "width": 4.5,
+   "opening": false
+  },
+  {
+   "id": "door_11",
+   "place": "piano_acad",
+   "side": "S",
+   "offset": 3.75,
+   "width": 2.75,
+   "opening": false
+  },
+  {
+   "id": "door_12",
+   "place": "piano_acad_lesson",
+   "side": "W",
+   "offset": 4.75,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_13",
+   "place": "piano_acad_bedroom",
+   "side": "S",
+   "offset": 1.25,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_14",
+   "place": "piano_acad_bath",
+   "side": "S",
+   "offset": 1,
+   "width": 1.25,
+   "opening": false
+  },
+  {
+   "id": "door_15",
+   "place": "piano_acad_tommy",
+   "side": "S",
+   "offset": 2.25,
+   "width": 1.25,
+   "opening": false
+  },
+  {
+   "id": "door_16",
+   "place": "house_nancy_bath",
+   "side": "S",
+   "offset": 1.25,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_17",
+   "place": "house_nancy_bedroom",
+   "side": "S",
+   "offset": 1.5,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_18",
+   "place": "house_nancy",
+   "side": "S",
+   "offset": 4,
+   "width": 2.25,
+   "opening": false
+  },
+  {
+   "id": "door_19",
+   "place": "house_gus",
+   "side": "S",
+   "offset": 4.25,
+   "width": 2.25,
+   "opening": false
+  },
+  {
+   "id": "door_20",
+   "place": "house_gus_bath",
+   "side": "W",
+   "offset": 4,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_21",
+   "place": "house_gus_bedroom",
+   "side": "S",
+   "offset": 1.5,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_22",
+   "place": "house_gus_amy",
+   "side": "S",
+   "offset": 4.25,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_23",
+   "place": "general_store_storage",
+   "side": "E",
+   "offset": 6.25,
+   "width": 1.25,
+   "opening": false
+  },
+  {
+   "id": "door_24",
+   "place": "general_store",
+   "side": "S",
+   "offset": 11.5,
+   "width": 2.5,
+   "opening": false
+  },
+  {
+   "id": "door_25",
+   "place": "house_frank_bedroom",
+   "side": "W",
+   "offset": 5.75,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_26",
+   "place": "house_frank_bath",
+   "side": "W",
+   "offset": 2.5,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_27",
+   "place": "house_frank",
+   "side": "W",
+   "offset": 5.25,
+   "width": 3,
+   "opening": false
+  },
+  {
+   "id": "door_28",
+   "place": "house_ned_bedroom",
+   "side": "W",
+   "offset": 7,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_29",
+   "place": "house_ned_bath",
+   "side": "W",
+   "offset": 3.5,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_30",
+   "place": "house_ned",
+   "side": "W",
+   "offset": 6.25,
+   "width": 3.25,
+   "opening": false
+  },
+  {
+   "id": "door_31",
+   "place": "house_fred_bedroom",
+   "side": "N",
+   "offset": 2,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_32",
+   "place": "house_fred_studio",
+   "side": "N",
+   "offset": 6,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_33",
+   "place": "house_fred_bath",
+   "side": "W",
+   "offset": 2.5,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_34",
+   "place": "house_fred",
+   "side": "N",
+   "offset": 7.5,
+   "width": 4.25,
+   "opening": false
+  },
+  {
+   "id": "door_35",
+   "place": "house_claire_bedroom",
+   "side": "N",
+   "offset": 3,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_36",
+   "place": "house_claire_bath",
+   "side": "N",
+   "offset": 3.25,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_37",
+   "place": "house_claire",
+   "side": "N",
+   "offset": 5.75,
+   "width": 3.25,
+   "opening": false
+  },
+  {
+   "id": "door_38",
+   "place": "restaurant_kitchen",
+   "side": "W",
+   "offset": 8.5,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_39",
+   "place": "restaurant_bath",
+   "side": "W",
+   "offset": 0.75,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_40",
+   "place": "restaurant",
+   "side": "W",
+   "offset": 5.25,
+   "width": 5.25,
+   "opening": false
+  },
+  {
+   "id": "door_41",
+   "place": "hospital_exam",
+   "side": "S",
+   "offset": 3,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_42",
+   "place": "hospital_ward",
+   "side": "S",
+   "offset": 6.75,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_43",
+   "place": "hospital_bath",
+   "side": "S",
+   "offset": 0.5,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_44",
+   "place": "hospital",
+   "side": "S",
+   "offset": 8.5,
+   "width": 4.25,
+   "opening": false
+  },
+  {
+   "id": "door_45",
+   "place": "psych_clinic_office",
+   "side": "S",
+   "offset": 3.75,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_46",
+   "place": "psych_clinic",
+   "side": "S",
+   "offset": 6.25,
+   "width": 3.25,
+   "opening": false
+  },
+  {
+   "id": "door_47",
+   "place": "bar_storage",
+   "side": "S",
+   "offset": 5.75,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_48",
+   "place": "bar_bath",
+   "side": "E",
+   "offset": 1.75,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_49",
+   "place": "bar",
+   "side": "S",
+   "offset": 8,
+   "width": 3.5,
+   "opening": false
+  },
+  {
+   "id": "door_50",
+   "place": "police_station_cell",
+   "side": "N",
+   "offset": 8.75,
+   "width": 6,
+   "opening": false
+  },
+  {
+   "id": "door_51",
+   "place": "police_station",
+   "side": "N",
+   "offset": 8.5,
+   "width": 6.75,
+   "opening": false
+  },
+  {
+   "id": "door_52",
+   "place": "church_hall",
+   "side": "E",
+   "offset": 4.25,
+   "width": 2.75,
+   "opening": false
+  },
+  {
+   "id": "door_53",
+   "place": "church_rectory",
+   "side": "N",
+   "offset": 5.5,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_54",
+   "place": "church_tower",
+   "side": "E",
+   "offset": 2.75,
+   "width": 2,
+   "opening": false
+  },
+  {
+   "id": "door_55",
+   "place": "church",
+   "side": "E",
+   "offset": 6,
+   "width": 4.75,
+   "opening": false
+  },
+  {
+   "id": "door_56",
+   "place": "van",
+   "side": "N",
+   "offset": 1.25,
+   "width": 2.25,
+   "opening": false
+  },
+  {
+   "id": "door_57",
+   "place": "cash_truck",
+   "side": "W",
+   "offset": 1,
+   "width": 1,
+   "opening": false
+  },
+  {
+   "id": "door_58",
+   "place": "park",
+   "side": "N",
+   "offset": 12.5,
+   "width": 8.25,
+   "opening": true
+  },
+  {
+   "id": "door_59",
+   "place": "park",
+   "side": "E",
+   "offset": 6.25,
+   "width": 4,
+   "opening": true
+  }
+ ],
+ "spots": [
+  {
+   "id": "spot_1",
+   "place": "lodg_rm1",
+   "name": "entry",
+   "x": 109,
+   "y": 12.5
+  },
+  {
+   "id": "spot_2",
+   "place": "lodg_rm1",
+   "name": "i_entry",
+   "x": 107,
+   "y": 16
+  },
+  {
+   "id": "spot_3",
+   "place": "lodg_rm1",
+   "name": "bed_1",
+   "x": 104.5,
+   "y": 20.25
+  },
+  {
+   "id": "spot_4",
+   "place": "lodg_rm1",
+   "name": "i_safe",
+   "x": 109.5,
+   "y": 20.25
+  },
+  {
+   "id": "spot_5",
+   "place": "lodg_owner",
+   "name": "entry",
+   "x": 109.25,
+   "y": 6.75
+  },
+  {
+   "id": "spot_6",
+   "place": "lodg_owner",
+   "name": "i_entry",
+   "x": 106.75,
+   "y": 5.5
+  },
+  {
+   "id": "spot_7",
+   "place": "lodg_owner",
+   "name": "bed_1",
+   "x": 108.25,
+   "y": 1.25
+  },
+  {
+   "id": "spot_8",
+   "place": "lodg_owner",
+   "name": "bed_2",
+   "x": 105.5,
+   "y": 1.25
+  },
+  {
+   "id": "spot_9",
+   "place": "lodg_rm2",
+   "name": "entry",
+   "x": 113.5,
+   "y": 3
+  },
+  {
+   "id": "spot_10",
+   "place": "lodg_rm2",
+   "name": "i_entry",
+   "x": 114,
+   "y": 1.25
+  },
+  {
+   "id": "spot_11",
+   "place": "lodg_rm2",
+   "name": "bed_1",
+   "x": 120,
+   "y": 1.25
+  },
+  {
+   "id": "spot_12",
+   "place": "lodg_rm3",
+   "name": "entry",
+   "x": 117.75,
+   "y": 6
+  },
+  {
+   "id": "spot_13",
+   "place": "lodg_rm3",
+   "name": "i_entry",
+   "x": 120.25,
+   "y": 6.5
+  },
+  {
+   "id": "spot_14",
+   "place": "lodg_rm3",
+   "name": "bed_1",
+   "x": 120.75,
+   "y": 7.75
+  }
+ ]
 }

@@ -142,7 +142,7 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 | `sex` | enum: `m` `f` `none` | 성별 |
 | `occupation` | string | 직업 |
 | `home` | ref:place | **자는 방** — 집 안의 침실·아이방까지 적음 (예: `house_gus_amy`, 3장 RM6). 묶음 `go_home`이 여기로 감 |
-| `bed` | string | **잘 침대** = `home`의 `bed_` spot (4.14 SP9). 묶음에서 `{self.bed}` (6.1 BD3). 장소 장면이 생길 때까지 비움 |
+| `bed` | string | **잘 침대** = `home`의 `bed_` spot (4.14 SP9). 묶음에서 `{self.bed}` (6.1 BD3). `spot.csv`에 있는 이름 (SP16). 침대 없는 캐릭터(라디오·마못)는 비움 |
 | `sheet_num` | int | **행동 루틴 문서 번호** — 테이블 안에서 고유. 시트 이름 `npc_{nnn}` (4.10 ET1). 필(`player`)은 루틴 시트가 없고 대사 시트 `dlg_001`에만 씀 (ET1-3) |
 | `name_eng` | string | 이름 영문 |
 | `occupation_eng` | string | 직업 영문 |
@@ -182,6 +182,10 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 | RM5 | 방 문은 기본 `open`. 잠그는 방(창고·사택·종탑 등)만 `locked` + 그 방을 여는 열쇠 아이템 |
 | RM6 | `character.csv`의 `home` = **자는 방** (침대 `bed`는 `home` 안의 `bed_` spot, 6.1 BD3) |
 | RM7 | `name` = **건물 이름 + 방 이름** (`거스집 거실`, `병원 진료실`) — 일지·화면에 보이는 이름 |
+| RM8 | **열린 통로**(문짝 없는 문, `place_link`의 `opening` = TRUE): 복도·뚫린 거실처럼 벽 없이 공간만 나눔. 로직은 문과 같음 (그 선으로 드나듦). **열린 통로가 있는 장소는 잠글 수 없음** — `lock_init` = `open`, `lock` 대상 불가. 파이썬 검사: 열린 통로가 있는 장소가 `locked`·`sealed`로 시작하거나 `lock` 대상 → 경고 |
+| RM9 | **같은 공간** = 같은 장소 + **열린 통로로 바로 이어진 장소** (한 단계만). **보기·듣기 판정**에만 씀: 엿듣기·`bark`·기억 (7.5) · 일지 (JN1) · 목격 (WT1·WT8·WT10) · 훔치기 들킴 (BX9) · 엿듣기 들키기 (OH1). **행동 대상은 그대로 같은 장소**: `talk`·`give`·`near()`·상점 영업(SH4)·공동 구간(GB2) 등. 장소 구조만으로 정해지므로 결정적 |
+| RM10 | 위치 인식: NPC = 루틴이 가진 장소 id. **필 = 서 있는 곳을 덮는 가장 작은 장소** (방이 있으면 방, 방에 덮이지 않은 곳이면 입구 공간). 문·통로 선을 넘는 순간 바뀜 (TL5). Godot 장소 영역(Area3D)의 크기는 배치(`map/layout.json`)에서 가져옴 |
+| RM11 | **울타리 야외**: 입구를 둔 야외 장소(공원 등)는 테두리가 울타리 — **입구로만 드나듦**, 다른 곳으로 가는 길에 입구로 들어가 입구로 나가는 가로지르기는 됨. 입구는 문짝 없는 통로라 잠그지 않음 (RM8). 울타리는 **이동만 막고 보기·듣기는 막지 않음** (RM9 그대로). `(건물)앞`은 길과 같아 울타리 없음. 입구가 없는 야외는 테두리 전체가 열려 있음. Godot 맵에서는 울타리 충돌로 같게 만듦 |
 
 **차 (VH)** ✅ — 차는 **움직이지 않는 장소**. 달리는 모습은 보여 주지 않음 (차량 운행 시스템 없음)
 
@@ -193,7 +197,7 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 | VH4 | 떠날 때·돌아올 때는 엔진 소리와 함께 사라짐/나타남. **필이 안에 있으면 컷신**(`scene`) |
 | VH5 | 수금처럼 여러 곳을 도는 일은 **사람이 걸어서** 함 (차는 제자리) |
 
-- 차: `cash_truck`(경찰서앞, 브루스, 안에 `box_cash_truck`) · `van`(중계차앞, 리타). 노라의 차는 숙소앞의 배경 모델 (장소 아님)
+- 차: `cash_truck`(피아노학원앞, 브루스, 안에 `box_cash_truck`) · `van`(중계차앞, 리타). 노라의 차는 숙소앞의 배경 모델 (장소 아님)
 
 **CSV 정리 방식** — `#──────────` 구역 주석 행으로 나눔 · 구역 안은 **바깥 → 안쪽** (건물앞 → 입구 공간 → 방) · `num`은 구역마다 100 단위 (숙소 100번대 … 차 1800번대, 끼워 넣어도 다른 번호 그대로) · `place_link.csv`도 같은 구역 주석, 야외끼리 연결은 맨 아래
 
@@ -297,11 +301,11 @@ unlock | police_station_cell   |              |           ← 석방
 - 흐름: Godot → `travel_auto.csv` → 파이썬이 시트 `auto` 칸 갱신·`fixed` 우선 적용 → `data/` (구글 시트 작업은 지시 대기)
 
 ```csv
-from,to,auto,fixed,oneway,_note
-ref:place,ref:place,int,int,bool,string
-출발,도착,자동 계산(분·파이썬이 채움),확정(분·비우면 auto),한 방향만,메모
-lodg_front,town_square,4,5,FALSE,아침 행사 루틴에 맞춰 확정
-lodg_hall,lodg_lobby,1,,FALSE,
+from,to,auto,fixed,oneway,opening,_note
+ref:place,ref:place,int,int,bool,bool,string
+출발,도착,자동 계산(분·파이썬이 채움),확정(분·비우면 auto),한 방향만,열린 통로(RM8·RM9),메모
+lodg_front,town_square,4,5,FALSE,FALSE,아침 행사 루틴에 맞춰 확정
+lodg_hall,lodg_lobby,1,,FALSE,TRUE,복도 ↔ 로비 = 열린 통로
 ```
 
 | # | 규칙 |
@@ -312,6 +316,7 @@ lodg_hall,lodg_lobby,1,,FALSE,
 | TL4 | 이동속도 단계(5.2 MV `speed_fast_pct` / `speed_slow_pct`)는 최종 사용 값에 적용 |
 | TL5 | 필은 3D에서 실제로 걸으므로 영향 없음 (필의 장소는 실제 위치로 바뀜) |
 | TL6 | 파이썬 검사·보고 — 아래 |
+| TL7 | `opening` = 그 연결이 **열린 통로**(문짝 없는 문)인가 (3장 RM8·RM9). 비우면 FALSE. 배치 편집기(지금)·Godot 도구(나중)가 채움 |
 
 **파이썬 검사·보고**
 - **차이 경고**: `fixed`와 `auto` 차이가 `link_warn_pct`% 또는 `link_warn_min`분 이상 → 경고 (NPC가 확정 시간에 맞춰 걷는 속도를 바꾸므로 3D에서 어색해짐 → 맵을 고칠지 확정 값을 고칠지 결정)
@@ -1195,7 +1200,7 @@ fire  | hospital_fire | jump | on_fire | force: TRUE  ← 수송 중이어도 �
 
 | # | 규칙 |
 |---|---|
-| JN1 | **기록 조건**: 노드 진행 중 **한 번이라도** 필과 같은 장소(이동 중이면 같은 길)에 있었고 + 노드 **성공**. 필이 직접 참여한 노드(`talk_id` 대화, `interrupt`·`escort`·`command`)는 항상 해당. 플레이어 대화 중(시간 정지)도 같은 장소로 봄 |
+| JN1 | **기록 조건**: 노드 진행 중 **한 번이라도** 필과 **같은 공간**(RM9, 이동 중이면 같은 길)에 있었고 + 노드 **성공**. 필이 직접 참여한 노드(`talk_id` 대화, `interrupt`·`escort`·`command`)는 항상 해당. 플레이어 대화 중(시간 정지)도 같은 장소로 봄 |
 | JN2 | **시각·순서**: 일지에는 **노드 시작 시각**을 적고 그 순서로 정렬. 기록은 성공 판정 순간 |
 | JN3 | **작성**: 셀에 **문장을 직접** 씀, **필의 시점** ("네드에게 붙잡혀 보험 이야기를 들었다"). 다국어는 나중에 파이썬이 문자열 테이블로 추출 (8장 다국어와 함께) |
 | JN4 | **공동 구간**: **주관자 노드의 `journal`만** 기록 (GC4와 같은 원칙). 참여자 `join`의 `journal`은 `gather` 대기 중에만. 이벤트도 이벤트 노드에 씀 |
@@ -1229,7 +1234,7 @@ work  |       | 240      | stay   |          | 병원에서 바쁘게 일하는 
 | # | 규칙 |
 |---|---|
 | SP1 | **원칙**: 로직에 영향을 주면 **장소**, 보이기만 하면 **spot** (예: 식당 카운터·테이블 = spot / 유치장 = 장소). 장소 안 위치가 판정에 영향을 주기 시작하면 장소로 쪼갬 |
-| SP2 | **정의**: Godot 장소 장면의 `Marker3D` (위치·방향·기본 동작·하위 slot). Godot 도구가 spot 목록을 내보내고 파이썬이 루틴의 spot 이름 검사. 모든 장소에 **`entry`**(캐릭터)와 **`i_entry`**(아이템) spot 필수 (SP8) |
+| SP2 | **정의**: spot **목록의 원본 = `csv_edited/spot.csv`** (이름·하위 slot 수·기본 동작, SP16). **위치·방향**은 지금은 배치 편집기 `map/layout.json`, 나중에는 Godot 장소 장면의 `Marker3D`. Godot 도구가 Marker3D 목록을 내보내면 파이썬이 `spot.csv`와 대조 (SP15). 모든 장소에 **`entry`**(캐릭터)와 **`i_entry`**(아이템) spot 필수 (SP8) — 이 둘은 `spot.csv`에 적지 않음 |
 | SP3 | **노드 컬럼 `spot`** 추가 |
 | SP4 | **빈 값**: `move` → 그 장소의 `entry` / 머무는 행동 → **지금 자리 그대로** / `anim` → spot 기본 동작 → `action.csv`의 `default_anim` 순 |
 | SP5 | **장소 안 이동 시간은 노드 시간에 흡수** (로직 시간 없음). 플레이어가 나중에 오면 NPC는 이미 그 spot에 배치 |
@@ -1277,8 +1282,9 @@ stay   |            | 30       | kitchen | cook    ← 주방으로 옮겨 요�
 | SP11 | 장소 안에서만 고유 (다른 장소의 `counter`와 겹쳐도 됨) |
 | SP12 | 예약 이름·접두어 — 아래 표 |
 | SP13 | **하위 slot**: 자식 노드 이름 `1`, `2`, `3` … (SP6·SP8-3) |
-| SP14 | 예약 접두어가 아닌 이름(`counter`, `window`)은 자유. 기본 동작은 Marker3D 메타데이터 (SP2) |
-| SP15 | 파이썬 검사: 루틴·`container.csv`의 spot이 장면 목록에 없음 → 오류 / `Spots`에 `i_`, `ItemSpots`에 `i_` 아닌 이름 → 오류 |
+| SP14 | 예약 접두어가 아닌 이름(`counter`, `window`)은 자유. 기본 동작은 `spot.csv`의 `anim` (SP16) |
+| SP15 | 파이썬 검사: 루틴·`container.csv`·`item_init.csv`·`character.csv`(`bed`)의 spot이 `spot.csv`에 없음(`entry`·`i_entry` 제외) → 오류 / `spot.csv`에 같은 장소·같은 이름 둘 · 없는 장소 → 오류 / `spot.csv`에 있는데 아무도 참조하지 않음 → 참고 / (Godot 단계) Marker3D 목록과 `spot.csv`가 다름(남거나 빠짐) · `Spots`에 `i_`, `ItemSpots`에 `i_` 아닌 이름 → 오류 |
+| SP16 | **`spot.csv`** 열 = `place, name, slots, anim, _note`. 좌표는 넣지 않음 (SP2). 종류는 이름 접두어로 (`i_` 아이템 · `bed_` 침대 · `seat_` 의자 · 그 밖 캐릭터). `place.csv`와 같은 묶음 순서·`#──` 구분 줄. 1인 침대도 `bed_1` (늘려도 이름 그대로). 예비 침대(필이 다른 곳에서 잘 때) = 거실 소파 `bed_sofa` · 병실 `bed_1`·`bed_2` · 유치장 `bed_cell` |
 
 | 이름 | 노드 | 의미 | 근거 |
 |---|---|---|---|
@@ -1715,7 +1721,7 @@ holder, item, count, equipped, spot, cond, _note
 frank,           police_vest, 1, TRUE,  ,        ,            경찰 조끼 착용
 park,            baseball_bat,1, FALSE, i_bench, ,            공원 벤치 옆
 lodg_rm1,        glasses,     1, FALSE, ,        loop >= 3,   3번째 루프부터
-box_piano_acad_shelf, poem_book,   1, FALSE, ,        ,            보관함 속
+box_piano_acad_lesson_shelf, poem_book,   1, FALSE, ,        ,            보관함 속
 ```
 | # | 규칙 |
 |---|---|
@@ -1732,7 +1738,7 @@ box_piano_acad_shelf, poem_book,   1, FALSE, ,        ,            보관함 속
 id, place, spot, name, owner, lock_init, lock_level, capacity, persist, unlock_cond, model, name_eng, _note
 box_hospital_cabinet,    hospital,       i_cabinet, 약장,        fred,  locked, 50, ,  FALSE, ,              , Medicine Cabinet,
 box_police_station_desk, police_station, i_desk,    프랭크 책상, frank, locked, 70, ,  FALSE, ,              , Frank's Desk,
-box_piano_acad_shelf,    piano_acad,     i_shelf,   마리아 책장, maria, open,     , ,  FALSE, ,              , Maria's Shelf,
+box_piano_acad_lesson_shelf, piano_acad_lesson, i_shelf,   마리아 책장, maria, open,     , ,  FALSE, ,              , Maria's Shelf,
 box_lodg_rm1_safe,       lodg_rm1,       i_safe,    낡은 금고,   phil,  locked,   , 4, TRUE,  mem.safe_code, , Old Safe,
 ```
 | # | 규칙 |
@@ -1745,7 +1751,7 @@ box_lodg_rm1_safe,       lodg_rm1,       i_safe,    낡은 금고,   phil,  lock
 | BX6 | `lock`/`unlock` 대상으로 보관함 가능. `far` 판정 = **같은 장소**여야 함 (장소는 바로 붙은 장소까지). `seal`은 보관함에 쓰지 않음 |
 | BX7 | **열기** = 내장 인터랙션 → **교환 화면 보관함 모드** (왼쪽 필 · 오른쪽 보관함 / 보관함 아이템 선택 = 꺼내기, 필 아이템 선택 = 넣기). 돈 없음, `box_minutes`분 경과 |
 | BX8 | 잠겨 있음: 열쇠 있으면 바로 열림 / 없으면 "잠김" + **[자물쇠 따기]** (필 최종 손재주 ≥ `lock_level`, `pick_minutes`분). 모자라면 회색 "손재주 부족" / `lock_level` 비면 못 땀 / **비밀번호 자물쇠**(`unlock_cond`)는 PB2 |
-| BX9 | **주인이 같은 장소에 있으면 훔치기 판정** — 꺼내기 = 주인의 경계 게이지 (ST5~ST8), 넣기 = 몰래 넣기. 주인이 없으면 자유. 나중에 트리거로 알아챌 수 있음 (`!has(box_piano_acad_shelf, poem_book)` → 마리아 소란). 주인이 없어도 **다른 목격자 판정**은 함 (5.5) |
+| BX9 | **주인이 같은 공간(RM9)에 있으면 훔치기 판정** — 꺼내기 = 주인의 경계 게이지 (ST5~ST8), 넣기 = 몰래 넣기. 주인이 없으면 자유. 나중에 트리거로 알아챌 수 있음 (`!has(box_piano_acad_lesson_shelf, poem_book)` → 마리아 소란). 주인이 없어도 **다른 목격자 판정**은 함 (5.5) |
 | BX10 | NPC도 루틴에서 넣기·꺼내기 (아이템 행동에서), 열쇠가 있으면 `lock`/`unlock` (예: 프랭크가 퇴근 때 열쇠를 책상에 넣고 잠금 → 필이 훔칠 기회) |
 | BX11 | 루프 초기화: 내용물 = `item_init.csv` (`holder` = 보관함), 잠금 = `lock_init`. **`persist` 보관함은 잠금만 초기화, 내용물은 남음** (PB1) |
 | BX12 | 파이썬 검사: 없는 장소·`i_` 아닌 spot → 오류 / 잠겼는데 열쇠도 주인도 `lock_level`도 `unlock_cond`도 없음 → 경고 / `capacity` 초과로 넣기 → 확정 버튼 꺼짐 |
@@ -1883,16 +1889,16 @@ label | action | target                  | param        | fail
 
 | # | 규칙 |
 |---|---|
-| WT1 | **목격자 후보**: 필과 같은 장소 · `.shown` · 자는 중 아님. **피해자 제외** (ST 게이지가 맡음). `object`·`animal` 제외 |
+| WT1 | **목격자 후보**: 필과 **같은 공간**(RM9) · `.shown` · 자는 중 아님. **피해자 제외** (ST 게이지가 맡음). `object`·`animal` 제외 |
 | WT2 | **필의 능력 = 최종 `stealth`(은신)** (피해자 판정의 소매치기 능력 ST2와 분리 → 은신이 따로 의미를 가짐) |
 | WT3 | **목격 수치** = 목격자 최종 `perception` + 담은 아이템 `alert_cost` 합 × `witness_cost_pct`% (큰 물건일수록 눈에 띔). 자물쇠 따기는 아이템 대신 `pick_witness_cost` |
 | WT4 | **산만함**: 대화 중인 목격자는 관찰력 −`witness_talk_pen`. 취하면 `stat_mod` `drunk_mod`가 관찰력을 낮춤 |
 | WT5 | 목격 수치 > 필의 은신 → 그 목격자는 **봄**. 목격자마다 따로, 확정한 분의 시작 상태로 판정 (TR13) |
 | WT6 | **미리 보여 줌**: 교환 화면 게이지 옆(자물쇠 따기는 버튼 옆)에 목격자 얼굴 아이콘 🟢 못 봄 / 🔴 봄. 빨강이 있어도 실행 가능 (ST7과 같음) |
 | WT7 | **본 결과**: 행동 자체는 성공 (아이템 이동·문 열림). 목격자 내장 `call` 반응 **`saw_crime`** → `rel(목격자, phil, trust) + cfg.saw_trust` + bark `{witness}_saw`. 그다음(신고·피해자에게 알리기·체포)은 트리거로 덮어씀 |
-| WT8 | **`saw(a, 행동[, 대상])`** = 오늘 a가 필의 그 행동을 봤는가 (루프마다 초기화). `always` 행동은 같은 장소의 모두에게 기록 → **전투 목격 트리거(CB9)도 이 함수로 통일**. 내장 훔치기 행동 이름 = `steal` · `slip`(몰래 넣기) · `box_take` · `box_put` · `eavesdrop`(엿듣다 들킴, 7.2 OH8) |
+| WT8 | **`saw(a, 행동[, 대상])`** = 오늘 a가 필의 그 행동을 봤는가 (루프마다 초기화). `always` 행동은 같은 공간(RM9)의 모두에게 기록 → **전투 목격 트리거(CB9)도 이 함수로 통일**. 내장 훔치기 행동 이름 = `steal` · `slip`(몰래 넣기) · `box_take` · `box_put` · `eavesdrop`(엿듣다 들킴, 7.2 OH8) |
 | WT9 | **자는 피해자**: 경계 × `asleep_alert_pct`% → 훔치기 쉬움. 들키면 깨어나 ST8 반응 |
-| WT10 | **시끄러운 행동**(`always`)은 같은 장소에서 자는 NPC를 깨움 → 내장 반응 `woken` |
+| WT10 | **시끄러운 행동**(`always`)은 같은 공간(RM9)에서 자는 NPC를 깨움 → 내장 반응 `woken` |
 | WT11 | **자는 NPC 깨우기** `wake_npc` (`interact`, `asleep(target)`): 내장 반응 `woken` → `anger + cfg.woken_anger` + bark `{target}_woken` → `call`이라 끝나면 남은 `sleep`으로 복귀 (TR9). 트리거로 덮어쓰기 가능 (깨우면 대화가 열리는 등) |
 | WT12 | 파이썬 보고서: 행동별 목격 처리 방식 · `saw()`를 쓰는 트리거 목록 |
 
@@ -2200,7 +2206,7 @@ move   | house_nancy_front | mo015_hum | tk015_walk   ← 혼잣말 / 말 걸기
 
 | # | 규칙 |
 |---|---|
-| OH1 | **그래픽 노블 엿듣기에 들어갈 때만** 판정. 말풍선으로 듣는 것은 판정 없음 (같은 장소면 누구나 들음) |
+| OH1 | **그래픽 노블 엿듣기에 들어갈 때만** 판정. 말풍선으로 듣는 것은 판정 없음 (같은 공간(RM9)이면 누구나 들음) |
 | OH2 | 판정하는 사람 = **그 대화의 참여자** (혼잣말은 말하는 사람). 같은 장소의 다른 사람은 판정 안 함 |
 | OH3 | **알아챔 수치** = 참여자 최종 `perception` − `witness_talk_pen`(대화 중 산만, WT4) + 대화의 `secret` → 필 최종 `stealth`보다 크면 알아챔 |
 | OH4 | **비밀도** `secret=N`: 대화 시작 줄 `opt` 칸 (7.8), 비우면 0 |
@@ -2266,7 +2272,7 @@ move   | house_nancy_front | mo015_hum | tk015_walk   ← 혼잣말 / 말 걸기
 
 | 구분 | 기준 | 영향 |
 |---|---|---|
-| 판정 (로직) | **같은 장소** (이동 중이면 같은 길) | 기억 획득(7.4), 일지(4.13 JN1), `talked()` |
+| 판정 (로직) | **같은 공간** (RM9: 같은 장소 + 열린 통로로 바로 이어진 장소, 이동 중이면 같은 길) | 기억 획득(7.4), 일지(4.13 JN1), `talked()` |
 | 연출 (3D) | **실제 거리** | 가까우면 또렷·크게, 멀면 흐리게, 너무 멀면 "…" |
 
 - 장소 안 어디에 서 있든 판정 결과가 같음 (결정성)
@@ -2572,10 +2578,14 @@ EX1 규칙(루틴이 있는 NPC 외 엑스트라 없음) 때문에, 이야기·�
 | 검사 | 결과 | 근거 |
 |---|---|---|
 | Godot 도구 목록에 장소 노드가 없음 | 오류 | SC3 |
-| 루틴·`container.csv`의 spot이 장면 목록에 없음 / `Spots`에 `i_`·`ItemSpots`에 `i_` 아닌 이름 / 캐릭터 행동에 `i_` spot·아이템 행동에 캐릭터 spot | 오류 | SP15 · SP8-7 |
+| 루틴·`container.csv`·`item_init.csv`·`bed`의 spot이 `spot.csv`에 없음 / `spot.csv` 중복·없는 장소 / 캐릭터 행동에 `i_` spot·아이템 행동에 캐릭터 spot | 오류 | SP15 · SP8-7 |
+| (Godot 단계) Marker3D 목록 ≠ `spot.csv` / `Spots`에 `i_`·`ItemSpots`에 `i_` 아닌 이름 | 오류 | SP15 |
+| `spot.csv`에 있는데 아무도 참조하지 않음 | 참고 | SP15 |
 | 연결이 `parent` 구조와 맞지 않음 / 연결 없는·고립된 장소 | 오류 | 3.2 |
 | `fixed`와 `auto` 차이가 `link_warn_pct`%·`link_warn_min`분 이상 | 경고 | 3.2 |
 | `auto` 변화 + 그 구간을 지나는 빠듯한 노드 / 이동속도로 시간이 달라지는 경우 | 보고 | 3.2 · MV |
+| 잠긴 장소가 `npc`의 `home`인데 그 사람에게 그 열쇠가 없음 | 오류 | KY6 |
+| 열린 통로(`opening`)가 있는 장소가 `locked`·`sealed`로 시작 / `lock` 대상 | 경고 | RM8 |
 
 **D7. 스탯·관계·변수**
 | 검사 | 결과 | 근거 |
@@ -2685,6 +2695,8 @@ EX1 규칙(루틴이 있는 NPC 외 엑스트라 없음) 때문에, 이야기·�
 | 주인집 | `house_owner` 건물 + 앞·방 | 숙소 안의 방 `lodg_owner`(숙소 주인방, 문 열림) (2026-12-02) |
 | 유치장 · 종탑 id | `holding_cell` · `bell_tower` | `police_station_cell` · `church_tower` (방 이름 규칙 RM2, 2026-12-01) |
 | 장소 구조 | 건물 = 공간 하나 | 건물 id = 입구 공간 + 안쪽 방 (RM1~RM7), `home` = 자는 방 / 차 = `vehicle` 장소 (VH) |
+| 야외 출입 | 야외는 테두리 어디로든 | 입구를 둔 야외 = 울타리, 입구로만 (RM11, 2026-12-03) |
+| spot 목록 | Godot 장면의 Marker3D가 원본 | `csv_edited/spot.csv`가 원본, 위치만 배치·장면 (SP2·SP16, 2026-12-03). `character.csv`의 `bed` 채움 |
 | 공통 실패 | `move`의 `locked`, `talk`의 `dlg_*`를 `action.csv`에 적음 | FT·FD·FA1(이동)은 공통 → CSV에 적지 않음 (4.11) |
 
 - **끝난 논의 목록** (옛 4.12 · 5.7 · 7장): 노드 컬럼 구조 · `action.csv` 값 검토 · 노드별 끊김 설정 · 진행 중 말 걸기 · NPC 상태값 · 모든 노드에 `cond` · 같은 분 처리 순서 · 루틴 안 재사용(묶음) · 트리거 정책 · 변수 테이블 · 플레이어 개입·전투 · 시간 비율 · 대사 흐름 표기·대사 시트 · 장소 연결 · 기억·일지 · 아이템 시스템 · 세이브·책갈피 · 목격자 판정 · 성장 밸런스 · 엿듣기 들키기 · 게임 엔딩 · 루프 시스템(끝·남는 것·보관함·시작 연출) → 모두 본문에 반영됨

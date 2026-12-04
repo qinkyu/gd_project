@@ -17,12 +17,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from collections import deque
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP = os.path.join(ROOT, 'map')
 DATA = os.path.join(ROOT, 'csv_edited')
 LAYOUT = os.path.join(MAP, 'layout.json')
+BACKUP = os.path.join(MAP, 'backup')
 RES = 0.5  # 길찾기 격자 (m)
 SIDES = ('N', 'E', 'S', 'W')
 SPOT_NAME = re.compile(r'^[a-z][a-z0-9_]*$')
@@ -57,6 +59,77 @@ def read_places():
             groups.append({'title': '', 'ids': []})
         groups[-1]['ids'].append(d['id'])
     return places, groups
+
+
+SPOT_CSV = os.path.join(DATA, 'spot.csv')
+SPOT_IMPLICIT = ('entry', 'i_entry')  # 모든 장소에 있다고 봄 — spot.csv에 적지 않음 (SP2)
+
+
+def read_spots():
+    """spot.csv → [{place, name, slots, anim, _note}] (system.md SP16)"""
+    if not os.path.exists(SPOT_CSV):
+        return []
+    return read_rows(SPOT_CSV)
+
+
+def _block_of(pid, places):
+    try:
+        return int(places[pid]['num']) // 100 * 100
+    except (KeyError, ValueError):
+        return 10 ** 6
+
+
+def add_spots(new, places=None):
+    """spot.csv에 새 spot 행 추가 — 장소의 묶음(#── 줄) 안, place.csv 순서 자리에. 이전 파일은 backup/
+    new = [{'place', 'name'}]. 반환: 실제로 추가한 행 수"""
+    if places is None:
+        places, _ = read_places()
+    with open(SPOT_CSV, encoding='utf-8') as f:
+        lines = f.read().split('\n')
+    while lines and lines[-1] == '':
+        lines.pop()
+    have = {tuple(r.split(',')[:2]) for r in lines[3:] if r and not r.startswith('#')}
+    ncol = len(lines[0].split(','))
+    titles = {}  # 묶음 번호 → place.csv 주석 줄 그대로
+    with open(os.path.join(DATA, 'place.csv'), encoding='utf-8') as f:
+        for r in csv.reader(f):
+            if r and r[0].startswith('#'):
+                m = re.search(r'(\d+)', r[0])
+                if m:
+                    titles[int(m.group(1))] = r[0]
+    num = {pid: int(places[pid]['num'] or 0) for pid in places}
+    added = 0
+    for sp in new:
+        pid, name = sp['place'], sp['name']
+        if pid not in places or (pid, name) in have or name in SPOT_IMPLICIT or not SPOT_NAME.match(name):
+            continue
+        block = _block_of(pid, places)
+        row = ','.join([pid, name] + [''] * (ncol - 2))
+        # 같은 묶음의 주석 줄 찾기
+        head = next((i for i, l in enumerate(lines) if l.startswith('#──') and re.search(rf'\b{block}\b', l)), None)
+        if head is None:
+            title = titles.get(block, f'#────────── {block}') + ',' * (ncol - 1)
+            at = next((i for i, l in enumerate(lines) if l.startswith('#──')
+                       and int(re.search(r'(\d+)', l).group(1)) > block), len(lines))
+            lines[at:at] = [title, row]
+        else:
+            at = head + 1
+            while at < len(lines) and not lines[at].startswith('#──'):
+                p2 = lines[at].split(',')[0]
+                if lines[at].startswith('#') or num.get(p2, 0) <= num[pid]:
+                    at += 1
+                else:
+                    break
+            lines.insert(at, row)
+        have.add((pid, name))
+        added += 1
+    if added:
+        os.makedirs(BACKUP, exist_ok=True)
+        stamp = time.strftime('%Y%m%d_%H%M%S')
+        shutil.copy(SPOT_CSV, os.path.join(BACKUP, f'spot_{stamp}.csv'))
+        with open(SPOT_CSV, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(lines) + '\n')
+    return added
 
 
 def m_per_min():
@@ -111,7 +184,14 @@ class Grid:
                 target[c] = p['id']
         self.doors = {}  # (안 칸, 밖 칸) 양방향
         self.door_info = []
+        # 울타리 야외 (W3a): 입구를 하나라도 그린 야외 장소. (건물)앞은 길과 같아 제외 (W3f)
+        self.fenced = {d['place'] for d in layout.get('doors', [])
+                       if d['place'] in places and places[d['place']]['kind'] == 'outdoor'
+                       and not d['place'].endswith('_front')}
         for d in layout.get('doors', []):
+            if d['place'] in places and places[d['place']]['kind'] == 'outdoor' and d['place'] not in self.fenced:
+                self.door_info.append((d, []))  # (건물)앞의 문은 무시 (경고만)
+                continue
             self._add_door(d)
 
     def idx(self, x, y):
@@ -123,6 +203,11 @@ class Grid:
 
     def center(self, c):
         return self.x0 + (c % self.nx + 0.5) * RES, self.y0 + (c // self.nx + 0.5) * RES
+
+    def fence(self, c):
+        """울타리 야외 안쪽 칸이면 그 장소 id, 아니면 None"""
+        o = self.outer[c]
+        return o if o in self.fenced else None
 
     def walk_out(self, c):
         """야외로 걸을 수 있는 칸 (W1): 실내가 아니고 길이거나 야외 장소"""
@@ -158,7 +243,10 @@ class Grid:
             if ia is not None and ia == ib:
                 return True
             return b in self.doors.get(a, ())
-        return self.walk_out(a) and self.walk_out(b)
+        if not (self.walk_out(a) and self.walk_out(b)):
+            return False
+        # 울타리 경계는 입구로만 넘음 (W3a). 입구로 들어가 입구로 나가는 가로지르기는 허용 (W3c)
+        return self.fence(a) == self.fence(b) or b in self.doors.get(a, ())
 
     def neighbors(self, c):
         i, j = c % self.nx, c // self.nx
@@ -177,10 +265,11 @@ class Grid:
                     yield n, RES * 1.41421356
 
     def dijkstra(self, src, targets):
-        """src 칸에서 targets(칸 집합)까지 최단 거리 dict"""
+        """src 칸에서 targets(칸 집합)까지 최단 거리 dict, 경로 되짚기용 prev"""
         left = set(targets)
         found = {}
         dist = {src: 0.0}
+        prev = {}
         pq = [(0.0, src)]
         while pq and left:
             d, c = heapq.heappop(pq)
@@ -193,8 +282,26 @@ class Grid:
                 nd = d + w
                 if nd < dist.get(n, 1e18):
                     dist[n] = nd
+                    prev[n] = c
                     heapq.heappush(pq, (nd, n))
-        return found
+        return found, prev
+
+    def path_points(self, prev, src, dst):
+        """src → dst 칸 경로를 꺾은선 점 [[x, y], …]으로 (같은 방향 칸은 한 선분)"""
+        cells = [dst]
+        while cells[-1] != src:
+            cells.append(prev[cells[-1]])
+        cells.reverse()
+        pts = [self.center(c) for c in cells]
+        out = [pts[0]]
+        for i in range(1, len(pts) - 1):
+            ax, ay = out[-1]
+            bx, by = pts[i]
+            cx, cy = pts[i + 1]
+            if abs((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) > 1e-9:  # 방향이 바뀌는 점만 남김
+                out.append(pts[i])
+        out.append(pts[-1])
+        return [[round(x, 2), round(y, 2)] for x, y in out]
 
 
 # ───────────────────────── 계산 ─────────────────────────
@@ -240,7 +347,7 @@ def outdoor_owner(g):
             ni, nj = i + di, j + dj
             if 0 <= ni < g.nx and 0 <= nj < g.ny:
                 n = nj * g.nx + ni
-                if owner[n] is None and g.walk_out(n):
+                if owner[n] is None and g.walk_out(n) and g.can_step(c, n):  # 울타리는 입구로만 (W3d)
                     owner[n] = owner[c]
                     q.append(n)
     return owner
@@ -270,7 +377,12 @@ def compute(layout, places=None):
         kind = places[pid]['kind']
         parent = places[pid]['parent']
         if kind == 'outdoor':
-            issues.append(('warn', f'{pid}: 야외 장소에는 문이 필요 없음 (W3)', [pid]))
+            if pid not in g.fenced:
+                issues.append(('warn', f'{pid}: (건물)앞은 길과 같아 입구를 그리지 않음 — 무시됨 (W2·W3f)', [pid]))
+                continue
+            bad = sum(1 for _, co in pairs if not g.walk_out(co) or g.fence(co) == pid)
+            if bad:
+                issues.append(('warn', f'{pid}: 입구 폭 중 {bad}칸이 바깥 걸을 곳에 닿지 않음 (W3b)', [pid]))
             continue
         if d['width'] < 0.8:
             issues.append(('warn', f'{pid}: 문 폭 {d["width"]} m < 0.8 m', [pid]))
@@ -316,10 +428,17 @@ def compute(layout, places=None):
             if ni < g.nx and nj < g.ny:
                 n = nj * g.nx + ni
                 o2 = owner[n]
-                if o2 and o2 != o and g.walk_out(c) and g.walk_out(n):
+                if o2 and o2 != o and g.can_step(c, n):
                     a, b = sorted((o, o2), key=lambda p: int(places[p]['num'] or 0))
                     pairs.add((a, b))
 
+    # 열린 통로 (RM8): 자식 장소의 문 중 문짝 없는 것이 있으면 parent 연결 = 열린 통로
+    opening = {}
+    for d, _ in g.door_info:
+        if d.get('opening'):
+            opening[d['place']] = True
+            if places[d['place']].get('lock_init') in ('locked', 'sealed'):
+                issues.append(('warn', f'{d["place"]}: 열린 통로가 있는 장소는 잠글 수 없음 — lock_init을 open으로 (RM8)', [d['place']]))
     refs = {}
     for pid in drawn & set(places):
         refs[pid] = ref_cell(g, layout, pid, issues)
@@ -331,13 +450,15 @@ def compute(layout, places=None):
         if refs.get(a) is None:
             continue
         tgt = {refs[b]: b for b in bs if refs.get(b) is not None}
-        found = g.dijkstra(refs[a], tgt.keys())
+        found, prev = g.dijkstra(refs[a], tgt.keys())
         for cell, b in tgt.items():
             if cell in found:
                 m = found[cell]
                 links.append({'from': a, 'to': b, 'meters': round(m, 1),
+                              'path': g.path_points(prev, refs[a], cell),
                               'minutes': max(1, math.ceil(m / mpm - 1e-9)),
-                              'parent': places[a]['parent'] == b})
+                              'parent': places[a]['parent'] == b,
+                              'opening': opening.get(a, False) and places[a]['parent'] == b})
             else:
                 failed.append([a, b])
                 issues.append(('error', f'{a} ↔ {b}: 길이 이어지지 않음 (문·길 확인)', [a, b]))
@@ -358,8 +479,22 @@ def compute(layout, places=None):
 
 
 def check_spots(layout, places):
-    """spot 이름 규칙 SP10~SP15 · entry/i_entry 필수 · 침대 (BD)"""
+    """spot 이름 규칙 SP10~SP16 · entry/i_entry · spot.csv 대조 · 침대 (BD)"""
     out = []
+    defs = read_spots()
+    known = {(d['place'], d['name']) for d in defs}
+    seen = set()
+    for d in defs:
+        key = (d['place'], d['name'])
+        if d['place'] not in places:
+            out.append(('error', f'spot.csv {d["place"]}/{d["name"]}: place.csv에 없는 장소 (SP15)', []))
+        if key in seen:
+            out.append(('error', f'spot.csv {d["place"]}/{d["name"]}: 같은 장소·같은 이름 중복 (SP15)', [d['place']]))
+        seen.add(key)
+        if d['name'] in SPOT_IMPLICIT:
+            out.append(('warn', f'spot.csv {d["place"]}/{d["name"]}: entry·i_entry는 적지 않음 (SP2)', [d['place']]))
+        if d['name'].startswith('bed_') and d.get('slots') not in ('', '0', None):
+            out.append(('warn', f'spot.csv {d["place"]}/{d["name"]}: 침대 spot은 하위 slot 없음 (SP9)', [d['place']]))
     by_place = {}
     for s in layout.get('spots', []):
         by_place.setdefault(s['place'], []).append(s)
@@ -368,8 +503,8 @@ def check_spots(layout, places):
             out.append(('error', f'{pid}/{name}: spot 이름은 영어 소문자 snake_case (SP10)', [pid]))
         if name.startswith(pid + '_'):
             out.append(('warn', f'{pid}/{name}: 장소 이름을 붙이지 않음 (SP10)', [pid]))
-        if name.startswith('bed_') and s.get('slots'):
-            out.append(('warn', f'{pid}/{name}: 침대 spot은 하위 slot 없음 (SP9)', [pid]))
+        if name not in SPOT_IMPLICIT and (pid, name) not in known:
+            out.append(('warn', f'{pid}/{name}: spot.csv에 없음 — 편집기에서 저장하면 추가 (SP2)', [pid]))
         r = next((p for p in layout['places'] if p['id'] == pid), None)
         if r and not (r['x'] <= s['x'] <= r['x'] + r['w'] and r['y'] <= s['y'] <= r['y'] + r['h']):
             out.append(('warn', f'{pid}/{name}: 장소 사각형 밖', [pid]))
@@ -379,21 +514,27 @@ def check_spots(layout, places):
             if names.count(n) > 1:
                 out.append(('error', f'{pid}/{n}: 같은 장소 안에서 이름 중복 (SP11)', [pid]))
     drawn = {p['id'] for p in layout['places']}
+    placed = {(s['place'], s['name']) for s in layout.get('spots', [])}
     missing = [pid for pid in drawn if pid in places
-               and not {'entry', 'i_entry'} <= {s['name'] for s in by_place.get(pid, [])}]
+               and not {(pid, n) for n in SPOT_IMPLICIT} <= placed]
     if missing:
-        out.append(('info', f'entry·i_entry spot이 없는 장소 {len(missing)}곳 (SP2·SP8-2)', missing))
+        out.append(('info', f'entry·i_entry 위치를 안 찍은 장소 {len(missing)}곳 (SP2·SP8-2)', missing))
+    unplaced = [d for d in defs if d['place'] in drawn and (d['place'], d['name']) not in placed]
+    if unplaced:
+        out.append(('info', f'spot.csv에 있는데 위치를 안 찍은 spot {len(unplaced)}개', sorted({d['place'] for d in unplaced})))
     try:
         for ch in read_rows(os.path.join(DATA, 'character.csv')):
-            home = ch['home']
-            if home in drawn and not any(s['name'].startswith('bed_') for s in by_place.get(home, [])):
-                out.append(('info', f'{ch["id"]}: 자는 방 {home}에 bed_ spot 없음 (BD)', [home]))
+            if ch.get('kind') not in ('npc', 'player'):  # 라디오·마못은 침대 없음
+                continue
+            home, bed = ch['home'], ch.get('bed', '')
+            if not bed:
+                out.append(('warn', f'{ch["id"]}: character.csv의 bed가 비어 있음 (BD3)', [home]))
+            elif (home, bed) not in known:
+                out.append(('error', f'{ch["id"]}: bed {home}/{bed}가 spot.csv에 없음 (SP15)', [home]))
     except (OSError, KeyError):
         pass
     return out
 
-
-# ───────────────────────── place_link 쓰기 ─────────────────────────
 
 def plan_links(result, layout, places, groups):
     """새 place_link 내용과 바뀌는 점. 그리지 않은 장소가 낀 기존 행은 그대로 둠"""
@@ -414,7 +555,7 @@ def plan_links(result, layout, places, groups):
         oneway = o[4] if o else 'FALSE'
         a, b = (o[0], o[1]) if o else (l['from'], l['to'])
         note = '임시 / parent 연결 (편집기 계산)' if l['parent'] else '임시 / 편집기 계산'
-        new_rows.append([a, b, str(l['minutes']), fixed, oneway, note])
+        new_rows.append([a, b, str(l['minutes']), fixed, oneway, 'TRUE' if l.get('opening') else 'FALSE', note])
     failed = {key(a, b) for a, b in result.get('failed', [])}
     kept, removed = [], []
     for r in old:
@@ -431,8 +572,9 @@ def plan_links(result, layout, places, groups):
         o = old_by.get(key(r[0], r[1]))
         if not o:
             changes.append({'type': 'add', 'from': r[0], 'to': r[1], 'old': '', 'new': r[2]})
-        elif o[2] != r[2]:
-            changes.append({'type': 'change', 'from': r[0], 'to': r[1], 'old': o[2], 'new': r[2]})
+        elif o[2] != r[2] or (len(o) > 6 and o[5] != r[5]):
+            op = ' · 열린 통로' if r[5] == 'TRUE' else ''
+            changes.append({'type': 'change', 'from': r[0], 'to': r[1], 'old': o[2], 'new': r[2] + op})
     for r in removed:
         changes.append({'type': 'remove', 'from': r[0], 'to': r[1], 'old': r[2], 'new': '', 'fixed': r[3]})
     # 구역별로 배치: 부모 연결은 자식의 구역, 야외 연결은 맨 아래
@@ -445,10 +587,10 @@ def plan_links(result, layout, places, groups):
     for i, gr in enumerate(groups):
         rs = sorted([r for r in parent_rows if gid.get(r[0]) == i], key=lambda r: order_num(r[0]))
         if rs:
-            lines.append(f'#────────── {gr["title"]} ──────────,,,,,')
+            lines.append(f'#────────── {gr["title"]} ──────────,,,,,,')
             lines += [','.join(r) for r in rs]
     if other:
-        lines.append('#────────── 야외끼리 연결 ──────────,,,,,')
+        lines.append('#────────── 야외끼리 연결 ──────────,,,,,,')
         lines += [','.join(r) for r in sorted(other, key=lambda r: (order_num(r[0]), order_num(r[1])))]
     return '\n'.join(lines) + '\n', changes
 
@@ -498,11 +640,14 @@ def build_svg(layout, places, result, px=10):
 
     order = {'outdoor': 0, 'front': 1, 'building': 2, 'room': 3, 'vehicle': 4}
     lay = [p for p in layout['places'] if p['id'] in places]
+    fenced = {d['place'] for d in layout.get('doors', []) if d['place'] in places
+              and places[d['place']]['kind'] == 'outdoor' and not d['place'].endswith('_front')}
     for p in sorted(lay, key=lambda p: (order[style(p['id'])], -p['w'] * p['h'])):
         st = style(p['id'])
         dash = ' stroke-dasharray="4 3"' if st == 'room' else ''
+        stroke = '#c9b27a" stroke-width="3' if p['id'] in fenced else '#1c1c1c" stroke-width="1'  # 울타리
         s.append(f'<rect x="{X(p["x"]):.1f}" y="{Y(p["y"]):.1f}" width="{p["w"] * px:.1f}" height="{p["h"] * px:.1f}" '
-                 f'fill="{col[st]}" stroke="#1c1c1c" stroke-width="1"{dash}/>')
+                 f'fill="{col[st]}" stroke="{stroke}"{dash}/>')
     rect = {p['id']: p for p in lay}
     for d in layout.get('doors', []):
         r = rect.get(d['place'])
@@ -521,19 +666,30 @@ def build_svg(layout, places, result, px=10):
         s.append(f'<text x="{cx:.1f}" y="{cy + size / 3:.1f}" fill="#f2f2f2" font-size="{size}" text-anchor="middle" {font}{rot}>{short_label(p["id"], places)}</text>')
     if result:
         for l in result['links']:
-            if l['parent']:
+            if l['parent'] or not l.get('path'):
                 continue
-            a, b = rect[l['from']], rect[l['to']]
-            ax, ay = a['x'] + a['w'] / 2, a['y'] + a['h'] / 2
-            bx, by = b['x'] + b['w'] / 2, b['y'] + b['h'] / 2
-            s.append(f'<line x1="{X(ax):.1f}" y1="{Y(ay):.1f}" x2="{X(bx):.1f}" y2="{Y(by):.1f}" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>')
-            mx, my = X((ax + bx) / 2), Y((ay + by) / 2)
+            pts = ' '.join(f'{X(x):.1f},{Y(y):.1f}' for x, y in l['path'])
+            s.append(f'<polyline points="{pts}" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>')
+            mx, my = path_mid(l['path'])
+            mx, my = X(mx), Y(my)
             s.append(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="9" fill="#1f3f55" stroke="#6fb7dd"/>')
             s.append(f'<text x="{mx:.1f}" y="{my + 4:.1f}" fill="#fff" font-size="11" text-anchor="middle" {font}>{l["minutes"]}</text>')
     ly = H - 4 * px
     s.append(f'<text x="20" y="{ly:.0f}" fill="#ddd" font-size="13" {font}>길 = 갈색 띠 · 문 = 주황 선 · 점선 숫자 = 야외 연결 이동 시간(분, 임시) · 10 m = {10 * px}px · 게임 1분 ≈ {result["mpm"] if result else 6:g} m</text>')
     s.append('</svg>')
     return '\n'.join(s), W, H
+
+
+def path_mid(pts):
+    """꺾은선 길이의 가운데 점"""
+    seg = [math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+    half = sum(seg) / 2
+    for i, d in enumerate(seg):
+        if half <= d and d > 0:
+            f = half / d
+            return pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f
+        half -= d
+    return pts[-1][0], pts[-1][1]
 
 
 def door_segment(r, d):

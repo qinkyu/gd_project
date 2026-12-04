@@ -19,7 +19,7 @@
       <button id="btn-undo" title="되돌리기 (Ctrl+Z)">↶</button>
       <button id="btn-redo" title="다시 하기 (Ctrl+Shift+Z)">↷</button>
       <button id="btn-fit" title="전체 보기 (F)">전체 보기</button>
-      <button id="btn-reload" title="편집 중인 배치는 두고 csv_edited/place.csv만 다시 읽음">장소 다시 읽기</button>
+      <button id="btn-reload" title="편집 중인 배치는 두고 csv_edited/place.csv · spot.csv만 다시 읽음">장소·spot 다시 읽기</button>
       <span id="zoom">100%</span>
     </div>
     <div class="layers" aria-label="보기">
@@ -29,7 +29,13 @@
       <label><input type="checkbox" data-layer="places" checked> 장소</label>
       <label><input type="checkbox" data-layer="doors" checked> 문</label>
       <label><input type="checkbox" data-layer="spots" checked> spot</label>
-      <label><input type="checkbox" data-layer="links" checked> 연결</label>
+      <label title="연결 경로 보기">연결
+        <select id="link-mode">
+          <option value="sel">선택한 장소만</option>
+          <option value="all">전체 경로</option>
+          <option value="num">숫자만</option>
+          <option value="off">끄기</option>
+        </select></label>
     </div>
     <div class="file">
       <button id="btn-compute" title="연결·이동 시간·검사 계산 (파일은 안 씀)">연결 계산</button>
@@ -64,6 +70,10 @@
       <div class="panel" id="panel-props">
         <h2>속성</h2>
         <div id="props"><p class="muted">선택한 것이 없음</p></div>
+      </div>
+      <div class="panel" id="panel-links">
+        <h2>연결 <small id="link-count"></small></h2>
+        <div id="links"><p class="muted">[연결 계산]을 누르면 목록이 나옴</p></div>
       </div>
       <div class="panel" id="panel-issues">
         <h2>검사 <small id="issue-count"></small></h2>
