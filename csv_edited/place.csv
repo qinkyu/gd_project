@@ -92,7 +92,7 @@ int,string,enum:room|building|outdoor|vehicle,string,ref:place,ref:character,enu
 1703,marmot_burrow,outdoor,마못굴,,,,,Marmot Burrow,마못 home / 지도에 추가 예정
 1704,slum_area,outdoor,거지구역,,,,,Slum Quarter,바니
 1705,cliff,outdoor,절벽,,,,,Cliff,
-1706,town_exit,outdoor,마을밖 출구,,,,,Town Exit,폭설 도로 봉쇄 / 지도에 추가 예정
+1706,town_exit,outdoor,마을밖 출구,,,,,Town Exit,폭설 도로 봉쇄 06:00 전부터 (바리케이드·지키는 사람 없음 · 그 너머는 막다른 곳)
 #────────── 1800 차 (vehicle) ──────────,,,,,,,,,
-1800,cash_truck,vehicle,현금 수송차,piano_acad_front,bruce,locked,,Cash Truck,봉인 = 마을 밖 운행 중
-1801,van,vehicle,중계차,van_front,rita,locked,,Broadcast Van,봉인 = 마을 밖 운행 중
+1800,cash_truck,vehicle,현금 수송차,piano_acad_front,bruce,locked,,Cash Truck,봉인 12:00~18:00 = 마을 밖 (막혀 헤매다 귀환) · 11:30 싣기 때 프랭크가 지킴
+1801,van,vehicle,중계차,van_front,rita,locked,,Broadcast Van,봉인 12:30~18:00 = 마을 밖 (막힌 걸 뒤늦게 알고 귀환) · 필이 타 있으면 컷신
