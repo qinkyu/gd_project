@@ -16,5 +16,8 @@ fall_death,situation,추락사,none,,,1,,FALSE,,,fall,,,FALSE,떨어져 죽었�
 shoot_self,interact,권총,none,pistol,,0,,FALSE,,,shoot_self,,,FALSE,권총을 머리에 댔다,,suicide,SD 예시 / item = pistol / 원형 메뉴에서만 + 확인 창 (SD2)
 jump_cliff,interact,절벽에서 뛰어내리기,none,,phil.place == cliff,0,,FALSE,,,jump,,,FALSE,절벽에서 뛰어내렸다,,suicide,SD 예시 / 절벽까지 가야 보임
 overdose,interact,약을 한꺼번에 삼키기,none,medicine,"has(phil, medicine, 3)",1,,FALSE,,,drink,,,FALSE,약을 한꺼번에 삼켰다,,suicide,SD 예시 / item = medicine / 약 3개를 모아야 보임
+jump_tower,interact,종탑에서 뛰어내리기,none,,phil.place == church_tower,0,,FALSE,,,jump,,,FALSE,종탑에서 뛰어내렸다,,suicide,SD / 종탑은 잠김 → key_church 필요 (plan.md 8장 #8)
+toaster_bath,interact,욕조에 토스터 던지기,none,toaster,phil.place == lodg_bath,0,,FALSE,,,throw,,,FALSE,욕조에 토스터를 던져 넣었다,,suicide,SD / 원작 장면 / 토스터는 숙소 식당 (plan.md 8장 #9 — 차에 뛰어들기 대신)
 radio_off,interact,라디오 끄기,character,,target == radio && !radio_off,0,radio_off = TRUE,FALSE,,,press,,50,FALSE,라디오를 껐다,,,WK13 / 그 루프에서만 / 라디오 트리거가 radio_off면 방송 end
+radio_smash,interact,라디오 부수기,character,,target == radio && !radio_off && loop >= 10,0,radio_off = TRUE,FALSE,,,smash,,40,FALSE,라디오를 부숴 버렸다,,,WK14 / 반복에 지친 뒤(10루프부터)만 보임 / 효과는 radio_off와 같고 부서진 모델은 연출 / 다음 아침엔 멀쩡함 (plan.md 8장 #6)
 wake_npc,interact,깨우기,character,,asleep(target),0,,FALSE,,,shake,,40,FALSE,{target}를 깨웠다,,,WT11 / 내장 반응 woken → 끝나면 남은 sleep으로 복귀

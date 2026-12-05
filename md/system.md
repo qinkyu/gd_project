@@ -1978,7 +1978,7 @@ label | cond                    | action | target   | spot     | _note
 | SL10 | 자는 중에 `day_end` → `slept`로 끝남 (깨우지 않음) |
 
 - 상수 (`config.csv`): `day_end` · `sleep_max_min` · `sleep_step_min` · `sleep_fatigue_per_h` · `sleep_drunk_per_h` · `sleep_rough_pct` · `sleeper_anger` · `sleeper_alert`
-- 파일: `action.csv`(`sleep`) · `player_action.csv`(`sleep`, `fall_death`, `shoot_self`, `jump_cliff`, `overdose`, `ends_loop`·`item` 컬럼) · `item.csv`·`item_init.csv`(`pistol`) · `character.csv`(`bed`) · `tpl.csv`(`go_home`)
+- 파일: `action.csv`(`sleep`) · `player_action.csv`(`sleep`, `fall_death`, `shoot_self`, `jump_cliff`, `jump_tower`, `toaster_bath`, `overdose`, `ends_loop`·`item` 컬럼) · `item.csv`·`item_init.csv`(`pistol`, `toaster`) · `character.csv`(`bed`) · `tpl.csv`(`go_home`)
 
 **스스로 죽음 (SD)** — "오늘 포기" 메뉴 대신. 원작에 가깝고, 방법을 **플레이어가 찾아내는** 재미
 
@@ -1997,6 +1997,10 @@ label | cond                    | action | target   | spot     | _note
 | `shoot_self` | 권총 | | `pistol` | 경찰서 책상 보관함(`box_police_station_desk`)의 권총을 훔쳐야 함 |
 | `jump_cliff` | 절벽에서 뛰어내리기 | `phil.place == cliff` | | 절벽까지 가야 보임 |
 | `overdose` | 약을 한꺼번에 삼키기 | `has(phil, medicine, 3)` | `medicine` | 약 3개를 모아야 보임 |
+| `jump_tower` | 종탑에서 뛰어내리기 | `phil.place == church_tower` | | 종탑은 잠김 → 교회 열쇠(`key_church`)를 훔쳐야 함 |
+| `toaster_bath` | 욕조에 토스터 던지기 | `phil.place == lodg_bath` | `toaster` | 원작 장면. 토스터는 숙소 식당 (차에 뛰어들기 대신 — 차는 움직이지 않음 VH) |
+
+- 마못 동반 자살(`jump_cliff_marmot`, 마못을 훔쳐 안고 절벽으로)은 plan.md 8장 사건 표 정리 때 마못 훔치기와 함께
 
 - `pistol` (`item.csv`): 슬롯 없음(장착·전투에 안 씀), `no_sell`, 처음 위치 `box_police_station_desk`
 
@@ -2073,7 +2077,7 @@ ctl | cond                                         | speaker | text             
 | # | 규칙 |
 |---|---|
 | WK13 | `player_action` `radio_off` (`interact`, 대상 `radio`): 효과 `set radio_off = TRUE` (`loop` 변수) → 라디오 트리거(`npc_002_trg`)가 `radio_off`이면 방송을 멈춤 (`end`). **그 루프에서만** 효과 (다음 아침엔 다시 똑같이 켜짐 — 원작의 반복 감각) |
-| WK14 | 부수기 같은 변형은 이야기·연출 단계에서 (`radio_off` 행을 늘리면 됨) |
+| WK14 | 부수기 같은 변형 = `radio_off` 행을 늘림 → **`radio_smash`**(`loop >= 10`부터 보임, 효과는 `radio_off`와 같고 부서진 모델은 연출, 다음 아침엔 멀쩡함) |
 
 - 상수: `wake_skip_from` · `wake_short_from`
 
@@ -2124,7 +2128,7 @@ ctl | cond                                         | speaker | text             
 | BM9 | **대화 중 저장 가능**: 대화는 시간 정지 → 로직은 "대화 시작 분"에 고정. 추가로 **대화 id · 지금 줄 · 지금까지 고른 선택지 경로**만 저장 → 불러올 때 대화 시작 분까지 재현 → 고른 경로를 화면 없이 다시 적용 (효과·`mem`도 같게) → 그 줄을 보여 줌. 엿듣는 대화는 노드 시간이라 일반 분 저장과 같음 |
 | BM10 | **불러오기는 언제든** (대화·전투·`situation` 중에도 — 지금 루프를 포기하는 것이므로). 끝 연출 도중만 불가 |
 | BM11 | **저장 불가**: 전투 중(실시간 3D 상태 재현이 어려움) · `situation` 중 · 06:00 기상 컷씬 중 |
-| BM12 | **해금**: 처음에는 메뉴가 회색(잠김). 튜토리얼 대화에서 `mem.bookmark_unlocked`를 얻으면 열림, 기능 설명은 그 대화 안에서 (누가 알려 줄지는 부록 C) |
+| BM12 | **해금**: 처음에는 메뉴가 회색(잠김). 튜토리얼 대화에서 `mem.bookmark_unlocked`를 얻으면 열림, 기능 설명은 그 대화 안에서. **5루프 기상 때 필의 혼잣말**(`dlg_001` `mo001_wake`, "이번엔 그 순간을 붙잡아 둬야지")이 해금 → 5루프 저장 튜토리얼, 6루프 불러오기 튜토리얼 (plan.md 5·7장) |
 | BM13 | 데이터 버전이 다른 책갈피는 재현 불가 → "기억이 흐려짐" 표시, 삭제만 가능 |
 | BM14 | 상수: `bookmark_slots` · `bookmark_montage_sec` |
 
@@ -2449,12 +2453,12 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
 
 **장소**
 - [ ] `place_link.csv` 값 — 맵 제작 후 Godot 도구로 (지금 값은 모두 임시, 3.2)
-- [x] 거리 구역 → 만들지 않음 (차 = 움직이지 않는 장소 VH, 수송차는 경찰서앞, 나무는 공원, 2026-12-01). 차에 뛰어들기는 plan.md 자살 방법 정리 때
+- [x] 거리 구역 → 만들지 않음 (차 = 움직이지 않는 장소 VH, 수송차는 경찰서앞, 나무는 공원, 2026-12-01). 차에 뛰어들기 → 욕조 토스터로 대체 (SD `toaster_bath`, 2026-12-05)
 - [x] 시계탑 → 교회 `church_tower`(종탑) / 숙소거실 → 만들지 않음, 퀴즈 TV는 숙소 로비 (2026-12-01, plan.md 3장)
 - [ ] 📝 지도(`map/map.png`)에 마못굴, 마을밖 출구, 교회, 잡화점, 거스집 표시
 
 **루틴·데이터 미완**
-- [ ] `character.csv`의 `bed` — 장소 장면이 생기면 채움. 비어 있는 동안 `tpl` `go_home`(`{self.bed}`)을 쓰면 변환 때 BD6 오류
+- [x] `character.csv`의 `bed` — `spot.csv`의 `bed_` spot으로 채움 (2026-12-03, SP16)
 - [ ] 라디오 루틴·트리거 (`npc_002`, `npc_002_trg`) — 6.3 WK4·WK13. 방송 내용은 부록 C
 - [ ] 마못(`npc_018`)과 나머지 NPC의 루틴·트리거·대사 시트
 - [ ] 밸런스 확인 (플레이 때): `speed`·`agility` 기본값 50인데 `phil_cap` 60 → 성장 여유 10 / `speed_fast`(70)가 상한보다 높아 필은 장비 없이는 빠른 단계에 못 감 — 의도인지 확인
@@ -2462,6 +2466,8 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
 ---
 
 ## 부록 A. plan.md에 나중에 반영할 차이
+
+> ✅ 모두 plan.md 2장(인물 표, 2026-12-01)에 반영됨 — 얼음 조각 선생님 = 데비. 아래 표는 기록용 (10번 마무리 때 정리)
 
 | 항목 | plan.md (예전) | CSV (최신) |
 |---|---|---|
@@ -2499,7 +2505,7 @@ EX1 규칙(루틴이 있는 NPC 외 엑스트라 없음) 때문에, 이야기·�
 | 필의 방 금고 비밀번호 단서 | 변수 `safe_code`(`mem`)만 있음 | 누가·어디서 알려 주는가 (예: 라디오 DJ가 말하는 날짜, 숙소 주인의 옛날이야기) → 그 대사의 `mem` 칸에 `safe_code` | 5.4 PB3 |
 | 금고 처음 내용물의 의미 | `stopped_watch`·`old_ticket` 기능 없음 | 의미를 붙일지 (예: 시계를 리타에게 보여 주는 대화) 또는 끝까지 수수께끼로 둘지 | 5.4 PB4 |
 | 라디오 방송 | `npc_002` 루틴·대사 없음 | 06:00 방송 내용 (오리지널 곡, DJ 멘트, 날씨·행사 안내) — 매 루프 고정. 금고 비밀번호 단서를 여기에 숨길지 | 6.3 WK4 |
-| 책갈피 튜토리얼 | 변수 `bookmark_unlocked`(`mem`)만 있음 | 누가·언제 기능을 알려 주는가 (예: 정신과 의사와의 상담, 반복되는 기시감 장면) → 그 대사의 `mem` 칸에 `bookmark_unlocked` | 6.4 BM12 |
+| ~~책갈피 튜토리얼~~ ✅ | 5루프 기상 때 필의 혼잣말이 `bookmark_unlocked` (2026-12-05) | — (대사 문장만 대사 시트 작성 때) | 6.4 BM12 |
 | 엔딩 내용·조건 | `ending.csv` 틀 + 예시 (`true_end`는 주석 행) | 엔딩 종류·조건 변수(`ned_helped`, `tommy_saved` 등)·엔딩 장면 | 6.5 |
 
 ---
@@ -2698,6 +2704,9 @@ EX1 규칙(루틴이 있는 NPC 외 엑스트라 없음) 때문에, 이야기·�
 | 장소 구조 | 건물 = 공간 하나 | 건물 id = 입구 공간 + 안쪽 방 (RM1~RM7), `home` = 자는 방 / 차 = `vehicle` 장소 (VH) |
 | 야외 출입 | 야외는 테두리 어디로든 | 입구를 둔 야외 = 울타리, 입구로만 (RM11, 2026-12-03) |
 | 마을 밖 출구 | 프랭크가 도로 봉쇄 | 06:00 전부터 바리케이드로 봉쇄 (지키는 사람 없음), 필은 운전 안 함 (VH6, 2026-12-05) |
+| 4루프 자동 하루 종료 | 튜토리얼로 하루를 자동으로 끝냄 | 없음 (LE1) → 4루프 튜토리얼 = **잠 + 30:00 마감** (2026-12-05) |
+| 세이브/로드 튜토리얼 | 5·6루프 세이브·로드 | **책갈피** 저장(5루프)·불러오기(6루프), 해금 = 5루프 필의 혼잣말 (BM12, 2026-12-05) |
+| 자살 방법 | 절벽·권총·약 | + 종탑 `jump_tower` · 욕조 토스터 `toaster_bath` (차에 뛰어들기 대신), 라디오 부수기 `radio_smash` (`loop >= 10`) (2026-12-05) |
 | spot 목록 | Godot 장면의 Marker3D가 원본 | `csv_edited/spot.csv`가 원본, 위치만 배치·장면 (SP2·SP16, 2026-12-03). `character.csv`의 `bed` 채움 |
 | 공통 실패 | `move`의 `locked`, `talk`의 `dlg_*`를 `action.csv`에 적음 | FT·FD·FA1(이동)은 공통 → CSV에 적지 않음 (4.11) |
 

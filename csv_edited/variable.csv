@@ -7,5 +7,5 @@ rita_likes_poem,bool,,,FALSE,mem,리타가 시를 좋아한다는 걸 앎
 hospital_late_open,bool,,,FALSE,loop,프레드와 협상 성공 → 병원 영업 외 거래 (SH11)
 safe_code,bool,,,FALSE,mem,필의 방 금고 비밀번호를 앎 (PB3) / 단서는 부록 C
 radio_off,bool,,,FALSE,loop,필이 라디오를 껐음 (WK13)
-bookmark_unlocked,bool,,,FALSE,mem,책갈피 기능 해금 (6.4 BM12) / 튜토리얼 인물은 부록 C
+bookmark_unlocked,bool,,,FALSE,mem,책갈피 기능 해금 (6.4 BM12) / 5루프 기상 때 필의 혼잣말 (dlg_001 mo001_wake)
 frank_training,bool,,,FALSE,mem,프랭크에게 격투를 배움 → combat 상한 80 (GR3 예시)
