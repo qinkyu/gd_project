@@ -1152,6 +1152,1252 @@
    "name": "bed_1",
    "x": 120.75,
    "y": 7.75
+  },
+  {
+   "id": "spot_15",
+   "place": "lodg_dining",
+   "name": "entry",
+   "x": 127.5,
+   "y": 15.25
+  },
+  {
+   "id": "spot_16",
+   "place": "lodg_dining",
+   "name": "i_entry",
+   "x": 127.5,
+   "y": 13.5
+  },
+  {
+   "id": "spot_17",
+   "place": "lodg_hall",
+   "name": "entry",
+   "x": 113.75,
+   "y": 14.25
+  },
+  {
+   "id": "spot_18",
+   "place": "lodg_hall",
+   "name": "i_entry",
+   "x": 113.75,
+   "y": 13
+  },
+  {
+   "id": "spot_19",
+   "place": "lodg_bath",
+   "name": "entry",
+   "x": 117.75,
+   "y": 14
+  },
+  {
+   "id": "spot_20",
+   "place": "lodg_bath",
+   "name": "i_entry",
+   "x": 118.75,
+   "y": 14.75
+  },
+  {
+   "id": "spot_21",
+   "place": "lodg_rm4",
+   "name": "entry",
+   "x": 117.5,
+   "y": 10
+  },
+  {
+   "id": "spot_22",
+   "place": "lodg_rm4",
+   "name": "i_entry",
+   "x": 120,
+   "y": 9.75
+  },
+  {
+   "id": "spot_23",
+   "place": "lodg_rm4",
+   "name": "bed_1",
+   "x": 120.5,
+   "y": 11.5
+  },
+  {
+   "id": "spot_24",
+   "place": "lodg_lobby",
+   "name": "entry",
+   "x": 122.25,
+   "y": 20.75
+  },
+  {
+   "id": "spot_25",
+   "place": "lodg_lobby",
+   "name": "i_entry",
+   "x": 121.25,
+   "y": 19.5
+  },
+  {
+   "id": "spot_26",
+   "place": "lodg_front",
+   "name": "entry",
+   "x": 122.25,
+   "y": 23.25
+  },
+  {
+   "id": "spot_27",
+   "place": "lodg_front",
+   "name": "i_entry",
+   "x": 124.25,
+   "y": 23.5
+  },
+  {
+   "id": "spot_28",
+   "place": "slum_area",
+   "name": "entry",
+   "x": 107,
+   "y": 23.75
+  },
+  {
+   "id": "spot_29",
+   "place": "slum_area",
+   "name": "i_entry",
+   "x": 109.25,
+   "y": 23.75
+  },
+  {
+   "id": "spot_30",
+   "place": "slum_area",
+   "name": "bed_box",
+   "x": 104.5,
+   "y": 23.5
+  },
+  {
+   "id": "spot_31",
+   "place": "house_ned_bedroom",
+   "name": "entry",
+   "x": 140.25,
+   "y": 30.5
+  },
+  {
+   "id": "spot_32",
+   "place": "house_ned_bedroom",
+   "name": "i_entry",
+   "x": 141.5,
+   "y": 29
+  },
+  {
+   "id": "spot_33",
+   "place": "house_ned_bedroom",
+   "name": "bed_1",
+   "x": 146.25,
+   "y": 25.5
+  },
+  {
+   "id": "spot_34",
+   "place": "house_ned_bath",
+   "name": "entry",
+   "x": 144.75,
+   "y": 36.5
+  },
+  {
+   "id": "spot_35",
+   "place": "house_ned_bath",
+   "name": "i_entry",
+   "x": 146.5,
+   "y": 36.75
+  },
+  {
+   "id": "spot_36",
+   "place": "house_ned",
+   "name": "entry",
+   "x": 134.5,
+   "y": 31
+  },
+  {
+   "id": "spot_37",
+   "place": "house_ned",
+   "name": "i_entry",
+   "x": 135.5,
+   "y": 32.75
+  },
+  {
+   "id": "spot_38",
+   "place": "house_ned_front",
+   "name": "entry",
+   "x": 132,
+   "y": 31
+  },
+  {
+   "id": "spot_39",
+   "place": "house_ned_front",
+   "name": "i_entry",
+   "x": 131.5,
+   "y": 28.75
+  },
+  {
+   "id": "spot_40",
+   "place": "house_frank",
+   "name": "entry",
+   "x": 134.25,
+   "y": 46.25
+  },
+  {
+   "id": "spot_41",
+   "place": "house_frank",
+   "name": "i_entry",
+   "x": 135.5,
+   "y": 45.25
+  },
+  {
+   "id": "spot_42",
+   "place": "house_frank_front",
+   "name": "entry",
+   "x": 131.75,
+   "y": 46.5
+  },
+  {
+   "id": "spot_43",
+   "place": "house_frank_front",
+   "name": "i_entry",
+   "x": 130.25,
+   "y": 47.5
+  },
+  {
+   "id": "spot_44",
+   "place": "house_frank_bedroom",
+   "name": "entry",
+   "x": 140.25,
+   "y": 45.75
+  },
+  {
+   "id": "spot_45",
+   "place": "house_frank_bedroom",
+   "name": "i_entry",
+   "x": 141.5,
+   "y": 44.75
+  },
+  {
+   "id": "spot_46",
+   "place": "house_frank_bedroom",
+   "name": "bed_1",
+   "x": 144,
+   "y": 40.75
+  },
+  {
+   "id": "spot_47",
+   "place": "house_frank_bath",
+   "name": "entry",
+   "x": 140,
+   "y": 51
+  },
+  {
+   "id": "spot_48",
+   "place": "house_frank_bath",
+   "name": "i_entry",
+   "x": 141.5,
+   "y": 49.25
+  },
+  {
+   "id": "spot_49",
+   "place": "park",
+   "name": "entry",
+   "x": 103,
+   "y": 43.75
+  },
+  {
+   "id": "spot_50",
+   "place": "cash_truck",
+   "name": "entry",
+   "x": 93,
+   "y": 24
+  },
+  {
+   "id": "spot_51",
+   "place": "piano_acad_front",
+   "name": "entry",
+   "x": 86.5,
+   "y": 23.25
+  },
+  {
+   "id": "spot_52",
+   "place": "piano_acad_front",
+   "name": "i_entry",
+   "x": 89,
+   "y": 23.25
+  },
+  {
+   "id": "spot_53",
+   "place": "piano_acad",
+   "name": "entry",
+   "x": 86.25,
+   "y": 20.5
+  },
+  {
+   "id": "spot_54",
+   "place": "piano_acad",
+   "name": "i_entry",
+   "x": 86.75,
+   "y": 18.25
+  },
+  {
+   "id": "spot_55",
+   "place": "piano_acad_tommy",
+   "name": "entry",
+   "x": 84,
+   "y": 12.5
+  },
+  {
+   "id": "spot_56",
+   "place": "piano_acad_tommy",
+   "name": "i_entry",
+   "x": 82.25,
+   "y": 11.25
+  },
+  {
+   "id": "spot_57",
+   "place": "piano_acad_tommy",
+   "name": "bed_1",
+   "x": 82.5,
+   "y": 8
+  },
+  {
+   "id": "spot_58",
+   "place": "piano_acad_bath",
+   "name": "entry",
+   "x": 87.5,
+   "y": 12.75
+  },
+  {
+   "id": "spot_59",
+   "place": "piano_acad_bath",
+   "name": "i_entry",
+   "x": 87,
+   "y": 11.5
+  },
+  {
+   "id": "spot_60",
+   "place": "piano_acad_bedroom",
+   "name": "entry",
+   "x": 90.75,
+   "y": 12.5
+  },
+  {
+   "id": "spot_61",
+   "place": "piano_acad_bedroom",
+   "name": "i_entry",
+   "x": 92,
+   "y": 11.25
+  },
+  {
+   "id": "spot_62",
+   "place": "piano_acad_bedroom",
+   "name": "bed_1",
+   "x": 96.25,
+   "y": 8.25
+  },
+  {
+   "id": "spot_63",
+   "place": "piano_acad_bedroom",
+   "name": "bed_2",
+   "x": 93.75,
+   "y": 8.25
+  },
+  {
+   "id": "spot_64",
+   "place": "piano_acad_lesson",
+   "name": "entry",
+   "x": 94,
+   "y": 19.5
+  },
+  {
+   "id": "spot_65",
+   "place": "piano_acad_lesson",
+   "name": "i_entry",
+   "x": 94,
+   "y": 17.25
+  },
+  {
+   "id": "spot_66",
+   "place": "piano_acad_lesson",
+   "name": "i_shelf",
+   "x": 95,
+   "y": 15
+  },
+  {
+   "id": "spot_67",
+   "place": "house_nancy",
+   "name": "entry",
+   "x": 75.25,
+   "y": 20.5
+  },
+  {
+   "id": "spot_68",
+   "place": "house_nancy",
+   "name": "i_entry",
+   "x": 74,
+   "y": 19
+  },
+  {
+   "id": "spot_69",
+   "place": "house_nancy_bath",
+   "name": "entry",
+   "x": 71.75,
+   "y": 14.25
+  },
+  {
+   "id": "spot_70",
+   "place": "house_nancy_bath",
+   "name": "i_entry",
+   "x": 70.75,
+   "y": 13.25
+  },
+  {
+   "id": "spot_71",
+   "place": "house_nancy_bedroom",
+   "name": "entry",
+   "x": 75.5,
+   "y": 14.25
+  },
+  {
+   "id": "spot_72",
+   "place": "house_nancy_bedroom",
+   "name": "i_entry",
+   "x": 75.25,
+   "y": 12.75
+  },
+  {
+   "id": "spot_73",
+   "place": "house_nancy_bedroom",
+   "name": "bed_1",
+   "x": 78.25,
+   "y": 10.75
+  },
+  {
+   "id": "spot_74",
+   "place": "house_nancy_front",
+   "name": "entry",
+   "x": 75.25,
+   "y": 23
+  },
+  {
+   "id": "spot_75",
+   "place": "house_nancy_front",
+   "name": "i_entry",
+   "x": 77.25,
+   "y": 24
+  },
+  {
+   "id": "spot_76",
+   "place": "house_gus_front",
+   "name": "entry",
+   "x": 59.5,
+   "y": 23.5
+  },
+  {
+   "id": "spot_77",
+   "place": "house_gus_front",
+   "name": "i_entry",
+   "x": 62,
+   "y": 23.5
+  },
+  {
+   "id": "spot_78",
+   "place": "house_gus",
+   "name": "entry",
+   "x": 59.25,
+   "y": 20.25
+  },
+  {
+   "id": "spot_79",
+   "place": "house_gus",
+   "name": "i_entry",
+   "x": 59,
+   "y": 19
+  },
+  {
+   "id": "spot_80",
+   "place": "house_gus_amy",
+   "name": "entry",
+   "x": 58.75,
+   "y": 14.25
+  },
+  {
+   "id": "spot_81",
+   "place": "house_gus_amy",
+   "name": "i_entry",
+   "x": 57,
+   "y": 13.5
+  },
+  {
+   "id": "spot_82",
+   "place": "house_gus_amy",
+   "name": "bed_1",
+   "x": 55.75,
+   "y": 7.25
+  },
+  {
+   "id": "spot_83",
+   "place": "house_gus_bedroom",
+   "name": "entry",
+   "x": 62.25,
+   "y": 14.25
+  },
+  {
+   "id": "spot_84",
+   "place": "house_gus_bedroom",
+   "name": "i_entry",
+   "x": 62.5,
+   "y": 12.75
+  },
+  {
+   "id": "spot_85",
+   "place": "house_gus_bedroom",
+   "name": "bed_1",
+   "x": 67.5,
+   "y": 7.5
+  },
+  {
+   "id": "spot_86",
+   "place": "house_gus_bedroom",
+   "name": "bed_2",
+   "x": 64.5,
+   "y": 7.5
+  },
+  {
+   "id": "spot_87",
+   "place": "house_gus_bath",
+   "name": "entry",
+   "x": 66.5,
+   "y": 20
+  },
+  {
+   "id": "spot_88",
+   "place": "house_gus_bath",
+   "name": "i_entry",
+   "x": 66.25,
+   "y": 17.75
+  },
+  {
+   "id": "spot_89",
+   "place": "general_store_front",
+   "name": "entry",
+   "x": 48.75,
+   "y": 23.25
+  },
+  {
+   "id": "spot_90",
+   "place": "general_store_front",
+   "name": "i_entry",
+   "x": 50.25,
+   "y": 24
+  },
+  {
+   "id": "spot_91",
+   "place": "general_store",
+   "name": "entry",
+   "x": 48.75,
+   "y": 20.5
+  },
+  {
+   "id": "spot_92",
+   "place": "general_store",
+   "name": "i_entry",
+   "x": 48,
+   "y": 18.5
+  },
+  {
+   "id": "spot_93",
+   "place": "general_store_storage",
+   "name": "entry",
+   "x": 41.5,
+   "y": 18.75
+  },
+  {
+   "id": "spot_94",
+   "place": "general_store_storage",
+   "name": "i_entry",
+   "x": 39.5,
+   "y": 19.75
+  },
+  {
+   "id": "spot_95",
+   "place": "restaurant_front",
+   "name": "entry",
+   "x": 54,
+   "y": 44.5
+  },
+  {
+   "id": "spot_96",
+   "place": "restaurant_front",
+   "name": "i_entry",
+   "x": 53.25,
+   "y": 43
+  },
+  {
+   "id": "spot_97",
+   "place": "restaurant",
+   "name": "entry",
+   "x": 57.5,
+   "y": 44.75
+  },
+  {
+   "id": "spot_98",
+   "place": "restaurant",
+   "name": "i_entry",
+   "x": 59.75,
+   "y": 42.75
+  },
+  {
+   "id": "spot_99",
+   "place": "restaurant_kitchen",
+   "name": "entry",
+   "x": 75.5,
+   "y": 45.5
+  },
+  {
+   "id": "spot_100",
+   "place": "restaurant_kitchen",
+   "name": "i_entry",
+   "x": 76,
+   "y": 44.25
+  },
+  {
+   "id": "spot_101",
+   "place": "restaurant_bath",
+   "name": "entry",
+   "x": 75.25,
+   "y": 48.75
+  },
+  {
+   "id": "spot_102",
+   "place": "restaurant_bath",
+   "name": "i_entry",
+   "x": 76,
+   "y": 50.25
+  },
+  {
+   "id": "spot_103",
+   "place": "psych_clinic_office",
+   "name": "entry",
+   "x": 64.25,
+   "y": 59.75
+  },
+  {
+   "id": "spot_104",
+   "place": "psych_clinic_office",
+   "name": "i_entry",
+   "x": 63,
+   "y": 58.25
+  },
+  {
+   "id": "spot_105",
+   "place": "psych_clinic",
+   "name": "entry",
+   "x": 63.5,
+   "y": 64.5
+  },
+  {
+   "id": "spot_106",
+   "place": "psych_clinic",
+   "name": "i_entry",
+   "x": 61,
+   "y": 64.25
+  },
+  {
+   "id": "spot_107",
+   "place": "psych_clinic_front",
+   "name": "entry",
+   "x": 63.25,
+   "y": 67.25
+  },
+  {
+   "id": "spot_108",
+   "place": "psych_clinic_front",
+   "name": "i_entry",
+   "x": 65.75,
+   "y": 68
+  },
+  {
+   "id": "spot_109",
+   "place": "bar_storage",
+   "name": "entry",
+   "x": 79.25,
+   "y": 57
+  },
+  {
+   "id": "spot_110",
+   "place": "bar_storage",
+   "name": "i_entry",
+   "x": 77,
+   "y": 56.5
+  },
+  {
+   "id": "spot_111",
+   "place": "bar_bath",
+   "name": "entry",
+   "x": 76.75,
+   "y": 60.75
+  },
+  {
+   "id": "spot_112",
+   "place": "bar_bath",
+   "name": "i_entry",
+   "x": 74.75,
+   "y": 60.5
+  },
+  {
+   "id": "spot_113",
+   "place": "bar",
+   "name": "entry",
+   "x": 82.75,
+   "y": 64.5
+  },
+  {
+   "id": "spot_114",
+   "place": "bar",
+   "name": "i_entry",
+   "x": 84.5,
+   "y": 62.5
+  },
+  {
+   "id": "spot_115",
+   "place": "bar_front",
+   "name": "entry",
+   "x": 83,
+   "y": 67.5
+  },
+  {
+   "id": "spot_116",
+   "place": "bar_front",
+   "name": "i_entry",
+   "x": 85,
+   "y": 68.5
+  },
+  {
+   "id": "spot_117",
+   "place": "hospital_front",
+   "name": "entry",
+   "x": 106.75,
+   "y": 67.25
+  },
+  {
+   "id": "spot_118",
+   "place": "hospital",
+   "name": "entry",
+   "x": 106.5,
+   "y": 64.5
+  },
+  {
+   "id": "spot_119",
+   "place": "hospital_ward",
+   "name": "entry",
+   "x": 103.25,
+   "y": 59.5
+  },
+  {
+   "id": "spot_120",
+   "place": "hospital_exam",
+   "name": "entry",
+   "x": 112,
+   "y": 59.75
+  },
+  {
+   "id": "spot_121",
+   "place": "hospital_bath",
+   "name": "entry",
+   "x": 106.5,
+   "y": 56.75
+  },
+  {
+   "id": "spot_122",
+   "place": "hospital_bath",
+   "name": "i_entry",
+   "x": 106.75,
+   "y": 54.25
+  },
+  {
+   "id": "spot_123",
+   "place": "hospital",
+   "name": "i_entry",
+   "x": 107.75,
+   "y": 63.25
+  },
+  {
+   "id": "spot_124",
+   "place": "hospital_ward",
+   "name": "i_entry",
+   "x": 103,
+   "y": 58
+  },
+  {
+   "id": "spot_125",
+   "place": "hospital_exam",
+   "name": "i_entry",
+   "x": 112,
+   "y": 58.25
+  },
+  {
+   "id": "spot_126",
+   "place": "hospital_front",
+   "name": "i_entry",
+   "x": 109.75,
+   "y": 67.75
+  },
+  {
+   "id": "spot_127",
+   "place": "hospital_ward",
+   "name": "bed_1",
+   "x": 97.75,
+   "y": 54.5
+  },
+  {
+   "id": "spot_128",
+   "place": "hospital_ward",
+   "name": "bed_2",
+   "x": 100.75,
+   "y": 54.5
+  },
+  {
+   "id": "spot_129",
+   "place": "police_station_front",
+   "name": "entry",
+   "x": 68.25,
+   "y": 78.25
+  },
+  {
+   "id": "spot_130",
+   "place": "police_station",
+   "name": "entry",
+   "x": 68.25,
+   "y": 81.75
+  },
+  {
+   "id": "spot_131",
+   "place": "police_station_cell",
+   "name": "entry",
+   "x": 68.25,
+   "y": 96.75
+  },
+  {
+   "id": "spot_132",
+   "place": "police_station_cell",
+   "name": "i_entry",
+   "x": 71,
+   "y": 99
+  },
+  {
+   "id": "spot_133",
+   "place": "police_station_cell",
+   "name": "bed_cell",
+   "x": 62.25,
+   "y": 101
+  },
+  {
+   "id": "spot_134",
+   "place": "police_station",
+   "name": "i_entry",
+   "x": 67.5,
+   "y": 83.5
+  },
+  {
+   "id": "spot_135",
+   "place": "police_station_front",
+   "name": "i_entry",
+   "x": 69.25,
+   "y": 76.75
+  },
+  {
+   "id": "spot_136",
+   "place": "house_claire_front",
+   "name": "entry",
+   "x": 86.75,
+   "y": 78.5
+  },
+  {
+   "id": "spot_137",
+   "place": "house_claire_front",
+   "name": "i_entry",
+   "x": 84.5,
+   "y": 78
+  },
+  {
+   "id": "spot_138",
+   "place": "house_claire",
+   "name": "entry",
+   "x": 87,
+   "y": 80.75
+  },
+  {
+   "id": "spot_139",
+   "place": "house_claire",
+   "name": "i_entry",
+   "x": 90,
+   "y": 82
+  },
+  {
+   "id": "spot_140",
+   "place": "house_claire_bath",
+   "name": "entry",
+   "x": 83.25,
+   "y": 86.25
+  },
+  {
+   "id": "spot_141",
+   "place": "house_claire_bath",
+   "name": "i_entry",
+   "x": 81.5,
+   "y": 87.25
+  },
+  {
+   "id": "spot_142",
+   "place": "house_claire_bedroom",
+   "name": "entry",
+   "x": 88.5,
+   "y": 86.25
+  },
+  {
+   "id": "spot_143",
+   "place": "house_claire_bedroom",
+   "name": "i_entry",
+   "x": 87.25,
+   "y": 87.5
+  },
+  {
+   "id": "spot_144",
+   "place": "house_claire_bedroom",
+   "name": "bed_1",
+   "x": 95.5,
+   "y": 91
+  },
+  {
+   "id": "spot_145",
+   "place": "house_fred_front",
+   "name": "entry",
+   "x": 109.25,
+   "y": 78.5
+  },
+  {
+   "id": "spot_146",
+   "place": "house_fred",
+   "name": "entry",
+   "x": 109,
+   "y": 81.25
+  },
+  {
+   "id": "spot_147",
+   "place": "house_fred_front",
+   "name": "i_entry",
+   "x": 111.5,
+   "y": 78
+  },
+  {
+   "id": "spot_148",
+   "place": "house_fred",
+   "name": "i_entry",
+   "x": 110,
+   "y": 83
+  },
+  {
+   "id": "spot_149",
+   "place": "house_fred_bath",
+   "name": "entry",
+   "x": 115.75,
+   "y": 87.25
+  },
+  {
+   "id": "spot_150",
+   "place": "house_fred_bath",
+   "name": "i_entry",
+   "x": 117.5,
+   "y": 86.75
+  },
+  {
+   "id": "spot_151",
+   "place": "house_fred_bedroom",
+   "name": "entry",
+   "x": 111.75,
+   "y": 89.5
+  },
+  {
+   "id": "spot_152",
+   "place": "house_fred_bedroom",
+   "name": "i_entry",
+   "x": 113.75,
+   "y": 90.75
+  },
+  {
+   "id": "spot_153",
+   "place": "house_fred_bedroom",
+   "name": "bed_1",
+   "x": 114.75,
+   "y": 96
+  },
+  {
+   "id": "spot_154",
+   "place": "house_fred_bedroom",
+   "name": "bed_2",
+   "x": 117.5,
+   "y": 96
+  },
+  {
+   "id": "spot_155",
+   "place": "house_fred_studio",
+   "name": "entry",
+   "x": 106.5,
+   "y": 89.5
+  },
+  {
+   "id": "spot_156",
+   "place": "house_fred_studio",
+   "name": "i_entry",
+   "x": 105.25,
+   "y": 91
+  },
+  {
+   "id": "spot_157",
+   "place": "church_front",
+   "name": "entry",
+   "x": 37.75,
+   "y": 69.5
+  },
+  {
+   "id": "spot_158",
+   "place": "church_front",
+   "name": "i_entry",
+   "x": 38.5,
+   "y": 72.5
+  },
+  {
+   "id": "spot_159",
+   "place": "church",
+   "name": "entry",
+   "x": 33.5,
+   "y": 70.25
+  },
+  {
+   "id": "spot_160",
+   "place": "church",
+   "name": "i_entry",
+   "x": 32,
+   "y": 67.75
+  },
+  {
+   "id": "spot_161",
+   "place": "church_tower",
+   "name": "entry",
+   "x": 17.25,
+   "y": 65.5
+  },
+  {
+   "id": "spot_162",
+   "place": "church_tower",
+   "name": "i_entry",
+   "x": 16,
+   "y": 64
+  },
+  {
+   "id": "spot_163",
+   "place": "church_hall",
+   "name": "entry",
+   "x": 24.5,
+   "y": 74
+  },
+  {
+   "id": "spot_164",
+   "place": "church_hall",
+   "name": "i_entry",
+   "x": 22.25,
+   "y": 71.25
+  },
+  {
+   "id": "spot_165",
+   "place": "church_rectory",
+   "name": "entry",
+   "x": 33.75,
+   "y": 82.25
+  },
+  {
+   "id": "spot_166",
+   "place": "church_rectory",
+   "name": "i_entry",
+   "x": 32,
+   "y": 83.5
+  },
+  {
+   "id": "spot_167",
+   "place": "van",
+   "name": "entry",
+   "x": 38.25,
+   "y": 45
+  },
+  {
+   "id": "spot_168",
+   "place": "van",
+   "name": "i_entry",
+   "x": 37.25,
+   "y": 47.75
+  },
+  {
+   "id": "spot_169",
+   "place": "van_front",
+   "name": "entry",
+   "x": 38.25,
+   "y": 42
+  },
+  {
+   "id": "spot_170",
+   "place": "van_front",
+   "name": "i_entry",
+   "x": 37.25,
+   "y": 40.25
+  },
+  {
+   "id": "spot_171",
+   "place": "town_square",
+   "name": "entry",
+   "x": 31.75,
+   "y": 30.5
+  },
+  {
+   "id": "spot_172",
+   "place": "town_square",
+   "name": "i_entry",
+   "x": 25.75,
+   "y": 28
+  },
+  {
+   "id": "spot_173",
+   "place": "marmot_burrow",
+   "name": "entry",
+   "x": 22,
+   "y": 8.25
+  },
+  {
+   "id": "spot_174",
+   "place": "marmot_burrow",
+   "name": "i_entry",
+   "x": 23,
+   "y": 5.5
+  },
+  {
+   "id": "spot_175",
+   "place": "park",
+   "name": "i_entry",
+   "x": 100.25,
+   "y": 46.5
+  },
+  {
+   "id": "spot_176",
+   "place": "cliff",
+   "name": "entry",
+   "x": 135.5,
+   "y": 65
+  },
+  {
+   "id": "spot_177",
+   "place": "cliff",
+   "name": "i_entry",
+   "x": 137.75,
+   "y": 68
+  },
+  {
+   "id": "spot_178",
+   "place": "town_exit",
+   "name": "entry",
+   "x": 45.5,
+   "y": 94
+  },
+  {
+   "id": "spot_179",
+   "place": "town_exit",
+   "name": "i_entry",
+   "x": 40.25,
+   "y": 94.75
+  },
+  {
+   "id": "spot_180",
+   "place": "house_ned",
+   "name": "bed_sofa",
+   "x": 138,
+   "y": 36.5
+  },
+  {
+   "id": "spot_181",
+   "place": "house_frank",
+   "name": "bed_sofa",
+   "x": 135,
+   "y": 50.75
+  },
+  {
+   "id": "spot_182",
+   "place": "hospital",
+   "name": "i_cabinet",
+   "x": 97.5,
+   "y": 62.25
+  },
+  {
+   "id": "spot_183",
+   "place": "house_nancy",
+   "name": "bed_sofa",
+   "x": 78.25,
+   "y": 19
+  },
+  {
+   "id": "spot_184",
+   "place": "house_gus",
+   "name": "bed_sofa",
+   "x": 55.75,
+   "y": 18
+  },
+  {
+   "id": "spot_185",
+   "place": "piano_acad",
+   "name": "bed_sofa",
+   "x": 82.5,
+   "y": 18.25
+  },
+  {
+   "id": "spot_186",
+   "place": "police_station",
+   "name": "i_desk",
+   "x": 59.25,
+   "y": 90.75
+  },
+  {
+   "id": "spot_187",
+   "place": "park",
+   "name": "i_bench",
+   "x": 114.25,
+   "y": 39.25
+  },
+  {
+   "id": "spot_188",
+   "place": "church_rectory",
+   "name": "bed_1",
+   "x": 33.75,
+   "y": 88.5
+  },
+  {
+   "id": "spot_189",
+   "place": "house_fred",
+   "name": "bed_sofa",
+   "x": 102.25,
+   "y": 82
+  },
+  {
+   "id": "spot_190",
+   "place": "house_claire",
+   "name": "bed_sofa",
+   "x": 95.75,
+   "y": 81.5
+  },
+  {
+   "id": "spot_191",
+   "place": "cash_truck",
+   "name": "i_entry",
+   "x": 94.25,
+   "y": 23.25
+  },
+  {
+   "id": "spot_192",
+   "place": "cash_truck",
+   "name": "i_cargo",
+   "x": 94,
+   "y": 24.75
   }
  ]
 }

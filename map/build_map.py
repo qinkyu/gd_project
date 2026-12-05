@@ -366,6 +366,13 @@ def compute(layout, places=None):
     for pid, r in places.items():
         if pid not in drawn:
             issues.append(('info', f'{pid}: 아직 그리지 않음', [pid]))
+    try:
+        for r in read_rows(os.path.join(DATA, 'place_link.csv')):
+            gone = [x for x in (r['from'], r['to']) if x not in places]
+            if gone:
+                issues.append(('error', f'place_link {r["from"]} ↔ {r["to"]}: place.csv에 없는 장소 {"/".join(gone)} — [place_link에 쓰기]로 지움', []))
+    except (OSError, KeyError):
+        pass
     g = Grid(layout, places)
     owner = outdoor_owner(g)
 
@@ -537,7 +544,8 @@ def check_spots(layout, places):
 
 
 def plan_links(result, layout, places, groups):
-    """새 place_link 내용과 바뀌는 점. 그리지 않은 장소가 낀 기존 행은 그대로 둠"""
+    """새 place_link 내용과 바뀌는 점. 그리지 않은 장소가 낀 기존 행은 그대로 둠.
+    place.csv에서 없어진 id가 낀 행은 지움 (이름을 바꾼 장소의 옛 행)"""
     path = os.path.join(DATA, 'place_link.csv')
     with open(path, encoding='utf-8') as f:
         rows = list(csv.reader(f))
@@ -562,6 +570,9 @@ def plan_links(result, layout, places, groups):
         k = key(r[0], r[1])
         if k in seen:
             continue
+        if r[0] not in places or r[1] not in places:
+            removed.append(r + ['place.csv에 없는 장소'])
+            continue
         # 길이 안 이어진 연결·그리지 않은 장소·한 방향 행은 기존 값 그대로 둠
         if r[0] in drawn and r[1] in drawn and r[4] != 'TRUE' and k not in failed:
             removed.append(r)
@@ -576,7 +587,8 @@ def plan_links(result, layout, places, groups):
             op = ' · 열린 통로' if r[5] == 'TRUE' else ''
             changes.append({'type': 'change', 'from': r[0], 'to': r[1], 'old': o[2], 'new': r[2] + op})
     for r in removed:
-        changes.append({'type': 'remove', 'from': r[0], 'to': r[1], 'old': r[2], 'new': '', 'fixed': r[3]})
+        changes.append({'type': 'remove', 'from': r[0], 'to': r[1], 'old': r[2], 'new': '', 'fixed': r[3],
+                        'why': r[7] if len(r) > 7 else ''})
     # 구역별로 배치: 부모 연결은 자식의 구역, 야외 연결은 맨 아래
     gid = {pid: i for i, gr in enumerate(groups) for pid in gr['ids']}
     order_num = lambda p: int(places.get(p, {}).get('num') or 0)

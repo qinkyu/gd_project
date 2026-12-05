@@ -90,7 +90,7 @@ main {
 .link .m { margin-left: auto; color: var(--muted); white-space: nowrap; }
 .link.parent { color: var(--muted); }
 #link-mode { background: #2a2a2a; border: 1px solid #555; border-radius: 3px; }
-#place-filter { width: 100%; padding: 4px 6px; background: #2a2a2a; border: 1px solid #555; border-radius: 4px; }
+#place-filter { flex: 1; min-width: 0; padding: 4px 6px; background: #2a2a2a; border: 1px solid #555; border-radius: 4px; }
 #place-list { overflow: auto; margin-top: 6px; flex: 1; }
 .group > summary { cursor: pointer; padding: 2px 0; color: #cfcfcf; }
 .group > summary small { color: var(--muted); }
@@ -167,3 +167,22 @@ dialog menu { display: flex; gap: 8px; justify-content: flex-end; padding: 0; ma
 .chip.done { border-style: solid; border-color: #5fc46a; color: #bfe8c4; }
 .chip.active { background: var(--accent); color: #0e2230; border-color: var(--accent); }
 .chip.new { border: 1px solid var(--error); color: #f3b3ad; cursor: default; }
+
+/* 빠진 것 보기 (장소 목록 · 현황 창 · 상태 줄) */
+.filter-row { display: flex; gap: 6px; }
+#place-show { background: #2a2a2a; border: 1px solid #555; border-radius: 4px; }
+.badge { font-size: 10px; padding: 0 5px; border-radius: 8px; margin-left: 4px; white-space: nowrap; }
+.badge.undrawn { background: #555; color: #ddd; }
+.badge.nodoor { background: #7a3b3b; color: #ffd9d4; }
+.badge.nospot { background: #6b4a12; color: #ffd58a; }
+.group summary .warn { color: var(--warn); }
+#st-progress.todo { color: var(--warn); }
+dialog.wide { max-width: 980px; }
+.ov-sum { display: flex; gap: 10px; align-items: center; }
+.ov-only { margin-left: auto; }
+table.ov td { vertical-align: top; }
+.ov-group td { color: var(--accent); padding-top: 8px; font-weight: bold; }
+.ov a { color: var(--text); }
+.ov .ok { color: #5fc46a; }
+.ov .ng { color: var(--error); }
+.ov-chips { display: flex; flex-wrap: wrap; gap: 3px; }

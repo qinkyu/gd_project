@@ -42,7 +42,9 @@ const S = {
   /** @type {SpotDef[]} */ spotDefs: [],             // csv_edited/spot.csv
   /** @type {{place:string, name:string}|null} */ pendingSpot: null,  // spot 도구로 찍을 spot
   view: { scale: 8, ox: 40, oy: 40 },                // 화면 px = 세계 m × scale + o
-  layers: { bg: true, roads: true, places: true, doors: true, spots: true },
+  layers: { bg: true, roads: true, places: true, doors: true, spots: true, missing: false },
+  listShow: 'all',                                   // 장소 목록 거르기: all · missing · undrawn · nodoor · nospot
+  overviewMissing: true,                             // 현황 창: 빠진 것만
   linkMode: 'sel',                                   // sel · all · num · off
   /** @type {string|null} */ hl: null,              // 강조한 연결 'from|to'
   /** @type {string[]} */ undo: [],
@@ -94,6 +96,85 @@ const spotKnown = (s) => SPOT_IMPLICIT.includes(s.name) || !!spotDef(s.place, s.
 
 /** 위치를 찍은 spot */
 const placedSpot = (pid, name) => S.layout.spots.find((s) => s.place === pid && s.name === name) || null;
+
+/** 문이 있어야 하는 장소 (W4): 건물·방·차 */
+const needsDoor = (pid) => ['building', 'room', 'vehicle'].includes(S.places[pid]?.kind);
+
+/**
+ * 장소 하나의 진행 상황 — 장소 목록·현황 창·캔버스 강조·상태 줄이 함께 씀
+ * @returns {{drawn:boolean, door:boolean|null, spots:string[], missing:string[], todo:boolean}}
+ */
+function progressOf(pid) {
+  const drawn = !!rectOf(pid);
+  const door = needsDoor(pid) ? S.layout.doors.some((d) => d.place === pid) : null;
+  const spots = spotNamesOf(pid);
+  const missing = spots.filter((n) => !placedSpot(pid, n));
+  return { drawn, door, spots, missing, todo: !drawn || door === false || missing.length > 0 };
+}
+
+/** 전체 합계 */
+function progressTotal() {
+  const t = { places: 0, drawn: 0, doorNeed: 0, doorOk: 0, spots: 0, spotOk: 0 };
+  for (const pid of Object.keys(S.places)) {
+    const g = progressOf(pid);
+    t.places++;
+    if (g.drawn) t.drawn++;
+    if (g.door !== null) { t.doorNeed++; if (g.door) t.doorOk++; }
+    t.spots += g.spots.length;
+    t.spotOk += g.spots.length - g.missing.length;
+  }
+  return t;
+}
+
+/** 장소 목록 거르기에 맞는가 */
+function matchShow(g) {
+  switch (S.listShow) {
+    case 'missing': return g.todo;
+    case 'undrawn': return !g.drawn;
+    case 'nodoor': return g.door === false;
+    case 'nospot': return g.missing.length > 0;
+    default: return true;
+  }
+}
+
+/** 작은 표시 (안 그림 · 문 없음 · spot n) */
+function badgesOf(g) {
+  const b = [];
+  if (!g.drawn) b.push('<span class="badge undrawn">안 그림</span>');
+  if (g.door === false && g.drawn) b.push('<span class="badge nodoor">문 없음</span>');
+  if (g.missing.length) b.push(`<span class="badge nospot" title="${esc(g.missing.join(', '))}">spot ${g.missing.length}</span>`);
+  return b.join('');
+}
+
+/** 장소로 가기: 그렸으면 선택하고 화면 가운데로, 안 그렸으면 장소 도구로 그릴 준비 */
+function gotoPlace(pid) {
+  const r = rectOf(pid);
+  if (r) {
+    S.sel = { type: 'place', id: pid };
+    S.pending = null;
+    setTool('select');
+    centerOn(r);
+  } else {
+    S.sel = null;
+    S.pending = pid;
+    setTool('place');
+  }
+  renderAll();
+}
+
+/** 안 찍은 spot 찍기 모드 (장소 속성의 ○ · 현황 창) */
+function startSpot(pid, name) {
+  const done = placedSpot(pid, name);
+  if (done) { S.sel = { type: 'spot', id: done.id }; S.pendingSpot = null; setTool('select'); renderAll(); return; }
+  const r = rectOf(pid);
+  if (!r) { gotoPlace(pid); flash('장소를 먼저 그려 주세요'); return; }
+  S.sel = { type: 'place', id: pid };
+  centerOn(r);
+  S.pendingSpot = { place: pid, name };
+  setTool('spot');
+  renderAll();
+  flash(`${name}: 「${S.places[pid]?.name || pid}」 안을 눌러 위치를 찍으세요 (Esc = 취소)`);
+}
 
 /** @param {Rect} a @param {Rect} b  a가 b 안에 완전히 들어감 */
 const inside = (a, b) => a.x >= b.x - 1e-6 && a.y >= b.y - 1e-6
@@ -270,6 +351,20 @@ function renderWorld() {
       if (scale >= 6) out.push(`<text class="spot-lbl" x="${s.x + 7 * px}" y="${s.y + 4 * px}" font-size="${10 * px}">${esc(s.name)}</text>`);
     }
   }
+  if (L.missing) {
+    // 빠진 것 강조: 주황 테두리 + 개수 배지 (문 없음 = 「문」, 안 찍은 spot = 「○n」)
+    for (const p of list) {
+      if (!S.places[p.id]) continue;
+      const g = progressOf(p.id);
+      if (!g.todo) continue;
+      out.push(`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="none" stroke="#ff8c2a" stroke-width="${3 * px}" stroke-dasharray="${6 * px} ${3 * px}" style="pointer-events:none"/>`);
+      const label = [g.door === false ? '문' : '', g.missing.length ? `○${g.missing.length}` : ''].filter(Boolean).join(' ');
+      const w = (label.length * 7 + 10) * px, h = 14 * px;
+      const bx = p.x + p.w - w - 2 * px, by = p.y + 2 * px;
+      out.push(`<rect x="${bx}" y="${by}" width="${w}" height="${h}" rx="${3 * px}" fill="#ff8c2a" style="pointer-events:none"/>`);
+      out.push(`<text x="${bx + w / 2}" y="${by + h / 2}" font-size="${10 * px}" fill="#1b1000" text-anchor="middle" dominant-baseline="middle" style="pointer-events:none">${esc(label)}</text>`);
+    }
+  }
   renderSelection(out, px);
   if (S.drag && S.drag.preview) {
     const r = S.drag.preview;
@@ -324,21 +419,24 @@ function renderPlaceList() {
   let total = 0;
   let done = 0;
   for (const g of S.groups) {
-    const ids = g.ids.filter((id) => !filter || id.includes(filter) || (S.places[id]?.name || '').toLowerCase().includes(filter));
+    const all = g.ids.filter((id) => !filter || id.includes(filter) || (S.places[id]?.name || '').toLowerCase().includes(filter));
+    const ids = all.filter((id) => matchShow(progressOf(id)));
     if (!ids.length) continue;
-    const n = ids.filter((id) => drawn.has(id)).length;
-    total += ids.length;
+    const n = all.filter((id) => drawn.has(id)).length;
+    const miss = all.reduce((a, id) => a + progressOf(id).missing.length, 0);
+    total += all.length;
     done += n;
-    const open = filter || ids.some((id) => S.sel?.id === id || S.pending === id) || g.open ? ' open' : '';
-    html.push(`<details class="group" data-group="${esc(g.title)}"${open}><summary>${esc(g.title)} <small>${n}/${ids.length}</small></summary>`);
+    const open = filter || S.listShow !== 'all' || ids.some((id) => S.sel?.id === id || S.pending === id) || g.open ? ' open' : '';
+    html.push(`<details class="group" data-group="${esc(g.title)}"${open}><summary>${esc(g.title)} <small>${n}/${all.length}${miss ? ` · <span class="warn">spot ${miss}</span>` : ''}</small></summary>`);
     for (const id of ids) {
       const p = S.places[id];
       const cls = ['prow', drawn.has(id) ? 'drawn' : '', p.kind === 'room' || p.kind === 'vehicle' ? 'room' : '',
         S.sel?.type === 'place' && S.sel.id === id ? 'sel' : '', S.pending === id ? 'pending' : ''].join(' ');
-      html.push(`<div class="${cls}" data-pid="${id}"><span class="dot"></span>${esc(p.name)}<span class="pid">${id}</span></div>`);
+      html.push(`<div class="${cls}" data-pid="${id}"><span class="dot"></span>${esc(p.name)}${badgesOf(progressOf(id))}<span class="pid">${id}</span></div>`);
     }
     html.push('</details>');
   }
+  if (!html.length) html.push(`<p class="muted">${S.listShow === 'all' ? '맞는 장소가 없음' : '빠진 것 없음 ✓'}</p>`);
   $('#place-list').innerHTML = html.join('');
   $('#place-count').textContent = `${done}/${total} 그림`;
 }
@@ -517,6 +615,10 @@ function updateStatus() {
   };
   $('#st-tool').textContent = hints[S.tool];
   $('#hint').textContent = S.tool === 'place' && !S.pending ? hints.place : '';
+  const t = progressTotal();
+  const pr = $('#st-progress');
+  pr.textContent = `장소 ${t.drawn}/${t.places} · 문 ${t.doorOk}/${t.doorNeed} · spot ${t.spotOk}/${t.spots}`;
+  pr.classList.toggle('todo', t.drawn < t.places || t.doorOk < t.doorNeed || t.spotOk < t.spots);
   const st = $('#st-save');
   st.textContent = S.dirty ? '저장 안 됨 (Ctrl+S)' : '저장됨';
   st.classList.toggle('dirty', S.dirty);
@@ -842,19 +944,7 @@ svg.addEventListener('contextmenu', (ev) => ev.preventDefault());
 $('#place-list').addEventListener('click', (ev) => {
   const row = /** @type {HTMLElement|null} */ (/** @type {Element} */ (ev.target).closest('[data-pid]'));
   if (!row) return;
-  const pid = /** @type {string} */ (row.dataset.pid);
-  const r = rectOf(pid);
-  if (r) {
-    S.sel = { type: 'place', id: pid };
-    S.pending = null;
-    setTool('select');
-    centerOn(r);
-  } else {
-    S.sel = null;
-    S.pending = pid;
-    setTool('place');
-  }
-  renderAll();
+  gotoPlace(/** @type {string} */ (row.dataset.pid));
 });
 $('#place-list').addEventListener('toggle', (ev) => {
   const d = /** @type {HTMLDetailsElement} */ (ev.target);
@@ -862,6 +952,10 @@ $('#place-list').addEventListener('toggle', (ev) => {
   if (g) g.open = d.open;
 }, true);
 $('#place-filter').addEventListener('input', renderPlaceList);
+$('#place-show').addEventListener('change', (ev) => {
+  S.listShow = /** @type {HTMLSelectElement} */ (ev.target).value;
+  renderPlaceList();
+});
 
 $('#props').addEventListener('change', (ev) => {
   const inp = /** @type {HTMLInputElement} */ (ev.target);
@@ -896,15 +990,7 @@ $('#props').addEventListener('click', (ev) => {
   if (bid === 'btn-fullside') fullSideDoor();
   const c = /** @type {HTMLElement|null} */ (/** @type {Element} */ (ev.target).closest('[data-spot-name]'));
   if (c) {
-    const pid = /** @type {string} */ (c.dataset.spotPlace), name = /** @type {string} */ (c.dataset.spotName);
-    const done = placedSpot(pid, name);
-    if (done) { S.sel = { type: 'spot', id: done.id }; S.pendingSpot = null; setTool('select'); }
-    else {
-      S.pendingSpot = { place: pid, name };
-      setTool('spot');
-      flash(`${name}: 「${S.places[pid]?.name || pid}」 안을 눌러 위치를 찍으세요 (Esc = 취소)`);
-    }
-    renderAll();
+    startSpot(/** @type {string} */ (c.dataset.spotPlace), /** @type {string} */ (c.dataset.spotName));
   }
 });
 
@@ -1012,6 +1098,7 @@ window.addEventListener('keydown', (ev) => {
   const map = { v: 'select', p: 'place', r: 'road', d: 'door', s: 'spot' };
   if (map[k]) { setTool(map[k]); renderAll(); }
   if (k === 'f') fitView();
+  if (k === 'o') showOverview();
 });
 window.addEventListener('keyup', (ev) => { if (ev.key === ' ') S.space = false; });
 
@@ -1099,7 +1186,7 @@ async function compute(write) {
     if (!r.changes.length) { flash('place_link에 바뀔 값이 없음'); return; }
     const errs = r.result.issues.filter((i) => i.level === 'error').length;
     const kind = { add: '추가', change: '변경', remove: '삭제' };
-    const rows = r.changes.map((c) => `<tr><td>${kind[c.type]}</td><td>${esc(c.from)} ↔ ${esc(c.to)}</td><td>${c.old || '-'} → ${c.new || '-'}${c.fixed ? ` (확정값 ${c.fixed} 함께 삭제)` : ''}</td></tr>`).join('');
+    const rows = r.changes.map((c) => `<tr><td>${kind[c.type]}</td><td>${esc(c.from)} ↔ ${esc(c.to)}</td><td>${c.old || '-'} → ${c.new || '-'}${c.fixed ? ` (확정값 ${c.fixed} 함께 삭제)` : ''}${c.why ? ` — ${esc(c.why)}` : ''}</td></tr>`).join('');
     const ok = await confirmDialog('csv_edited/place_link.csv에 쓸까요?',
       `${errs ? `<p class="msg">오류 ${errs}개가 있음 — 길이 안 이어진 연결은 기존 값을 그대로 둠</p>` : ''}
        <p>변경 ${r.changes.length}개 (배치도 함께 저장, 이전 place_link는 map/backup/에)</p>
@@ -1116,6 +1203,60 @@ async function compute(write) {
     renderIssues();
   }
 }
+
+/** 현황 창: 장소마다 그림 · 문 · spot. 장소·spot을 누르면 창을 닫고 그리로 감 */
+function showOverview() {
+  const dlg = /** @type {HTMLDialogElement} */ ($('#dlg'));
+  const t = progressTotal();
+  const yes = '<span class="ok">✓</span>', no = '<span class="ng">✗</span>';
+  const body = [];
+  body.push(`<p class="ov-sum">장소 <b>${t.drawn}/${t.places}</b> · 문 <b>${t.doorOk}/${t.doorNeed}</b> · spot <b>${t.spotOk}/${t.spots}</b>
+    <label class="ov-only"><input type="checkbox" id="ov-only" ${S.overviewMissing ? 'checked' : ''}> 빠진 것만</label></p>`);
+  body.push('<table class="ov"><tr><th>장소</th><th>그림</th><th>문</th><th>spot</th></tr>');
+  let rows = 0;
+  for (const g of S.groups) {
+    const ids = g.ids.filter((id) => !S.overviewMissing || progressOf(id).todo);
+    if (!ids.length) continue;
+    body.push(`<tr class="ov-group"><td colspan="4">${esc(g.title)}</td></tr>`);
+    for (const id of ids) {
+      const pg = progressOf(id);
+      const chips = pg.spots.map((n) => {
+        const done = !pg.missing.includes(n);
+        return `<button type="button" class="chip${done ? ' done' : ''}" data-ov-place="${esc(id)}" data-ov-spot="${esc(n)}">${done ? '✓' : '○'} ${esc(n)}</button>`;
+      }).join('');
+      body.push(`<tr><td><a href="#" data-ov-place="${esc(id)}">${esc(S.places[id].name)}</a> <small class="muted">${id}</small></td>
+        <td>${pg.drawn ? yes : no}</td><td>${pg.door === null ? '<span class="muted">-</span>' : pg.door ? yes : no}</td><td class="ov-chips">${chips}</td></tr>`);
+      rows++;
+    }
+  }
+  body.push('</table>');
+  if (!rows) body.push('<p>빠진 것 없음 ✓ — 모든 장소·문·spot이 있습니다</p>');
+  $('#dlg-title').textContent = '현황 — 그림 · 문 · spot';
+  $('#dlg-body').innerHTML = body.join('');
+  const ok = $('#dlg-ok');
+  ok.hidden = true;
+  dlg.classList.add('wide');
+  if (!dlg.open) {
+    dlg.showModal();
+    dlg.addEventListener('close', () => { ok.hidden = false; dlg.classList.remove('wide'); }, { once: true });
+  }
+}
+
+$('#dlg-body').addEventListener('change', (ev) => {
+  if (/** @type {Element} */ (ev.target).id !== 'ov-only') return;
+  S.overviewMissing = /** @type {HTMLInputElement} */ (ev.target).checked;
+  showOverview();
+});
+$('#dlg-body').addEventListener('click', (ev) => {
+  const el = /** @type {HTMLElement|null} */ (/** @type {Element} */ (ev.target).closest('[data-ov-place]'));
+  if (!el) return;
+  ev.preventDefault();
+  /** @type {HTMLDialogElement} */ ($('#dlg')).close('cancel');
+  const pid = /** @type {string} */ (el.dataset.ovPlace);
+  if (el.dataset.ovSpot) startSpot(pid, el.dataset.ovSpot);
+  else gotoPlace(pid);
+});
+$('#btn-overview').addEventListener('click', showOverview);
 
 /** @param {string} title @param {string} html @returns {Promise<boolean>} */
 function confirmDialog(title, html) {

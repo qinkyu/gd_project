@@ -219,125 +219,125 @@
 <text x="662.5" y="636.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">상담실</text>
 <text x="770.0" y="621.2" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">술 창고</text>
 <text x="755.0" y="668.7" fill="#f2f2f2" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">화장실</text>
-<polyline points="1222.5,307.5 1232.5,317.5 1237.5,317.5 1242.5,322.5 1252.5,322.5 1257.5,327.5 1272.5,327.5 1312.5,367.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="1271.6" cy="327.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="1271.6" y="331.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">2</text>
-<polyline points="1222.5,307.5 1212.5,317.5 1207.5,317.5 1202.5,322.5 1192.5,322.5 1187.5,327.5 1152.5,327.5 1147.5,332.5 1092.5,332.5 992.5,432.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="1092.1" cy="332.9" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="1092.1" y="336.9" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
-<polyline points="1222.5,307.5 1072.5,307.5 1067.5,312.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="1144.0" cy="307.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="1144.0" y="311.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
-<polyline points="867.5,302.5 752.5,302.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="810.0" cy="302.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="810.0" y="306.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">2</text>
-<polyline points="867.5,302.5 877.5,312.5 877.5,317.5 992.5,432.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="928.2" cy="368.2" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="928.2" y="372.2" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
-<polyline points="867.5,302.5 877.5,312.5 882.5,312.5 887.5,317.5 897.5,317.5 902.5,322.5 1057.5,322.5 1067.5,312.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="965.4" cy="322.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="965.4" y="326.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
-<polyline points="752.5,302.5 602.5,302.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="677.5" cy="302.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="677.5" y="306.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
-<polyline points="1307.5,522.5 1307.5,372.5 1312.5,367.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="1307.5" cy="444.0" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="1307.5" y="448.0" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
-<polyline points="1307.5,522.5 1297.5,512.5 1292.5,512.5 1287.5,507.5 1277.5,507.5 1272.5,502.5 1237.5,502.5 1232.5,497.5 1057.5,497.5 992.5,432.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="1141.7" cy="497.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="1141.7" y="501.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
-<polyline points="1307.5,522.5 1307.5,657.5 1412.5,762.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="1312.3" cy="662.3" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="1312.3" y="666.3" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
-<polyline points="1312.5,367.5 1302.5,377.5 1297.5,377.5 1292.5,382.5 1282.5,382.5 1277.5,387.5 1242.5,387.5 1237.5,392.5 1032.5,392.5 992.5,432.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="1149.4" cy="392.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="1149.4" y="396.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
-<polyline points="602.5,302.5 592.5,312.5 592.5,317.5 587.5,322.5 587.5,332.5 582.5,337.5 582.5,372.5 577.5,377.5 577.5,402.5 552.5,427.5 552.5,437.5 547.5,442.5 547.5,487.5 532.5,502.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="574.6" cy="405.4" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="574.6" y="409.4" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
-<polyline points="602.5,302.5 482.5,302.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="542.5" cy="302.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="542.5" y="306.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">2</text>
-<polyline points="1087.5,842.5 872.5,842.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="980.0" cy="842.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="980.0" y="846.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
-<polyline points="1087.5,842.5 1087.5,762.5 1067.5,742.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="1087.5" cy="788.4" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="1087.5" y="792.4" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">2</text>
-<polyline points="1087.5,842.5 1097.5,832.5 1102.5,832.5 1107.5,827.5 1117.5,827.5 1122.5,822.5 1157.5,822.5 1162.5,817.5 1357.5,817.5 1412.5,762.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="1256.2" cy="817.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="1256.2" y="821.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
-<polyline points="872.5,842.5 882.5,832.5 887.5,832.5 892.5,827.5 902.5,827.5 907.5,822.5 942.5,822.5 947.5,817.5 992.5,817.5 1067.5,742.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="980.4" cy="817.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="980.4" y="821.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
-<polyline points="872.5,842.5 862.5,832.5 862.5,827.5 857.5,822.5 857.5,812.5 852.5,807.5 852.5,772.5 847.5,767.5 847.5,762.5 827.5,742.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="852.5" cy="791.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="852.5" y="795.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">2</text>
-<polyline points="872.5,842.5 677.5,842.5 672.5,837.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="771.5" cy="842.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="771.5" y="846.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
-<polyline points="532.5,502.5 532.5,707.5 552.5,727.5 622.5,727.5 637.5,742.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="532.5" cy="664.7" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="532.5" y="668.7" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
-<polyline points="532.5,502.5 522.5,492.5 522.5,487.5 517.5,482.5 517.5,472.5 512.5,467.5 512.5,432.5 507.5,427.5 507.5,327.5 482.5,302.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="507.5" cy="402.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="507.5" y="406.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
-<polyline points="532.5,502.5 522.5,512.5 522.5,517.5 517.5,522.5 517.5,532.5 512.5,537.5 512.5,572.5 507.5,577.5 507.5,652.5 387.5,772.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="504.2" cy="655.8" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="504.2" y="659.8" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
-<polyline points="532.5,502.5 522.5,492.5 517.5,492.5 512.5,487.5 502.5,487.5 497.5,482.5 462.5,482.5 457.5,477.5 267.5,477.5 207.5,417.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="362.8" cy="477.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="362.8" y="481.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">7</text>
-<polyline points="532.5,502.5 522.5,492.5 517.5,492.5 512.5,487.5 502.5,487.5 497.5,482.5 462.5,482.5 457.5,477.5 377.5,477.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="459.4" cy="479.4" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="459.4" y="483.4" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
-<polyline points="1067.5,742.5 827.5,742.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="947.5" cy="742.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="947.5" y="746.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
-<polyline points="1067.5,742.5 1177.5,742.5 1192.5,727.5 1192.5,532.5 1092.5,532.5 992.5,432.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="1192.5" cy="574.9" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="1192.5" y="578.9" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">10</text>
-<polyline points="1067.5,742.5 1392.5,742.5 1412.5,762.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="1244.1" cy="742.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="1244.1" y="746.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
-<polyline points="637.5,742.5 827.5,742.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="732.5" cy="742.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="732.5" y="746.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
-<polyline points="637.5,742.5 627.5,752.5 622.5,752.5 617.5,757.5 607.5,757.5 602.5,762.5 567.5,762.5 562.5,767.5 392.5,767.5 387.5,772.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="516.6" cy="767.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="516.6" y="771.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
-<polyline points="637.5,742.5 647.5,752.5 647.5,757.5 652.5,762.5 652.5,772.5 657.5,777.5 657.5,812.5 662.5,817.5 662.5,827.5 672.5,837.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="657.5" cy="789.0" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="657.5" y="793.0" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">2</text>
-<polyline points="827.5,742.5 817.5,752.5 812.5,752.5 807.5,757.5 797.5,757.5 792.5,762.5 757.5,762.5 752.5,767.5 742.5,767.5 672.5,837.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="741.2" cy="768.8" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="741.2" y="772.8" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
-<polyline points="482.5,302.5 472.5,312.5 467.5,312.5 462.5,317.5 452.5,317.5 447.5,322.5 412.5,322.5 407.5,327.5 297.5,327.5 207.5,417.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="331.5" cy="327.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="331.5" y="331.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
-<polyline points="387.5,772.5 397.5,782.5 402.5,782.5 407.5,787.5 417.5,787.5 422.5,792.5 457.5,792.5 462.5,797.5 632.5,797.5 672.5,837.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="533.1" cy="797.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="533.1" y="801.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
-<polyline points="387.5,772.5 377.5,762.5 377.5,757.5 372.5,752.5 372.5,742.5 367.5,737.5 367.5,702.5 362.5,697.5 362.5,572.5 207.5,417.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="359.4" cy="569.4" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="359.4" y="573.4" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">8</text>
-<polyline points="387.5,772.5 397.5,782.5 397.5,787.5 402.5,792.5 402.5,802.5 407.5,807.5 407.5,842.5 412.5,847.5 412.5,987.5 457.5,1032.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="412.5" cy="906.6" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="412.5" y="910.6" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
-<polyline points="672.5,837.5 572.5,837.5 552.5,857.5 552.5,937.5 457.5,1032.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="552.5" cy="900.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="552.5" y="904.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
-<polyline points="207.5,417.5 217.5,427.5 222.5,427.5 227.5,432.5 237.5,432.5 242.5,437.5 277.5,437.5 282.5,442.5 342.5,442.5 377.5,477.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="294.6" cy="442.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="294.6" y="446.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
-<polyline points="207.5,417.5 207.5,147.5 217.5,137.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="207.5" cy="275.4" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="207.5" y="279.4" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
-<polyline points="992.5,432.5 1002.5,422.5 1002.5,417.5 1007.5,412.5 1007.5,402.5 1012.5,397.5 1012.5,367.5 1067.5,312.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="1014.1" cy="365.9" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="1014.1" y="369.9" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
-<polyline points="992.5,432.5 1002.5,442.5 1007.5,442.5 1012.5,447.5 1022.5,447.5 1027.5,452.5 1062.5,452.5 1067.5,457.5 1117.5,457.5 1192.5,532.5 1192.5,542.5 1412.5,762.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
-<circle cx="1213.6" cy="563.6" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
-<text x="1213.6" y="567.6" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">10</text>
+<polyline points="1222.5,297.5 1232.5,307.5 1237.5,307.5 1242.5,312.5 1252.5,312.5 1257.5,317.5 1262.5,317.5 1322.5,377.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1275.4" cy="330.4" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1275.4" y="334.4" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
+<polyline points="1222.5,297.5 1212.5,307.5 1207.5,307.5 1202.5,312.5 1192.5,312.5 1187.5,317.5 1152.5,317.5 1147.5,322.5 1132.5,322.5 1027.5,427.5 1027.5,497.5 1032.5,502.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1088.2" cy="366.8" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1088.2" y="370.8" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
+<polyline points="1222.5,297.5 1077.5,297.5 1072.5,302.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1146.5" cy="297.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1146.5" y="301.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
+<polyline points="867.5,297.5 752.5,297.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="810.0" cy="297.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="810.0" y="301.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">2</text>
+<polyline points="867.5,297.5 877.5,307.5 877.5,312.5 882.5,317.5 882.5,327.5 887.5,332.5 887.5,357.5 1032.5,502.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="935.9" cy="405.9" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="935.9" y="409.9" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
+<polyline points="867.5,297.5 902.5,297.5 912.5,287.5 1057.5,287.5 1072.5,302.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="971.0" cy="287.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="971.0" y="291.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="752.5,297.5 602.5,297.5 597.5,302.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="674.0" cy="297.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="674.0" y="301.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
+<polyline points="1317.5,532.5 1317.5,382.5 1322.5,377.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1317.5" cy="454.0" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1317.5" y="458.0" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
+<polyline points="1317.5,532.5 1307.5,522.5 1302.5,522.5 1297.5,517.5 1287.5,517.5 1282.5,512.5 1247.5,512.5 1242.5,507.5 1037.5,507.5 1032.5,502.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1179.1" cy="507.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1179.1" y="511.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
+<polyline points="1317.5,532.5 1317.5,677.5 1357.5,717.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1317.5" cy="633.3" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1317.5" y="637.3" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="1322.5,377.5 1312.5,387.5 1307.5,387.5 1302.5,392.5 1297.5,392.5 1192.5,497.5 1037.5,497.5 1032.5,502.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1198.7" cy="491.3" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1198.7" y="495.3" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
+<polyline points="597.5,302.5 587.5,312.5 587.5,317.5 582.5,322.5 582.5,332.5 577.5,337.5 577.5,372.5 572.5,377.5 572.5,407.5 552.5,427.5 552.5,502.5 542.5,512.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="571.8" cy="408.2" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="571.8" y="412.2" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="597.5,302.5 492.5,302.5 487.5,297.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="541.5" cy="302.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="541.5" y="306.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">2</text>
+<polyline points="1092.5,852.5 867.5,852.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="980.0" cy="852.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="980.0" y="856.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="1092.5,852.5 1082.5,842.5 1082.5,837.5 1077.5,832.5 1077.5,822.5 1072.5,817.5 1072.5,782.5 1067.5,777.5 1067.5,737.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1072.5" cy="798.1" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1072.5" y="802.1" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
+<polyline points="1092.5,852.5 1102.5,842.5 1107.5,842.5 1112.5,837.5 1122.5,837.5 1127.5,832.5 1162.5,832.5 1167.5,827.5 1247.5,827.5 1357.5,717.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1242.6" cy="827.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1242.6" y="831.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
+<polyline points="867.5,852.5 877.5,842.5 882.5,842.5 887.5,837.5 897.5,837.5 902.5,832.5 937.5,832.5 942.5,827.5 977.5,827.5 1067.5,737.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="979.9" cy="825.1" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="979.9" y="829.1" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
+<polyline points="867.5,852.5 857.5,842.5 857.5,837.5 852.5,832.5 852.5,822.5 847.5,817.5 847.5,782.5 842.5,777.5 842.5,752.5 832.5,742.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="847.5" cy="798.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="847.5" y="802.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
+<polyline points="867.5,852.5 687.5,852.5 682.5,847.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="774.0" cy="852.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="774.0" y="856.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="542.5,512.5 542.5,717.5 552.5,727.5 622.5,727.5 632.5,737.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="542.5" cy="664.1" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="542.5" y="668.1" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
+<polyline points="542.5,512.5 532.5,502.5 532.5,497.5 527.5,492.5 527.5,482.5 522.5,477.5 522.5,442.5 517.5,437.5 517.5,327.5 487.5,297.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="517.5" cy="404.0" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="517.5" y="408.0" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="542.5,512.5 532.5,522.5 532.5,527.5 527.5,532.5 527.5,542.5 522.5,547.5 522.5,582.5 517.5,587.5 517.5,622.5 377.5,762.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="490.1" cy="649.9" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="490.1" y="653.9" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
+<polyline points="542.5,512.5 532.5,502.5 527.5,502.5 522.5,497.5 512.5,497.5 507.5,492.5 472.5,492.5 467.5,487.5 432.5,487.5 317.5,372.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="417.6" cy="472.6" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="417.6" y="476.6" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
+<polyline points="542.5,512.5 532.5,502.5 527.5,502.5 522.5,497.5 512.5,497.5 507.5,492.5 472.5,492.5 467.5,487.5 382.5,487.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="467.6" cy="487.6" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="467.6" y="491.6" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
+<polyline points="1067.5,737.5 837.5,737.5 832.5,742.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="949.0" cy="737.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="949.0" y="741.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="1067.5,737.5 1182.5,737.5 1192.5,727.5 1192.5,532.5 1062.5,532.5 1032.5,502.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1192.5" cy="608.4" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1192.5" y="612.4" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">9</text>
+<polyline points="1067.5,737.5 1337.5,737.5 1357.5,717.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1216.6" cy="737.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1216.6" y="741.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
+<polyline points="632.5,737.5 827.5,737.5 832.5,742.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="733.5" cy="737.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="733.5" y="741.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="632.5,737.5 622.5,747.5 617.5,747.5 612.5,752.5 602.5,752.5 597.5,757.5 562.5,757.5 557.5,762.5 377.5,762.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="510.2" cy="762.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="510.2" y="766.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
+<polyline points="632.5,737.5 642.5,747.5 642.5,752.5 647.5,757.5 647.5,767.5 652.5,772.5 652.5,807.5 657.5,812.5 657.5,822.5 682.5,847.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="652.5" cy="794.6" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="652.5" y="798.6" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
+<polyline points="832.5,742.5 822.5,752.5 817.5,752.5 812.5,757.5 802.5,757.5 797.5,762.5 767.5,762.5 682.5,847.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="750.9" cy="779.1" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="750.9" y="783.1" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="487.5,297.5 477.5,307.5 472.5,307.5 467.5,312.5 457.5,312.5 452.5,317.5 417.5,317.5 412.5,322.5 367.5,322.5 317.5,372.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="397.3" cy="322.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="397.3" y="326.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="377.5,762.5 387.5,772.5 392.5,772.5 397.5,777.5 407.5,777.5 412.5,782.5 447.5,782.5 452.5,787.5 622.5,787.5 682.5,847.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="537.2" cy="787.5" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="537.2" y="791.5" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
+<polyline points="377.5,762.5 377.5,582.5 357.5,562.5 357.5,412.5 317.5,372.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="358.1" cy="563.1" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="358.1" y="567.1" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">7</text>
+<polyline points="377.5,762.5 387.5,772.5 387.5,777.5 392.5,782.5 392.5,792.5 397.5,797.5 397.5,832.5 402.5,837.5 402.5,952.5 457.5,1007.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="402.5" cy="891.2" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="402.5" y="895.2" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
+<polyline points="682.5,847.5 562.5,847.5 552.5,857.5 552.5,912.5 457.5,1007.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="552.5" cy="885.1" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="552.5" y="889.1" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">6</text>
+<polyline points="317.5,372.5 327.5,382.5 327.5,387.5 332.5,392.5 332.5,402.5 337.5,407.5 337.5,442.5 382.5,487.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="337.5" cy="435.2" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="337.5" y="439.2" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">3</text>
+<polyline points="317.5,372.5 307.5,362.5 307.5,357.5 302.5,352.5 302.5,342.5 297.5,337.5 297.5,302.5 292.5,297.5 292.5,217.5 222.5,147.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="292.5" cy="250.7" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="292.5" y="254.7" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">5</text>
+<polyline points="1032.5,502.5 1032.5,437.5 1027.5,432.5 1027.5,347.5 1072.5,302.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1027.5" cy="394.2" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1027.5" y="398.2" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">4</text>
+<polyline points="1032.5,502.5 1042.5,512.5 1047.5,512.5 1052.5,517.5 1062.5,517.5 1067.5,522.5 1102.5,522.5 1107.5,527.5 1187.5,527.5 1192.5,532.5 1192.5,552.5 1357.5,717.5" fill="none" stroke="#6fb7dd" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.8"/>
+<circle cx="1207.0" cy="567.0" r="9" fill="#1f3f55" stroke="#6fb7dd"/>
+<text x="1207.0" y="571.0" fill="#fff" font-size="11" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">8</text>
 <text x="20" y="1180" fill="#ddd" font-size="13" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">길 = 갈색 띠 · 문 = 주황 선 · 점선 숫자 = 야외 연결 이동 시간(분, 임시) · 10 m = 100px · 게임 1분 ≈ 6 m</text>
 </svg>
