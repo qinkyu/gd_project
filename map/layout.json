@@ -2398,6 +2398,153 @@
    "name": "i_cargo",
    "x": 94,
    "y": 24.75
+  },
+  {
+   "id": "spot_193",
+   "place": "lodg_front",
+   "name": "puddle",
+   "x": 118.25,
+   "y": 24.5
+  },
+  {
+   "id": "spot_194",
+   "place": "lodg_dining",
+   "name": "i_counter",
+   "x": 130.75,
+   "y": 8.25
+  },
+  {
+   "id": "spot_195",
+   "place": "lodg_lobby",
+   "name": "seat_sofa",
+   "x": 131,
+   "y": 20.25
+  },
+  {
+   "id": "spot_196",
+   "place": "lodg_rm1",
+   "name": "seat_chair",
+   "x": 105.75,
+   "y": 11.5
+  },
+  {
+   "id": "spot_197",
+   "place": "lodg_rm1",
+   "name": "i_desk",
+   "x": 104,
+   "y": 11.5
+  },
+  {
+   "id": "spot_198",
+   "place": "piano_acad_front",
+   "name": "truck_side",
+   "x": 90.75,
+   "y": 23
+  },
+  {
+   "id": "spot_199",
+   "place": "restaurant",
+   "name": "counter",
+   "x": 58.25,
+   "y": 40.5
+  },
+  {
+   "id": "spot_200",
+   "place": "restaurant",
+   "name": "seat_table_1",
+   "x": 65.5,
+   "y": 40
+  },
+  {
+   "id": "spot_201",
+   "place": "restaurant",
+   "name": "seat_table_2",
+   "x": 70.5,
+   "y": 40.25
+  },
+  {
+   "id": "spot_202",
+   "place": "restaurant",
+   "name": "seat_counter",
+   "x": 58.25,
+   "y": 38.75
+  },
+  {
+   "id": "spot_203",
+   "place": "hospital",
+   "name": "seat_bench",
+   "x": 116,
+   "y": 62.75
+  },
+  {
+   "id": "spot_204",
+   "place": "hospital_exam",
+   "name": "seat_doctor",
+   "x": 116.75,
+   "y": 54.25
+  },
+  {
+   "id": "spot_205",
+   "place": "hospital_exam",
+   "name": "seat_patient",
+   "x": 116.75,
+   "y": 57
+  },
+  {
+   "id": "spot_206",
+   "place": "psych_clinic",
+   "name": "seat_bench",
+   "x": 69,
+   "y": 64
+  },
+  {
+   "id": "spot_207",
+   "place": "psych_clinic_office",
+   "name": "seat_doctor",
+   "x": 69.75,
+   "y": 54.25
+  },
+  {
+   "id": "spot_208",
+   "place": "psych_clinic_office",
+   "name": "seat_couch",
+   "x": 69.75,
+   "y": 58
+  },
+  {
+   "id": "spot_209",
+   "place": "bar",
+   "name": "counter",
+   "x": 90.75,
+   "y": 63
+  },
+  {
+   "id": "spot_210",
+   "place": "bar",
+   "name": "seat_bar",
+   "x": 88,
+   "y": 59.5
+  },
+  {
+   "id": "spot_211",
+   "place": "town_square",
+   "name": "stage",
+   "x": 23,
+   "y": 19.25
+  },
+  {
+   "id": "spot_212",
+   "place": "town_square",
+   "name": "report",
+   "x": 29.5,
+   "y": 24
+  },
+  {
+   "id": "spot_213",
+   "place": "town_square",
+   "name": "crowd",
+   "x": 18.5,
+   "y": 25
   }
  ]
 }
