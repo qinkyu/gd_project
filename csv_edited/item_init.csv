@@ -15,6 +15,7 @@ box_hospital_cabinet,medicine,3,FALSE,,,약장 속 약
 box_police_station_desk,whiskey,1,FALSE,,,프랭크가 숨겨 둔 술
 box_police_station_desk,pistol,1,FALSE,,,프랭크 책상의 권총 (SD 예시)
 lodg_dining,toaster,1,FALSE,,,숙소 식당의 토스터 (SD toaster_bath)
+lodg_rm1,pencil,1,FALSE,,,필의 방 연필 (단계 2 break_pencil) / 책상 spot은 배치 때 정하면 i_desk로
 box_lodg_rm1_safe,stopped_watch,1,FALSE,,,게임 시작 때 한 번만 (PB4)
 box_lodg_rm1_safe,old_ticket,1,FALSE,,,게임 시작 때 한 번만 (PB4)
 #────────── 열쇠 (자동 열쇠 폐지, 2026-12-02) ──────────,,,,,,

@@ -21,3 +21,7 @@ toaster_bath,interact,욕조에 토스터 던지기,none,toaster,phil.place == l
 radio_off,interact,라디오 끄기,character,,target == radio && !radio_off,0,radio_off = TRUE,FALSE,,,press,,50,FALSE,라디오를 껐다,,,WK13 / 그 루프에서만 / 라디오 트리거가 radio_off면 방송 end
 radio_smash,interact,라디오 부수기,character,,target == radio && !radio_off && loop >= 10,0,radio_off = TRUE,FALSE,,,smash,,40,FALSE,라디오를 부숴 버렸다,,,WK14 / 반복에 지친 뒤(10루프부터)만 보임 / 효과는 radio_off와 같고 부서진 모델은 연출 / 다음 아침엔 멀쩡함 (plan.md 8장 #6)
 wake_npc,interact,깨우기,character,,asleep(target),0,,FALSE,,,shake,,40,FALSE,{target}를 깨웠다,,,WT11 / 내장 반응 woken → 끝나면 남은 sleep으로 복귀
+break_pencil,interact,연필 부러뜨리기,item,,target == pencil && !mem.pencil_broken,1,mem.pencil_broken = TRUE,FALSE,,,break,,40,FALSE,연필을 부러뜨렸다,,,단계 2 (rail.csv) / 연필은 다음 루프에 멀쩡히 놓임 (월드 아이템) → 단계 3 기상 반응
+turn_back,situation,돌아서기,none,,,0,,FALSE,,,turn_back,,,FALSE,,,,6.6 RL4 레일 밖 장소로 나가려 하면 문 앞에서 돌아섬 + 필 혼잣말 / 일지 없음
+hurry,situation,서두르기,none,,,0,,FALSE,,,walk_fast,,,FALSE,,,,6.6 RL5 deadline을 넘기면 필이 route_to로 스스로 걸어감 (조작을 빼앗음 · 도착하면 돌려줌)
+bar_rampage,situation,술집 난동,none,,,5,"gus.anger +40 / rel(gus, phil, trust) -30",FALSE,,,rampage,,,FALSE,술집에서 난동을 부렸다,always,,단계 3 late = execute (rail.csv) / 무전취식·폭행 연출 → 거스 트리거가 프랭크를 부름 → arrest
