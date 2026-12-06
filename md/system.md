@@ -1648,7 +1648,7 @@ arrest  | situation | none      |                     | 10      | phil.place = p
 | TS1 | **게임 1분 = 실제 `sec_per_min`초** (하루 1,440분 × `sec_per_min` = 실제 플레이 길이, 잠·기다리기로 더 짧아짐). 테스트로 조정 |
 | TS2 | CSV에는 항상 **게임 분**만 씀 (실제 초 금지) → 비율을 바꿔도 루틴·대화·이동 시간과 결정성은 그대로 |
 | TS3 | 상황별 시계 속도: 평소 ×1 / 전투 `combat_clock_pct`% (CB7) / 대화·원형 메뉴·소지품 화면 = 정지 / 기다리기·잠자기 = 빨리 감기 × `fast_forward_mul`. 로직은 분만 세므로 결과 동일 |
-| TS4 | **기다리기**: 벤치·의자에서 "○시까지 기다리기" → 빨리 감기. NPC 로직은 정상 진행, 트리거가 필을 부르면(난입 등) 자동으로 멈춤 → 아는 구간을 건너뛰어 반복 피로를 줄임. 레일의 `wait_until` 구간은 의자 없이도 가능 (6.6 RL6) |
+| TS4 | **기다리기**: 벤치·의자에서 "○시까지 기다리기" → 빨리 감기. NPC 로직은 정상 진행, 트리거가 필을 부르면(난입 등) 자동으로 멈춤 → 아는 구간을 건너뛰어 반복 피로를 줄임 |
 | TS5 | 이동 시간 = 3D 거리에서 자동 계산 + 확정 컬럼 `fixed` → 3.2 `place_link`. NPC의 3D 걷는 속도 = 거리 ÷ (분 × 비율) |
 | TS6 | 말풍선은 대화 노드 시간에 고르게 배치 (7.3). 한 줄이 `bubble_min_sec`초 미만이면 파이썬 경고 |
 
@@ -2192,7 +2192,7 @@ stage5, ,                    ,       6,    save,   ,     bookmark_saved,      , 
 |---|---|
 | RL4 | **장소**: `places`(`\|`로 구분, `lodg_*`처럼 끝에 `*` = 접두어) + `route_to`까지의 **최단 경로의 장소**(자동 허용)에만 갈 수 있음. `route_to`는 장소 id 또는 **인물 id**(그 인물이 지금 있는 장소). 그 밖으로 나가려 하면 `execute turn_back` (문 앞에서 돌아섬 + 필 혼잣말). `places`·`route_to`가 모두 비면 지금 장소만 |
 | RL5 | **늦음**: `deadline`까지 `goal`을 못 이루면 `late` — `none`(아무것도 안 함) · `hurry`(`execute hurry`: 필이 `route_to`로 스스로 걸어감) · `command`(`late_by` NPC가 명령, 4.4) · `escort`(`late_by` NPC가 데려감) · `execute`(`late_by`에 적은 **필의 상황 행동** 실행, 예: `bar_rampage`) |
-| RL6 | **숨기는 행동**: 훔치기 · 자물쇠 따기 · 스스로 죽음(`ends_loop` = `suicide`) 은 레일이 켜진 동안 **숨김** (회색이 아니라 안 보임). 타격은 `strike`에 적은 대상만. 기다리기는 `wait_until`이 있을 때만 그 시각까지 (이때는 `seat_` spot이 없어도 그 자리에서 기다리기, TS4 예외). 잠은 `sleep` — `none`(숨김) · `auto`(침대를 누르면 시간 창 없이 `day_end`까지) · `window`(시간 창 SL3) |
+| RL6 | **숨기는 행동**: 훔치기 · 자물쇠 따기 · 스스로 죽음(`ends_loop` = `suicide`) 은 레일이 켜진 동안 **숨김** (회색이 아니라 안 보임). 타격은 `strike`에 적은 대상만. 기다리기는 `wait_until`이 있을 때만 그 시각까지 (의자 `seat_` spot이 있는 곳에서, TS4 — 기다리기 구간의 장소에는 의자를 둠, 부록 D11). 잠은 `sleep` — `none`(숨김) · `auto`(침대를 누르면 시간 창 없이 `day_end`까지) · `window`(시간 창 SL3) |
 | RL7 | **혼잣말**: `barks` = `장소:bark_id`를 `\|`로 나열. 그 구간에서 그 장소에 **처음 들어설 때** 필의 bark (7.5) |
 | RL8 | **반복 피로 줄이기**: 레일 구간의 대화는 **전에 읽은 줄을 빨리 넘길 수 있음** (`ever_talked`로 판단). 같은 단계를 다시 할 때도 같음 |
 
@@ -2683,6 +2683,7 @@ EX1 규칙(루틴이 있는 NPC 외 엑스트라 없음) 때문에, 이야기·�
 | `places`·`route_to`·`barks`의 장소 id, `late_by`의 인물·행동 id, `strike`·`only`의 인물 id가 없음 / `only` 값이 목록 밖 | 오류 | RL4~RL7 · FO1 |
 | `late`가 `command`·`escort`인데 `late_by`가 인물이 아님 / `execute`인데 `situation` 행동이 아님 / `hurry`인데 `route_to`가 빔 | 오류 | RL5 |
 | `places`·`route_to`가 모두 비어 있고 `only`도 빔 (지금 장소에 묶임) | 경고 | RL4 |
+| `wait_until`이 있는 구간의 `places`에 `seat_` spot이 하나도 없음 (기다리기를 할 수 없음) | 오류 | RL6 · TS4 |
 | 마지막 구간에 `effect`가 없음 (레일이 끝나도 아무것도 안 바뀜 → 다음 날 같은 레일) | 경고 | RL2 |
 | `start`에 `mem.free_play`가 든 레일에 `cancel`이 없음 / `late`가 `none`이 아닌 구간 | 경고 | RL10 |
 | 레일별 구간 목록·시각표 / 단계별로 쓰는 대화·bark id | 보고 | 6.6 |

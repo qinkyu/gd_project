@@ -5,14 +5,20 @@ ref:place,string,int,string,string
 # 종류는 접두어로: i_ = 아이템(ItemSpots) / bed_ = 침대 / seat_ = 의자 / 그 밖 = 캐릭터(Spots),,,,
 # 위치(좌표)는 적지 않음 — 지금은 map/layout.json · 나중엔 Godot 장면 (SP2),,,,
 #────────── 100 숙소 (lodging) ──────────,,,,
+lodg_front,puddle,,,웅덩이·빙판 — slip_ice가 매번 같은 곳 (네드 장면)
+lodg_lobby,seat_sofa,3,,퀴즈 TV 17:30 마사·노라 / 로비에서 기다리기
+lodg_dining,i_counter,,,토스터 자리 (toaster_bath)
 lodg_rm1,bed_1,,,필
 lodg_rm1,i_safe,,,box_lodg_rm1_safe (금고)
+lodg_rm1,seat_chair,,,필의 의자 — 단계 1·2 기다리기 (TS4)
+lodg_rm1,i_desk,,,연필 (break_pencil · 단계 2)
 lodg_rm2,bed_1,,,노라
 lodg_rm3,bed_1,,,루시
 lodg_rm4,bed_1,,,리타
 lodg_owner,bed_1,,,아서
 lodg_owner,bed_2,,,마사
 #────────── 300 피아노학원 (piano_acad) ──────────,,,,
+piano_acad_front,truck_side,2,,수송차 옆 — 브루스 점검 06:25 · 돈가방 싣기 11:30 (프랭크·토미)
 piano_acad,bed_sofa,,,예비 침대 (거실 소파)
 piano_acad_lesson,i_shelf,,,box_piano_acad_lesson_shelf (마리아 책장)
 piano_acad_bedroom,bed_1,,,브루스
@@ -39,16 +45,34 @@ house_fred_bedroom,bed_2,,,데비
 #────────── 900 클레어집 (house_claire) ──────────,,,,
 house_claire,bed_sofa,,,예비 침대 (거실 소파)
 house_claire_bedroom,bed_1,,,클레어
+#────────── 1000 식당 (restaurant) ──────────,,,,
+restaurant,counter,,,루시 서빙 자리
+restaurant,seat_table_1,4,,아침 리타·필 (단계 3·4 기다리기)
+restaurant,seat_table_2,4,,아침 낸시·네드 / 점심 아서·마사
+restaurant,seat_counter,3,,"카운터 의자 — 브루스 (단계 3 ""필은 마못 이름이야"")"
 #────────── 1100 병원 (hospital) ──────────,,,,
 hospital,i_cabinet,,,box_hospital_cabinet (약장)
+hospital,seat_bench,3,,대기 의자
+hospital_exam,seat_doctor,,,프레드
+hospital_exam,seat_patient,,,필 진찰 (단계 3)
 hospital_ward,bed_1,,,예비 침대 (병실)
 hospital_ward,bed_2,,,예비 침대 (병실)
+#────────── 1200 정신과 (psych_clinic) ──────────,,,,
+psych_clinic,seat_bench,3,,대기실 — 단계 3 상담 뒤 11:50까지 기다리기
+psych_clinic_office,seat_doctor,,,클레어
+psych_clinic_office,seat_couch,,,필 상담 (단계 3)
+#────────── 1300 술집 (bar) ──────────,,,,
+bar,counter,,,거스
+bar,seat_bar,4,,브루스·거스 술자리 19:00 · 필 (단계 3 기다리기)
 #────────── 1500 교회 (church) ──────────,,,,
 church_rectory,bed_1,,,사무엘
 #────────── 1600 경찰서 (police_station) ──────────,,,,
 police_station,i_desk,,,box_police_station_desk
 police_station_cell,bed_cell,,,예비 침대 (유치장)
 #────────── 1700 야외 ──────────,,,,
+town_square,stage,2,,행사 무대 — 아서·마못 07:20
+town_square,report,,,방송 자리 — 리타 카메라·필 07:35
+town_square,crowd,8,,구경꾼 (EX1 — 루틴 NPC들이 모임)
 park,i_bench,,,item_init 처음 배치
 slum_area,bed_box,,,바니 (상자 잠자리)
 #────────── 1800 차 (vehicle) ──────────,,,,
