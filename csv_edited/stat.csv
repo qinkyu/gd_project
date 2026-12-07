@@ -13,13 +13,15 @@ health,stat,body,건강,0,100,100,reset,,Health,0 = 쓰러짐 (트리거)
 attack,stat,combat,공격력,0,100,20,,60 / mem.frank_training ? 80,Attack,피해 = max(1 · 공격력 − 방어력÷2)
 defense,stat,combat,방어력,0,100,10,,60 / mem.frank_training ? 80,Defense,
 agility,stat,combat,민첩,0,100,50,,60 / mem.frank_training ? 80,Agility,AI 공격 간격·방어 반응
-dexterity,stat,skill,손재주,0,100,30,,60,Dexterity,자물쇠·소매치기·피아노·얼음 조각
+dexterity,stat,skill,손재주,0,100,30,,60,Dexterity,자물쇠·소매치기 / 피아노·얼음 조각 진도의 문턱 (다트로 성장)
 speed,stat,skill,이동속도,0,100,50,,60,Speed,70↑ 이동 ×0.75 · 30↓ ×1.5
 speech,stat,skill,화술,0,100,30,,60,Speech,대화 선택지 문턱
 perception,stat,skill,관찰력,0,100,30,,60,Perception,숨은 단서·아이템 / 엿듣기 거리
 stealth,stat,skill,은신,0,100,30,,60,Stealth,훔치기·엿듣기 들키지 않음
 charm,stat,skill,매력,0,100,30,,60,Charm,호감도 상승량·첫인상
 strength,stat,skill,힘,0,100,30,,60,Strength,밀치기·문 부수기·옮기기
+piano,stat,skill,피아노,0,100,0,,0 / mem.maria_student ? 100,Piano,마리아의 제자가 되면 상한이 열림 / 레슨·연습 (손재주 문턱 미달이면 안 오름)
+sculpt,stat,skill,얼음 조각,0,100,0,,0 / mem.debbie_student ? 100,Ice Sculpting,데비의 제자가 되면 상한이 열림 / 레슨·연습 (손재주 문턱 미달이면 안 오름)
 money,stat,asset,소지금,0,99999,20,reset,,Money,1 = 1000원 ($1) / 필도 매 루프 초기화 (MO4)
 affinity,relation,none,호감도,-100,100,0,,,Affinity,음수 = 싫어함
 love,relation,none,연애감정,0,100,0,,,Love,

@@ -1573,10 +1573,10 @@ arrest  | situation | none      |                     | 10      | phil.place = p
 | `mind` 마음 | `mood` 기분, `anger` 분노, `curiosity` 호기심, `courage` 용기, `aggression` 호전성, `alert` 경계 (5.4) |
 | `body` 몸 | `health` 건강, `drunk` 취기, `fatigue` 피로 |
 | `combat` 전투 | `attack` 공격력, `defense` 방어력, `agility` 민첩 |
-| `skill` 능력 | `dexterity` 손재주, `speed` 이동속도, `speech` 화술, `perception` 관찰력, `stealth` 은신, `charm` 매력, `strength` 힘 |
+| `skill` 능력 | `dexterity` 손재주, `speed` 이동속도, `speech` 화술, `perception` 관찰력, `stealth` 은신, `charm` 매력, `strength` 힘, `piano` 피아노, `sculpt` 얼음 조각 |
 | `asset` 재산 | `money` 소지금 (5.4 MO3) |
 
-- 능력 쓰임: 손재주 = 자물쇠 따기·소매치기·피아노·얼음 조각 / 화술 = 대화 선택지 / 관찰력 = 숨은 단서·아이템, 엿듣기 거리 / 은신 = 훔치기·엿듣기 들키지 않음 / 매력 = 호감도 상승량·첫인상 / 힘 = 밀치기·문 부수기·옮기기
+- 능력 쓰임: 손재주 = 자물쇠 따기·소매치기 + 피아노·얼음 조각 진도의 문턱 / 피아노·얼음 조각 = 스승의 제자가 되면 상한이 열리는 기술 (plan.md 8.4) / 화술 = 대화 선택지 / 관찰력 = 숨은 단서·아이템, 엿듣기 거리 / 은신 = 훔치기·엿듣기 들키지 않음 / 매력 = 호감도 상승량·첫인상 / 힘 = 밀치기·문 부수기·옮기기
 - **판정은 주사위가 아닌 문턱**(`cond`) → 결정적. `show_locked`로 "손재주 부족" 표시
 
 **CB1 전투 진입**
