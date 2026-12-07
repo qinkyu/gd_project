@@ -7,9 +7,9 @@ int,string,enum:player|npc|object|animal,string,int,enum:m|f|none,string,ref:pla
 3,arthur,npc,아서,64,m,마못회장,lodg_owner,bed_1,4,Arthur,Chief,아서64남 마못회장,거만함,마못협회 회장
 4,martha,npc,마사,60,f,민박주인,lodg_owner,bed_2,5,Martha,Hostess,마사60여 민박주인,친절함,항상 친절함
 5,ned,npc,네드,35,m,보험판매원,house_ned_bedroom,bed_1,6,Ned,Agent,네드35남 보험판매원,민폐형,말많고 막말을 함
-6,frank,npc,프랭크,32,m,경찰,house_frank_bedroom,bed_1,7,Frank,Cop,프랭크32남 경찰,인내심,고지식한 경찰
+6,frank,npc,프랭크,32,m,경찰,house_frank_bedroom,bed_1,7,Frank,Cop,프랭크32남 경찰,인내심,고지식한 경찰 / 루시를 짝사랑
 7,barney,npc,바니,70,m,거지,slum_area,bed_box,8,Barney,Beggar,바니70남 거지,비관적,오늘 죽을 운명
-8,lucy,npc,루시,24,f,식당종업원,lodg_rm3,bed_1,9,Lucy,Waitress,루시24여 식당종업원,무기력,마을을 떠나고 싶음 / 숙소 딸
+8,lucy,npc,루시,24,f,식당종업원,lodg_rm3,bed_1,9,Lucy,Waitress,루시24여 식당종업원,센척·여림,승무원이 꿈 / 숙소 딸 · 속으로 부모 걱정 / 프랭크의 마음을 알지만 싫어함
 9,tommy,npc,토미,11,m,동네꼬마,piano_acad_tommy,bed_1,10,Tommy,Kid,토미11남 동네꼬마,장난형,마리아의 아들
 10,bruce,npc,브루스,42,m,현금수송원,piano_acad_bedroom,bed_1,11,Bruce,Guard,브루스42남 현금수송원,술꾼,마리아의 남편 / 술에 쩔음
 11,fred,npc,프레드,32,m,의사,house_fred_bedroom,bed_1,12,Fred,Doctor,프레드32남 의사,의처가,데비와 약혼 상태

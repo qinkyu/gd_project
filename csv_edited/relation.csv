@@ -17,6 +17,8 @@ arthur,lucy,parent,,,,,,,숙소 딸 (아서·마사 부부)
 lucy,arthur,child,,,,,,,
 arthur,marmot,,80,,,,,,행사 주인공
 frank,bruce,colleague,30,,,60,,,현금 수송 동료
+frank,lucy,,40,70,,,,,짝사랑 / 말도 못 붙임
+lucy,frank,,-10,0,,,,,알지만 싫어함 (마을에 묶어 둘 사람)
 bruce,frank,colleague,30,,,50,,,
 bruce,ned,,-40,,10,,,,네드를 싫어함
 ned,bruce,,20,,,,,20,
