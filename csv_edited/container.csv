@@ -4,5 +4,5 @@ string,ref:place,string,string,ref:character,enum:open|locked,int,int,bool,expr,
 box_hospital_cabinet,hospital,i_cabinet,약장,fred,locked,50,,FALSE,,,Medicine Cabinet,병원 열쇠로 열림
 box_police_station_desk,police_station,i_desk,프랭크 책상,frank,locked,70,,FALSE,,,Frank's Desk,퇴근 때 유치장 열쇠 보관 (BX10)
 box_piano_acad_lesson_shelf,piano_acad_lesson,i_shelf,마리아 책장,maria,open,,,FALSE,,,Maria's Shelf,시집
-box_lodg_rm1_safe,lodg_rm1,i_safe,낡은 금고,phil,locked,,4,TRUE,mem.safe_code,,Old Safe,PB 예시 / 내용물이 루프를 넘어 남음 / 비밀번호 단서는 부록 C
+box_lodg_rm1_safe,lodg_rm1,i_safe,낡은 금고,phil,locked,,4,TRUE,mem.safe_code,,Old Safe,PB 예시 / 내용물이 루프를 넘어 남음 / 비밀번호 단서는 plan.md 10.4 (마사 → 숙박 장부)
 box_cash_truck,cash_truck,i_cargo,돈가방 칸,bruce,open,,,FALSE,,,Cash Cargo,수송차 안 / 수금한 돈가방을 싣는 곳 · 털기는 plan.md 원작 사건 때

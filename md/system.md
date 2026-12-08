@@ -1453,6 +1453,7 @@ id, kind, group, name, min, max, default, phil_wake, phil_cap, name_eng, _desc
 | `end.reason` | `none`(첫 루프) · `rewound`(책갈피를 불러와 포기, 6.4) · `died`(사고·싸움 등 사망 `situation`) · `suicide`(스스로 고른 죽음, 6.1 SD) · `slept`(`30:00`에 자는 중) · `passed_out`(`30:00`에 기절·`situation` 중) · `stayed_up`(`30:00`에 깨어 있음) |
 | `end.time` | 끝난 시각 (사망이 아니면 항상 `day_end`) |
 | `end.sleep` | 이번 루프에서 잔 시간 합계 (분) |
+| `end.ending` | 엔딩이 난 루프면 그 엔딩 id, 아니면 빈 값 (6.5 ED6) |
 | `end.스탯` | 루프가 끝난 순간 필의 최종값 |
 | 첫 루프 | 지난 루프가 없음 → `end.reason` = **`none`**, `end.time` = `06:00`, `end.sleep` = 0, `end.스탯` = 기본값 |
 - 모든 행을 **같은 `end` 값으로 판정 → 한꺼번에 적용**, 변화량 합산 (RS4) → 행 순서 무관. 결과는 min~max로 자름
@@ -1774,7 +1775,7 @@ box_lodg_rm1_safe,       lodg_rm1,       i_safe,    낡은 금고,   phil,  lock
 | PB11 | 세이브: `persist` 보관함 내용물 = LP5 핵심 데이터 |
 | PB12 | 파이썬 검사: `persist`인데 `capacity` 비어 있음 / `unlock_cond`와 열쇠·`lock_level`이 함께 있음 / NPC가 `persist` 보관함을 씀 → 오류. `persist` 보관함 목록 → 보고서 |
 
-- 예: **필의 방 금고** `box_lodg_rm1_safe` (4칸, `mem.safe_code`). 처음 내용물 = 쓸모없어 보이는 수수께끼 물건 `stopped_watch`(6시에 멈춘 회중시계) · `old_ticket`(날짜가 지워진 버스표) → 칸 2개를 차지 → 버릴지 남길지 고민. 의미와 비밀번호 단서는 부록 C
+- 예: **필의 방 금고** `box_lodg_rm1_safe` (4칸, `mem.safe_code`). 처음 내용물 = 쓸모없어 보이는 수수께끼 물건 `stopped_watch`(6시에 멈춘 회중시계) · `old_ticket`(날짜가 지워진 버스표) → 칸 2개를 차지 → 버릴지 남길지 고민. 의미와 비밀번호 단서는 plan.md 10.4
 - 금고는 당분간 **필의 방 하나만**
 
 **NPC 아이템 행동 — `action.csv` 분류 `item`** ✅
@@ -2039,7 +2040,7 @@ label | cond                    | action | target   | spot     | _note
 | WK1 | **끝 연출**(`end.reason`별) → 암전 → 시계 `05:59` → `06:00` 장면 → 필이 침대(`lodg_rm1`의 `bed_`)에서 깨어남 → **필의 반응**(가변) → 조작 시작 |
 | WK2 | 끝 연출: `stayed_up` = 갑자기 끊김 (LE2) / `slept` = 조용히 암전 / `passed_out` = 흐려지며 암전 / `died`·`suicide` = 화면이 끊기고 소리만 (SD5) / `rewound` = 되감기 효과 (6.4 BM6) |
 | WK3 | 시계 장면까지는 로직 시간 밖 (시계 정지). **깨어나는 순간 = 06:00**, NPC 로직도 이때 시작 |
-| WK4 | **라디오는 세상의 일부이고 고정**: `radio`(`npc_002`) 루틴이 06:00에 방송 시작 (음악 → DJ 멘트, 매 루프 똑같음). 필이 방을 나가도 방송은 계속. `loop`·`ends()`로 방송을 바꾸지 않음 |
+| WK4 | **라디오는 세상의 일부이고 고정**: `radio`(`npc_002`) 루틴이 06:00에 방송 시작 (음악 → DJ 멘트, 매 루프 똑같음). 필이 방을 나가도 방송은 계속. `loop`·`ends()`로 방송을 바꾸지 않음. **예외**: 엔딩 아침(루프 밖, ED5)은 엔딩 전용 방송 |
 | WK5 | 음악은 **오리지널 곡** (원작 곡 사용 안 함) |
 
 **필의 반응 — `dlg_001`의 `mo001_wake`**
@@ -2145,13 +2146,13 @@ ctl | cond                                         | speaker | text             
 - 변수: `bookmark_unlocked` (`mem`)
 
 ### 6.5 게임 엔딩 — 루프 탈출 ✅
-**틀만** 정함. 엔딩의 내용·조건 변수는 plan.md 정리 때 (부록 C)
+규칙은 여기, **엔딩의 내용·조건은 plan.md 10장**
 
 ```
 ending.csv
-id,         cond,                                                                            priority, scene,      name
-# true_end, rel(rita, phil, love) >= 80 && ned_helped && tommy_saved && end.reason == slept, 100,      end_true,   완벽한 하루   ← 예시(주석 행)
-resign_end, loop >= 100 && end.reason == stayed_up,                                          10,       end_resign, 체념
+id,       cond,                                                                                          priority, scene,    name
+true_end, rita_together && helped_today >= cfg.perfect_day && mem.barney_accepted && end.reason == slept,  100,      end_true, 완벽한 하루
+good_end, !rita_together && helped_today >= cfg.perfect_day && mem.barney_accepted && end.reason == slept, 50,       end_good, 혼자 맞는 봄
 ```
 
 | # | 규칙 |
@@ -2160,9 +2161,9 @@ resign_end, loop >= 100 && end.reason == stayed_up,                             
 | ED2 | **판정 시점 = 루프가 `day_end`에 끝날 때만** (LE6 순서). 그날을 끝까지 살아 낸 결과로 판정 → 원작처럼 "완벽한 하루를 보내고 아침을 맞는" 구조, 루프 도중 판정 없음 (결정적) |
 | ED3 | `end.reason`이 `slept`·`passed_out`·`stayed_up`일 때만 판정. `died`·`suicide`·`rewound`로 끝난 날은 판정 안 함 |
 | ED4 | 조건식은 기존 식 모두 사용: 월드 변수(`loop` 범위) · `mem` · `rel()` · `tie()` · `saw()` · `talked()` · `chose()` · `end.` · `ends()` · 루프 횟수 `loop` |
-| ED5 | **엔딩이 나면**: 06:00 대신 **다음 날(루프 밖) 아침** 장면 → 엔딩 장면(`scene`) → 크레디트. `phil_wake`·초기화는 하지 않음. 세이브 ①층에 **본 엔딩 목록** 기록 (프로필 단위) |
-| ED6 | **엔딩 뒤**: [이어서 놀기] = 엔딩이 난 루프의 다음 루프 06:00으로 (그 루프가 보통 끝난 것처럼 `phil_wake`·초기화 후 `loop` +1, 다른 엔딩 찾기) / [처음부터] = 새 프로필. 이어서 놀기에서도 ①층 데이터 유지 |
-| ED7 | 나쁜 엔딩·가짜 엔딩도 같은 표 (예: `resign_end`) |
+| ED5 | **엔딩이 나면**: 기상 연출은 평소와 같은 흐름(WK1~WK3: 끝 연출 → 시계 → 06:00 깨어남)에 **엔딩 전용 라디오 방송**(다음 날, 루프 밖) → 라디오 다음부터 `scene` **컷신** → 크레디트. 컷신 동안 조작·NPC 루틴·트리거 없음. `phil_wake`·초기화는 하지 않음. 세이브 ①층에 **본 엔딩 목록** 기록 (프로필 단위) |
+| ED6 | **엔딩 뒤**: [이어서 놀기] = 엔딩이 난 루프의 다음 루프 06:00으로 (그 루프가 보통 끝난 것처럼 `phil_wake`·초기화 후 `loop` +1, 다른 엔딩 찾기) / [처음부터] = 새 프로필. 이어서 놀기에서도 ①층 데이터 유지. 이어서 놀기 첫 아침에는 지난 루프의 `end.ending`으로 기상 반응을 고를 수 있음 (WK7) |
+| ED7 | 나쁜 엔딩·가짜 엔딩도 같은 표에 넣을 수 있음 (지금은 없음, plan.md 10.1) |
 | ED8 | 파이썬 검사: 정의 안 된 변수·식 오류 → 오류 / 어떤 엔딩도 도달할 수 없어 보이는 조건(쓰는 변수를 아무도 `set`하지 않음) → 경고 / 엔딩 목록·조건이 쓰는 변수 → 보고서 |
 
 - 파일: `csv_edited/ending.csv`
@@ -2553,12 +2554,12 @@ EX1 규칙(루틴이 있는 NPC 외 엑스트라 없음) 때문에, 이야기·�
 
 | 항목 | 지금 상태 | 정할 것 | 나온 곳 |
 |---|---|---|---|
-| 필의 방 금고 비밀번호 단서 | 변수 `safe_code`(`mem`)만 있음 | 누가·어디서 알려 주는가 (예: 라디오 DJ가 말하는 날짜, 숙소 주인의 옛날이야기) → 그 대사의 `mem` 칸에 `safe_code` | 5.4 PB3 |
-| 금고 처음 내용물의 의미 | `stopped_watch`·`old_ticket` 기능 없음 | 의미를 붙일지 (예: 시계를 리타에게 보여 주는 대화) 또는 끝까지 수수께끼로 둘지 | 5.4 PB4 |
-| 라디오 방송 | `npc_002` 루틴·대사 없음 | 06:00 방송 내용 (오리지널 곡, DJ 멘트, 날씨·행사 안내) — 매 루프 고정. 금고 비밀번호 단서를 여기에 숨길지 | 6.3 WK4 |
+| ~~필의 방 금고 비밀번호 단서~~ ✅ | `0203` — 금고 보기 → 마사의 옛 손님 이야기 → 숙박 장부 (plan.md 10.4) | — (대사 문장만 대사 시트 작성 때) | 5.4 PB3 |
+| ~~금고 처음 내용물의 의미~~ ✅ | 옛 손님의 물건, 끝까지 수수께끼 · 리타 반응 한 줄씩 (plan.md 10.4) | — (대사 문장만 대사 시트 작성 때) | 5.4 PB4 |
+| ~~라디오 방송~~ ✅ | 매 루프 고정 멘트 "내일은 2월 3일, 봄을 기다려 봅시다" · 엔딩 아침만 전용 방송 (plan.md 10.4·10.2) | — (대사 문장만 대사 시트 작성 때) | 6.3 WK4 |
 | ~~책갈피 튜토리얼~~ ✅ | 단계 5 기상 때 필의 혼잣말이 `bookmark_unlocked` (2026-12-05) | — (대사 문장만 대사 시트 작성 때) | 6.4 BM12 |
 | 초반 레일 대사 | `rail.csv`에 대화·bark id만 (가칭 `tk003_…`·`bk001_…`·`mo001_tut_…`) | 대사 시트에 실제 대사 · 대화 안의 `mem.rail_stage` 분기 (아서·마사 실랑이, 단계 5 틀린 선택지만, 단계 6 새 선택지) | 6.6 · plan.md 7장 |
-| 엔딩 내용·조건 | `ending.csv` 틀 + 예시 (`true_end`는 주석 행) | 엔딩 종류·조건 변수(`ned_helped`, `tommy_saved` 등)·엔딩 장면 | 6.5 |
+| ~~엔딩 내용·조건~~ ✅ | `true_end`·`good_end` 두 개 (plan.md 10장, `ending.csv`) | — (대사 문장만 대사 시트 작성 때) | 6.5 |
 
 ---
 

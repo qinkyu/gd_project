@@ -1,5 +1,5 @@
 id,cond,priority,scene,name,_note
 string,expr,int,string,string,string
 아이디,엔딩 조건(day_end에 판정),우선순위(높을수록 먼저),엔딩 장면,이름,메모
-# true_end,"rel(rita, phil, love) >= 80 && ned_helped && tommy_saved && end.reason == slept",100,end_true,완벽한 하루,예시 (변수는 plan.md 정리 때 정의) / 주석 행
-resign_end,loop >= 100 && end.reason == stayed_up,10,end_resign,체념,ED7 나쁜 엔딩 예시 / 100번째 루프 이후 밤을 새운 채 아침을 맞음
+true_end,"rita_together && helped_today >= cfg.perfect_day && mem.barney_accepted && end.reason == slept",100,end_true,완벽한 하루,리타와 같이 잠 + 완성된 하루 + 바니를 받아들임 (plan.md 10.1)
+good_end,"!rita_together && helped_today >= cfg.perfect_day && mem.barney_accepted && end.reason == slept",50,end_good,혼자 맞는 봄,리타 없이 완성된 하루 — 씁쓸한 탈출 (plan.md 10.1)

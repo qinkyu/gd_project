@@ -37,5 +37,5 @@ love_letter,story,연애편지,none,,,1,,TRUE,TRUE,5,,,,,,,Love Letter,필이 �
 toaster,misc,토스터,none,,,1,,FALSE,FALSE,15,,,,,,,Toaster,숙소 식당 / player_action toaster_bath의 item (6.1 SD4)
 pencil,misc,연필,none,,,1,,FALSE,FALSE,0,,,,,,,Pencil,필의 방 / break_pencil 대상 (rail.csv 단계 2) · 매 루프 멀쩡히 놓임
 pistol,story,권총,none,,,1,,TRUE,FALSE,80,,,,,,,Pistol,장착·전투에 안 씀 / player_action shoot_self의 item (6.1 SD4)
-stopped_watch,story,멈춘 회중시계,none,,,1,,TRUE,FALSE,,,,,,,,Stopped Pocket Watch,6시에 멈춰 있음 / 기능 없음 / 필 방 금고의 처음 내용물 (PB4) / 의미는 부록 C
-old_ticket,story,지워진 버스표,none,,,1,,TRUE,FALSE,,,,,,,,Faded Bus Ticket,날짜가 지워짐 / 쓸 수 없음 / 필 방 금고의 처음 내용물 (PB4) / 의미는 부록 C
+stopped_watch,story,멈춘 회중시계,none,,,1,,TRUE,FALSE,,,,,,,,Stopped Pocket Watch,6시에 멈춰 있음 / 기능 없음 / 필 방 금고의 처음 내용물 (PB4) / 옛 손님의 물건 · 수수께끼 (plan.md 10.4)
+old_ticket,story,지워진 버스표,none,,,1,,TRUE,FALSE,,,,,,,,Faded Bus Ticket,날짜가 지워짐 / 쓸 수 없음 / 필 방 금고의 처음 내용물 (PB4) / 옛 손님의 물건 · 수수께끼 (plan.md 10.4)
