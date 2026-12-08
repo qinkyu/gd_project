@@ -3,7 +3,7 @@ int,string,enum:player|npc|object|animal,string,int,enum:m|f|none,string,ref:pla
 순번,아이디,종류,이름,나이,성별,직업,사는곳(자는 방),잘 침대(spot),루틴문서번호,이름 영문,직업 영문,호칭(메모),성격(메모),특이사항(메모)
 0,phil,player,필,35,m,기상캐스터,lodg_rm1,bed_1,1,Phil,Forecaster,필35남 기상캐스터,시니컬,주인공
 1,radio,object,라디오,10,none,라디오,lodg_rm1,,2,Radio,Radio,라디오10남 라디오,기계,라디오 기계임
-2,rita,npc,리타,30,f,기상PD,lodg_rm4,bed_1,3,Rita,PD,리타30여 기상PD,낙천적,꽃밭
+2,rita,npc,리타,30,f,기상PD,lodg_rm4,bed_1,3,Rita,PD,리타30여 기상PD,낙천적,꽃밭 / 첫눈의 눈사람 (기상 PD가 된 이유)
 3,arthur,npc,아서,64,m,마못회장,lodg_owner,bed_1,4,Arthur,Chief,아서64남 마못회장,거만함,마못협회 회장
 4,martha,npc,마사,60,f,민박주인,lodg_owner,bed_2,5,Martha,Hostess,마사60여 민박주인,친절함,항상 친절함
 5,ned,npc,네드,35,m,보험판매원,house_ned_bedroom,bed_1,6,Ned,Agent,네드35남 보험판매원,민폐형,말많고 막말을 함
