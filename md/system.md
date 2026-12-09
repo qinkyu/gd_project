@@ -178,7 +178,7 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body|save|grow|story, e
 | # | 규칙 |
 |---|---|
 | RM1 | **건물 id = 입구 공간** (`house_gus` = 거스집 거실, `hospital` = 병원 로비). 다른 방은 그 안쪽에 붙음 → 루틴·상점·보관함이 쓰는 건물 id는 그대로 |
-| RM2 | 방 id = **`{건물 id}_{방 이름}`**. 방 이름 단어: `_bedroom` 침실·부부방 · `_{아이 id}` 아이방 · `_bath` 화장실 · `_living` 거실(입구가 따로 있을 때) · `_kitchen` 주방 · `_storage` 창고 · `_exam` 진료실 · `_ward` 병실 · `_office` 상담실·사무실 · `_studio` 작업실 · `_hall` 홀 · `_rectory` 사택 · `_tower` 종탑 · `_cell` 유치장. 숙소는 예외 (`lodg_` 접두어) |
+| RM2 | 방 id = **`{건물 id}_{방 이름}`**. 방 이름 단어: `_bedroom` 침실·부부방 · `_{아이 id}` 아이방 · `_bath` 화장실 · `_living` 거실(입구가 따로 있을 때) · `_kitchen` 주방 · `_storage` 창고 · `_exam` 진료실 · `_ward` 병실 · `_office` 상담실·사무실 · `_studio` 작업실 · `_hall` 홀 · `_rectory` 사택 · `_tower` 종탑 · `_cell` 유치장 · `_lesson` 레슨실. 숙소는 예외 (`lodg_` 접두어) |
 | RM3 | 방의 `parent` = 그 방을 나가면 도착하는 곳 (보통 입구 공간, 안쪽 방은 거실 등) |
 | RM4 | 방의 `scene` = 건물 id (한 장면 안의 여러 장소, SC2) |
 | RM5 | 방 문은 기본 `open`. 잠그는 방(창고·사택·종탑 등)만 `locked` + 그 방을 여는 열쇠 아이템 |
@@ -200,7 +200,7 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body|save|grow|story, e
 | VH5 | 수금처럼 여러 곳을 도는 일은 **사람이 걸어서** 함 (차는 제자리) |
 | VH6 | **필은 운전하지 않음**. 차의 봉인(떠남)은 **NPC 루틴만** 시작함 → 필은 차로 마을을 빠져나갈 수 없음 (탈출 불가 장치, plan.md 4.2). 마을밖 출구(`town_exit`)는 들어가 볼 수 있는 **막다른 장소** — 그 너머 장소가 없음 (바리케이드는 살펴보기 대사) |
 
-- 차: `cash_truck`(피아노학원앞, 브루스, 안에 `box_cash_truck`) · `van`(중계차앞, 리타). 노라의 차는 숙소앞의 배경 모델 (장소 아님)
+- 차: `cash_truck`(피아노학원앞, 브루스, 안에 `box_cash_truck_cargo`) · `van`(중계차앞, 리타). 노라의 차는 숙소앞의 배경 모델 (장소 아님)
 
 **CSV 정리 방식** — `#──────────` 구역 주석 행으로 나눔 · 구역 안은 **바깥 → 안쪽** (건물앞 → 입구 공간 → 방) · `num`은 구역마다 100 단위 (숙소 100번대 … 차 1800번대, 끼워 넣어도 다른 번호 그대로) · `place_link.csv`도 같은 구역 주석, 야외끼리 연결은 맨 아래
 
@@ -217,7 +217,7 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body|save|grow|story, e
 숙소식당 → 숙소로비
 각 방 → 입구 공간(건물 id) → (건물)앞      예: 거스집 에이미방 → 거스집 거실 → 거스집앞
 피아노학원 부부방·토미방·화장실 → 피아노학원 거실 → 레슨실 → 피아노학원앞
-차 → 주차된 야외 장소                      예: 현금 수송차 → 경찰서앞
+차 → 주차된 야외 장소                      예: 현금 수송차 → 피아노학원앞
 ```
 
 ### 3.1 잠금 — 문 상태와 열쇠 ✅
@@ -595,7 +595,7 @@ why       | branch | self.fail == locked  | knock
 |---|---|---|---|
 | 1. 동시 존재 | 같은 곳에 있을 뿐, 서로 영향 없음 | 점심시간 같은 식당의 루시와 클레어 | **각자 자기 시트에 따로** 작성. 한 명이 늦어도 다른 한 명은 무관 |
 | 2. 함께 해야 성립 | 둘이 함께여야 의미가 있음 | 프레드·데비 아침 식사, 브루스·프랭크 현금 수송, NPC끼리 대화 | **주관자 + 참여자** |
-| 3. 큰 이벤트 | 여러 명이 참여 | 마못 행사, 저녁 파티, 총각 경매 | **이벤트 시트**가 주관자, 각 NPC는 참여자 |
+| 3. 큰 이벤트 | 여러 명이 참여 | 마못 행사, 저녁 파티(총각 경매 포함), 결혼식 (plan.md 4.5) | **이벤트 시트**가 주관자, 각 NPC는 참여자 |
 
 **주관자 + 참여자 (유형 2·3 공통)**
 - **주관자**만 실제 행동(행동·대화·시간)을 쓴다 → 공동 행동 내용은 한 곳에만 있어 어긋나지 않는다.
@@ -751,7 +751,7 @@ num,id,name,place,sheet_num,name_eng,_note
 ```
 event_001 (ceremony)
 label   | action  | actor  | target              | param     | duration | end   | overhear_id   | talk_id          | fail
-        | gather  |        | arthur|rita?|marmot |           |          | 07:00 |               |                  |
+        | gather  |        | arthur?|rita?|marmot |           |          | 07:00 |               |                  |
         | stay    | arthur |                     |           | 20       |       | ove001_speech |                  |
         | command | rita   | phil                | town_square |          | 07:30 |               | tke001_call_phil | no_cast
 ```
@@ -2522,7 +2522,7 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
 
 **장소**
 - [ ] `place_link.csv` 값 — 맵 제작 후 Godot 도구로 (지금 값은 모두 임시, 3.2)
-- [x] 거리 구역 → 만들지 않음 (차 = 움직이지 않는 장소 VH, 수송차는 경찰서앞, 나무는 공원, 2026-12-01). 차에 뛰어들기 → 욕조 토스터로 대체 (SD `toaster_bath`, 2026-12-05)
+- [x] 거리 구역 → 만들지 않음 (차 = 움직이지 않는 장소 VH, 수송차는 피아노학원앞, 나무는 공원, 2026-12-01). 차에 뛰어들기 → 욕조 토스터로 대체 (SD `toaster_bath`, 2026-12-05)
 - [x] 시계탑 → 교회 `church_tower`(종탑) / 숙소거실 → 만들지 않음, 퀴즈 TV는 숙소 로비 (2026-12-01, plan.md 3장)
 - [x] 지도에 마못굴·마을밖 출구·교회·잡화점·거스집 → `map/layout.json`에 모두 있음 (사용자 배치, 2026-12-03)
 
