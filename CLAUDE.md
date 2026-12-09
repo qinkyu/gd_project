@@ -14,7 +14,7 @@
 | `ref/` | 원작 참고 자료 (자막) |
 
 ## 데이터 규칙
-- **CSV가 최신 설정**: `csv_edited/`와 `md/plan.md`가 다르면 CSV를 따른다
+- **CSV가 최신 설정**: `csv_edited/`와 `md/plan.md`가 다르면 CSV를 따른다. **단 CSV 본격 제작이 끝날 때까지는 `md/plan.md`·`md/system.md`가 기준** (`rail.csv`·`action.csv`·`stat.csv` 제외)
 - 정리한 CSV는 `csv_edited/`에 원본과 **같은 파일 이름**으로 저장 (`_draft` 같은 접미사 없음)
 - CSV를 고친 뒤에는 **모든 행의 열 개수가 같은지** 검사한다. 메모(`_note`) 칸에 쉼표를 넣으면 열이 늘어나므로 `·`나 `/`를 쓰거나 칸 전체를 따옴표로 감싼다
 - 원작 대사는 plan.md에 옮기지 않는다 (자막은 참고만)

@@ -1,7 +1,8 @@
 # 사랑의 블랙홀 (가제) — 게임 기획 문서
 
 > 원작 영화 「사랑의 블랙홀」을 기반으로, 등장인물을 축소·통합하고 게임 시스템에 맞게 각색한 타임루프 어드벤처.
-> 이 문서는 **이야기 기준 문서**다 — 1차 정리 끝 (2026-12-08). 데이터와 다르면 `csv_edited/`가 우선. 남은 일은 11장.
+> 이 문서는 **이야기 기준 문서**다 — 1차 정리 끝 (2026-12-08). 남은 일은 11장.
+> **CSV 본격 제작이 끝날 때까지는 이 문서가 기준** — `csv_edited/`가 다르면 CSV를 문서에 맞춘다. 단 값을 CSV에 맡긴 `rail.csv`·`action.csv`·`stat.csv`는 지금도 CSV가 기준. 제작이 끝난 뒤부터는 CSV가 최신 설정.
 
 ---
 
@@ -65,7 +66,7 @@
 
 ## 2. 등장인물
 
-> 기준 데이터: `csv_edited/character.csv`(인물) · `csv_edited/relation.csv`(관계). 이 표와 다르면 CSV가 우선.
+> 기준 데이터: `csv_edited/character.csv`(인물) · `csv_edited/relation.csv`(관계).
 > 원작 인물을 **통합·각색**했다. "원작 대응" = 원작에서 이 인물이 맡는 역할. 하루 일과는 4장(타임라인)에서, 사건 번호는 8장에서 연결한다.
 
 ### 2.1 가족·관계 구조
@@ -117,7 +118,7 @@
 
 ## 3. 장소
 
-> 기준 데이터: `csv_edited/place.csv`(장소 78곳) · `csv_edited/place_link.csv`(연결·이동 시간, 값은 임시). 이 표와 다르면 CSV가 우선.
+> 기준 데이터: `csv_edited/place.csv`(장소 78곳) · `csv_edited/place_link.csv`(연결·이동 시간, 값은 임시).
 > 구조 규칙은 system.md 3장 (건물 안의 방 RM · 차 VH). 지도는 `map/` 폴더.
 > **제작**: `1` = 초반 단계 1~6에서 꼭 쓰는 곳 (먼저 만들어 시험) · `2` = 자유 진행 뒤 사건 · `루틴` = NPC가 자고 출퇴근하는 곳
 
@@ -442,7 +443,9 @@
 ## 8. 원작에서 가져올 사건들
 
 > 4장 시각표의 사건마다 **전제(아무도 끼어들지 않으면) · 필의 개입 · 결과(바뀌는 레이어) · 남는 것**을 정한다.
-> **id** = 나중에 `event.csv`·트리거·대사 시트에서 그대로 쓰는 이름 (가칭 아님, 바꾸면 여기부터 고침).
+> **이 표** = NPC들의 하루에 일어나는 일을 **사건 단위로 모아 본 목록**. `event.csv`에 넣는 단위가 아니다. 사건 하나는 주관 NPC의 루틴 노드·트리거·대사·player_action에 나뉘어 만들어지고, 다른 시트는 사건 id가 아니라 **결과 변수**(`ned_insured`·`marmot_held`·`mem.loop_proven` …)를 읽는다.
+> **id** = 사건의 이름표 (문서·일지·대화 id에 붙여 씀, 바꾸면 여기부터 고침). 전역 id(system.md 1.3)가 아니므로 같은 이름의 변수가 있어도 된다. 단 `event.csv`의 이벤트 id(`ceremony`·`party` 등)와는 겹치지 않게 한다.
+> 사람이 빠져도 계속돼야 하는 큰 행사만 `event.csv` 이벤트가 주관한다 (system.md 4.10 "언제 이벤트를 쓰나" · 이벤트 목록은 4.3).
 > **종류**: `B` = 기본 사건 (필이 없어도 일어남, 4.1 B층) · `P` = 필 주도 (필이 시작해야 일어남).
 > **옛 #** = 2026-12-01 이전 아이디어 표의 번호. 플러팅 사건(옛 #1·3·4·11·21·23)은 9장에서.
 > 그날 변수(루프마다 초기화)와 `mem.`(루프를 넘어 남음)의 구분은 system.md 4.18.
@@ -466,7 +469,7 @@
 | | `store_goods` | 잡화점 상품 (결혼 선물·조각칼·야구 카드) | P | 09:00~19:00 잡화점 | | — | 확정 (8.4) |
 | 4 저녁 | `quiz_tv` | 퀴즈 TV 맞히기 | P | 17:30~18:20 숙소 로비 | 한 번 끝까지 봄 | 5 | 확정 (8.5) |
 | | `bruce_back` | 브루스 허리 (대신 내려 주기) | B | 18:15 피아노학원앞 | 힘 | — | 확정 (8.5) |
-| | `arthur_choke` | 아서 질식 구하기 | B | 19:00 식당 | `mem.heimlich` | 24 | 확정 (8.5) |
+| | `arthur_choke` | 아서 질식 구하기 | B | 19:00 식당 | `mem.heimlich_known` | 24 | 확정 (8.5) |
 | | `party_piano` | 파티에서 피아노 연주 | P | 19:30 교회 홀 | `piano` 문턱 | 13 | 확정 (8.5) |
 | | `party_praise` | 파티에서 도와준 사람들에게 칭찬받기 | B | 19:30~ 교회 홀 | 선행 다수 | 18 | 확정 (8.5) |
 | 5 밤 | `barney_alms` | 바니에게 적선 · 사연 듣기 | P | 낮 거지구역 | | 14 | 확정 (8.6) |
@@ -608,9 +611,9 @@
 
 #### `arthur_choke` 아서 질식 · B
 - **전제**: 19:00 필·리타가 저녁을 먹고 떠난 직후 아서가 목이 막힘 → **기본값**: 루시가 허둥대다 병원으로 옮김. 아서는 목숨을 건지지만 파티에 못 옴 → **사무엘이 대신 사회** — 경매가 짧고 썰렁, 사무엘의 위선이 드러남
-- **필의 개입**: 19:00에 식당에 남아 있으면 [하임리히] `heimlich`. 조건 = 지식 `mem.heimlich` — **병원에서 낸시와 대화**로 얻음 ("목에 걸리면 이렇게 해요", 낸시 플러팅과 겹침)
+- **필의 개입**: 19:00에 식당에 남아 있으면 [하임리히] `heimlich`. 조건 = 지식 `mem.heimlich_known` — **병원에서 낸시와 대화**로 얻음 ("목에 걸리면 이렇게 해요", 낸시 플러팅과 겹침)
 - **결과**: 아서가 감사, 파티·경매가 제대로 진행
-- **남는 것**: `mem.heimlich`, 그날 변수 `arthur_saved`
+- **남는 것**: `mem.heimlich_known`, 그날 변수 `arthur_saved`
 
 #### `party_piano` 파티 연주 · P
 - **전제**: 19:30 교회 홀에서 마리아가 연주. 토미가 다친 날은 빈자리 (8.3)
@@ -621,7 +624,7 @@
 #### `party_praise` 파티의 칭찬 · B
 - **전제**: 필이 아무것도 하지 않으면 평범한 파티
 - **결과**: 그날 필이 도운 사람이 **한 명씩 와서 인사** (사람마다 대화·bark, 반응이 쌓임) → 리타가 지켜봄 → 리타 호감이 도운 사람 수만큼 ↑
-  - 읽는 변수: `ned_insured`·`tommy_saved`·`tire_fixed`·`wedding_done`·`bruce_helped`·`arthur_saved`·`party_played`·`lucy_cheered`·`frank_lucy_done` (9.4) · `claire_stays` (9.5) · `wedding_vow` (9.6)
+  - 읽는 변수: `ned_insured`·`tommy_saved`·`tire_fixed`·`wedding_done`·`bruce_helped`·`arthur_saved`·`party_played`·`lucy_cheered`·`frank_lucy_done` (9.4) · `claire_stays_today` (9.5) · `wedding_vow` (9.6)
 - 총각 경매(9.7 `bachelor_auction`)·엔딩 판정이 이 결과를 읽음. 인사마다 `helped_today` +1 → 엔딩 문턱 (10.1)
 - **데이터에 넣을 것**: `player_action.csv`에 `heimlich` · `variable.csv`에 `bruce_helped`·`arthur_saved`·`party_played` (루틴·트리거 시트를 만들 때)
 
@@ -736,12 +739,12 @@
 
   - 칭찬 선택지·화술이 그날 연애감정을 더 올림. `mem.nancy_crown`이 없으면 "다음에 또 봐요"로 헤어짐 → 책갈피로 되돌리거나 다음 루프에 다시 약속
   - 연애감정 ≥ 문턱(값은 CSV) → **"저녁 파티에 같이 가요"** 약속
-  - 곁가지 선택지 "간호사 일은 힘들지 않아요?" → 목에 걸렸을 때 이야기 → `mem.heimlich` (병원 대화와 같은 지식, 8.5 `arthur_choke`)
+  - 곁가지 선택지 "간호사 일은 힘들지 않아요?" → 목에 걸렸을 때 이야기 → `mem.heimlich_known` (병원 대화와 같은 지식, 8.5 `arthur_choke`)
 - **파티 19:30 교회 홀**: 낸시가 필 옆에 머묾. 리타가 보면(`saw`) 반응 bark + **그날 리타 호감 ↓** (9.2)
 - **하룻밤 22:00 낸시집**: 함께 귀가 → 침대 근처에서 `sleep` → 암전. 밤 대화에서 필이 무심코 리타 이야기 → 낸시 "그 리타라는 사람 좋아하죠?" → `mem.nancy_night`. 그대로 자면 `slept`로 끝남
 - **결과**: 낸시가 **23:00 병원 당직을 빼먹음** → 그날 바니를 병원으로 데려가도 낸시가 없음 (받아들임 장면 8.6은 그날 불가). 다음 아침 기상 혼잣말이 공허함 쪽 "……아무도 기억 못 하는데."
 - **반복**: `mem.nancy_night` 뒤에도 같은 흐름 가능. 새 보상 없이 기상 혼잣말만 짧게 "또……"
-- **남는 것**: `mem.nancy_crown`, `mem.nancy_night`, (선택) `mem.heimlich`. 리타 블록(9.7)이 `mem.nancy_night`을 **리타 공략 동기**로 읽음
+- **남는 것**: `mem.nancy_crown`, `mem.nancy_night`, (선택) `mem.heimlich_known`. 리타 블록(9.7)이 `mem.nancy_night`을 **리타 공략 동기**로 읽음
 - **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_015` `tk015_lunch_talk`(동창인 척·왕관·칭찬·간호사 선택지, 파티 약속) · 밤 대화 `tk015_night` · 낸시 루틴(23:00 병원 당직, `nancy_night` 날은 집에서 잠) · `dlg_001` `mo001_wake` 낸시 다음 날 줄 2개(처음·반복) · `config.csv` 낸시 파티 약속 연애감정 문턱 · `rail.csv` `nancy_lunch`의 끝 효과 `mem.nancy_lunch_done`는 그대로 (위 기억은 대화가 줌)
 
 ### 9.4 루시
@@ -870,7 +873,7 @@
 
 #### `claire_stays` "봄이 와도" · P
 - 믿은 날 상담 끝에 클레어가 털어놓음: "사실 그만두려 했어요. 남의 머릿속은 다 비슷비슷해서. 그런데…… 당신 같은 사람이 나타날 줄은."
-- `mem.claire_study` ≥ 문턱(값은 CSV)인 날: 의뢰서 묶음에서 **"봄이 오면" 메모를 떼어 버림** "세상엔 아직 이상한 일이 많네요. 조금 더 해 볼래요." → 그날 변수 `claire_stays` (파티에서 필에게 인사), `mem.claire_stays`
+- `mem.claire_study` ≥ 문턱(값은 CSV)인 날: 의뢰서 묶음에서 **"봄이 오면" 메모를 떼어 버림** "세상엔 아직 이상한 일이 많네요. 조금 더 해 볼래요." → 그날 변수 `claire_stays_today` (파티에서 필에게 인사), `mem.claire_stays`
 - 매 루프 클레어는 다시 그만두려는 상태로 돌아가지만, 필은 그녀를 다시 붙잡을 방법을 앎. 이후 믿은 날 상담 첫 줄이 달라짐
 
 #### `claire_date` 데이트 → 두 갈래 · P
@@ -886,12 +889,12 @@
 - 어느 길로 가든 리타 단서에 닿음. **죄책감 혼잣말 없음** (클레어는 알고 고른 사람)
 
 **다른 사건과 연결**
-- `party_praise`(8.5) 읽는 변수에 `claire_stays` 추가 (반영함)
+- `party_praise`(8.5) 읽는 변수에 `claire_stays_today` 추가 (반영함)
 - 리타(9.7)가 `mem.claire_insight`를 **"조작 말고 진심" 단서**로 읽음
 - 파티에서 리타가 보면 9.2 규칙
 
 - **남는 것**: `mem.claire_call` · `mem.claire_recital` · `mem.claire_letters` · `mem.claire_study`(횟수) · `mem.claire_stays` · `mem.claire_night` · `mem.claire_insight`
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_014`(클레어) 증거 시험 ①~③·쏟아내기·진단 분기·특이한 상담 선택지·"봄이 와도"·데이트·두 갈래·하룻밤 뒤 대화 · 클레어 루틴 10:20 전화 노드(받지 않음) · `learn_piano` 양보 세 번째 선택지 · `variable.csv`에 `claire_believes`·`claire_stays` · `config.csv`에 데이트 연애감정 문턱·하룻밤 화술 문턱·`claire_stays` 상담 횟수 문턱. `character.csv` 메모는 반영함
+- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_014`(클레어) 증거 시험 ①~③·쏟아내기·진단 분기·특이한 상담 선택지·"봄이 와도"·데이트·두 갈래·하룻밤 뒤 대화 · 클레어 루틴 10:20 전화 노드(받지 않음) · `learn_piano` 양보 세 번째 선택지 · `variable.csv`에 `claire_believes`·`claire_stays_today` · `config.csv`에 데이트 연애감정 문턱·하룻밤 화술 문턱·`claire_stays` 상담 횟수 문턱. `character.csv` 메모는 반영함
 
 ### 9.6 데비
 
@@ -1043,7 +1046,7 @@
 | `good_end` | 혼자 맞는 봄 | 50 | `!rita_together && helped_today >= cfg.perfect_day && mem.barney_accepted && end.reason == slept` | `end_good` |
 
 - **나쁜 엔딩은 두지 않음**: 체념은 게임 중간(단계 3 절망, 자살 반복 `suicide_streak`)에서 이미 겪고 넘어간다
-- **`helped_today`** (그날 변수): 파티 `party_praise`(8.5)에서 인사하러 오는 사람마다 +1. 셈에 들어가는 것은 8.5 목록 그대로 (`ned_insured`·`tommy_saved`·`tire_fixed`·`wedding_done`·`bruce_helped`·`arthur_saved`·`party_played`·`lucy_cheered`·`frank_lucy_done`·`claire_stays`·`wedding_vow`). 문턱 `cfg.perfect_day`는 `config.csv` (예: 7) — 모두 다 하지 않아도 됨
+- **`helped_today`** (그날 변수): 파티 `party_praise`(8.5)에서 인사하러 오는 사람마다 +1. 셈에 들어가는 것은 8.5 목록 그대로 (`ned_insured`·`tommy_saved`·`tire_fixed`·`wedding_done`·`bruce_helped`·`arthur_saved`·`party_played`·`lucy_cheered`·`frank_lucy_done`·`claire_stays_today`·`wedding_vow`). 문턱 `cfg.perfect_day`는 `config.csv` (예: 7) — 모두 다 하지 않아도 됨
 - **`mem.barney_accepted`** (8.6) 필수: "모든 걸 고칠 수는 없다"를 받아들인 필만 나간다
 - **`rita_together`** (9.7): 경매 낙찰 + 얼음 조각 + 아무 일 없이 같이 잠
 - 다른 인물과의 하룻밤 기억은 엔딩을 막지 않음 (9.2). 장면 대사만 바뀜

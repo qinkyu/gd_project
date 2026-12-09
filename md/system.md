@@ -5,7 +5,7 @@
 
 ## 0. 기본 원칙 ✅
 
-- **CSV 데이터가 최신 설정**이다. `plan.md`와 다르면 CSV를 따른다. (`plan.md` = 이야기 기준 문서, 1차 정리 끝 2026-12-08)
+- **CSV 본격 제작이 끝날 때까지는 이 문서와 `plan.md`가 기준**이다. `csv_edited/`가 다르면 CSV를 문서에 맞춘다. 단 문서가 값을 CSV에 맡긴 `rail.csv`(6.6)·`action.csv`(4.11)·`stat.csv`(4.17)는 지금도 CSV가 기준. 제작이 끝난 뒤부터는 **CSV 데이터가 최신 설정**. (`plan.md` = 이야기 기준 문서, 1차 정리 끝 2026-12-08)
 - 데이터의 실제 값은 CSV에만 둔다. 이 문서에는 **규칙과 구조**만 적는다.
   - 값(기본값·보정치·행동 목록 등)을 문서에 다시 적지 않고 **어느 CSV의 어느 컬럼인지**만 가리킨다 → 두 곳이 어긋나지 않음. 숫자는 `config.csv` 상수 이름으로 (CF4)
 - **규칙 번호**: 규칙 묶음마다 **문서 전체에서 고유한 접두어** (`TR4-3` = 트리거 규칙 TR4의 3번째 항목). 접두어 목록·옛 번호 대응은 [부록 E](#부록-e-결정-이력번호-대응표)
@@ -374,12 +374,12 @@ lodg_hall,lodg_lobby,1,,FALSE,TRUE,복도 ↔ 로비 = 열린 통로
 
 | 종류 | 표기 | 예 |
 |---|---|---|
-| 월드 변수 | `변수명` | `ned_knocked_out` (4.18) |
+| 그날 변수 | `변수명` | `ned_knocked_out` (4.18) |
 | 스탯·관계 | `id.스탯` / `rel(a, b, 종류)` | `bruce.anger`, `rel(rita, phil, love)` (4.17) |
 | 현재 시각 | `time` | `time >= 08:30` |
 | 루프 횟수 | `loop` | `loop >= 4` |
 | NPC·플레이어·이벤트 상태 | `id.속성` | `rita.place`, `ned.node`, `phil.place` (아래 상태값 표) |
-| 기억 (루프 넘어 유지) | `mem.키` | `mem.nancy_school` |
+| 기억 (루프 넘어 유지) | `mem.키` | `mem.nancy_info` |
 | 장소 문 상태 | `장소id.state` | `restaurant.state == locked` (3.1) |
 | 조절 상수 | `cfg.이름` | `self.aggression >= cfg.fight_min` — 읽기만 (1.5 CF2) |
 | 지난 루프 결과 | `end.값` | `end.reason == died`, `end.drunk >= 70` (4.17) |
@@ -445,7 +445,7 @@ chose(tk003_lunch, b) || mem.rita_likes_poem
 - 시각은 `HH:MM`, 장소·캐릭터는 `id` 그대로 (따옴표 없음)
 - 파이썬 검사: 정의되지 않은 변수, 없는 `id`, 괄호 짝 → 오류 시 저장 안 함
 - 식이 너무 길면 앞 노드에서 변수로 계산해 두고 그 변수만 적는다
-- **예약어**: enum 값(문 상태 `open`·`locked`·`sealed`, 실패 코드, `end.reason` 값, `tie` 종류, `mode` 값 등)·상태값·함수·행동 이름·`true`/`false`는 **id·변수 이름으로 쓸 수 없음** → `==` 오른쪽이 enum 값인지 id인지 항상 구분됨 (파이썬 오류)
+- **예약어**: enum 값(문 상태 `open`·`locked`·`sealed`, 실패 코드, `end.reason` 값, `tie` 종류, `mode` 값 등)·상태값·함수·**행동 이름**(`action.csv` 행동 · `player_action.csv` id · 내장 행동 `trade`·`steal` 등)·`true`/`false`는 **id·변수 이름으로 쓸 수 없음** → `==` 오른쪽이 enum 값인지 id인지 항상 구분됨 (파이썬 오류)
 
 **`target`과 id 비교** ✅
 - `target` = 플레이어 행동·대사 효과의 **대상 id** (`player_action`의 `cond`·`effect`·`journal`, 대사 `effect`)
@@ -573,7 +573,7 @@ on_knocked |       | stay       |                 | 60       |                  
 | 루프 변경 | 초기화 |
 | 세이브 | 함께 저장 |
 
-- 실패 사실을 오래 기억해야 하면 `set` 노드로 월드 변수에 따로 남긴다 (예: `ned_missed_lunch = true`)
+- 실패 사실을 오래 기억해야 하면 `set` 노드로 그날 변수에 따로 남긴다 (예: `ned_missed_lunch = true`)
 
 ```
 label     | action | cond                 | next
@@ -679,6 +679,7 @@ join   | maria  | 07:40                     ← 짝지어진 gather~release 동�
 
 **이벤트 테이블 — `event.csv` 별도 ✅**
 - 이벤트는 `character.csv`에 넣지 않고 **`event.csv`로 따로** 정의한다.
+- plan.md 8·9장의 사건 id는 이벤트가 아니다 (이야기 정리용 이름표, 전역 id 아님). `event.csv`에는 위 표에서 "이벤트"로 정한 큰 행사만 넣고, 행사마다 루틴 시트 `event_{nnn}` (ET1).
 
 **ET1. 루틴 시트 번호 — 테이블마다 따로 ✅**
 - `sheet_num`은 **같은 테이블 안에서만 고유** (캐릭터 3번과 이벤트 3번이 함께 있을 수 있음)
@@ -1409,7 +1410,7 @@ id, kind, group, name, min, max, default, phil_wake, phil_cap, name_eng, _desc
 | TI3 | **짝 검사**: `spouse`·`fiance`·`lover`·`ex`·`sibling`·`friend`·`colleague`는 반대쪽도 같음 / `parent`↔`child` / `boss`↔`staff` / `teacher`↔`student` → 맞지 않으면 파이썬 오류. `to` = `phil`인 행은 반대쪽이 없으므로 제외 (RS6) |
 | TI4 | 수치 없이 종류만 있는 행도 허용 |
 | TI5 | 조건식 `tie(a, b)` (예: `tie(maria, tommy) == parent`) |
-| TI6 | 종류는 루프 안에서 **바뀌지 않음** (사실 정보). 약혼 파기 같은 사건은 `loop` 변수로 |
+| TI6 | 종류는 루프 안에서 **바뀌지 않음** (사실 정보). 약혼 파기 같은 사건은 그날 변수로 |
 
 - `relation.csv`의 `from`은 NPC만, `to`는 필 포함 모든 캐릭터. `npc_stat.csv`에는 필도 포함 (조건식용: 취기·피로 등)
 
@@ -1432,7 +1433,7 @@ id, kind, group, name, min, max, default, phil_wake, phil_cap, name_eng, _desc
 | RS3 | 다른 사람의 감정 변화는 **대화 효과**(`talk` 노드 종료 시, 7.3)·공동 행동·플레이어 개입이 담당 |
 | RS4 | `param`이 **`+`/`-`로 시작하면 변화량** → 같은 분의 여러 변화는 **합산** (순서 무관). 그 외는 덮어쓰기 (TR13-3 순서) |
 | RS5 | 필에게 수치를 보여 줄지는 UI 단계에서 |
-| RS6 | **필 → NPC 관계는 두지 않음** — 필의 감정은 플레이어가 정함. `relation.csv`의 `from`에 `phil` 금지 (파이썬 오류). 필의 변화는 필의 스탯과 `mem`으로 (예: `mem.rita_dates`, `mem.barney_tries`) |
+| RS6 | **필 → NPC 관계는 두지 않음** — 필의 감정은 플레이어가 정함. `relation.csv`의 `from`에 `phil` 금지 (파이썬 오류). 필의 변화는 필의 스탯과 `mem`으로 (예: `mem.rita_fail`, `mem.barney_tries`) |
 
 **필이 깨어날 때 — `phil_wake`** ✅
 - 필의 스탯 기본값은 루프를 넘어 남는다. 장착 보너스는 아이템과 함께 사라지므로 **기본값만** 저장
@@ -1487,15 +1488,16 @@ id, kind, group, name, min, max, default, phil_wake, phil_cap, name_eng, _desc
 ### 4.18 독립 변수 — `variable.csv` ✅
 - 사건·세상의 사실과 **필의 기억**만 담는다 (사람의 수치는 4.17)
 - 파일: `csv_edited/variable.csv`
+- **용어**: 그날 변수 = scope `loop` (매 루프 초기화) · 기억 = scope `mem`. 조건식에 그냥 쓴 `loop`는 범위가 아니라 **루프 횟수** (4.5)
 
 | `scope` | 의미 | 조건식 | 초기화 | 쓰는 주체 |
 |---|---|---|---|---|
 | `loop` | 세상의 사실·사건 | `ned_knocked_out` | **매 루프** | NPC `set`, 대화 효과, 플레이어 개입 |
-| `mem` | **필의 기억** | `mem.nancy_school` | **게임 전체 유지** | 대화(들은 순간, 7.4), 플레이어 개입만 — **NPC `set` 금지** |
+| `mem` | **필의 기억** | `mem.nancy_info` | **게임 전체 유지** | 대화(들은 순간, 7.4), 플레이어 개입만 — **NPC `set` 금지** |
 
 | 키 | 타입 | 설명 |
 |---|---|---|
-| `id` | string | snake_case, `.` 금지, 주어·사건을 앞에 (`ned_…`). `mem` 접두사 없이 적고 `scope`로 구분. `loop`·`mem` 사이 id 중복 금지 |
+| `id` | string | snake_case, `.` 금지, 주어·사건을 앞에 (`ned_…`). `mem` 접두사 없이 적고 `scope`로 구분. `loop`·`mem` 사이 id 중복 금지. **같은 사건이 그날 변수와 `mem`을 둘 다 남기면 `mem`이 기본 이름, 그날 변수에 `_today`** (예: `mem.claire_stays` / `claire_stays_today`) |
 | `type` | enum: `bool` `int` | 수치 또는 참·거짓만. 단계가 있는 사건은 `int` (예: `fire_stage` 0~3) |
 | `min` `max` | int | `int` 범위 (넘으면 잘림), 비우면 제한 없음 |
 | `default` | | 시작 값 — **필수** |
@@ -1534,7 +1536,7 @@ id, kind, group, name, min, max, default, phil_wake, phil_cap, name_eng, _desc
 
 - **맞은 NPC의 반응**: 즉각적인 움찔·넘어짐 = 3D 연출 / 그다음 행동(도망·신고·반격) = 다음 분의 **트리거**
 - **전투는 가볍게**: 공격·방어·회피만 쓰는 간단한 실시간 전투. 싸울지 도망갈지는 NPC의 **호전성**으로 결정 (5.2)
-- **성장 = 루프를 넘어 남는 것**: 레벨 대신 ① **필의 스탯**(기본값이 남음, 4.17 `phil_wake`) — 예: 샌드백 치기 → `phil.attack +1` ② **`mem`** — 스탯으로 나타내기 어려운 기술·지식 (`mem.piano`, `nancy_school`). `cond` 문턱으로 새 행동·대화 선택지가 열림 (영화의 피아노·얼음 조각·프랑스어)
+- **성장 = 루프를 넘어 남는 것**: 레벨 대신 ① **필의 스탯**(기본값이 남음, 4.17 `phil_wake`) — 예: 샌드백 치기 → `phil.attack +1` ② **`mem`** — 스탯으로 나타내기 어려운 지식 (`mem.heimlich_known`, `mem.nancy_info`). `cond` 문턱으로 새 행동·대화 선택지가 열림 / 피아노·얼음 조각(영화의 기술)은 스승이 상한을 여는 **능력 스탯** `piano`·`sculpt` (5.2)
 - **상호작용 선택 — 한 대상에 행동이 여럿일 때** ✅
   - 짧게 누르기 = **대표 행동** 즉시 실행 / 길게 누르기 = **원형 메뉴**에서 고름. 안내 표시는 `[E] 대화  +2` (대표 + 나머지 개수)
   - 대표 = `player_action.csv`의 `priority`(int, 높을수록 대표, 같으면 행 순서). 내장 행동: 대화 `prio_talk` / 거래 `prio_trade` / 훔치기 `prio_steal` (5.4)
@@ -1702,7 +1704,7 @@ shop_item.csv  shop, item, price, stock, cond, _note                            
 | SH8 | **거래 인터랙션은 항상 가능** — 개인 소지품은 언제든 (TD6 신뢰 조건은 그대로). 상점 칸만 영업 조건을 따름 |
 | SH9 | 거래 인터랙션을 누르면 **항상 교환 화면이 열림**. 판매자인데 상점 칸이 안 보이는 상황(영업 외·가게 밖)이면 상점 칸 자리에 **"영업 종료" + [협상하기] 버튼** (`closed_talk`가 비면 "영업 종료"만). [협상하기] → 교환 화면이 닫히고 협상 대화 시작 (시간은 계속 정지) |
 | SH10 | 대화 결과: **성공 + 판매자가 가게에 있음** → 교환 화면이 다시 열리고 상점 칸 표시 (`price_pct` 적용) / **성공 + 가게 밖** → 트리거로 판매자가 가게로 이동, 가게에서 다시 거래하면 열림 / **실패** → 교환 화면으로 돌아감 (개인 거래는 계속 가능) |
-| SH11 | 협상 결과는 **루프 변수**에 남기고 상점 `cond`에 넣음 (`… \|\| hospital_late_open`) → 따로 "상점 열기" 행동 없음 |
+| SH11 | 협상 결과는 **그날 변수**에 남기고 상점 `cond`에 넣음 (`… \|\| hospital_late_open`) → 따로 "상점 열기" 행동 없음 |
 | SH12 | 루틴 변화는 **트리거**가 담당 (판매자가 가게로 이동·문 열기·필 기다리기) |
 | SH13 | 상점 `price_pct` (식, 비우면 100) → 상품 가격에 곱함 (영업 외 할증) |
 | SH14 | 협상 실패 → `acted(trade_closed, 대상)` → 트리거로 짜증 bark·관계 변화 가능 |
@@ -2016,7 +2018,7 @@ label | cond                    | action | target   | spot     | _note
 | | 위치 | 06:00 `lodg_rm1`의 `bed_` | LE2 |
 | **루프를 넘는 보관함** | `persist` 보관함 내용물 (필의 방 금고) | **남음** (잠금은 초기화) | PB1 |
 | **NPC** | 스탯·관계(NPC → 필 포함)·루틴·노드·실패 정보·상태값·소지품 | 초기화 (루틴 처음부터, `item_init.csv`대로) | RS1 · IN2 |
-| **세상** | `loop` 범위 변수 · 문 · 보관함 · 바닥 아이템(SP8-4 위치 포함) · 트리거 소모 · 이벤트 진행 | 초기화 | 4.18 · 3.1 · BX11 · IN2 |
+| **세상** | 그날 변수 · 문 · 보관함 · 바닥 아이템(SP8-4 위치 포함) · 트리거 소모 · 이벤트 진행 | 초기화 | 4.18 · 3.1 · BX11 · IN2 |
 | **오늘 기록** | `met`·`talked`·`chose`·`acted`·`gifted` | 초기화 | 4.5 |
 | **지난 루프 기록** | `ever_talked`·`ever_chose`·`ends()` | **남음** | LP3 · LP4 |
 | **내장 값** | `loop` | +1 | LP1 |
@@ -2078,7 +2080,7 @@ ctl | cond                                         | speaker | text             
 
 | # | 규칙 |
 |---|---|
-| WK13 | `player_action` `radio_off` (`interact`, 대상 `radio`): 효과 `set radio_off = TRUE` (`loop` 변수) → 라디오 트리거(`npc_002_trg`)가 `radio_off`이면 방송을 멈춤 (`end`). **그 루프에서만** 효과 (다음 아침엔 다시 똑같이 켜짐 — 원작의 반복 감각) |
+| WK13 | `player_action` `radio_off` (`interact`, 대상 `radio`): 효과 `set radio_silenced = TRUE` (그날 변수) → 라디오 트리거(`npc_002_trg`)가 `radio_silenced`이면 방송을 멈춤 (`end`). **그 루프에서만** 효과 (다음 아침엔 다시 똑같이 켜짐 — 원작의 반복 감각) |
 | WK14 | 부수기 같은 변형 = `radio_off` 행을 늘림 → **`radio_smash`**(`loop >= 10`부터 보임, 효과는 `radio_off`와 같고 부서진 모델은 연출, 다음 아침엔 멀쩡함) |
 
 **컷신 형식**
@@ -2167,7 +2169,7 @@ good_end, !rita_together && helped_today >= cfg.perfect_day && mem.barney_accept
 | ED1 | `ending.csv` 컬럼 `id, cond, priority, scene, name, _note`. `cond`가 참이면 그 엔딩, 여럿이 참이면 `priority`가 높은 것 (같으면 행 순서) |
 | ED2 | **판정 시점 = 루프가 `day_end`에 끝날 때만** (LE6 순서). 그날을 끝까지 살아 낸 결과로 판정 → 원작처럼 "완벽한 하루를 보내고 아침을 맞는" 구조, 루프 도중 판정 없음 (결정적) |
 | ED3 | `end.reason`이 `slept`·`passed_out`·`stayed_up`일 때만 판정. `died`·`suicide`·`rewound`로 끝난 날은 판정 안 함 |
-| ED4 | 조건식은 기존 식 모두 사용: 월드 변수(`loop` 범위) · `mem` · `rel()` · `tie()` · `saw()` · `talked()` · `chose()` · `end.` · `ends()` · 루프 횟수 `loop` |
+| ED4 | 조건식은 기존 식 모두 사용: 그날 변수 · `mem` · `rel()` · `tie()` · `saw()` · `talked()` · `chose()` · `end.` · `ends()` · 루프 횟수 `loop` |
 | ED5 | **엔딩이 나면**: 기상 연출은 평소와 같은 흐름(WK1~WK3: 끝 연출 → 시계 → 06:00 깨어남)에 **엔딩 전용 라디오 방송**(다음 날, 루프 밖) → 라디오 다음부터 `scene` **컷신**(형식 WK15) → 크레디트. 컷신 동안 조작·NPC 루틴·트리거 없음. `phil_wake`·초기화는 하지 않음. 세이브 ①층에 **본 엔딩 목록** 기록 (프로필 단위) |
 | ED6 | **엔딩 뒤**: [이어서 놀기] = 엔딩이 난 루프의 다음 루프 06:00으로 (그 루프가 보통 끝난 것처럼 `phil_wake`·초기화 후 `loop` +1, 다른 엔딩 찾기) / [처음부터] = 새 프로필. 이어서 놀기에서도 ①층 데이터 유지. 이어서 놀기 첫 아침에는 지난 루프의 `end.ending`으로 기상 반응을 고를 수 있음 (WK7) |
 | ED7 | 나쁜 엔딩·가짜 엔딩도 같은 표에 넣을 수 있음 (지금은 없음, plan.md 10.1) |
@@ -2398,7 +2400,7 @@ move   | house_nancy_front | mo015_hum | tk015_walk   ← 혼잣말 / 말 걸기
 7  | *school  |                                  |         | 어느 학교 나오셨어요?
 8  |          |                                  | nancy   | 그건 왜 물어요?
 9  | **close  | rel(nancy, phil, affinity) >= 30 |         | 친해지고 싶어서요.
-10 |          |                                  | nancy   | 음... 링컨 간호학교요.          | mem nancy_school
+10 |          |                                  | nancy   | 음... 링컨 간호학교요.          | mem nancy_info
 11 | **       |                                  |         | 아, 아니에요. 다른 얘기 할게요.
 12 | ->ask    |
 13 | --       |                                              ← 2단계 메뉴 닫힘
