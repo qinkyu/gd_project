@@ -100,7 +100,7 @@
 
 ```
 id, group, type, value, unit, _desc
-string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bool|time, string, string, string
+string, enum:time|combat|move|trade|steal|item|dialog|ui|body|save|grow|story, enum:int|float|bool|time, string, string, string
 ```
 
 | # | 규칙 |
@@ -110,8 +110,10 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body, enum:int|float|bo
 | CF3 | 로직 배율은 **정수 퍼센트** (`75` = ×0.75) → 소수 오차 없이 결정성 유지. 실제 초·미터처럼 연출 전용 값만 `float` |
 | CF4 | `system.md` 규칙에는 숫자 대신 **상수 이름**을 적음 → 값을 바꿔도 문서는 그대로 |
 | CF5 | 파이썬 검사: 정의 안 된 `cfg.` → 오류 / 아무도 안 쓰는 상수 → 경고 |
+| CF6 | **숫자를 그대로 쓸 수 있는 경계**: plan.md에서 "값은 CSV"라 한 **이야기 문턱**(plan.md 부록 4)과 **두 곳 이상이 같이 쓰는 숫자**는 `cfg`. 한 행에서만 쓰는 연출용 비교(기상 혼잣말 `end.drunk >= 70`, `radio_smash`의 `loop >= 10`, 설명용 예시)는 숫자 그대로 허용 |
+| CF7 | **이름 끝말**: `_minutes` 분 · `_sec` 초 · `_pct` 퍼센트 · `_min`/`_max` 최소·최대 · `_cap` 상한 · `_per_h`·`_per_min` 단위당 (`_min`을 "분"으로 쓰지 않음) |
 
-- 파일: `csv_edited/config.csv` (분야 `time·combat·move·trade·steal·item·dialog·ui·body`) / 시각 값은 `type` = `time` (예: `day_end` = `30:00`)
+- 파일: `csv_edited/config.csv` (분야 `time·combat·move·trade·steal·item·dialog·ui·body·save·grow·story` — `save` 저장·책갈피, `grow` 성장, `story` 이야기 문턱) / 시각 값은 `type` = `time` (예: `day_end` = `30:00`)
 
 
 ### 1.6 시트 이름 번호 — 세 자리 ✅
@@ -320,7 +322,7 @@ lodg_hall,lodg_lobby,1,,FALSE,TRUE,복도 ↔ 로비 = 열린 통로
 | TL7 | `opening` = 그 연결이 **열린 통로**(문짝 없는 문)인가 (3장 RM8·RM9). 비우면 FALSE. 배치 편집기(지금)·Godot 도구(나중)가 채움 |
 
 **파이썬 검사·보고**
-- **차이 경고**: `fixed`와 `auto` 차이가 `link_warn_pct`% 또는 `link_warn_min`분 이상 → 경고 (NPC가 확정 시간에 맞춰 걷는 속도를 바꾸므로 3D에서 어색해짐 → 맵을 고칠지 확정 값을 고칠지 결정)
+- **차이 경고**: `fixed`와 `auto` 차이가 `link_warn_pct`% 또는 `link_warn_minutes`분 이상 → 경고 (NPC가 확정 시간에 맞춰 걷는 속도를 바꾸므로 3D에서 어색해짐 → 맵을 고칠지 확정 값을 고칠지 결정)
 - **변경 보고**: 지난번 대비 `auto` 변화 (`lodg_front ↔ town_square 4 → 6분`) + 그 구간을 지나는 NPC 노드 중 시각이 빠듯한 노드(`start`·`end` 마감)를 함께 표시
 - **일괄 확정**: 명령 하나로 비어 있는 `fixed`에 현재 `auto`를 복사 (출시 전 고정용)
 - 연결이 `place.csv`의 `parent` 구조와 맞지 않음 / 연결 없는 장소·고립된 장소 → 오류
@@ -358,7 +360,7 @@ lodg_hall,lodg_lobby,1,,FALSE,TRUE,복도 ↔ 로비 = 열린 통로
 | 로직 시계 | 고정 단위(게임 1분)로 진행. 프레임 속도와 무관 |
 | 위치 | 장소 + 이동 중이면 **경로 진행도(%)** 까지 기록 → 플레이어가 중간에 와도 길 위 정확한 위치에 등장 |
 | 이동 시간 | `place_link`의 분 값. **Godot 내비게이션 경로 길이 ÷ 걷는 속도로 뽑아서** 3D와 자연스럽게 일치 |
-| 3D 표현 | 플레이어 근처에서만 3D 캐릭터 생성. 작은 지연은 걷는 속도 ±5~10%로 흡수, 크게 어긋나면 **카메라 밖에서만** 위치 보정 |
+| 3D 표현 | 플레이어 근처에서만 3D 캐릭터 생성. 작은 지연은 걷는 속도 ±`sync_speed_pct`%로 흡수(연출 전용), 크게 어긋나면 **카메라 밖에서만** 위치 보정 |
 | 플레이어 개입 | "언제·누구에게·무엇을"의 **이벤트**로 로직에 입력 (말 걸기, 때리기, 물건 주기…). 이동 중인 NPC에게도 가능 |
 | NPC 간 상호작용 | 같은 시각에 같은 장소/같은 길 위 → 만남 판정. 다른 NPC 대기, NPC끼리 대화 가능 |
 | NPC끼리 대화 | 플레이어가 보고 있으면 그래픽 노블 연출, 아니면 결과(변수 변경)만 적용 |
@@ -522,7 +524,7 @@ on_knocked |       | stay       |                 | 60       |                  
 6. 정상 종료            → next
 ```
 
-- 무한 반복 방지: 파이썬이 0분 고리 경고, 실행 중 같은 시각에 일정 횟수 이상 반복되면 강제 정지
+- 무한 반복 방지: 파이썬이 0분 고리 경고, 실행 중 같은 시각에 `zero_loop_max`회 이상 반복되면 강제 정지
 
 ### 4.9 실패 이유 — `fail` ✅
 
@@ -1471,7 +1473,7 @@ id, kind, group, name, min, max, default, phil_wake, phil_cap, name_eng, _desc
 |---|---|
 | GR1 | 필 기본값이 **오르는** 변화 중 `combat`·`skill` 그룹에만 성장 규칙(GR2·GR3) 적용. 내려가는 변화는 제한 없음 |
 | GR2 | **루프당 성장 한도**: 스탯마다 한 루프에 최대 +`grow_cap_per_loop`. 넘으면 효과 없음 + "오늘은 더 늘지 않는다" (하루 시간·피로에 이은 세 번째 제한 → 여러 루프에 걸쳐 성장) |
-| GR3 | **상한 `phil_cap`** (`stat.csv`): 필 기본값의 최대. 표기 `60 / mem.frank_training ? 80` → **참인 것 중 가장 큰 값**, 비우면 `max`. **이야기(스승·배움)로 상한이 열림** |
+| GR3 | **상한 `phil_cap`** (`stat.csv`): 필 기본값의 최대. 표기 `60 / mem.maria_student ? 80` → **참인 것 중 가장 큰 값**, 비우면 `max`. **이야기(스승·배움)로 상한이 열림** |
 | GR4 | UI: 스탯 화면에 `값 / 상한`과 오늘 성장량 `+2/3`. 상한에 막히면 힌트 ("더 배우려면 누군가 가르쳐 줘야 할 것 같다") |
 | GR5 | 책갈피 재현 구간의 성장은 다시 더하지 않음 (BM4). 루프당 한도는 새 루프 기준으로 다시 셈 |
 | GR6 | `phil_wake`의 **`~N`** = 기본값 쪽으로 N만큼 회복 (넘어가지 않음) → 매일 아침 조금씩 회복, 큰 사건의 흔적은 남음 |
@@ -1479,9 +1481,9 @@ id, kind, group, name, min, max, default, phil_wake, phil_cap, name_eng, _desc
 | GR8 | 한 스탯 안에서 `~N`과 `±N`이 함께 있으면 **회복 먼저 → 변화 더하기** (행 사이의 "순서 무관" RS4는 그대로) |
 | GR9 | 파이썬 검사: `phil_cap`이 `default`보다 작음 · `max`보다 큼 → 오류 / 정의 안 된 `mem` → 오류 / `~N`을 `combat`·`skill`·`body`에 씀 → 경고 |
 
-- `phil_cap` 현재 값은 `stat.csv` — `combat`은 `mem.frank_training`으로 상한이 열리는 예 (이야기가 정해지면 스승 `mem` 추가)
+- `phil_cap` 현재 값은 `stat.csv` — `piano`는 `mem.maria_student`, `sculpt`는 `mem.debbie_student`로 상한이 열림 (plan.md 8.4). `combat` 상한을 여는 이야기는 미정 (plan.md 11장)
 - 감각 (현재 값 기준): 기본 30 → 60까지 루프당 +3이면 약 10루프, 상한이 열린 뒤 90까지 다시 약 10루프 → **스승을 찾는 것이 진행 목표**
-- 상수: `grow_cap_per_loop` / 변수: `frank_training` (`mem`, 예시)
+- 상수: `grow_cap_per_loop` / 변수: `maria_student` · `debbie_student` (`mem`)
 
 **경계**: `stat`·`relation` = 사람의 수치 / `variable.csv` = 사건·세상의 사실 (`ned_knocked_out`, `blizzard`, `mem.…`)
 
@@ -1492,8 +1494,8 @@ id, kind, group, name, min, max, default, phil_wake, phil_cap, name_eng, _desc
 
 | `scope` | 의미 | 조건식 | 초기화 | 쓰는 주체 |
 |---|---|---|---|---|
-| `loop` | 세상의 사실·사건 | `ned_knocked_out` | **매 루프** | NPC `set`, 대화 효과, 플레이어 개입 |
-| `mem` | **필의 기억** | `mem.nancy_info` | **게임 전체 유지** | 대화(들은 순간, 7.4), 플레이어 개입만 — **NPC `set` 금지** |
+| `loop` | 세상의 사실·사건 | `ned_knocked_out` | **매 루프** | NPC `set`, 대화 효과, 플레이어 개입, 레일 `effect`(6.6), 엔진 내장(`bookmark_saved` 등) |
+| `mem` | **필의 기억** | `mem.nancy_info` | **게임 전체 유지** | 대화(들은 순간, 7.4), 플레이어 개입, 레일 `effect`(6.6), 필의 아이템 사용(5.4 `use_effect`), 엔진 내장 — **NPC `set` 금지** |
 
 | 키 | 타입 | 설명 |
 |---|---|---|
@@ -1593,7 +1595,7 @@ arrest  | situation | none      |                     | 10      | phil.place = p
 - 대상 = `phil`만 (CB10) / 상태값 `fighting` (`.fighting` = 상대 id) / duration 허용 = 최대 전투 시간 / 플레이어 말걸기 `block`
 - 진행 중 실패 `lost`(짐)·`fled`(상대가 도망)·`timeout` / 이기면 `next`, 지면 `fail`. 처리 구간 안에서 쓰고 `return`으로 복귀
 
-**CB3 조작** — 공격(버튼) / 방어(누르는 동안, 이동 느려짐) / 회피(구르기). NPC AI = 일정 간격 공격·일정 확률 방어 (간격·반응은 민첩). 스태미나·콤보 없음
+**CB3 조작** — 공격(버튼) / 방어(누르는 동안, 이동 느려짐) / 회피(구르기). NPC AI = `ai_attack_sec`초 간격 공격·`ai_guard_pct`% 확률 방어 (민첩으로 보정). 스태미나·콤보 없음
 - AI 확률은 루프마다 고정 시드 → 같은 입력이면 같은 결과
 
 **CB4 최종값 = 기본값 + 장착 보너스 합 + 상태 보정 합 → min~max로 자름** (모든 스탯 공통)
@@ -1971,16 +1973,16 @@ label | cond                    | action | target   | spot     | _note
 |---|---|
 | SL1 | `action.csv` **`sleep`** (stay 계열): 상태 `.sleeping`, 기본 동작 `sleep`, 시간 = `duration`/`end`, **비우면 `day_end`까지**. 자는 NPC에게는 말 걸기 불가 (`player_talk` = `block`) |
 | SL2 | **필**: 어디서나 `sleep` 상호작용 (`player_action`, 전투·대화 중 제외). 근처(`interact_range`)에 빈 `bed_` spot이 있으면 그 침대에, 없으면 그 자리에서. NPC가 자는 침대는 회색 "누가 자고 있음" |
-| SL3 | **시간 선택 창**: `sleep_step_min` 단위, 최대 `sleep_max_min`. 깰 시각을 미리 보여 줌 (예: 20:00에 10시간 → 06:00 = 그대로 마감) |
+| SL3 | **시간 선택 창**: `sleep_step_minutes` 단위, 최대 `sleep_max_minutes`. 깰 시각을 미리 보여 줌 (예: 20:00에 10시간 → 06:00 = 그대로 마감) |
 | SL4 | 진행: 시계 × `fast_forward_mul` (TS3), NPC 로직은 평소대로 |
 | SL5 | **[일어나기]** 버튼으로 언제든 깸 (기절과의 차이). 예외: 레일 집중 모드 (6.6 FO6) |
 | SL6 | **회복**: 1시간마다 `fatigue −sleep_fatigue_per_h`, `drunk −sleep_drunk_per_h`. 침대가 아니면 × `sleep_rough_pct` |
 | SL7 | **침대 주인이 옴**: NPC의 `sleep`이 **필이 누운 침대**를 지정하면 내장 `call` 반응 **`found_sleeper`** → 필을 깨움 + bark `bk{nnn}_sleeper` + 그 NPC의 `anger + cfg.sleeper_anger` · `alert + cfg.sleeper_alert` → NPC는 그 침대에서 잠. 트리거로 덮어쓰기 가능 (CB1과 같은 방식) / 필은 그 자리에서 일어선 상태 |
-| SL8 | 그 밖에 깨는 경우: 고른 시간이 다 됨 / 공격받음 (깬 첫 1분은 방어 불가) / 트리거의 `wake` |
+| SL8 | 그 밖에 깨는 경우: 고른 시간이 다 됨 / 공격받음 (깬 뒤 `woken_stun_minutes`분은 방어 불가) / 트리거의 `wake` |
 | SL9 | 조건식 `.sleeping` · `asleep(a)` (4.5) → 자는 NPC에게서 훔치기 같은 기회. 자는 피해자·깨우기는 5.5 WT9~WT11 |
 | SL10 | 자는 중에 `day_end` → `slept`로 끝남 (깨우지 않음) |
 
-- 상수 (`config.csv`): `day_end` · `sleep_max_min` · `sleep_step_min` · `sleep_fatigue_per_h` · `sleep_drunk_per_h` · `sleep_rough_pct` · `sleeper_anger` · `sleeper_alert`
+- 상수 (`config.csv`): `day_end` · `sleep_max_minutes` · `sleep_step_minutes` · `woken_stun_minutes` · `sleep_fatigue_per_h` · `sleep_drunk_per_h` · `sleep_rough_pct` · `sleeper_anger` · `sleeper_alert`
 - 파일: `action.csv`(`sleep`) · `player_action.csv`(`sleep`, `fall_death`, `shoot_self`, `jump_cliff`, `jump_tower`, `toaster_bath`, `overdose`, `ends_loop`·`item` 컬럼) · `item.csv`·`item_init.csv`(`pistol`, `toaster`) · `character.csv`(`bed`) · `tpl.csv`(`go_home`)
 
 **스스로 죽음 (SD)** — "오늘 포기" 메뉴 대신. 원작에 가깝고, 방법을 **플레이어가 찾아내는** 재미
@@ -2058,7 +2060,7 @@ label | cond                    | action | target   | spot     | _note
 ```
 ctl | cond                                         | speaker | text                         | anim
 ?   | loop == 1                                    | phil    | 또 이 동네군. 하루만 버티자.  | wake_normal
-?   | end.reason == suicide && ends(suicide) >= 3  | phil    | ……역시 안 되는구나.          | wake_still
+?   | end.reason == suicide && ends(suicide) >= cfg.suicide_streak_min | phil    | ……역시 안 되는구나.          | wake_still
 ?   | end.reason == suicide || end.reason == died  | phil    | (숨을 몰아쉰다) 살아 있어……? | wake_gasp
 ?   | loop == 2                                    | phil    | 잠깐, 이 노래…… 어제도?      | wake_confused
 ?   | end.reason == rewound                        | phil    | ……다시, 그 순간으로.          | wake_still
@@ -2105,7 +2107,7 @@ ctl | cond                                         | speaker | text             
 
 | # | 규칙 |
 |---|---|
-| SV1 | **자동 저장 한 칸**: 06:00 · 게임 종료 · `save_interval_min`마다. 일반적인 수동 저장은 없음 → 죽음·선택을 되돌릴 수 없음 |
+| SV1 | **자동 저장 한 칸**: 06:00 · 게임 종료 · `save_interval_minutes`마다. 일반적인 수동 저장은 없음 → 죽음·선택을 되돌릴 수 없음 |
 | SV2 | 프로필 `save_profiles`개, 각각 별도 게임 |
 | SV3 | **루프 도중 상태 = 재실행 기록**: 필이 일으킨 로직 사건만 `분, 사건 종류, 대상, 값` (상호작용·대화 선택·거래·전투 **결과**·장소 이동·잠). 불러오면 06:00부터 로직만 빠르게 다시 돌림 (결정성 → 파일이 작고 빠뜨리는 상태 없음) |
 | SV4 | 3D 연출 정보는 따로: 필의 위치·방향, 떨어뜨린 아이템 위치 (SP8-4) |
@@ -2141,6 +2143,7 @@ ctl | cond                                         | speaker | text             
 | BM12 | **해금**: 처음에는 메뉴가 회색(잠김). 튜토리얼 대화에서 `mem.bookmark_unlocked`를 얻으면 열림, 기능 설명은 그 대화 안에서. **단계 5 기상 때 필의 혼잣말**(`dlg_001` `mo001_wake`, "이번엔 그 순간을 붙잡아 둬야지")이 해금 → 단계 5 저장·불러오기 튜토리얼, 단계 6 다른 선택 (6.6 `rail.csv` 집중 모드, plan.md 5·7장) |
 | BM13 | 데이터 버전이 다른 책갈피는 재현 불가 → "기억이 흐려짐" 표시, 삭제만 가능 |
 | BM14 | 상수: `bookmark_slots` · `bookmark_montage_sec` |
+| BM15 | 책갈피를 저장하면 엔진이 그날 변수 `bookmark_saved`를 켬 (단계 5 레일 `goal`, 6.6) |
 
 **BM4 — 재현 뒤 필에게 적용하는 값** ("새 루프에서 그 순간까지 다시 살아 냈다")
 
@@ -2151,7 +2154,7 @@ ctl | cond                                         | speaker | text             
 | 필의 스탯 기본값 | **지금 값** (이번 깨어남의 `phil_wake` 후). 재현 구간의 성장(운동 +1 등)은 **다시 더하지 않음** | 중복 계산 방지 · 반복 불러오기로 성장을 쌓는 남용 방지 |
 | `mem` · `ever_…` · `ends()` · `persist` 보관함 | **지금 값** | 필의 기억은 되돌아가지 않음 |
 
-- 상수 (`config.csv`): `save_profiles` · `save_interval_min` · `bookmark_slots` · `bookmark_montage_sec`
+- 상수 (`config.csv`): `save_profiles` · `save_interval_minutes` · `bookmark_slots` · `bookmark_montage_sec`
 - 변수: `bookmark_unlocked` (`mem`)
 
 ### 6.5 게임 엔딩 — 루프 탈출 ✅
@@ -2624,7 +2627,7 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
 | (Godot 단계) Marker3D 목록 ≠ `spot.csv` / `Spots`에 `i_`·`ItemSpots`에 `i_` 아닌 이름 | 오류 | SP15 |
 | `spot.csv`에 있는데 아무도 참조하지 않음 | 참고 | SP15 |
 | 연결이 `parent` 구조와 맞지 않음 / 연결 없는·고립된 장소 | 오류 | 3.2 |
-| `fixed`와 `auto` 차이가 `link_warn_pct`%·`link_warn_min`분 이상 | 경고 | 3.2 |
+| `fixed`와 `auto` 차이가 `link_warn_pct`%·`link_warn_minutes`분 이상 | 경고 | 3.2 |
 | `auto` 변화 + 그 구간을 지나는 빠듯한 노드 / 이동속도로 시간이 달라지는 경우 | 보고 | 3.2 · MV |
 | 잠긴 장소가 `npc`의 `home`인데 그 사람에게 그 열쇠가 없음 | 오류 | KY6 |
 | 열린 통로(`opening`)가 있는 장소가 `locked`·`sealed`로 시작 / `lock` 대상 | 경고 | RM8 |
@@ -2755,7 +2758,7 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
 | 4루프 자동 하루 종료 | 튜토리얼로 하루를 자동으로 끝냄 | 없음 (LE1) → 4루프 튜토리얼 = **잠 + 30:00 마감** (2026-12-05) |
 | 세이브/로드 튜토리얼 | 5·6루프 세이브·로드 | **책갈피** 저장(5루프)·불러오기(6루프), 해금 = 5루프 필의 혼잣말 (BM12, 2026-12-05) → 단계 5 저장·불러오기 / 단계 6 다른 선택 (2026-12-06) |
 | 초반 진행 | 루프 번호(1~6루프)로 셈, 자유도 제한 방식 미정 | **단계** `mem.rail_stage` 1~6 + `rail.csv` 레일 (6.6, 2026-12-06). 못 마치면 같은 단계 반복, 단계 6 끝 = `free_play`. 기상 혼잣말 조건도 `loop == 2` → `mem.rail_stage == 2` |
-| 잠 상한 | `sleep_max_min` 600 | 720 — 단계 4 잠 튜토리얼에서 19:30 → 30:00(630분)을 한 번에 (2026-12-06) |
+| 잠 상한 | `sleep_max_minutes` 600 | 720 — 단계 4 잠 튜토리얼에서 19:30 → 30:00(630분)을 한 번에 (2026-12-06) |
 | 자살 방법 | 절벽·권총·약 | + 종탑 `jump_tower` · 욕조 토스터 `toaster_bath` (차에 뛰어들기 대신), 라디오 부수기 `radio_smash` (`loop >= 10`) (2026-12-05) |
 | spot 목록 | Godot 장면의 Marker3D가 원본 | `csv_edited/spot.csv`가 원본, 위치만 배치·장면 (SP2·SP16, 2026-12-03). `character.csv`의 `bed` 채움 |
 | 공통 실패 | `move`의 `locked`, `talk`의 `dlg_*`를 `action.csv`에 적음 | FT·FD·FA1(이동)은 공통 → CSV에 적지 않음 (4.11) |

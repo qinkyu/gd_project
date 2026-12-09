@@ -1,5 +1,5 @@
 id,group,type,value,unit,_desc
-string,enum:time|combat|move|trade|steal|item|dialog|ui|body,enum:int|float|bool|time,string,string,string
+string,enum:time|combat|move|trade|steal|item|dialog|ui|body|save|grow|story,enum:int|float|bool|time,string,string,string
 아이디,분야,타입,값,단위,설명(메모)
 sec_per_min,time,float,1.5,초,TS1 게임 1분의 실제 길이
 combat_clock_pct,time,int,20,%,CB7 전투 중 시계 속도
@@ -24,7 +24,7 @@ speed_slow,move,int,30,,SP 최종 speed 이하이면 느림
 speed_slow_pct,move,int,150,%,SP 느림 이동 시간 배율
 walk_speed,move,float,4.0,m/s,TS5 이동 시간 자동 계산용 표준 걷기 속도
 link_warn_pct,move,int,30,%,TL6 fixed·auto 차이 경고 (비율)
-link_warn_min,move,int,2,분,TL6 fixed·auto 차이 경고 (분)
+link_warn_minutes,move,int,2,분,TL6 fixed·auto 차이 경고 (분)
 sell_pct,trade,int,50,%,TD2 팔 때 받는 비율
 equip_price_pct,trade,int,200,%,XC4 NPC 장착품 사는 가격 배율
 trade_minutes,trade,int,2,분,XC6 거래 소요 시간
@@ -41,8 +41,8 @@ prio_pickup,ui,int,45,,PI1 줍기 대표 순위
 phil_slots,item,int,12,칸,소지 한도 (장착품은 칸 차지 안 함)
 dlg_lines_per_min,dialog,int,2,줄,DT1 tk 대화: 이 줄 수 = 1분
 day_end,time,time,30:00,시각,LE1 루프 마감 (다음 날 06:00)
-sleep_max_min,time,int,720,분,SL3 한 번에 잘 수 있는 최대 시간 (단계 4 잠 튜토리얼: 19:30 → 30:00 = 630분)
-sleep_step_min,time,int,30,분,SL3 잠 시간 선택 단위
+sleep_max_minutes,time,int,720,분,SL3 한 번에 잘 수 있는 최대 시간 (단계 4 잠 튜토리얼: 19:30 → 30:00 = 630분)
+sleep_step_minutes,time,int,30,분,SL3 잠 시간 선택 단위
 sleep_fatigue_per_h,body,int,15,,SL6 잠 1시간당 피로 회복
 sleep_drunk_per_h,body,int,10,,SL6 잠 1시간당 취기 감소
 sleep_rough_pct,body,int,50,%,SL6 침대가 아닌 곳에서 잘 때 회복 배율
@@ -50,15 +50,39 @@ sleeper_anger,steal,int,20,,SL7 자기 침대에 누운 필을 발견했을 때 
 sleeper_alert,steal,int,50,,SL7 자기 침대에 누운 필을 발견했을 때 경계 변화
 wake_skip_from,ui,int,2,루프,WK10 이 루프부터 시작 연출 건너뛰기 가능
 wake_short_from,ui,int,5,루프,WK11 이 루프부터 시계 장면 자동 단축
-save_profiles,ui,int,3,개,SV2 프로필 수
-save_interval_min,time,int,30,분,SV1 자동 저장 간격(게임 분)
-bookmark_slots,ui,int,3,칸,BM 책갈피 슬롯 수
-bookmark_montage_sec,ui,float,4,초,BM6 시간이 흐르는 연출 길이
+save_profiles,save,int,3,개,SV2 프로필 수
+save_interval_minutes,save,int,30,분,SV1 자동 저장 간격(게임 분)
+bookmark_slots,save,int,3,칸,BM 책갈피 슬롯 수
+bookmark_montage_sec,save,float,4,초,BM6 시간이 흐르는 연출 길이
 witness_cost_pct,steal,int,50,%,WT3 목격 수치에 더하는 alert_cost 비율
 witness_talk_pen,steal,int,30,,WT4 대화 중인 목격자 관찰력 감소
 pick_witness_cost,steal,int,20,,WT3 자물쇠 따기의 목격 가산
 saw_trust,steal,int,-20,,WT7 목격자의 신뢰 변화
 asleep_alert_pct,steal,int,50,%,WT9 자는 피해자의 경계 배율
 woken_anger,steal,int,15,,WT11 깨워졌을 때 분노 변화
-grow_cap_per_loop,body,int,3,,GR2 필 성장 스탯의 루프당 최대 상승량
+grow_cap_per_loop,grow,int,3,,GR2 필 성장 스탯의 루프당 최대 상승량
 listen_trust,steal,int,-10,,OH6 엿듣기를 들켰을 때 신뢰 변화
+zero_loop_max,time,int,100,회,4.8 같은 시각에 0분 노드가 이만큼 반복되면 강제 정지 (임시값)
+ai_attack_sec,combat,float,2,초,CB3 NPC AI 공격 간격 (민첩으로 보정 · 임시값)
+ai_guard_pct,combat,int,30,%,CB3 NPC AI 방어 확률 (민첩으로 보정 · 임시값)
+woken_stun_minutes,body,int,1,분,SL8 깬 뒤 방어할 수 없는 시간
+sync_speed_pct,move,int,10,%,2장 3D 표현 작은 지연을 흡수하는 걷기 속도 조절 폭 (연출 전용 · 임시값)
+speech_broadcast_min,story,int,50,,plan 8.2 멋진 연설 화술 문턱 (임시값)
+strength_help_min,story,int,50,,plan 8.3·8.5 타이어 교체·브루스 가방 힘 문턱 (임시값)
+dex_piano_min,story,int,40,,plan 8.4 피아노 진도 손재주 문턱
+dex_sculpt_min,story,int,35,,plan 8.4 얼음 조각 진도 손재주 문턱
+darts_dex_cap,story,int,60,,plan 8.4 다트로 오르는 손재주 상한 (> dex_piano_min·dex_sculpt_min)
+piano_play_min,story,int,50,,plan 8.5·9.5 파티 연주·클레어 연탄 piano 문턱 (임시값)
+barney_tries_min,story,int,3,회,plan 8.6 바니 시도 횟수 → 받아들임 장면 (임시값)
+suicide_streak_min,story,int,3,회,plan 8.7·9.5 / 6.3 ends(suicide) 문턱 — 치료 모드·기상 혼잣말·진단
+nancy_party_love_min,story,int,30,,plan 9.3 낸시 파티 약속 연애감정 문턱 (임시값)
+claire_study_min,story,int,3,회,plan 9.5 "봄이 와도" 상담 횟수 문턱 (임시값)
+claire_date_love_min,story,int,30,,plan 9.5 클레어 데이트 제안 연애감정 문턱 (임시값)
+speech_claire_night_min,story,int,50,,plan 9.5 클레어 하룻밤 선택지 화술 문턱 (임시값)
+speech_doubt_min,story,int,40,,plan 9.6 데비 털어놓기 화술 문턱 (임시값)
+sculpt_doubt_min,story,int,30,,plan 9.6 데비 털어놓기 sculpt 문턱 (< sculpt_ice_min · 임시값)
+debbie_escape_affinity_min,story,int,40,,plan 9.6 도망 제안 데비 그날 호감 문턱 (임시값)
+rita_auction_affinity_min,story,int,50,,plan 9.7 경매 낙찰 리타 그날 호감 문턱 (임시값)
+sculpt_ice_min,story,int,50,,plan 9.7 리타 얼음 조각 sculpt 문턱 (> sculpt_doubt_min · 임시값)
+rita_sleep_love_min,story,int,60,,plan 9.7 리타와 같이 잠 연애감정 문턱 (임시값)
+perfect_day,story,int,7,명,plan 10.1 엔딩 helped_today 문턱
