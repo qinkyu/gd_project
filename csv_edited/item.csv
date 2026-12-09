@@ -32,7 +32,7 @@ wallet,misc,지갑,none,,,1,10,FALSE,FALSE,20,,,,,,,Wallet,
 whiskey,consume,위스키,none,,,5,5,FALSE,FALSE,10,self.drunk +30 / self.mood +5,2,drink,,,,Whiskey,
 coffee,consume,커피,none,,,3,2,FALSE,FALSE,5,self.fatigue -20,1,drink,,,,Coffee,
 medicine,consume,약,none,,,3,8,FALSE,FALSE,10,self.health +30,1,drink,,,,Medicine,병원에서 판매
-poem_book,story,시집,none,,,1,12,TRUE,FALSE,10,mem.rita_likes_poem = TRUE,30,read,,,,Poetry Book,리타에게는 몰래 넣기로만 / 읽으면 필의 기억
+poem_book,story,시집,none,,,1,12,TRUE,FALSE,10,mem.read_poems = TRUE,30,read,,,,Poetry Book,리타에게는 몰래 넣기로만 / 읽으면 필의 기억
 love_letter,story,연애편지,none,,,1,,TRUE,TRUE,5,,,,,,,Love Letter,필이 쓴 편지 / 거래 불가
 toaster,misc,토스터,none,,,1,,FALSE,FALSE,15,,,,,,,Toaster,숙소 식당 / player_action toaster_bath의 item (6.1 SD4)
 pencil,misc,연필,none,,,1,,FALSE,FALSE,0,,,,,,,Pencil,필의 방 / break_pencil 대상 (rail.csv 단계 2) · 매 루프 멀쩡히 놓임

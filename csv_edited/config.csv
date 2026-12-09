@@ -57,6 +57,7 @@ bookmark_montage_sec,save,float,4,초,BM6 시간이 흐르는 연출 길이
 witness_cost_pct,steal,int,50,%,WT3 목격 수치에 더하는 alert_cost 비율
 witness_talk_pen,steal,int,30,,WT4 대화 중인 목격자 관찰력 감소
 pick_witness_cost,steal,int,20,,WT3 자물쇠 따기의 목격 가산
+pick_place_min,steal,int,60,,5.1 장소 자물쇠 따기 손재주 문턱 (pick_lock)
 saw_trust,steal,int,-20,,WT7 목격자의 신뢰 변화
 asleep_alert_pct,steal,int,50,%,WT9 자는 피해자의 경계 배율
 woken_anger,steal,int,15,,WT11 깨워졌을 때 분노 변화
@@ -86,3 +87,4 @@ rita_auction_affinity_min,story,int,50,,plan 9.7 경매 낙찰 리타 그날 호
 sculpt_ice_min,story,int,50,,plan 9.7 리타 얼음 조각 sculpt 문턱 (> sculpt_doubt_min · 임시값)
 rita_sleep_love_min,story,int,60,,plan 9.7 리타와 같이 잠 연애감정 문턱 (임시값)
 perfect_day,story,int,7,명,plan 10.1 엔딩 helped_today 문턱
+alms_money,story,int,5,,plan 8.6 바니에게 주는 돈 (적선 금액 · 임시값)
