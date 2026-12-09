@@ -440,7 +440,7 @@
 
 **단계 1~6 전체**
 - **남는 것**: `mem.rail_stage`(int 1~7, 단계 6을 마치면 7) · `mem.free_play` · `mem.bookmark_unlocked`(단계 5 해금, system.md BM12) · `mem.pencil_broken` · `mem.no_tomorrow` · `mem.nancy_info` · `mem.nancy_wrong`
-- **데이터에 넣을 것**: `variable.csv`에 위 `mem` 전부 · 그날 변수 `bookmark_saved` (책갈피를 저장하면 엔진이 켬, system.md BM15)
+- **데이터에 넣을 것**: `variable.csv`에 위 `mem` 전부 · 그날 변수 `bookmark_saved` (책갈피를 저장하면 엔진이 켬, system.md BM15) · `player_action.csv`에 `break_pencil` (반영함)
 
 ---
 
@@ -501,7 +501,7 @@
 - **필의 개입**: 방송 대사를 셋 중에서 고름
   - ① **평소 방송**
   - ② **냉소 방송** "당신들은 다 위선자야" (원작 절망기): 아서가 분노하고 리타 호감이 내려감
-  - ③ **멋진 연설** (체호프 인용, 원작 마지막 날): 조건 = `mem.read_poems`(피아노학원 레슨실 책장의 시집 `poem_book` 읽기) + 화술 문턱 (값은 CSV)
+  - ③ **멋진 연설** (체호프 인용, 원작 마지막 날): 조건 = `mem.read_poems`(피아노학원 레슨실 책장의 시집 `poem_book`을 들고 읽기 = 아이템 사용) + 화술 문턱 (값은 CSV)
 - **결과**
   - ③: 광장 사람들의 bark, 리타 호감 상승, 그날 리타 저녁 대화가 달라짐
   - ②: 아서가 그날 필에게 냉담함
@@ -514,7 +514,7 @@
   - 행사 **중**에 무대에서 안으면: 아서의 소란 → **프랭크 추격** → 잡히면 `arrest`
 - **동반 자살** `jump_cliff_marmot`: 절벽에서 `cond: marmot_held`일 때 보임, `ends_loop = suicide` (system.md 6.1 SD)
 - **남는 것**: 없음 (일지 한 줄)
-- **데이터에 넣을 것**: `player_action.csv`에 `grab_marmot`·`jump_cliff_marmot`, `variable.csv`에 `marmot_held`·`ceremony_ruined`·`ned_insured` (루틴·트리거 시트를 만들 때)
+- **데이터에 넣을 것**: `item.csv` `poem_book`의 `use_effect` = `mem.read_poems = TRUE` · `player_action.csv`에 `grab_marmot`·`jump_cliff_marmot`, `variable.csv`에 `marmot_held`·`ceremony_ruined`·`ned_insured` (루틴·트리거 시트를 만들 때)
 
 ### 8.3 묶음 2 — 낮
 
@@ -534,13 +534,13 @@
 - **전제**: 14:30 "도로가 뚫리면 바로 떠나려고" 차를 손보던 노라가 펑크를 발견하고 혼자 쩔쩔맴. 떠나지는 않음 (3.2). 그러다 퀴즈 TV에 늦음
 - **필의 개입**: [타이어 갈기] `fix_tire` 30분 (스페어와 잭은 노라 차 트렁크에). **두 조건이 모두 필요**
   1. **정비 기술** `mem.car_repair` (`learn_car`): 없으면 회색 "어떻게 가는 건지 모르겠어"
-  2. **힘** `phil.strength` ≥ 문턱 (값은 CSV): 모자라면 회색 "너트가 꿈쩍도 안 해". 힘은 운동(`exercise`)으로 루프를 넘어 키움 (system.md 4.17)
+  2. **힘** `phil.strength` ≥ 문턱 (값은 CSV): 모자라면 회색 "너트가 꿈쩍도 안 해". 힘은 운동(`player_action.csv` `exercise`)으로 루프를 넘어 키움
 - **결과**: 노라가 고마워함 → 퀴즈 TV를 제때 보며 필에게 다정하고, 파티에 와서 칭찬
 - **남는 것**: `mem.nora_tire_seen` (펑크를 봄 → `learn_car`), 그날 변수 `tire_fixed`
 
 #### `learn_car` 정비 기술 배우기 · P (묶음 3 배우기에 속함, `nora_tire`와 함께 정함)
 - **올리브 설정**: 잡화점 자리가 **옛 정비소**. 아버지가 마을에 하나뿐인 정비공이었고, 올리브는 어릴 때부터 옆에서 공구를 들었음. 지금도 잡화점 한쪽에서 공구를 팖
-- **흐름**: 노라의 펑크를 한 번 봄 (`mem.nora_tire_seen`) → 잡화점 영업 중 올리브에게 말 걸기 → 선택지 "차 고치는 법 아세요?" → 올리브가 수다를 떨며 아버지의 정비소 이야기 (대화 30분쯤) → **대화 한 번으로** `mem.car_repair` (system.md 7.4)
+- **흐름**: 노라의 펑크를 한 번 봄 (`mem.nora_tire_seen` — 노라 노드의 `ov` 대사 `mem` 칸) → 잡화점 영업 중 올리브에게 말 걸기 → 선택지 "차 고치는 법 아세요?" → 올리브가 수다를 떨며 아버지의 정비소 이야기 (대화 30분쯤) → **대화 한 번으로** `mem.car_repair` (system.md 7.4)
 - 같은 날 14:30 전에 배우면 그날 바로 고칠 수 있음
 - **남는 것**: `mem.car_repair`
 
@@ -555,7 +555,7 @@
 - **필의 개입**: 리타가 사람을 가리키면 필이 그 사람의 비밀을 맞힘. 조건 = 사람마다 `mem` 기억
 - **결과**: 리타가 믿고 **그날 출발을 취소한 채 필과 하루를 보냄** (9.7 `rita_stay`)
 - **남는 것**: `mem.loop_proven` → 다음부터 짧은 설득 선택지
-- **데이터에 넣을 것**: `item.csv`에 `cash_bag` · `player_action.csv`에 `catch_child`·`fix_tire` · `variable.csv`에 `tommy_saved`·`tire_fixed`·`wedding_done` (루틴·트리거 시트를 만들 때)
+- **데이터에 넣을 것**: `item.csv`에 `cash_bag` · `player_action.csv`에 `catch_child`·`fix_tire` · `exercise`(반영함) · `variable.csv`에 `tommy_saved`·`tire_fixed`·`wedding_done` (루틴·트리거 시트를 만들 때)
 
 ### 8.4 묶음 3 — 배우기·가게
 
@@ -578,7 +578,7 @@
 
 #### `learn_ice` 얼음 조각 배우기 · P · 프레드집 작업실 (데비)
 - **전제**: 10:00~12:00 데비가 작업실에서 **피로연에 놓을 얼음 백조**를 깎음. 결혼 준비로 예민해서 처음 오는 사람은 돌려보냄
-- **필의 개입**: 작업 돕기(얼음 나르기, 힘) 또는 고민 들어 주기 → 데비가 제자로 받음 → `mem.debbie_student`, `sculpt` 상한이 열림
+- **필의 개입**: 작업 돕기(얼음 나르기 `carry_ice`, 힘) 또는 고민 들어 주기 → 데비가 제자로 받음 → `mem.debbie_student`, `sculpt` 상한이 열림
   - 결혼 고민은 **화술 ≥ 문턱 그리고 `sculpt` ≥ 문턱**일 때만 털어놓음 → `mem.debbie_doubt` (8.3 `wedding` 설득 조건). 미달이면 혼잣말 "……결혼이 좋은 걸까요?"만 (9.6)
   - 혼자 연습: 공원 얼음 덩어리에서 **조각칼** `chisel`(잡화점)을 들고 `practice_sculpt` (손재주 문턱 적용)
 - **결과**: `sculpt` ≥ 문턱 → 리타에게 얼음 조각 선물 (9.7 `rita_ice`, 옛 #23)
@@ -586,7 +586,7 @@
 
 #### `frank_card` 프랭크의 야구 카드 · P (`truck_robbery` 준비)
 - **프랭크 설정**: 어릴 적 모은 카드 앨범에 **끝내 못 구한 한 장의 빈칸** — 지역 팀 우상 선수의 루키 카드. 고지식한 경찰이지만 이 카드 앞에서는 넋을 놓음
-- **정보** → `mem.frank_card`: 에이미의 소문 "프랭크 아저씨는 아직도 그 카드를 찾는대" · 경찰서 사무실 프랭크 책상의 **빈칸 하나 남은 앨범** 살펴보기
+- **정보** → `mem.frank_card`: 에이미의 소문 "프랭크 아저씨는 아직도 그 카드를 찾는대" · 경찰서 사무실 프랭크 책상의 **빈칸 하나 남은 앨범** 살펴보기 (`examine_album`, 아이템 `frank_album`)
 - **물건**: `rookie_card` 낡은 야구 카드 — 잡화점 창고의 **올리브 아버지(옛 정비공) 유품 상자**. 진열대에는 없고, `mem.frank_card`가 있을 때 올리브에게 물으면 꺼내 팖
 - **쓰임**: 11:45 직전 프랭크 근처에 **떨어뜨리기**(기존 아이템 규칙) → 프랭크가 발견하고 정신이 팔림 → 토미의 잔돈 틈과 겹치면 털기 (8.3)
 - **남는 것**: `mem.frank_card`
@@ -599,19 +599,19 @@
 | `rookie_card` 낡은 야구 카드 | `truck_robbery` 프랭크 시선 돌리기 | 창고 상자, `mem.frank_card` 조건 |
 
 - 화폐와 헷갈리지 않게 **동전 아이템은 두지 않음** (토미의 잔돈은 대사로만)
-- **데이터에 넣을 것**: `item.csv`에 `wedding_gift`·`chisel`·`rookie_card` · `shop_item.csv`에 `shop_general_store` 3행 · `player_action.csv`에 `play_darts`·`practice_sculpt` · `npc_stat.csv`에 마리아 `piano`·데비 `sculpt` (루틴·트리거 시트를 만들 때). `stat.csv`의 `piano`·`sculpt`는 반영함
+- **데이터에 넣을 것**: `item.csv`에 `wedding_gift`·`chisel`·`rookie_card` · `shop_item.csv`에 `shop_general_store` 3행 · `player_action.csv`에 `play_darts`·`practice_sculpt`·`carry_ice`·`examine_album` · `practice_piano`(반영함) · `item.csv`에 `frank_album` · `npc_stat.csv`에 마리아 `piano`·데비 `sculpt` (루틴·트리거 시트를 만들 때). `stat.csv`의 `piano`·`sculpt`는 반영함
 
 ### 8.5 묶음 4 — 저녁
 
 #### `quiz_tv` 퀴즈 TV · P
 - **전제**: 17:30~18:20 숙소 로비에서 마사·노라가 퀴즈 프로를 봄. 문제는 매일 같음. 노라는 타이어를 못 고치면 늦게 옴 (8.3)
-- **필의 개입**: **한 번 끝까지 보면** `mem.quiz_answers` → 다음부터 문제가 나오기 전에 정답을 말함 (원작 오마주)
+- **필의 개입**: **한 번 끝까지 보면** `mem.quiz_answers` (퀴즈 방송 `ov` 대사 마지막 줄의 `mem` 칸) → 다음부터 문제가 나오기 전에 정답을 말함 (원작 오마주)
 - **결과**: 마사·노라가 감탄, 호감 ↑. 가벼운 웃음거리 장면
 - **남는 것**: `mem.quiz_answers`
 
 #### `bruce_back` 브루스 허리 · B
 - **전제**: 18:15 수송차 귀환 후 돈가방을 내리다 허리를 다침 → 그래도 19:00 술집으로. 털기가 일어난 날에는 없음 (8.3)
-- **필의 개입**: 18:15 전에 와서 **가방을 대신 내려 주기** — 힘 문턱 (`nora_tire`와 같은 힘 성장을 공유). 다친 뒤 치료하는 길은 두지 않음
+- **필의 개입**: 18:15 전에 와서 **가방을 대신 내려 주기** `carry_bag` — 힘 문턱 (`nora_tire`와 같은 힘 성장을 공유). 다친 뒤 치료하는 길은 두지 않음
 - **결과**: 브루스가 술집 대신 **파티에 옴**, 마리아가 필에게 감사 (4.4)
 - **남는 것**: 그날 변수 `bruce_helped`
 
@@ -623,7 +623,7 @@
 
 #### `party_piano` 파티 연주 · P
 - **전제**: 19:30 교회 홀에서 마리아가 연주. 토미가 다친 날은 빈자리 (8.3)
-- **필의 개입**: `piano` ≥ 문턱 → 피아노 앞 [연주하기]. 마리아가 있어도 감탄하며 자리를 양보
+- **필의 개입**: `piano` ≥ 문턱 → 피아노 앞 [연주하기] `play_piano`. 마리아가 있어도 감탄하며 자리를 양보
 - **결과**: 파티가 달아오르고 리타 호감 ↑ (원작에서 리타가 놀라는 장면) → `party_praise`
 - **남는 것**: 그날 변수 `party_played`
 
@@ -632,7 +632,7 @@
 - **결과**: 그날 필이 도운 사람이 **한 명씩 와서 인사** (사람마다 대화·bark, 반응이 쌓임) → 리타가 지켜봄 → 리타 호감이 도운 사람 수만큼 ↑
   - 읽는 변수: `ned_insured`·`tommy_saved`·`tire_fixed`·`wedding_done`·`bruce_helped`·`arthur_saved`·`party_played`·`lucy_cheered`·`frank_lucy_done` (9.4) · `claire_stays_today` (9.5) · `wedding_vow` (9.6)
 - 총각 경매(9.7 `bachelor_auction`)·엔딩 판정이 이 결과를 읽음. 인사마다 `helped_today` +1 → 엔딩 문턱 (10.1)
-- **데이터에 넣을 것**: `player_action.csv`에 `heimlich` · `variable.csv`에 `bruce_helped`·`arthur_saved`·`party_played` (루틴·트리거 시트를 만들 때)
+- **데이터에 넣을 것**: `player_action.csv`에 `heimlich`·`carry_bag`·`play_piano` · `variable.csv`에 `bruce_helped`·`arthur_saved`·`party_played` (루틴·트리거 시트를 만들 때)
 
 ### 8.6 묶음 5 — 밤 (바니)
 
@@ -643,20 +643,20 @@
 #### `barney_alms` 바니에게 적선 · P
 - **전제**: 마을 사람 대부분이 그냥 지나침. 사무엘은 사람들 앞에서만 챙기는 척
 - **필의 개입**
-  - **돈 주기** → 바니가 식당에서 수프를 사 먹음 (그날 루틴이 바뀜), 감사 bark
+  - **돈 주기** (대화 선택지, 효과 `phil.money -cfg.alms_money`) → 바니가 식당에서 수프를 사 먹음 (그날 루틴이 바뀜), 감사 bark
   - **곁에 앉아 이야기 듣기** (30분) → 바니의 사연(옛날 직업, 혼자가 된 이유) → `mem.barney_story`
 - **결과**: 사연을 알면 `barney_save`의 마지막 대화 선택지가 달라짐
 - **남는 것**: `mem.barney_story`
 
 #### `barney_save` 바니 살리기 · B
 - **전제**: 23:00 쓰러짐 → 23:40 사망. **병원으로 옮겨도 사망 시각은 같음** (노환과 추위)
-- **필의 개입**: 시도마다 **마지막 장면이 달라짐** — 혼자 길바닥에서 ↔ 필이 곁에 있는 따뜻한 마지막
+- **필의 개입**: 시도마다 **마지막 장면이 달라짐** — 혼자 길바닥에서 ↔ 필이 곁에 있는 따뜻한 마지막. 세 가지 모두 **바니와의 대화 선택지 → 바니 트리거가 필을 `follow`** (업어 옮기는 새 기능 없음)
   - 저녁 먹이기 (21:00 전 식당)
   - 따뜻한 곳으로 데려가기: 숙소 로비(마사가 허락) / 교회 홀(**사무엘이 거절** — 고정, 위선이 드러남)
   - 23:00 이후 병원으로 업고 가기 → 프레드·낸시 "이미 늦었어요"
 - **누적**: 필이 곁에 있는 마지막 장면(대화)의 효과로 `mem.barney_tries +1` — **루프당 한 번** (한 루프에 여러 가지를 시도해도 1) → 문턱 횟수(값은 CSV)가 되면 병원에서 **낸시 "가끔은 그냥 가시는 분도 있어요"** 장면 → `mem.barney_accepted`
 - **남는 것**: `mem.barney_tries`(횟수), `mem.barney_accepted` (두 엔딩의 필수 조건, 10.1)
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `variable.csv`에 `barney_story`·`barney_tries`(int)·`barney_accepted` (`mem`) · `config.csv` 시도 횟수 문턱 (부록 4)
+- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `variable.csv`에 `barney_story`·`barney_tries`(int)·`barney_accepted` (`mem`) · `config.csv` 시도 횟수 문턱·적선 금액 `alms_money` (부록 4) · 바니 대사 (돈 주기·저녁·데려가기 선택지)
 
 ### 8.7 묶음 6 — 자살·장난
 
@@ -986,7 +986,7 @@
 | 기억 | 얻는 때 | 쓰임 |
 |---|---|---|
 | `mem.rita_snow` | 18:30 저녁에 "왜 기상 PD를 해?" → "어릴 때 첫눈 온 날 아빠랑 눈사람을 만들었어. 그래서 날씨를 찍어." | 데이트 눈사람 선택지 · 얼음 조각 주제 |
-| `mem.rita_toast` | 저녁 식당이나 술집에서 리타가 술을 고르는 걸 봄 → 좋아하는 술과 건배사 | 데이트 때 먼저 주문해 주기 · 건배사 맞장구 |
+| `mem.rita_toast` | 저녁 식당이나 술집에서 리타가 술을 고르는 걸 봄 (리타 노드의 `ov` 대사 `mem` 칸) → 좋아하는 술과 건배사 | 데이트 때 먼저 주문해 주기 · 건배사 맞장구 |
 
 - 둘 다 한 번 들으면 얻음 (낸시의 동창인 척과 같은 수준)
 
@@ -1107,9 +1107,9 @@
 
 | 단계 | 어디서 | 내용 | 얻는 것 |
 |---|---|---|---|
-| ① 금고를 봄 | 숙소1 | 잠긴 금고 살펴보기 → 필 "내 방에 왜 금고가……" | `mem.safe_seen` |
+| ① 금고를 봄 | 숙소1 | 잠긴 금고 살펴보기 `examine_safe` → 필 "내 방에 왜 금고가……" | `mem.safe_seen` |
 | ② 마사에게 물음 | 숙소 로비 | 선택지 "제 방 금고, 누구 거예요?" → 마사: "몇 년 전 손님 거예요. 비밀번호를 '떠나는 날'로 해 뒀다더니, 결국 열지도 못하고 가 버렸어요. 장부에 이름이 있을 텐데." | `mem.safe_story` |
-| ③ 장부를 봄 | 로비 카운터 숙박 장부 | [장부 살펴보기]에서 그 손님 줄이 강조됨: "체크아웃 예정 2월 3일" (실제 체크아웃 칸은 비어 있음) | `mem.safe_code` |
+| ③ 장부를 봄 | 로비 카운터 숙박 장부 | [장부 살펴보기] `examine_ledger`(아이템 `guest_ledger`)에서 그 손님 줄이 강조됨: "체크아웃 예정 2월 3일" (실제 체크아웃 칸은 비어 있음) | `mem.safe_code` |
 
 - 금고를 연 뒤 라디오의 "내일은 2월 3일"을 들으면 필 혼잣말 "……그 사람도 이 날을 기다렸겠지." (한 번만)
 
@@ -1117,7 +1117,7 @@
 - `stopped_watch` 6시에 멈춘 회중시계 · `old_ticket` 날짜가 지워진 버스표 (`item.csv` 그대로)
 - 리타에게 보여 주면 한 줄씩: 시계 "6시에 멈췄네. 아침이야, 저녁이야?" / 버스표 "날짜가 지워졌네. 이 사람은 언제 떠나려 했을까?"
 
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `variable.csv`에 `helped_today`(그날)·`rita_together`(그날)·`safe_seen`·`safe_story`·`safe_code`(`mem`) · `config.csv`에 `perfect_day` · `party_praise` 인사 노드마다 `helped_today +1` · 컷신 `end_true`·`end_good` · 엔딩 전용 라디오 방송 · `mo001_wake` 엔딩 뒤 줄 2개·금고 혼잣말 · 마사 대화 금고 선택지 · 숙박 장부 살펴보기 (로비 카운터) · `dlg_003` 금고 물건 반응 2줄 · 라디오 `npc_002` 루틴·멘트
+- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `variable.csv`에 `helped_today`(그날)·`rita_together`(그날)·`safe_seen`·`safe_story`·`safe_code`(`mem`) · `config.csv`에 `perfect_day` · `player_action.csv`에 `examine_safe`·`examine_ledger` · `item.csv`에 `guest_ledger` · `party_praise` 인사 노드마다 `helped_today +1` · 컷신 `end_true`·`end_good` · 엔딩 전용 라디오 방송 · `mo001_wake` 엔딩 뒤 줄 2개·금고 혼잣말 · 마사 대화 금고 선택지 · 숙박 장부 살펴보기 (로비 카운터) · `dlg_003` 금고 물건 반응 2줄 · 라디오 `npc_002` 루틴·멘트
 
 ---
 
@@ -1177,8 +1177,8 @@
 |---|---|
 | `variable.csv` | 각 절 "남는 것"의 `mem` 전부(int는 `(횟수)` 표시) + "데이터에 넣을 것"의 그날 변수 — 7장 끝 · 8.2 · 8.3 · 8.4 · 8.5 · 8.6 · 9.3 · 9.4 · 9.5 · 9.6 · 9.7 · 10.4 |
 | `config.csv` | 이야기 문턱은 **부록 4 표** (반영함, 값은 임시) |
-| `player_action.csv` | 8.2 · 8.3 · 8.4 · 8.5 · 9.7 |
-| `item.csv` · `shop_item.csv` · `npc_stat.csv` | 8.3 · 8.4 |
+| `player_action.csv` | 7장 끝 · 8.2 · 8.3 · 8.4 · 8.5 · 9.7 · 10.4 |
+| `item.csv` · `shop_item.csv` · `npc_stat.csv` | 8.2 · 8.3 · 8.4 · 10.4 |
 | `dlg_001` 필 (`mo001_wake` 기상 혼잣말 · 예언 대사) | 8.7 · 9.3 · 9.4 · 9.7 · 10.4 |
 | `dlg_003` 리타 | 9.7 · 10.4 |
 | `dlg_005` 마사 (금고 선택지) | 10.4 |
@@ -1215,4 +1215,5 @@
 | `rita_auction_affinity_min` | 리타 그날 호감 — 경매 낙찰 | 9.7 | |
 | `sculpt_ice_min` | `sculpt` — 리타 얼음 조각 | 9.7 | > `sculpt_doubt_min` |
 | `rita_sleep_love_min` | 리타 연애감정 — 같이 잠 | 9.7 | |
+| `alms_money` | 바니에게 주는 돈 (문턱이 아니라 금액) | 8.6 | |
 | `perfect_day` | `helped_today` — 엔딩 | 10.1 | (엔딩 식에서 쓰는 이름이라 끝말 규칙 예외) |

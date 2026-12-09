@@ -433,6 +433,10 @@ lodg_hall,lodg_lobby,1,,FALSE,TRUE,복도 ↔ 로비 = 열린 통로
 | `ever_chose(대화 id, 선택지)` | 지금까지 어느 루프에서든 그 선택지를 골랐는가 (6.2 LP3) |
 | `ends(reason)` | 지금까지 그 방식으로 끝난 루프 수 (예: `ends(suicide) >= 3`, 6.2 LP4) |
 
+**행동 이름** (`acted()`·`saw()`의 행동 칸, 예약어 — 변수 이름으로 못 씀)
+- `player_action.csv`의 id 전부 (`punch`·`radio_off`·`examine_safe` …)
+- **내장 행동**: `trade`(거래) · `trade_closed`(영업 외 협상 실패, SH14) · `steal`(훔치기) · `steal_caught`(훔치다 들킴, ST8) · `slip`(몰래 넣기) · `box_take`·`box_put`(보관함에서 꺼내기·넣기) · `eavesdrop`(엿듣다 들킴, 7.2 OH8)
+
 **예시**
 ```
 ned_knocked_out == true
@@ -749,7 +753,7 @@ event_001 (ceremony)
 label   | action  | actor  | target              | param     | duration | end   | overhear_id   | talk_id          | fail
         | gather  |        | arthur|rita?|marmot |           |          | 07:00 |               |                  |
         | stay    | arthur |                     |           | 20       |       | ove001_speech |                  |
-        | command | rita   | phil                | van_front |          | 07:30 |               | tke001_call_phil | no_cast
+        | command | rita   | phil                | town_square |          | 07:30 |               | tke001_call_phil | no_cast
 ```
 
 | # | 규칙 |
@@ -802,9 +806,9 @@ branch | ceremony.active | idle      ← 행사 중이면 손님 없음
 ```
 event_002 (party)
 action | actor | target     | fail
-seal   | lucy  | restaurant | no_lock     ← 파티 중 아무도 못 드나듦. 루시가 없거나 열쇠가 없으면 no_lock
+seal   | samuel | church_hall | no_lock    ← 파티 중 아무도 못 드나듦. 사무엘이 없거나 열쇠가 없으면 no_lock
 ```
-- 나비효과 예: 플레이어가 루시의 열쇠를 훔침 → 루시 시트 `unlock restaurant` = `no_key` → 파티 이벤트 `move restaurant` = `locked` → 파티 취소 (참여자 `cancelled`)
+- 나비효과 예: 플레이어가 사무엘의 열쇠를 훔침 → 사무엘 시트 `unlock church_hall` = `no_key` → 파티 이벤트 `move church_hall` = `locked` → 파티 취소 (참여자 `cancelled`)
 
 **ET7. 이벤트 실패 정보 ✅**
 
@@ -846,7 +850,7 @@ seal   | lucy  | restaurant | no_lock     ← 파티 중 아무도 못 드나듦
 마리아 시트                                   브루스 시트
 talk | bruce | 5 | end 07:50 | ov016_bruce_early    move | piano_acad_front
   = gather bruce → 대화 5분 → release               join | maria | end 07:55
-                                                   move | bank
+                                                   move | restaurant
 ```
 - 브루스가 안 옴 → 마리아 `absent` / 브루스 늦게 도착 → `timeout` (GB5·GB6)
 - 양쪽 시트 모두에 만남이 적힘 → 어느 시트만 봐도 동선이 보임
@@ -1327,7 +1331,7 @@ stay   |            | 30       | kitchen | cook    ← 주방으로 옮겨 요�
 | # | 규칙 |
 |---|---|
 | NC1 | **모든 노드에 `cond`**. 비우면 참, 거짓이면 건너뜀 (`else`, 비면 다음 행). 예외: `wait_until`의 `cond` = 기다리는 조건 |
-| NC2 | `set`의 `param`은 **식 허용** (예: `ned_anger + 1`), 파이썬 검사 |
+| NC2 | `set`의 `param`은 **식 허용** (예: `fire_stage + 1`), 파이썬 검사 |
 | NC3 | `cond` 거짓으로 건너뛴 노드는 실패 정보·일지에 영향 없음 |
 | NC4 | `talk_id`·`overhear_id`·`journal` 사용 가능 여부는 `action.csv` 값으로 파이썬 검사 |
 
@@ -1549,8 +1553,8 @@ id, kind, group, name, min, max, default, phil_wake, phil_cap, name_eng, _desc
 **플레이어 행동 테이블 — `player_action.csv`** ✅
 | # | 규칙 |
 |---|---|
-| PA1 | 컬럼 `id, kind, name, target, item, cond, minutes, effect, damage, bark, react_anim, anim, range, priority, show_locked, journal, witness, ends_loop, _note` / `kind` = `interact`(버튼, ②) · `strike`(타격 판정, ③) · `situation`(조작을 빼앗음, ④ — NPC의 `execute`가 발동) / `target` = `character`·`place`·`item`·`none` / `damage` = TRUE면 맞았을 때 CB5 피해 공식으로 건강 감소 (건강 피해는 `effect`에 쓰지 않음) / `react_anim` = 대상의 즉각 반응 (연출) / `range` = 버튼 안내 거리(m, 비우면 `interact_range`, 연출) / `ends_loop` = 루프를 끝냄: `died`(`situation`만, 사고) · `suicide`(`interact`만, 스스로 고름) (6.1 LE3·SD1) / `witness` = 목격 판정 `none`(비움)·`stealth`(은신 판정)·`always`(같은 장소 모두 봄) (5.5 WT) / `item` = 이 아이템을 가졌을 때만 가능, 소지품 화면 [사용] 아래에도 나옴 (6.1 SD4) |
-| PA2 | `effect` = 한 칸에 ` / `로 나열, `set`과 같은 표기 (`rel(target, phil, fear) +10 / target.anger +10`). 대화 효과도 같은 표기. 플레이어 행동은 남의 스탯을 바꿀 수 있음 (RS3) |
+| PA1 | 컬럼 `id, kind, name, target, item, cond, minutes, effect, damage, bark, react_anim, anim, range, priority, show_locked, journal, witness, ends_loop, _note` / `kind` = `interact`(버튼, ②) · `strike`(타격 판정, ③) · `situation`(조작을 빼앗음, ④ — NPC의 `execute`가 발동) / `target` = `character`·`place`·`item`·`container`·`none` / `damage` = TRUE면 맞았을 때 CB5 피해 공식으로 건강 감소 (건강 피해는 `effect`에 쓰지 않음) / `react_anim` = 대상의 즉각 반응 (연출) / `range` = 버튼 안내 거리(m, 비우면 `interact_range`, 연출) / `ends_loop` = 루프를 끝냄: `died`(`situation`만, 사고) · `suicide`(`interact`만, 스스로 고름) (6.1 LE3·SD1) / `witness` = 목격 판정 `none`(비움)·`stealth`(은신 판정)·`always`(같은 장소 모두 봄) (5.5 WT) / `item` = 이 아이템을 가졌을 때만 가능, 소지품 화면 [사용] 아래에도 나옴 (6.1 SD4) |
+| PA2 | `effect` = 한 칸에 ` / `로 나열. **문법**: `대상 = 값`(덮어쓰기) / `대상 +식`·`대상 -식`(변화량, RS4) — `set`이라고 쓰지 않고, 부호와 값은 붙여 씀. 값 자리에는 숫자 또는 `cfg.이름` (`rel(target, phil, fear) +10 / target.anger +cfg.caught_anger / radio_silenced = TRUE`). 대화 효과도 같은 표기. 플레이어 행동은 남의 스탯을 바꿀 수 있음 (RS3) |
 | PA3 | `acted(행동, 대상)` / `acted(행동)` = 일어난 **다음 1분 동안만** 참 → 트리거는 한 번 반응 |
 | PA4 | `interact` = 3D `range` 안 **그리고** `cond` 참일 때 안내 / `strike` = 언제든 휘두르고, 맞혔을 때만 사건. `cond`는 "이 대상에게 효과가 있는가" |
 | PA5 | `strike`는 `minutes` 0. `interact`·`situation`은 `minutes`만큼 경과, 대상 노드는 `player_talk` 규칙 (absorb·pause). 대상이 `block` 노드면 `interact` 불가(거절 bark), `strike`는 맞으면 인정 |
@@ -1560,11 +1564,12 @@ id, kind, group, name, min, max, default, phil_wake, phil_cap, name_eng, _desc
 
 - 반응 순서: 효과 적용 → 대상 `bark` → 다음 분 트리거 판정
 - 대화·엿듣기는 내장(5장)이라 테이블에 넣지 않음 (대표 순위 `prio_talk`). 거래·훔치기·몰래 넣기는 내장 교환 화면 (5.4). 줍기·떨어뜨리기는 아이템 행동에서
+- **살펴보기** (보고 얻는 기억) ✅ — 세 갈래: ① **들고 읽는 물건** = 아이템 사용 `use_effect` (예: 시집 `poem_book` → `mem.read_poems = TRUE`, 5.4) ② **그 자리에서 살펴보는 것** = player_action `interact` 행 `examine_{대상}` + 효과 `mem.x = TRUE` — 물건은 그 자리에 둔 **아이템**(`target = item`), 금고 같은 보관함은 `target = container` ③ **장면을 보고 들음** = 그 장면 노드의 `overhear_id` 대사(`ov`)의 `mem` 칸 (말풍선으로 들어도 같은 공간이면 들은 것, 7.2 OH1) / 대화 안에서 본 것은 대화의 `mem` 칸 그대로
 
 ```
 id      | kind      | target    | cond                | minutes | effect                                          | bark         | react_anim | anim
 punch   | strike    | character |                     | 0       | rel(target, phil, fear) +10 / target.anger +10  | {target}_hit | hit        | punch   ← 건강 피해는 damage = TRUE (CB5)
-pick_lock | interact | place    | phil.dexterity >= 60 | 5      | target.state = open                             |              |            | crouch
+pick_lock | interact | place    | phil.dexterity >= cfg.pick_place_min | 5 | target.state = open                             |              |            | crouch
 arrest  | situation | none      |                     | 10      | phil.place = police_station_cell                        |              |            |
 ```
 
@@ -1875,7 +1880,7 @@ label | action | target                  | param        | fail
 | ST5 | 예상 경계 = 현재 경계 + 담은 아이템 `alert_cost` 합 → 가운데 게이지에 현재 경계 · 예상 경계 · 필의 능력선 |
 | ST6 | 예상 경계 ≤ 필의 능력 → 들키지 않고 성공. 경계는 예상 경계로 오르고 **루프가 끝날 때까지 내려가지 않음** → 같은 NPC에게서 계속 훔치기에 한계 |
 | ST7 | 능력을 넘어도 실행 가능 (게이지 빨간색 + 경고). 확정하면 **아이템은 이동하고 즉시 들킴** |
-| ST8 | 들킴 내장 반응: `rel(target, phil, trust) + cfg.caught_trust / target.anger + cfg.caught_anger / target.alert = cfg.caught_alert` + `{target}_caught` bark + `acted(steal_caught, 대상)` → 그다음은 트리거 (경찰 부르기, 호전성에 따라 되찾으러 싸움 등) |
+| ST8 | 들킴 내장 반응: `rel(target, phil, trust) +cfg.caught_trust / target.anger +cfg.caught_anger / target.alert = cfg.caught_alert` + `{target}_caught` bark + `acted(steal_caught, 대상)` → 그다음은 트리거 (경찰 부르기, 호전성에 따라 되찾으러 싸움 등) |
 | ST9 | 몰래 넣은 아이템은 NPC가 모르는 채 소지품에 들어감 → 트리거가 `has(ned, poem_book)` 등으로 반응 |
 | ST10 | `stat_mod.csv` `drunk_mod`가 `alert`를 낮춤 → 취한 사람은 훔치기 쉬움 |
 | ST11 | **다른 목격자 판정** → 5.5 (WT). 교환 화면 게이지 옆에 목격자 아이콘 |
@@ -1901,11 +1906,11 @@ label | action | target                  | param        | fail
 | WT4 | **산만함**: 대화 중인 목격자는 관찰력 −`witness_talk_pen`. 취하면 `stat_mod` `drunk_mod`가 관찰력을 낮춤 |
 | WT5 | 목격 수치 > 필의 은신 → 그 목격자는 **봄**. 목격자마다 따로, 확정한 분의 시작 상태로 판정 (TR13) |
 | WT6 | **미리 보여 줌**: 교환 화면 게이지 옆(자물쇠 따기는 버튼 옆)에 목격자 얼굴 아이콘 🟢 못 봄 / 🔴 봄. 빨강이 있어도 실행 가능 (ST7과 같음) |
-| WT7 | **본 결과**: 행동 자체는 성공 (아이템 이동·문 열림). 목격자 내장 `call` 반응 **`saw_crime`** → `rel(목격자, phil, trust) + cfg.saw_trust` + bark `{witness}_saw`. 그다음(신고·피해자에게 알리기·체포)은 트리거로 덮어씀 |
+| WT7 | **본 결과**: 행동 자체는 성공 (아이템 이동·문 열림). 목격자 내장 `call` 반응 **`saw_crime`** → `rel(self, phil, trust) +cfg.saw_trust` (`self` = 목격자) + bark `{witness}_saw`. 그다음(신고·피해자에게 알리기·체포)은 트리거로 덮어씀 |
 | WT8 | **`saw(a, 행동[, 대상])`** = 오늘 a가 필의 그 행동을 봤는가 (루프마다 초기화). `always` 행동은 같은 공간(RM9)의 모두에게 기록 → **전투 목격 트리거(CB9)도 이 함수로 통일**. 내장 훔치기 행동 이름 = `steal` · `slip`(몰래 넣기) · `box_take` · `box_put` · `eavesdrop`(엿듣다 들킴, 7.2 OH8) |
 | WT9 | **자는 피해자**: 경계 × `asleep_alert_pct`% → 훔치기 쉬움. 들키면 깨어나 ST8 반응 |
 | WT10 | **시끄러운 행동**(`always`)은 같은 공간(RM9)에서 자는 NPC를 깨움 → 내장 반응 `woken` |
-| WT11 | **자는 NPC 깨우기** `wake_npc` (`interact`, `asleep(target)`): 내장 반응 `woken` → `anger + cfg.woken_anger` + bark `{target}_woken` → `call`이라 끝나면 남은 `sleep`으로 복귀 (TR9). 트리거로 덮어쓰기 가능 (깨우면 대화가 열리는 등) |
+| WT11 | **자는 NPC 깨우기** `wake_npc` (`interact`, `asleep(target)`): 내장 반응 `woken` → `target.anger +cfg.woken_anger` + bark `{target}_woken` → `call`이라 끝나면 남은 `sleep`으로 복귀 (TR9). 트리거로 덮어쓰기 가능 (깨우면 대화가 열리는 등) |
 | WT12 | 파이썬 보고서: 행동별 목격 처리 방식 · `saw()`를 쓰는 트리거 목록 |
 
 ```
@@ -1977,8 +1982,8 @@ label | cond                    | action | target   | spot     | _note
 | SL4 | 진행: 시계 × `fast_forward_mul` (TS3), NPC 로직은 평소대로 |
 | SL5 | **[일어나기]** 버튼으로 언제든 깸 (기절과의 차이). 예외: 레일 집중 모드 (6.6 FO6) |
 | SL6 | **회복**: 1시간마다 `fatigue −sleep_fatigue_per_h`, `drunk −sleep_drunk_per_h`. 침대가 아니면 × `sleep_rough_pct` |
-| SL7 | **침대 주인이 옴**: NPC의 `sleep`이 **필이 누운 침대**를 지정하면 내장 `call` 반응 **`found_sleeper`** → 필을 깨움 + bark `bk{nnn}_sleeper` + 그 NPC의 `anger + cfg.sleeper_anger` · `alert + cfg.sleeper_alert` → NPC는 그 침대에서 잠. 트리거로 덮어쓰기 가능 (CB1과 같은 방식) / 필은 그 자리에서 일어선 상태 |
-| SL8 | 그 밖에 깨는 경우: 고른 시간이 다 됨 / 공격받음 (깬 뒤 `woken_stun_minutes`분은 방어 불가) / 트리거의 `wake` |
+| SL7 | **침대 주인이 옴**: NPC의 `sleep`이 **필이 누운 침대**를 지정하면 내장 `call` 반응 **`found_sleeper`** → 필을 깨움 + bark `bk{nnn}_sleeper` + 그 NPC의 `self.anger +cfg.sleeper_anger / self.alert +cfg.sleeper_alert` → NPC는 그 침대에서 잠. 트리거로 덮어쓰기 가능 (CB1과 같은 방식) / 필은 그 자리에서 일어선 상태 |
+| SL8 | 그 밖에 깨는 경우: 고른 시간이 다 됨 / 공격받음 (깬 뒤 `woken_stun_minutes`분은 방어 불가) / 트리거가 `sleep` 노드를 끊음 (`jump`·`call`, 4.12) |
 | SL9 | 조건식 `.sleeping` · `asleep(a)` (4.5) → 자는 NPC에게서 훔치기 같은 기회. 자는 피해자·깨우기는 5.5 WT9~WT11 |
 | SL10 | 자는 중에 `day_end` → `slept`로 끝남 (깨우지 않음) |
 
@@ -2004,8 +2009,7 @@ label | cond                    | action | target   | spot     | _note
 | `overdose` | 약을 한꺼번에 삼키기 | `has(phil, medicine, 3)` | `medicine` | 약 3개를 모아야 보임 |
 | `jump_tower` | 종탑에서 뛰어내리기 | `phil.place == church_tower` | | 종탑은 잠김 → 교회 열쇠(`key_church`)를 훔쳐야 함 |
 | `toaster_bath` | 욕조에 토스터 던지기 | `phil.place == lodg_bath` | `toaster` | 원작 장면. 토스터는 숙소 식당 (차에 뛰어들기 대신 — 차는 움직이지 않음 VH) |
-
-- 마못 동반 자살(`jump_cliff_marmot`, 마못을 훔쳐 안고 절벽으로)은 plan.md 8장 사건 표 정리 때 마못 훔치기와 함께
+| `jump_cliff_marmot` | 마못을 안고 절벽에서 뛰어내리기 | `phil.place == cliff && marmot_held` | | 마못을 훔쳐 안고 절벽까지 가야 보임 (plan.md 8.2 `marmot_steal`) |
 
 - `pistol` (`item.csv`): 슬롯 없음(장착·전투에 안 씀), `no_sell`, 처음 위치 `box_police_station_desk`
 
@@ -2082,7 +2086,7 @@ ctl | cond                                         | speaker | text             
 
 | # | 규칙 |
 |---|---|
-| WK13 | `player_action` `radio_off` (`interact`, 대상 `radio`): 효과 `set radio_silenced = TRUE` (그날 변수) → 라디오 트리거(`npc_002_trg`)가 `radio_silenced`이면 방송을 멈춤 (`end`). **그 루프에서만** 효과 (다음 아침엔 다시 똑같이 켜짐 — 원작의 반복 감각) |
+| WK13 | `player_action` `radio_off` (`interact`, 대상 `radio`): 효과 `radio_silenced = TRUE` (그날 변수) → 라디오 트리거(`npc_002_trg`)가 `radio_silenced`이면 방송을 멈춤 (`end`). **그 루프에서만** 효과 (다음 아침엔 다시 똑같이 켜짐 — 원작의 반복 감각) |
 | WK14 | 부수기 같은 변형 = `radio_off` 행을 늘림 → **`radio_smash`**(`loop >= 10`부터 보임, 효과는 `radio_off`와 같고 부서진 모델은 연출, 다음 아침엔 멀쩡함) |
 
 **컷신 형식**
@@ -2204,7 +2208,7 @@ stage5, ,                    ,       6,    save,   ,     bookmark_saved,      , 
 | # | 규칙 |
 |---|---|
 | RL4 | **장소**: `places`(`\|`로 구분, `lodg_*`처럼 끝에 `*` = 접두어) + `route_to`까지의 **최단 경로의 장소**(자동 허용)에만 갈 수 있음. `route_to`는 장소 id 또는 **인물 id**(그 인물이 지금 있는 장소). 그 밖으로 나가려 하면 `execute turn_back` (문 앞에서 돌아섬 + 필 혼잣말). `places`·`route_to`가 모두 비면 지금 장소만 |
-| RL5 | **늦음**: `deadline`까지 `goal`을 못 이루면 `late` — `none`(아무것도 안 함) · `hurry`(`execute hurry`: 필이 `route_to`로 스스로 걸어감) · `command`(`late_by` NPC가 명령, 4.4) · `escort`(`late_by` NPC가 데려감) · `execute`(`late_by`에 적은 **필의 상황 행동** 실행, 예: `bar_rampage`) |
+| RL5 | **늦음**: `deadline`까지 `goal`을 못 이루면 `late` — `none`(아무것도 안 함) · `hurry`(`execute hurry`: 필이 `route_to`로 스스로 걸어감) · `command`(`late_by` NPC가 명령, 4.11 `action.csv`) · `escort`(`late_by` NPC가 데려감) · `execute`(`late_by`에 적은 **필의 상황 행동** 실행, 예: `bar_rampage`) |
 | RL6 | **숨기는 행동**: 훔치기 · 자물쇠 따기 · 스스로 죽음(`ends_loop` = `suicide`) 은 레일이 켜진 동안 **숨김** (회색이 아니라 안 보임). 타격은 `strike`에 적은 대상만. 기다리기는 `wait_until`이 있을 때만 그 시각까지 (의자 `seat_` spot이 있는 곳에서, TS4 — 기다리기 구간의 장소에는 의자를 둠, 부록 D11). 잠은 `sleep` — `none`(숨김) · `auto`(침대를 누르면 시간 창 없이 `day_end`까지) · `window`(시간 창 SL3) |
 | RL7 | **혼잣말**: `barks` = `장소:bark_id`를 `\|`로 나열. 그 구간에서 그 장소에 **처음 들어설 때** 필의 bark (7.5) |
 | RL8 | **반복 피로 줄이기**: 레일 구간의 대화는 **전에 읽은 줄을 빨리 넘길 수 있음** (`ever_talked`로 판단). 같은 단계를 다시 할 때도 같음 |
@@ -2216,7 +2220,7 @@ stage5, ,                    ,       6,    save,   ,     bookmark_saved,      , 
 | FO1 | **허용 목록**: `only`에 적은 것만 보이고 나머지 행동·메뉴는 모두 숨김. 값 = `wait` · `sleep` · `sleep:분`(시간 고정) · `bookmark_save` · `bookmark_load` · `talk:인물` · `strike:인물`, `\|`로 나열 |
 | FO2 | **이동 잠금**: 걷기 불가, 허용 대상 쪽으로 몸만 돌림 (싸움처럼 움직여야 하는 행동은 집중 모드에 넣지 않음) |
 | FO3 | **시간 정지**: 허용 행동을 **시작할 때까지** 화면·로직 시간 모두 멈춤 (대화 중과 같음, TS3). 시작한 행동(기다리기·잠)은 평소처럼 흐름. `from` 전에는 집중 모드가 아님 |
-| FO4 | **난입 보류**: NPC의 `interrupt`·`command`·`escort`(4.4)는 집중 모드가 풀릴 때까지 미룸 |
+| FO4 | **난입 보류**: NPC의 `interrupt`·`command`·`escort`(4.11 `action.csv`)는 집중 모드가 풀릴 때까지 미룸 |
 | FO5 | **안내**: 허용 버튼을 강조하고 `hint`의 필 혼잣말(`dlg_001` `mo001_tut_…`)을 띄움 |
 | FO6 | **예외 고정**: `goal`을 이루기 전에는 잠의 [일어나기](SL5)를 숨김. `sleep:분`이면 시간 창 값이 그 분으로 고정. 집중 모드가 아닐 때의 책갈피 불러오기도 레일이 켜진 동안은 숨김 (BM10 예외) — 불러오기는 `only`에 `bookmark_load`가 있을 때만 |
 | FO7 | **끝**: `goal`을 이루면 바로 풀리고, 미뤄 둔 난입이 순서대로 실행 |
@@ -2280,7 +2284,7 @@ move   | house_nancy_front | mo015_hum | tk015_walk   ← 혼잣말 / 말 걸기
 | OH3 | **알아챔 수치** = 참여자 최종 `perception` − `witness_talk_pen`(대화 중 산만, WT4) + 대화의 `secret` → 필 최종 `stealth`보다 크면 알아챔 |
 | OH4 | **비밀도** `secret=N`: 대화 시작 줄 `opt` 칸 (7.8), 비우면 0 |
 | OH5 | **미리 보여 줌**: [엿듣기] 버튼 옆 참여자 얼굴 아이콘 🟢/🔴 (WT6). 빨강이어도 들어갈 수 있음 |
-| OH6 | **알아채면** 들어가는 순간 대화가 끊김 → **내용을 하나도 얻지 못함** (`mem`·일지 없음). 참여자 내장 반응 `caught_listening` → bark `{npc}_noticed` + `rel(참여자, phil, trust) + cfg.listen_trust` |
+| OH6 | **알아채면** 들어가는 순간 대화가 끊김 → **내용을 하나도 얻지 못함** (`mem`·일지 없음). 참여자 내장 반응 `caught_listening` → bark `{npc}_noticed` + `rel(self, phil, trust) +cfg.listen_trust` (`self` = 알아챈 참여자) |
 | OH7 | 그 대화 노드는 실패 코드 **`overheard`** → `fail` 분기 (자리를 옮겨 이야기함, 필에게 따지러 옴 등). 비우면 4.8 기본 처리 |
 | OH8 | `saw(참여자, eavesdrop)` 기록 → 트리거에서 사용 (5.5 WT8) |
 | OH9 | 들어가는 분의 시작 상태로 판정 (TR13). 참여자마다 따로, **한 명이라도** 알아채면 OH6 |
@@ -2458,6 +2462,7 @@ move   | house_nancy_front | mo015_hum | tk015_walk   ← 혼잣말 / 말 걸기
 | ID2 | **접두어 = 종류** → `kind` 컬럼 없음 |
 | ID3 | id의 번호 ≠ 시트 번호 → 오류 (`dlg_015`에 `tk009_…`) |
 | ID4 | **bark 참조**: `{target}_hit`처럼 쓰면 파이썬이 `bk{대상 번호}_hit`으로 바꿔 찾음 (네드 6번 → `bk006_hit`). 거절 bark 기본 = `bk{nnn}_busy` (PT1) |
+| ID5 | **내장 반응 bark** = `bk{반응한 사람 번호}_{이름}`. 문서의 `{target}_`·`{witness}_`·`{npc}_`·`bk{nnn}_`는 모두 "반응한 사람"의 번호로 바뀜. 이름: `hit` 맞음(PA8) · `caught` 훔치다 들킴(ST8) · `saw` 범행을 봄(WT7) · `woken` 깨워짐(WT11) · `noticed` 엿듣기를 알아챔(OH6) · `sleeper` 내 침대에 누운 필(SL7) · `busy` 말 걸기 거절(PT1) |
 
 **컬럼**
 ```
