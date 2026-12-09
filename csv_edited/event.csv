@@ -2,3 +2,5 @@ num,id,name,place,sheet_num,name_eng,_note
 int,string,string,ref:place,int,string,string
 순번,아이디,이벤트 이름,시작 장소,루틴문서번호,이벤트 이름 영문,특이사항(메모)
 0,ceremony,마못 행사,town_square,1,Groundhog Ceremony,아침 마못 예언 행사 / 방송
+1,party,저녁 파티,church_hall,2,Evening Party,19:30~22:00 · 진행 아서(없으면 사무엘) · 구간 auction 20:30 자선 총각 경매 (plan 4.5)
+2,wedding,결혼식,church,3,Wedding,15:00 · 사무엘 주례(없으면 주례 없이 서약만) · 프레드·데비 필수 — 15:30까지 안 모이면 취소 (plan 4.5)

@@ -76,4 +76,4 @@ town_square,crowd,8,,구경꾼 (EX1 — 루틴 NPC들이 모임)
 park,i_bench,,,item_init 처음 배치
 slum_area,bed_box,,,바니 (상자 잠자리)
 #────────── 1800 차 (vehicle) ──────────,,,,
-cash_truck,i_cargo,,,box_cash_truck (돈가방 칸)
+cash_truck,i_cargo,,,box_cash_truck_cargo (돈가방 칸)
