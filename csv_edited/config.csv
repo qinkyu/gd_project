@@ -70,6 +70,7 @@ woken_stun_minutes,body,int,1,분,SL8 깬 뒤 방어할 수 없는 시간
 sync_speed_pct,move,int,10,%,2장 3D 표현 작은 지연을 흡수하는 걷기 속도 조절 폭 (연출 전용 · 임시값)
 speech_broadcast_min,story,int,50,,plan 8.2 멋진 연설 화술 문턱 (임시값)
 strength_help_min,story,int,50,,plan 8.3·8.5 타이어 교체·브루스 가방 힘 문턱 (임시값)
+loop_proof_min,story,int,3,명,plan 8.3 루프 증명 — 네 사람 중 맞혀야 하는 비밀 수 (리타 비밀은 따로 필수 · ≤ 4 · 임시값)
 dex_piano_min,story,int,40,,plan 8.4 피아노 진도 손재주 문턱
 dex_sculpt_min,story,int,35,,plan 8.4 얼음 조각 진도 손재주 문턱
 darts_dex_cap,story,int,60,,plan 8.4 다트로 오르는 손재주 상한 (> dex_piano_min·dex_sculpt_min)
