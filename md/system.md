@@ -196,7 +196,7 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body|save|grow|story, e
 | VH1 | `kind` = `vehicle`: 방처럼 들어가는 공간. `parent` = **주차된 야외 장소 (고정)** → 차 한 대에 주차 자리 하나 |
 | VH2 | 문은 기존 잠금 규칙 그대로 (열쇠 아이템 `key_…`, `lock`·`unlock`) |
 | VH3 | **떠남 = `seal`** (`end` = 돌아오는 시각, 자동 해제). 봉인된 차 = 마을 밖으로 나감 → 겉모습을 숨기고 안의 인물도 화면에서 빠짐 |
-| VH4 | 떠날 때·돌아올 때는 엔진 소리와 함께 사라짐/나타남. **필이 안에 있으면 컷신**(`scene`, 형식은 6.3 WK15) |
+| VH4 | 떠날 때·돌아올 때는 엔진 소리와 함께 사라짐/나타남. **필이 안에 있으면 컷신** `{차 id}_leave`·`{차 id}_return` (형식은 6.3 WK15·CS1) |
 | VH5 | 수금처럼 여러 곳을 도는 일은 **사람이 걸어서** 함 (차는 제자리) |
 | VH6 | **필은 운전하지 않음**. 차의 봉인(떠남)은 **NPC 루틴만** 시작함 → 필은 차로 마을을 빠져나갈 수 없음 (탈출 불가 장치, plan.md 4.2). 마을밖 출구(`town_exit`)는 들어가 볼 수 있는 **막다른 장소** — 그 너머 장소가 없음 (바리케이드는 살펴보기 대사) |
 
@@ -2058,15 +2058,15 @@ label | cond                    | action | target   | spot     | _note
 |---|---|
 | WK6 | `ctl`의 `?` 조건 묶음 → 위에서부터 처음 참인 것 하나 (7.7, 새 테이블 없음). 깨어나는 동작 = `anim` 칸 |
 | WK7 | 조건: `loop` · `ends()` · `mem.…` · `ever_…` · 지난 루프의 `end.…` (4.17) |
-| WK8 | **첫 루프**(`loop == 1`): 평범한 아침 (기시감 없음). 조작 안내를 여기에 붙임 |
-| WK9 | 첫 루프의 `end.reason` = `none` → `end.`를 쓰는 줄은 `loop == 1` 줄보다 아래에 |
+| WK8 | **단계 1**(`mem.rail_stage == 1`): 평범한 아침 (기시감 없음). 조작 안내를 여기에 붙임. 초반 줄은 `loop`가 아니라 단계로 고름 (6.6 RL3) — 단계 1을 다시 해도 같은 줄 |
+| WK9 | 첫 루프의 `end.reason` = `none` → `end.`를 쓰는 줄은 단계 1 줄보다 아래에 |
 
 ```
 ctl | cond                                         | speaker | text                         | anim
-?   | loop == 1                                    | phil    | 또 이 동네군. 하루만 버티자.  | wake_normal
+?   | mem.rail_stage == 1                          | phil    | 또 이 동네군. 하루만 버티자.  | wake_normal
 ?   | end.reason == suicide && ends(suicide) >= cfg.suicide_streak_min | phil    | ……역시 안 되는구나.          | wake_still
 ?   | end.reason == suicide || end.reason == died  | phil    | (숨을 몰아쉰다) 살아 있어……? | wake_gasp
-?   | loop == 2                                    | phil    | 잠깐, 이 노래…… 어제도?      | wake_confused
+?   | mem.rail_stage == 2                          | phil    | 잠깐, 이 노래…… 어제도?      | wake_confused
 ?   | end.reason == rewound                        | phil    | ……다시, 그 순간으로.          | wake_still
 ?   | end.drunk >= 70                              | phil    | 머리가…… 안 아프네?          | wake_normal
 ?   |                                              |         |                              | wake_normal
@@ -2094,6 +2094,17 @@ ctl | cond                                         | speaker | text             
 | # | 규칙 |
 |---|---|
 | WK15 | **컷신 = 정지 그림 + 대사창** (비주얼 노벨식): 확대·이동·파티클 효과 없음, 그림 전환은 페이드·암전만, 스탠딩 없음(인물은 그림 안에만). 소리는 씀. **전체 건너뛰기 없음**, 대사는 한 줄씩 넘김. 적용: 오프닝(WK0) · 엔딩 컷신(ED5) · 차 컷신(VH4). 그림 목록·대본은 plan.md (오프닝 6장, 엔딩 10.2) |
+
+**컷신 시트**
+
+| # | 규칙 |
+|---|---|
+| CS1 | **컷신 id** = `opening`(WK0) · `end_radio`(엔딩 아침 라디오, ED5) · 엔딩 컷신(`ending.csv`의 `cutscene` 칸, 예: `end_true`·`end_good`) · 차 컷신 `{차 id}_leave`·`{차 id}_return` (VH4, 예: `van_leave`). 전역 중복 금지 (1.3) |
+| CS2 | **시트** = `cut_{컷신 id}` (예: `cut_end_true`). 컬럼 `pic, ctl, cond, speaker, text, sound, _note` |
+| CS3 | `pic` = 그림 id **`{컷신 id}_{nn}`** (예: `end_true_01`). 채워진 줄에서 그림이 바뀜(페이드), 비우면 앞 그림 그대로. 그림이 없는 컷신(`end_radio`)은 지금 게임 화면 위에서 소리·대사만 재생 |
+| CS4 | 대사 분기는 7.7 `ctl`·`cond` 그대로 (예: 기억에 따라 한 줄이 바뀜). **선택지 없음** |
+| CS5 | `sound` = 효과음·곡 이름 (비우면 앞 소리 계속) |
+| CS6 | 파이썬 검사: 없는 컷신 시트·그림 → 오류 / 컷신 목록·그림 목록 → 보고서 |
 
 - 상수: `wake_skip_from` · `wake_short_from`
 
@@ -2166,18 +2177,18 @@ ctl | cond                                         | speaker | text             
 
 ```
 ending.csv
-id,       cond,                                                                                          priority, scene,    name
-true_end, rita_together && helped_today >= cfg.perfect_day && mem.barney_accepted && end.reason == slept,  100,      end_true, 완벽한 하루
-good_end, !rita_together && helped_today >= cfg.perfect_day && mem.barney_accepted && end.reason == slept, 50,       end_good, 혼자 맞는 봄
+id,       cond,                                                                                          priority, cutscene, name
+true_end, rita_together && near(rita, phil) && helped_today >= cfg.perfect_day && mem.barney_accepted && end.reason == slept,  100,      end_true, 완벽한 하루
+good_end, helped_today >= cfg.perfect_day && mem.barney_accepted && end.reason == slept, 50,       end_good, 혼자 맞는 봄
 ```
 
 | # | 규칙 |
 |---|---|
-| ED1 | `ending.csv` 컬럼 `id, cond, priority, scene, name, _note`. `cond`가 참이면 그 엔딩, 여럿이 참이면 `priority`가 높은 것 (같으면 행 순서) |
+| ED1 | `ending.csv` 컬럼 `id, cond, priority, cutscene, name, _note` (`cutscene` = 컷신 id, 6.3 CS1). `cond`가 참이면 그 엔딩, 여럿이 참이면 `priority`가 높은 것 (같으면 행 순서) |
 | ED2 | **판정 시점 = 루프가 `day_end`에 끝날 때만** (LE6 순서). 그날을 끝까지 살아 낸 결과로 판정 → 원작처럼 "완벽한 하루를 보내고 아침을 맞는" 구조, 루프 도중 판정 없음 (결정적) |
 | ED3 | `end.reason`이 `slept`·`passed_out`·`stayed_up`일 때만 판정. `died`·`suicide`·`rewound`로 끝난 날은 판정 안 함 |
 | ED4 | 조건식은 기존 식 모두 사용: 그날 변수 · `mem` · `rel()` · `tie()` · `saw()` · `talked()` · `chose()` · `end.` · `ends()` · 루프 횟수 `loop` |
-| ED5 | **엔딩이 나면**: 기상 연출은 평소와 같은 흐름(WK1~WK3: 끝 연출 → 시계 → 06:00 깨어남)에 **엔딩 전용 라디오 방송**(다음 날, 루프 밖) → 라디오 다음부터 `scene` **컷신**(형식 WK15) → 크레디트. 컷신 동안 조작·NPC 루틴·트리거 없음. `phil_wake`·초기화는 하지 않음. 세이브 ①층에 **본 엔딩 목록** 기록 (프로필 단위) |
+| ED5 | **엔딩이 나면**: 기상 연출은 평소와 같은 흐름(WK1~WK3: 끝 연출 → 시계 → 06:00 깨어남)에 **엔딩 전용 라디오 방송**(다음 날, 루프 밖 — 컷신 `end_radio`, CS1) → 라디오 다음부터 `cutscene` **컷신**(형식 WK15) → 크레디트. 컷신 동안 조작·NPC 루틴·트리거 없음. `phil_wake`·초기화는 하지 않음. 세이브 ①층에 **본 엔딩 목록** 기록 (프로필 단위) |
 | ED6 | **엔딩 뒤**: [이어서 놀기] = 엔딩이 난 루프의 다음 루프 06:00으로 (그 루프가 보통 끝난 것처럼 `phil_wake`·초기화 후 `loop` +1, 다른 엔딩 찾기) / [처음부터] = 새 프로필. 이어서 놀기에서도 ①층 데이터 유지. 이어서 놀기 첫 아침에는 지난 루프의 `end.ending`으로 기상 반응을 고를 수 있음 (WK7) |
 | ED7 | 나쁜 엔딩·가짜 엔딩도 같은 표에 넣을 수 있음 (지금은 없음, plan.md 10.1) |
 | ED8 | 파이썬 검사: 정의 안 된 변수·식 오류 → 오류 / 어떤 엔딩도 도달할 수 없어 보이는 조건(쓰는 변수를 아무도 `set`하지 않음) → 경고 / 엔딩 목록·조건이 쓰는 변수 → 보고서 |
@@ -2478,7 +2489,7 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
 | `face` / `anim` | 그래픽 노블 표정 (DE2) / 3D 동작 |
 | `pct` | `ov` 대화의 시간 위치 0~100 (빈칸은 글자 수로 자동 배분, 7.3) |
 | `time` | 이 줄의 분을 직접 지정 (DT2) |
-| `mem` | 듣는 순간 얻는 기억 (bool 키, 7.4) |
+| `mem` | 듣는 순간 얻는 기억 (bool 키, 7.4). 횟수 기억(int `mem`)은 `effect` 칸에 `mem.x +1` (대화가 끝날 때) |
 | `effect` | 효과 (PA2 표기, 대화가 끝날 때 적용) |
 | `journal` | 일지 (4.13 JN9~JN15) |
 
@@ -2716,7 +2727,7 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
 | NC | 노드 컬럼 규칙 | 4.15 | | LE · BD · SL · SD | 루프 끝 · 침대 · 잠 · 스스로 죽음 | 6.1 |
 | | | | | RL · FO | 이탈 방지 레일 · 집중 모드 | 6.6 |
 | TP | 묶음 `tpl` | 4.16 | | LP | 루프를 넘어 남는 것 | 6.2 |
-| TI | 관계 종류 `tie` | 4.17 | | WK | 루프 시작 연출 | 6.3 |
+| TI | 관계 종류 `tie` | 4.17 | | WK · CS | 루프 시작 연출 · 컷신 시트 | 6.3 |
 | RS | 스탯·관계 규칙 | 4.17 | | SV · BM | 자동 저장 · 책갈피 | 6.4 |
 | GR | 성장 밸런스 | 4.17 | | ED | 게임 엔딩 | 6.5 |
 | OH | 엿듣기 들키기 | 7.2 | | DC | 대화 시간 주의 사항 | 7.3 |
