@@ -1553,12 +1553,13 @@ id, kind, group, name, min, max, default, phil_wake, phil_cap, name_eng, _desc
   - 대표 = `player_action.csv`의 `priority`(int, 높을수록 대표, 같으면 행 순서). 내장 행동: 대화 `prio_talk` / 거래 `prio_trade` / 훔치기 `prio_steal` (5.4)
   - 원형 메뉴가 열려 있는 동안 게임 시간 정지 (대화와 같음)
   - 근처 대상이 여럿이면 필이 **바라보는 방향에서 가장 가까운** 하나
-  - `cond`가 거짓인 행동은 숨김. 단 `show_locked` = TRUE인 행은 회색으로 보여 줌 (예: "자물쇠 따기 (기술 부족)" → 성장 목표가 보임)
+  - `cond`가 거짓인 행동은 숨김. `cond`가 참이어도 **`locked`의 조건 중 하나가 참이면 회색** — 누르면 그 조건의 필 혼잣말 bark (예: "자물쇠 따기" 손재주 부족 → 성장 목표가 보임). `cond` = 보이는 상황 · `locked` = 능력·지식으로 막는 조건
+  - **해 보지만 실패하는 행동**(손재주 미달 연습·취한 다트)은 행을 둘로 나눔: 성공 행 + 실패 행(`_clumsy`·`_drunk`, 같은 이름, 효과 없이 시간만 쓰고 필 혼잣말). `cond`로 둘 중 하나만 보임 (효과 문법에 조건을 두지 않음)
 
 **플레이어 행동 테이블 — `player_action.csv`** ✅
 | # | 규칙 |
 |---|---|
-| PA1 | 컬럼 `id, kind, name, target, item, cond, minutes, effect, damage, bark, react_anim, anim, range, priority, show_locked, journal, witness, ends_loop, _note` / `kind` = `interact`(버튼, ②) · `strike`(타격 판정, ③) · `situation`(조작을 빼앗음, ④ — NPC의 `execute`가 발동) / `target` = `character`·`place`·`item`·`container`·`none` / `damage` = TRUE면 맞았을 때 CB5 피해 공식으로 건강 감소 (건강 피해는 `effect`에 쓰지 않음) / `react_anim` = 대상의 즉각 반응 (연출) / `range` = 버튼 안내 거리(m, 비우면 `interact_range`, 연출) / `ends_loop` = 루프를 끝냄: `died`(`situation`만, 사고) · `suicide`(`interact`만, 스스로 고름) (6.1 LE3·SD1) / `witness` = 목격 판정 `none`(비움)·`stealth`(은신 판정)·`always`(같은 장소 모두 봄) (5.5 WT) / `item` = 이 아이템을 가졌을 때만 가능, 소지품 화면 [사용] 아래에도 나옴 (6.1 SD4) |
+| PA1 | 컬럼 `id, kind, name, target, item, cond, minutes, effect, damage, bark, react_anim, anim, range, priority, locked, journal, witness, ends_loop, _note` / `kind` = `interact`(버튼, ②) · `strike`(타격 판정, ③) · `situation`(조작을 빼앗음, ④ — NPC의 `execute`가 발동) / `target` = `character`·`place`·`item`·`container`·`none` / `damage` = TRUE면 맞았을 때 CB5 피해 공식으로 건강 감소 (건강 피해는 `effect`에 쓰지 않음) / `bark` = 대상의 반응 대사, 필의 혼잣말이면 `bk001_*` (말하는 사람은 시트 번호, 7.8 ID4) / `locked` = 회색 조건 `조건 ? bark id`를 ` / `로 나열 (bark는 생략 가능, 하나라도 참이면 회색, 비우면 회색 없음) / `react_anim` = 대상의 즉각 반응 (연출) / `range` = 버튼 안내 거리(m, 비우면 `interact_range`, 연출) / `ends_loop` = 루프를 끝냄: `died`(`situation`만, 사고) · `suicide`(`interact`만, 스스로 고름) (6.1 LE3·SD1) / `witness` = 목격 판정 `none`(비움)·`stealth`(은신 판정)·`always`(같은 장소 모두 봄) (5.5 WT) / `item` = 이 아이템을 가졌을 때만 가능, 소지품 화면 [사용] 아래에도 나옴 (6.1 SD4) |
 | PA2 | `effect` = 한 칸에 ` / `로 나열. **문법**: `대상 = 값`(덮어쓰기) / `대상 +식`·`대상 -식`(변화량, RS4) — `set`이라고 쓰지 않고, 부호와 값은 붙여 씀. 값 자리에는 숫자 또는 `cfg.이름` (`rel(target, phil, fear) +10 / target.anger +cfg.caught_anger / radio_silenced = TRUE`). 대화 효과도 같은 표기. 플레이어 행동은 남의 스탯을 바꿀 수 있음 (RS3) |
 | PA3 | `acted(행동, 대상)` / `acted(행동)` = 일어난 **다음 1분 동안만** 참 → 트리거는 한 번 반응 |
 | PA4 | `interact` = 3D `range` 안 **그리고** `cond` 참일 때 안내 / `strike` = 언제든 휘두르고, 맞혔을 때만 사건. `cond`는 "이 대상에게 효과가 있는가" |
@@ -1574,7 +1575,7 @@ id, kind, group, name, min, max, default, phil_wake, phil_cap, name_eng, _desc
 ```
 id      | kind      | target    | cond                | minutes | effect                                          | bark         | react_anim | anim
 punch   | strike    | character |                     | 0       | rel(target, phil, fear) +10 / target.anger +10  | {target}_hit | hit        | punch   ← 건강 피해는 damage = TRUE (CB5)
-pick_lock | interact | place    | phil.dexterity >= cfg.pick_place_min | 5 | target.state = open                             |              |            | crouch
+pick_lock | interact | place    | target.state == locked | 5 | target.state = open                             |              |            | crouch
 arrest  | situation | none      |                     | 10      | phil.place = police_station_cell                        |              |            |
 ```
 
@@ -1592,7 +1593,7 @@ arrest  | situation | none      |                     | 10      | phil.place = p
 | `asset` 재산 | `money` 소지금 (5.4 MO3) |
 
 - 능력 쓰임: 손재주 = 자물쇠 따기·소매치기 + 피아노·얼음 조각 진도의 문턱 / 피아노·얼음 조각 = 스승의 제자가 되면 상한이 열리는 기술 (plan.md 8.4) / 화술 = 대화 선택지 / 관찰력 = 숨은 단서·아이템, 엿듣기 거리 / 은신 = 훔치기·엿듣기 들키지 않음 / 매력 = 호감도 상승량·첫인상 / 힘 = 밀치기·문 부수기·옮기기
-- **판정은 주사위가 아닌 문턱**(`cond`) → 결정적. `show_locked`로 "손재주 부족" 표시
+- **판정은 주사위가 아닌 문턱**(`cond`) → 결정적. `locked`로 "손재주 부족" 회색 표시 (5.1)
 
 **CB1 전투 진입**
 - ① **기본 반응 = 최종 호전성**: 필의 `strike`에 맞았을 때 — **`fight_min` 이상 `fight`** / **`flee_min` 이상 `flee`** / **그 미만 `cower`**
@@ -2001,7 +2002,7 @@ label | cond                    | action | target   | spot     | _note
 |---|---|
 | SD1 | `player_action`의 **`interact`** 행에 `ends_loop` = **`suicide`** → `end.reason` = `suicide` (사고·싸움 사망 `died`와 따로 기록). 파이썬 검사: `interact` + `died`, `situation` + `suicide` → 오류 |
 | SD2 | **실수 방지**: 대표 행동(짧게 누르기)이 될 수 없음 → **원형 메뉴에서만**. 고르면 확인 창 한 번 |
-| SD3 | `show_locked`는 항상 FALSE (조건이 맞을 때만 보임, TRUE면 파이썬 오류). 방법은 아이템·장소·상태 등으로 숨겨 둠 |
+| SD3 | `locked`는 항상 비움 (조건이 맞을 때만 보임, 값이 있으면 파이썬 오류). 방법은 아이템·장소·상태 등으로 숨겨 둠 |
 | SD4 | **아이템으로 하는 방법**: `player_action`의 `item` 컬럼 = 그 아이템을 가졌을 때만 가능 + 소지품 화면 [사용] 아래에도 나옴 (PI2). 아이템 `use_effect`로 처리하지 않음 (일반 사용과 분리, 확인 창 적용) |
 | SD5 | **연출 수위**: 행동 직전에 화면을 끊고 소리만 → 06:00 연출 (직접 묘사 없음) |
 | SD6 | 그 자리에서 끝남 (LE3). `phil_wake`·`ends()`에서 `suicide`를 따로 쓸 수 있음 |
@@ -2677,7 +2678,7 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
 **D9. 플레이어 행동·루프·엔딩**
 | 검사 | 결과 | 근거 |
 |---|---|---|
-| `ends_loop`: `interact` + `died` / `situation` + `suicide` / 스스로 죽음에 `show_locked` = TRUE | 오류 | SD1 · SD3 |
+| `ends_loop`: `interact` + `died` / `situation` + `suicide` / 스스로 죽음에 `locked` 값이 있음 | 오류 | SD1 · SD3 |
 | `{target}_…` bark가 없음 | 경고 | PA8 |
 | 행동별 목격 처리 방식 · `saw()`를 쓰는 트리거 | 보고 | WT12 |
 | 엔딩 조건 식 오류·정의 안 된 변수 | 오류 | ED8 |

@@ -45,6 +45,7 @@ sleep_max_minutes,time,int,720,분,SL3 한 번에 잘 수 있는 최대 시간 (
 sleep_step_minutes,time,int,30,분,SL3 잠 시간 선택 단위
 sleep_fatigue_per_h,body,int,15,,SL6 잠 1시간당 피로 회복
 sleep_drunk_per_h,body,int,10,,SL6 잠 1시간당 취기 감소
+drunk_min,body,int,50,,취함 기준 — stat_mod drunk_mod · play_darts (plan 8.4)
 sleep_rough_pct,body,int,50,%,SL6 침대가 아닌 곳에서 잘 때 회복 배율
 sleeper_anger,steal,int,20,,SL7 자기 침대에 누운 필을 발견했을 때 분노 변화
 sleeper_alert,steal,int,50,,SL7 자기 침대에 누운 필을 발견했을 때 경계 변화
