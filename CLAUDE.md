@@ -23,15 +23,13 @@
 1. **제안**: 큰 작업도 묶음으로 나눠 하나씩. "정할 점"마다 ⭐추천을 표시
 2. **논의**: 한 항목씩 함께 정한다. 사용자가 방향을 바꾸면 그 방향을 우선
 3. **초안**: 파일에 반영하기 전에 표·블록·CSV 행을 먼저 보여 준다
-4. **반영**: 사용자가 "반영해줘"라고 하면 반영 → 검증 → 커밋 → 작업 브랜치 push
+4. **반영**: 사용자가 "반영해줘"라고 하면 반영 → 검증 → 커밋 → main push
 - plan.md·system.md를 제안 없이 한꺼번에 고치지 않는다
 - 반영하며 판단한 것·발견한 문제는 보고에 따로 적는다
 
-## git — worktree에서 작업
-1. 파일을 고치기 전에 **worktree**(`.claude/worktrees/<이름>`, 브랜치 `worktree-<이름>`)를 만든다. 시작 커밋이 로컬 `main` 최신과 같은지 확인
-2. 작업 단위가 끝나면 묻지 않고 **커밋 + 작업 브랜치 push** (`main`에 직접 push하지 않음)
-3. main에 합칠 때: worktree에서 나옴(작업 공간은 남김) → 사용자가 `git merge --ff-only worktree-<이름>` 와 `git push origin main` 실행 → Claude가 main을 확인 → 합친 worktree·브랜치(원격 포함)를 정리
-- merge는 사용자가 직접 한다
+## git — main에서 바로 작업
+1. worktree를 만들지 않고 `main`에서 바로 파일을 고친다. 시작 전에 `main`이 `origin/main`과 같은지 확인
+2. 작업 단위가 끝나면 묻지 않고 **커밋 + `git push origin main`**
 - 커밋 메시지는 한국어 (`docs: …` 형식)
 - **절대 커밋하지 않음**: `googlesheet/*.json`(서비스 계정 키) · `.env` · `.claude/settings.local.json` 등 `.gitignore`의 비밀 항목
 
