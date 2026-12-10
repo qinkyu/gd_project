@@ -452,7 +452,7 @@
 
 **단계 1~6 전체**
 - **남는 것**: `mem.rail_stage`(int 1~7, 단계 6을 마치면 7) · `mem.free_play` · `mem.bookmark_unlocked`(단계 5 해금, system.md BM12) · `mem.pencil_broken` · `mem.no_tomorrow` · `mem.nancy_info` · `mem.nancy_wrong`
-- **데이터에 넣을 것**: `variable.csv`에 위 `mem` 전부 · 그날 변수 `bookmark_saved` (책갈피를 저장하면 엔진이 켬, system.md BM15) · `player_action.csv`에 `break_pencil` (반영함)
+- **데이터에 넣을 것**: `variable.csv`에 위 `mem` 전부 · 그날 변수 `bookmark_saved` (책갈피를 저장하면 엔진이 켬, system.md BM15) (반영함) · `player_action.csv`에 `break_pencil` (반영함)
 
 ---
 
@@ -526,7 +526,7 @@
   - 행사 **중**에 무대에서 안으면: 아서의 소란 → **프랭크 추격** → 잡히면 `arrest`
 - **동반 자살** `jump_cliff_marmot`: 절벽에서 `cond: marmot_held`일 때 보임, `ends_loop = suicide` (system.md 6.1 SD)
 - **남는 것**: 없음 (일지 한 줄)
-- **데이터에 넣을 것**: `item.csv` `poem_book`의 `use_effect` = `mem.read_poems = TRUE` · `player_action.csv`에 `grab_marmot`·`jump_cliff_marmot`, `variable.csv`에 `marmot_held`·`ceremony_ruined`·`ned_insured` (루틴·트리거 시트를 만들 때)
+- **데이터에 넣을 것**: `item.csv` `poem_book`의 `use_effect` = `mem.read_poems = TRUE` · `player_action.csv`에 `grab_marmot`·`jump_cliff_marmot`, `variable.csv`에 `marmot_held`·`ceremony_ruined`·`ned_insured` (반영함) (루틴·트리거 시트를 만들 때)
 
 ### 8.3 묶음 2 — 낮
 
@@ -578,7 +578,7 @@
 - 모자라면 리타 "……우연이겠지." → 하루는 평소대로 (다음 루프에 다시 가능)
 - **결과**: 리타가 믿고 **그날 출발을 취소한 채 필과 하루를 보냄** (9.7 `rita_stay`)
 - **남는 것**: 그날 변수 `loop_proven_today` (9.7 `rita_stay`) · `mem.loop_proven` → 다음부터 짧은 설득 선택지 · 비밀 기억 `mem.ned_fired` · `mem.bruce_dream` (나머지 셋은 각 절)
-- **데이터에 넣을 것**: `item.csv`에 `cash_bag` · `player_action.csv`에 `catch_child`·`fix_tire` · `exercise`(반영함) · `variable.csv`에 `tommy_saved`·`tire_fixed`·`wedding_done` (루틴·트리거 시트를 만들 때)
+- **데이터에 넣을 것**: `item.csv`에 `cash_bag` · `player_action.csv`에 `catch_child`·`fix_tire` · `exercise`(반영함) · `variable.csv`에 `tommy_saved`·`tire_fixed`·`wedding_done` (반영함) (루틴·트리거 시트를 만들 때)
 
 ### 8.4 묶음 3 — 배우기·가게
 
@@ -664,12 +664,12 @@
 | 브루스 | `bruce_helped` |
 | 아서 | `arthur_saved` |
 | 루시 | `lucy_cheered` (9.4) |
-| 프랭크 | `frank_lucy_done` (9.4) |
+| 프랭크 | `frank_lucy_today` (9.4) |
 | 클레어 | `claire_stays_today` (9.5) |
 
   - `party_played`는 셈에 넣지 않음 (도운 사람이 없음, 리타 호감 ↑는 `party_piano` 결과에 이미 있음)
 - 총각 경매(9.7 `bachelor_auction`)·엔딩 판정이 이 결과를 읽음. 인사마다 `helped_today` +1 → 엔딩 문턱 (10.1)
-- **데이터에 넣을 것**: `player_action.csv`에 `heimlich`·`carry_bag`·`play_piano` · `variable.csv`에 `bruce_helped`·`arthur_saved`·`party_played` (루틴·트리거 시트를 만들 때)
+- **데이터에 넣을 것**: `player_action.csv`에 `heimlich`·`carry_bag`·`play_piano` · `variable.csv`에 `bruce_helped`·`arthur_saved`·`party_played` (반영함) (루틴·트리거 시트를 만들 때)
 
 ### 8.6 묶음 5 — 밤 (바니)
 
@@ -693,7 +693,7 @@
   - 23:00 이후 병원으로 업고 가기 → 당직 낸시 "이미 늦었어요" (낸시가 당직을 빼먹은 날 `nancy_night`은 빈 로비, 9.3)
 - **누적**: 필이 곁에 있는 마지막 장면(대화)의 효과로 `mem.barney_tries +1` — **루프당 한 번** (한 루프에 여러 가지를 시도해도 1) → 문턱 횟수(값은 CSV)가 되면 병원에서 **낸시 "가끔은 그냥 가시는 분도 있어요"** 장면 → `mem.barney_accepted`
 - **남는 것**: `mem.barney_tries`(횟수), `mem.barney_accepted` (두 엔딩의 필수 조건, 10.1)
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `variable.csv`에 `barney_story`·`barney_tries`(int)·`barney_accepted` (`mem`) · `config.csv` 시도 횟수 문턱·적선 금액 `alms_money` (부록 4) · 바니 대사 (돈 주기·저녁·데려가기 선택지)
+- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `variable.csv`에 `barney_story`·`barney_tries`(int)·`barney_accepted` (`mem`, 반영함) · `config.csv` 시도 횟수 문턱·적선 금액 `alms_money` (부록 4) · 바니 대사 (돈 주기·저녁·데려가기 선택지)
 
 ### 8.7 묶음 6 — 자살·장난
 
@@ -790,7 +790,7 @@
 - **결과**: 낸시가 **23:00 병원 당직을 빼먹음** → 그날 바니를 병원으로 데려가도 낸시가 없음 (받아들임 장면 8.6은 그날 불가). 다음 아침 기상 혼잣말이 공허함 쪽 "……아무도 기억 못 하는데."
 - **반복**: `mem.nancy_night` 뒤에도 같은 흐름 가능. 새 보상 없이 기상 혼잣말만 짧게 "또……"
 - **남는 것**: `mem.nancy_crown`, `mem.nancy_night`, (선택) `mem.heimlich_known`. 리타 블록(9.7)이 `mem.nancy_night`을 **리타 공략 동기**로 읽음
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_015` `tk015_lunch_talk`(동창인 척·왕관·칭찬·간호사 선택지, 파티 약속) · 밤 대화 `tk015_night` · 낸시 루틴(23:00 병원 당직, `nancy_night` 날은 집에서 잠) · `dlg_001` `mo001_wake` 낸시 다음 날 줄 2개(처음·반복) · `config.csv` 낸시 파티 약속 연애감정 문턱 · `variable.csv`에 `nancy_party_date` · `rail.csv` `nancy_lunch`의 끝 효과 `mem.nancy_lunch_done`는 그대로 (위 기억은 대화가 줌)
+- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_015` `tk015_lunch_talk`(동창인 척·왕관·칭찬·간호사 선택지, 파티 약속) · 밤 대화 `tk015_night` · 낸시 루틴(23:00 병원 당직, `nancy_night` 날은 집에서 잠) · `dlg_001` `mo001_wake` 낸시 다음 날 줄 2개(처음·반복) · `config.csv` 낸시 파티 약속 연애감정 문턱 · `variable.csv`에 `nancy_party_date` (반영함) · `rail.csv` `nancy_lunch`의 끝 효과 `mem.nancy_lunch_done`는 그대로 (위 기억은 대화가 줌)
 
 ### 9.4 루시
 
@@ -844,13 +844,13 @@
   - 맞는 방향 "붙잡지 말고 보내 줘. 대신 남는 걸 약속해" → 프랭크 "15시에 로비에 들르지" (루틴 변경)
   - 틀린 방향 "꽃이라도 사 가" → 그날 실패, 다음 루프에 다시
 - **15:00 로비**: 필이 옆에 있으면 프랭크가 말을 꺼냄 → "가. 아저씨·아주머니는 내가 챙길게" → 루시 "……당신이 그런 말도 할 줄 알아요?"
-- **결과**: 그날 변수 `frank_lucy_done`, 루시 → 프랭크 호감 ↑. 파티에 둘이 함께 오면 **춤**
+- **결과**: 그날 변수 `frank_lucy_today`, 루시 → 프랭크 호감 ↑. 파티에 둘이 함께 오면 **춤**
 - **남는 것**: `mem.frank_lucy`
 
 #### `lucy_blessing` 부모의 축복 → 마지막 선택 · P
 - **조건**: `mem.lucy_dream` + `mem.lucy_parents` + 그날 `arthur_saved` (못 구하면 루시는 병원에 가 있음)
 - **흐름**: 로비에서 거짓말 대신 "부모님께 먼저 말해 봐" → 그날 변수 `lucy_cheered` → 파티에서 루시가 꿈을 털어놓음 → 아서·마사의 축복 → 루시가 필에게 옴 "……고마워요. 딱 한 번만 말할게요"
-  - 같은 날 `frank_lucy_done`이면 축복 장면에 프랭크가 루시 옆에 섬 + 마사 "프랭크가 있으니 마음이 놓이네" → 루시 이야기의 가장 좋은 모습
+  - 같은 날 `frank_lucy_today`이면 축복 장면에 프랭크가 루시 옆에 섬 + 마사 "프랭크가 있으니 마음이 놓이네" → 루시 이야기의 가장 좋은 모습
 - **선택지**
 
 | 선택 | 결과 |
@@ -870,13 +870,13 @@
 - 기상 혼잣말도 횟수에 따라 바뀜
 
 **다른 사건과 연결**
-- `party_praise`(8.5) 읽는 변수에 `lucy_cheered`·`frank_lucy_done` 추가 (반영함)
+- `party_praise`(8.5) 읽는 변수에 `lucy_cheered`·`frank_lucy_today` 추가 (반영함)
 - `loop_proof`(8.3): 루시의 비밀 = 승무원 꿈 → "……어떻게 알았어요?"
 - `frank_card`(8.4)와는 독립
 - 리타(9.7)가 `mem.lucy_blessed`·`mem.frank_lucy`·`mem.lucy_nights`를 어떻게 읽을지는 9.7에서
 
 - **남는 것**: `mem.lucy_dream` · `mem.lucy_parents` · `mem.frank_crush` · `mem.lucy_nights`(횟수) · `mem.frank_lucy` · `mem.lucy_blessed`
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_009`(루시) 로비 대화 2개·거짓 약속·밤 대화(횟수 분기)·파티 고백·선택지 · `dlg_007`(프랭크) 점심 코칭(맞는/틀린 방향, 죄책감 속마음 줄)·로비 고백 · 죄책감 bark (루시·프랭크 근처, 하루 한 번, 횟수 3단계) · `mo001_wake` 루시 줄 · 루틴(루시 로비 휴식·22:00 귀가 / 프랭크 12:10 식당 점심·`frank_lucy` 날 15:00 로비) · `variable.csv`에 `lucy_cheered`·`frank_lucy_done`. `character.csv`(루시·프랭크 메모)·`relation.csv`(프랭크 ⇄ 루시 2행)는 반영함
+- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_009`(루시) 로비 대화 2개·거짓 약속·밤 대화(횟수 분기)·파티 고백·선택지 · `dlg_007`(프랭크) 점심 코칭(맞는/틀린 방향, 죄책감 속마음 줄)·로비 고백 · 죄책감 bark (루시·프랭크 근처, 하루 한 번, 횟수 3단계) · `mo001_wake` 루시 줄 · 루틴(루시 로비 휴식·22:00 귀가 / 프랭크 12:10 식당 점심·`frank_lucy` 날 15:00 로비) · `variable.csv`에 `lucy_cheered`·`frank_lucy_today` (반영함). `character.csv`(루시·프랭크 메모)·`relation.csv`(프랭크 ⇄ 루시 2행)는 반영함
 
 ### 9.5 클레어
 
@@ -940,7 +940,7 @@
 - 파티에서 리타가 보면 9.2 규칙
 
 - **남는 것**: `mem.claire_call` · `mem.claire_recital` · `mem.claire_letters` · `mem.claire_study`(횟수) · `mem.claire_stays` · `mem.claire_night` · `mem.claire_insight`
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_014`(클레어) 증거 시험 ①~③·쏟아내기·진단 분기·특이한 상담 선택지·"봄이 와도"·데이트·두 갈래·하룻밤 뒤 대화 · 클레어 루틴 10:20 전화 노드(받지 않음) · `learn_piano` 양보 세 번째 선택지 · `variable.csv`에 `claire_believes`·`claire_stays_today` · `config.csv`에 데이트 연애감정 문턱·하룻밤 화술 문턱·`claire_stays` 상담 횟수 문턱. `character.csv` 메모는 반영함
+- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_014`(클레어) 증거 시험 ①~③·쏟아내기·진단 분기·특이한 상담 선택지·"봄이 와도"·데이트·두 갈래·하룻밤 뒤 대화 · 클레어 루틴 10:20 전화 노드(받지 않음) · `learn_piano` 양보 세 번째 선택지 · `variable.csv`에 `claire_believes`·`claire_stays_today` (반영함) · `config.csv`에 데이트 연애감정 문턱·하룻밤 화술 문턱·`claire_stays` 상담 횟수 문턱. `character.csv` 메모는 반영함
 
 ### 9.6 데비
 
@@ -982,7 +982,7 @@
 
 #### `debbie_escape` 도망 → 하룻밤 · P
 - **조건**: `mem.debbie_doubt` + **그날 오전 작업실에서 쌓은 데비 호감 ≥ 문턱** (오전에 작업실에 안 가면 그날은 불가)
-- **13:30 프레드집**: "그럼 도망가. 나랑." → 데비가 따라나섬
+- **13:30 프레드집**: "그럼 도망가. 나랑." → 데비가 따라나섬 (대화 효과로 그날 변수 `debbie_fled` → 프레드 추적 루틴이 읽음)
 - **오후**: 마을 출구까지 가지만 막힌 길 "……도망칠 데도 없네" → 공원 얼음 덩어리에서 함께 조각
 - **15:00 교회**: 프레드 혼자 기다리다 취소 (필이 지나가면 봄)
 - **프레드의 추적** (질투): 18:00 술집 → 22:00 숙소
@@ -999,7 +999,7 @@
 | + `mem.fred_vow` | "서약문까지 연습하던 사람인데." |
 
 - **남는 것**: `mem.debbie_doubt` · `mem.fred_vow` · `mem.debbie_night` (제자 관계 `mem.debbie_student`·`sculpt`는 그대로)
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_013`(데비) 작업실 문 판정(미달 bark·털어놓기)·서약 전하기·도망 제안·출구·공원 대화·밤 대화·파티 "작업실은 언제든" · `dlg_012`(프레드) 진료실 서약 연습·결혼식 서약·열쇠·추적 중 문 두드리기·난입·죄책감 속마음 줄 · 루틴(프레드 12:30 진료실 서약 연습, `debbie_escape` 날 추적 술집 → 숙소) · 죄책감 bark (프레드 근처, 하루 한 번) · `variable.csv`에 `wedding_vow` · `config.csv`에 데비 털어놓기 화술 문턱·`sculpt` 문턱·도망 호감 문턱
+- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_013`(데비) 작업실 문 판정(미달 bark·털어놓기)·서약 전하기·도망 제안·출구·공원 대화·밤 대화·파티 "작업실은 언제든" · `dlg_012`(프레드) 진료실 서약 연습·결혼식 서약·열쇠·추적 중 문 두드리기·난입·죄책감 속마음 줄 · 루틴(프레드 12:30 진료실 서약 연습, `debbie_escape` 날 추적 술집 → 숙소) · 죄책감 bark (프레드 근처, 하루 한 번) · `variable.csv`에 `wedding_vow`·`debbie_fled` (반영함) · `config.csv`에 데비 털어놓기 화술 문턱·`sculpt` 문턱·도망 호감 문턱
 
 ### 9.7 리타
 
@@ -1017,7 +1017,7 @@
 | 길 | 조건 | 결과 |
 |---|---|---|
 | 루프 증명 | 그날 증명 성공 `loop_proven_today` (8.3) | 리타가 믿고 출발을 취소함. 그날 호감 **+**로 시작 |
-| 중계차 고장 | `mem.car_repair` (`learn_car`) · 11:40 전에 중계차 [고장 내기] | 리타 "젠장, 오늘은 못 가." 마을에 남지만 기분이 나빠 호감 **−**로 시작 |
+| 중계차 고장 | `mem.car_repair` (`learn_car`) · 11:40 전에 중계차 [고장 내기] `break_van` → 그날 변수 `van_broken` | 리타 "젠장, 오늘은 못 가." 마을에 남지만 기분이 나빠 호감 **−**로 시작 |
 
 - 붙잡지 않으면 18:00 이후 저녁·파티·경매만으로 진행. 데이트 단계가 빠지므로 하루 안에 문턱까지 올리기 어렵다
 
@@ -1077,7 +1077,7 @@
 - **엔딩**: 탈출 여부는 10.1 `true_end` / `good_end` (`rita_together` + `helped_today` + `mem.barney_accepted`)
 
 - **남는 것**: `mem.rita_snow` · `mem.rita_toast` · `mem.rita_fail`(횟수) — 리타의 마음은 매일 0부터
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_003`(리타) 출발 취소·고장 반응·저녁 기억 대화·데이트·문 앞 거절·진심 선택지·경매 입찰·조각 반응·같이 잠 · `dlg_001` `mo001_wake` 조작 실패 3단계·낸시 동기 줄 · `player_action.csv`에 `break_van` · 리타 루틴(붙잡은 날 오후 마을에 남음) · `party` 이벤트 `auction` 구간(리타·노라 입찰) · 리타 루틴 22:00 노드 분기(약속 → 공원·작업실) · `variable.csv`에 `loop_proven_today`·`auction_won`·`rita_honest`·`rita_ice_done`·`rita_together` · `config.csv`에 경매 리타 호감 문턱·`rita_ice` `sculpt` 문턱·같이 잠 연애감정 문턱
+- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_003`(리타) 출발 취소·고장 반응·저녁 기억 대화·데이트·문 앞 거절·진심 선택지·경매 입찰·조각 반응·같이 잠 · `dlg_001` `mo001_wake` 조작 실패 3단계·낸시 동기 줄 · `player_action.csv`에 `break_van` · 리타 루틴(붙잡은 날 오후 마을에 남음) · `party` 이벤트 `auction` 구간(리타·노라 입찰) · 리타 루틴 22:00 노드 분기(약속 → 공원·작업실) · `variable.csv`에 `loop_proven_today`·`auction_won`·`rita_honest`·`rita_ice_done`·`rita_together`·`van_broken` (반영함) · `config.csv`에 경매 리타 호감 문턱·`rita_ice` `sculpt` 문턱·같이 잠 연애감정 문턱
 
 ---
 
@@ -1158,7 +1158,8 @@
 - `stopped_watch` 6시에 멈춘 회중시계 · `old_ticket` 날짜가 지워진 버스표 (`item.csv` 그대로)
 - 리타에게 보여 주면 한 줄씩: 시계 "6시에 멈췄네. 아침이야, 저녁이야?" / 버스표 "날짜가 지워졌네. 이 사람은 언제 떠나려 했을까?"
 
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `variable.csv`에 `helped_today`(그날)·`rita_together`(그날)·`safe_seen`·`safe_story`·`safe_code`(`mem`) · `config.csv`에 `perfect_day` · `player_action.csv`에 `examine_safe`·`examine_ledger` · `item.csv`에 `guest_ledger` · `party_praise` 인사 노드마다 `helped_today +1` · 컷신 `end_true`·`end_good` · 엔딩 전용 라디오 방송 · `mo001_wake` 엔딩 뒤 줄 2개·금고 혼잣말 · 마사 대화 금고 선택지 · 숙박 장부 살펴보기 (로비 카운터) · `dlg_003` 금고 물건 반응 2줄 · 라디오 `npc_002` 루틴·멘트
+- **남는 것**: `mem.safe_seen` · `mem.safe_story` · `mem.safe_code`
+- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `variable.csv`에 `helped_today`(그날)·`rita_together`(그날)·`safe_seen`·`safe_story`·`safe_code`(`mem`) (반영함) · `config.csv`에 `perfect_day` · `player_action.csv`에 `examine_safe`·`examine_ledger` · `item.csv`에 `guest_ledger` · `party_praise` 인사 노드마다 `helped_today +1` · 컷신 `end_true`·`end_good` · 엔딩 전용 라디오 방송 · `mo001_wake` 엔딩 뒤 줄 2개·금고 혼잣말 · 마사 대화 금고 선택지 · 숙박 장부 살펴보기 (로비 카운터) · `dlg_003` 금고 물건 반응 2줄 · 라디오 `npc_002` 루틴·멘트
 
 ---
 
@@ -1216,7 +1217,7 @@
 
 | 시트 | 절 |
 |---|---|
-| `variable.csv` | 각 절 "남는 것"의 `mem` 전부(int는 `(횟수)` 표시) + "데이터에 넣을 것"의 그날 변수 — 7장 끝 · 8.2 · 8.3 · 8.4 · 8.5 · 8.6 · 9.3 · 9.4 · 9.5 · 9.6 · 9.7 · 10.4 |
+| `variable.csv` | 각 절 "남는 것"의 `mem` 전부(int는 `(횟수)` 표시) + "데이터에 넣을 것"의 그날 변수 — 7장 끝 · 8.2 · 8.3 · 8.4 · 8.5 · 8.6 · 9.3 · 9.4 · 9.5 · 9.6 · 9.7 · 10.4 (**반영함**, 2026-12-10) |
 | `config.csv` | 이야기 문턱은 **부록 4 표** (반영함, 값은 임시) |
 | `player_action.csv` | 7장 끝 · 8.2 · 8.3 · 8.4 · 8.5 · 9.7 · 10.4 |
 | `item.csv` · `shop_item.csv` · `npc_stat.csv` | 8.2 · 8.3 · 8.4 · 10.4 |
