@@ -1,5 +1,5 @@
-id,cond,priority,scene,name,_note
+id,cond,priority,cutscene,name,_note
 string,expr,int,string,string,string
-아이디,엔딩 조건(day_end에 판정),우선순위(높을수록 먼저),엔딩 장면,이름,메모
-true_end,"rita_together && helped_today >= cfg.perfect_day && mem.barney_accepted && end.reason == slept",100,end_true,완벽한 하루,리타와 같이 잠 + 완성된 하루 + 바니를 받아들임 (plan.md 10.1)
-good_end,"!rita_together && helped_today >= cfg.perfect_day && mem.barney_accepted && end.reason == slept",50,end_good,혼자 맞는 봄,리타 없이 완성된 하루 — 씁쓸한 탈출 (plan.md 10.1)
+아이디,엔딩 조건(day_end에 판정),우선순위(높을수록 먼저),엔딩 컷신 id(cut_{id} 시트),이름,메모
+true_end,"rita_together && near(rita, phil) && helped_today >= cfg.perfect_day && mem.barney_accepted && end.reason == slept",100,end_true,완벽한 하루,리타와 숙소1에서 같이 잠(판정 때 같은 방) + 완성된 하루 + 바니를 받아들임 (plan.md 10.1)
+good_end,"helped_today >= cfg.perfect_day && mem.barney_accepted && end.reason == slept",50,end_good,혼자 맞는 봄,리타 없이 완성된 하루 — 씁쓸한 탈출 / 둘 다 맞으면 우선순위로 true_end (plan.md 10.1)

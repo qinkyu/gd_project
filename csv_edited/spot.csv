@@ -9,6 +9,7 @@ lodg_front,puddle,,,웅덩이·빙판 — slip_ice가 매번 같은 곳 (네드 
 lodg_lobby,seat_sofa,3,,퀴즈 TV 17:30 마사·노라 / 로비에서 기다리기
 lodg_dining,i_counter,,,토스터 자리 (toaster_bath)
 lodg_rm1,bed_1,,,필
+lodg_rm1,bed_2,,,2인용 침대의 빈자리 — 리타·데비와의 밤 (plan.md 9.6·9.7)
 lodg_rm1,i_safe,,,box_lodg_rm1_safe (금고)
 lodg_rm1,seat_chair,,,필의 의자 — 단계 1·2 기다리기 (TS4)
 lodg_rm1,i_desk,,,연필 (break_pencil · 단계 2)

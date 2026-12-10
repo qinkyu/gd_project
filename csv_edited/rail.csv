@@ -77,9 +77,9 @@ stage5,,,7,wrong,,talked(tk015_wrong),,house_nancy_front,,,none,,,none,,talk:nan
 stage5,,,8,load,,,,house_nancy_front,,,none,,,none,,bookmark_load,mo001_tut_load,,불러오기만 보임 (goal 비움 = 루프가 끝날 때까지 · 불러오면 rewound로 끝남)
 #────────── 단계 6 — 다른 선택 → 자유 (6일째) ──────────,,,,,,,,,,,,,,,,,,,
 stage6,mem.rail_stage == 6,,1,to_nancy,,phil.place == house_nancy_front,06:33,,house_nancy_front,,hurry,,,none,,,,,불러왔으면 이미 06:35 그 자리 (바로 통과) / 새 날이면 걸어감
-stage6,,,2,nancy,,"chose(tk015_lunch, yes)",,house_nancy_front,,,none,,,none,,talk:nancy|bookmark_load,mo001_tut_again,,"이번엔 다르게" → mem.nancy_wrong로 새 선택지 → 12:00 점심 약속 / 또 틀리면 다시 불러오기
+stage6,,,2,nancy,,"chose(tk015_promise, yes)",,house_nancy_front,,,none,,,none,,talk:nancy|bookmark_load,mo001_tut_again,,"이번엔 다르게" → mem.nancy_wrong로 새 선택지 → 12:00 점심 약속 / 또 틀리면 다시 불러오기
 stage6,,,3,to_square,,phil.place == town_square,06:58,,town_square,,hurry,,,none,,,,,
 stage6,,,4,meet_rita,,talked(tk003_happy),07:15,town_square|van_front,,,command,rita,,none,,,,mem.free_play = TRUE / mem.rail_stage = 7,"오늘 기분 최고야" → 07:20 행사부터 자유
 #────────── 자유 이후 레일 (예시 · 주석) — 필이 고른 일로만 켜짐 · cancel 필수 · late none (RL10) ──────────,,,,,,,,,,,,,,,,,,,
-# nancy_lunch,"mem.free_play && chose(tk015_lunch, yes) && time >= 11:50",time >= 12:30 && phil.place != restaurant,1,to_restaurant,,phil.place == restaurant,12:05,,restaurant,,none,,,none,,,,,약속을 수락했을 때만 · 12:30까지 안 가면 풀림(약속 깨짐) / 주석 행
+# nancy_lunch,"mem.free_play && chose(tk015_promise, yes) && time >= 11:50",time >= 12:30 && phil.place != restaurant,1,to_restaurant,,phil.place == restaurant,12:05,,restaurant,,none,,,none,,,,,약속을 수락했을 때만 · 12:30까지 안 가면 풀림(약속 깨짐) / 주석 행
 # nancy_lunch,,,2,lunch,,talked(tk015_lunch_talk),,restaurant,,,none,,,none,,,,mem.nancy_lunch_done = TRUE,식사 대화가 끝나면 레일 끝 / 주석 행
