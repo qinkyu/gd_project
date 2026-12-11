@@ -4,4 +4,4 @@ string,ref:place,list:character,expr,string,expr,string,string,string
 shop_restaurant,restaurant,lucy|martha,time >= 07:00 && time < 21:00,,,식당,Diner,루시 또는 마사가 있으면 영업
 shop_hospital,hospital,fred|nancy,(time >= 09:00 && time < 18:00) || hospital_late_open,tk012_after_hours,hospital_late_open ? 150 : 100,병원,Hospital,영업 외에는 프레드와 협상 → 성공하면 1.5배
 shop_bar,bar,gus,time >= 17:00 && time < 26:00,,,술집,Pub,거스가 있으면 영업 (새벽 2시까지)
-shop_general_store,general_store,olive,time >= 09:00 && time < 19:00,,,잡화점,General Store,올리브가 있으면 영업 / 파는 물건은 원작 사건 정리 때
+shop_general_store,general_store,olive,time >= 09:00 && time < 19:00,,,잡화점,General Store,올리브가 있으면 영업 / 결혼 선물·조각칼·야구 카드 (plan 8.4 store_goods)

@@ -7,6 +7,7 @@ ref:place,string,int,string,string
 #────────── 100 숙소 (lodging) ──────────,,,,
 lodg_front,puddle,,,웅덩이·빙판 — slip_ice가 매번 같은 곳 (네드 장면)
 lodg_lobby,seat_sofa,3,,퀴즈 TV 17:30 마사·노라 / 로비에서 기다리기
+lodg_lobby,i_counter,,,로비 카운터 숙박 장부 (examine_ledger · plan 10.4)
 lodg_dining,i_counter,,,토스터 자리 (toaster_bath)
 lodg_rm1,bed_1,,,필
 lodg_rm1,bed_2,,,2인용 침대의 빈자리 — 리타·데비와의 밤 (plan.md 9.6·9.7)
@@ -69,6 +70,7 @@ bar,seat_bar,4,,브루스·거스 술자리 19:00 · 필 (단계 3 기다리기)
 church_rectory,bed_1,,,사무엘
 #────────── 1600 경찰서 (police_station) ──────────,,,,
 police_station,i_desk,,,box_police_station_desk
+police_station,i_album,,,프랭크 책상 위 카드 앨범 (examine_album · plan 8.4)
 police_station_cell,bed_cell,,,예비 침대 (유치장)
 #────────── 1700 야외 ──────────,,,,
 town_square,stage,2,,행사 무대 — 아서·마못 07:20

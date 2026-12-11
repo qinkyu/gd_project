@@ -39,3 +39,9 @@ pencil,misc,연필,none,,,1,,FALSE,FALSE,0,,,,,,,Pencil,필의 방 / break_penci
 pistol,story,권총,none,,,1,,TRUE,FALSE,80,,,,,,,Pistol,장착·전투에 안 씀 / player_action shoot_self의 item (6.1 SD4)
 stopped_watch,story,멈춘 회중시계,none,,,1,,TRUE,FALSE,,,,,,,,Stopped Pocket Watch,6시에 멈춰 있음 / 기능 없음 / 필 방 금고의 처음 내용물 (PB4) / 옛 손님의 물건 · 수수께끼 (plan.md 10.4)
 old_ticket,story,지워진 버스표,none,,,1,,TRUE,FALSE,,,,,,,,Faded Bus Ticket,날짜가 지워짐 / 쓸 수 없음 / 필 방 금고의 처음 내용물 (PB4) / 옛 손님의 물건 · 수수께끼 (plan.md 10.4)
+cash_bag,consume,돈가방,none,,,1,,TRUE,FALSE,60,self.money +500,1,open,,,,Cash Bag,plan 8.3 truck_robbery / 브루스가 루프마다 새로 들고 시작 / 돈은 루프마다 되돌아가지만 돈가방은 필 방 금고에 넣으면 다음 루프로 넘어감 (열면 그 루프의 돈)
+wedding_gift,misc,결혼 선물,none,,,1,30,FALSE,FALSE,10,,,,,,,Wedding Gift,plan 8.4 store_goods / 포장된 찻잔 세트 · 데비 설득(wedding_doubt)이 쉬워짐
+chisel,misc,조각칼,none,,,1,15,FALSE,FALSE,15,,,,,,,Chisel,plan 8.4 / practice_sculpt의 item
+rookie_card,misc,낡은 야구 카드,none,,,1,40,FALSE,FALSE,5,,,,,,,Rookie Card,plan 8.4 / 프랭크 근처에 떨어뜨리면 넋을 놓음 (truck_robbery) · 올리브 아버지 유품
+frank_album,story,카드 앨범,none,,,1,,TRUE,FALSE,10,,,,,,,Card Album,plan 8.4 / 빈칸 하나 남은 앨범 · examine_album 대상 (경찰서 책상 위)
+guest_ledger,story,숙박 장부,none,,,1,,TRUE,FALSE,10,,,,,,,Guest Ledger,plan 10.4 / examine_ledger 대상 (로비 카운터) · 옛 손님 체크아웃 예정 2월 3일

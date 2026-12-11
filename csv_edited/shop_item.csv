@@ -5,4 +5,6 @@ shop_restaurant,coffee,,,,
 shop_restaurant,whiskey,6,10,time >= 18:00,저녁에만 술 / 기준 가격보다 비쌈
 shop_hospital,medicine,,5,,약 / 영업 외에는 price_pct 150
 shop_bar,whiskey,,,,
-# shop_general_store,(선물·결혼 선물 티켓 등),,,,파는 물건은 plan.md 원작 사건 정리 때
+shop_general_store,wedding_gift,,1,,진열대 (plan 8.4)
+shop_general_store,chisel,,1,,진열대 (plan 8.4)
+shop_general_store,rookie_card,,1,mem.frank_card,창고 유품 상자 — 진열대에 없고 앨범 사연을 알면 올리브가 꺼내 팖 (plan 8.4)

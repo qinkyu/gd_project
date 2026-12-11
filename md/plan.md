@@ -534,7 +534,7 @@
 - **전제**: 11:30부터 브루스가 돈가방을 싣고 프랭크가 옆에서 지킴. 11:45 토미가 잔돈을 바꿔 달라고 하면 브루스가 돌아서고, **돈가방이 1분 동안 바닥에 놓임** (유일한 틈)
 - **필의 개입**: **두 겹 난도** — 틈은 토미가 만들지만 **프랭크의 시선은 필이 돌려야** 함. 수단 = 프랭크 근처에 **야구 카드 `rookie_card` 떨어뜨리기** (원작의 동전 오마주, 기존 떨어뜨리기 + 프랭크가 넋을 놓는 트리거, 8.4 `frank_card`). 그 상태에서 훔치기 판정 (system.md 5.4·5.5)
 - **결과**: 12:00에 브루스가 알아챔 → 소동 → **수송차 출발 취소**, 프랭크가 수사 시작 (목격이 없으면 필은 안 잡힘) → **18:15 허리 사건도 사라짐** (내릴 돈가방이 없음), 대신 브루스가 술집에서 절망
-- **남는 것**: 없음. 새 아이템 `cash_bag` (그날만, 돈은 루프마다 되돌아감)
+- **남는 것**: 없음. 새 아이템 `cash_bag` — 돈은 루프마다 되돌아가지만 **돈가방은 필 방 금고(`persist`)에 넣으면 다음 루프로 넘어감** (열면 그 루프의 돈이 됨). 브루스는 루프마다 새 돈가방을 들고 시작
 
 #### `tommy_tree` 나무에서 떨어지는 토미 · B
 - **전제**: 14:00 토미가 공원 나무에서 떨어져 팔을 다침 (에이미 목격) → **마리아가 병원으로 가서 저녁 파티 연주를 못 함** (빈자리를 필이 채울 수 있음 → `party_piano`)
@@ -578,7 +578,7 @@
 - 모자라면 리타 "……우연이겠지." → 하루는 평소대로 (다음 루프에 다시 가능)
 - **결과**: 리타가 믿고 **그날 출발을 취소한 채 필과 하루를 보냄** (9.7 `rita_stay`)
 - **남는 것**: 그날 변수 `loop_proven_today` (9.7 `rita_stay`) · `mem.loop_proven` → 다음부터 짧은 설득 선택지 · 비밀 기억 `mem.ned_fired` · `mem.bruce_dream` (나머지 셋은 각 절)
-- **데이터에 넣을 것**: `item.csv`에 `cash_bag` · `player_action.csv`에 `catch_child`·`fix_tire` (반영함) · `exercise`(반영함) · `variable.csv`에 `tommy_saved`·`tire_fixed`·`wedding_done` (반영함) (루틴·트리거 시트를 만들 때)
+- **데이터에 넣을 것**: `item.csv`에 `cash_bag` (반영함) · `player_action.csv`에 `catch_child`·`fix_tire` (반영함) · `exercise`(반영함) · `variable.csv`에 `tommy_saved`·`tire_fixed`·`wedding_done` (반영함) (루틴·트리거 시트를 만들 때)
 
 ### 8.4 묶음 3 — 배우기·가게
 
@@ -622,7 +622,7 @@
 | `rookie_card` 낡은 야구 카드 | `truck_robbery` 프랭크 시선 돌리기 | 창고 상자, `mem.frank_card` 조건 |
 
 - 화폐와 헷갈리지 않게 **동전 아이템은 두지 않음** (토미의 잔돈은 대사로만)
-- **데이터에 넣을 것**: `item.csv`에 `wedding_gift`·`chisel`·`rookie_card` · `shop_item.csv`에 `shop_general_store` 3행 · `player_action.csv`에 `play_darts`·`practice_sculpt`·`carry_ice`·`examine_album` (반영함) · `practice_piano`(반영함) · `item.csv`에 `frank_album` · `npc_stat.csv`에 마리아 `piano`·데비 `sculpt` (루틴·트리거 시트를 만들 때). `stat.csv`의 `piano`·`sculpt`는 반영함
+- **데이터에 넣을 것**: `item.csv`에 `wedding_gift`·`chisel`·`rookie_card` · `shop_item.csv`에 `shop_general_store` 3행 (반영함) · `player_action.csv`에 `play_darts`·`practice_sculpt`·`carry_ice`·`examine_album` (반영함) · `practice_piano`(반영함) · `item.csv`에 `frank_album` · `npc_stat.csv`에 마리아 `piano`·데비 `sculpt` (반영함) (루틴·트리거 시트를 만들 때). `stat.csv`의 `piano`·`sculpt`는 반영함
 
 ### 8.5 묶음 4 — 저녁
 
@@ -1159,7 +1159,7 @@
 - 리타에게 보여 주면 한 줄씩: 시계 "6시에 멈췄네. 아침이야, 저녁이야?" / 버스표 "날짜가 지워졌네. 이 사람은 언제 떠나려 했을까?"
 
 - **남는 것**: `mem.safe_seen` · `mem.safe_story` · `mem.safe_code`
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `variable.csv`에 `helped_today`(그날)·`rita_together`(그날)·`safe_seen`·`safe_story`·`safe_code`(`mem`) (반영함) · `config.csv`에 `perfect_day` · `player_action.csv`에 `examine_safe`·`examine_ledger` (반영함) · `item.csv`에 `guest_ledger` · `party_praise` 인사 노드마다 `helped_today +1` · 컷신 `end_true`·`end_good` · 엔딩 전용 라디오 방송 · `mo001_wake` 엔딩 뒤 줄 2개·금고 혼잣말 · 마사 대화 금고 선택지 · 숙박 장부 살펴보기 (로비 카운터) · `dlg_003` 금고 물건 반응 2줄 · 라디오 `npc_002` 루틴·멘트
+- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `variable.csv`에 `helped_today`(그날)·`rita_together`(그날)·`safe_seen`·`safe_story`·`safe_code`(`mem`) (반영함) · `config.csv`에 `perfect_day` · `player_action.csv`에 `examine_safe`·`examine_ledger` (반영함) · `item.csv`에 `guest_ledger` (반영함) · `party_praise` 인사 노드마다 `helped_today +1` · 컷신 `end_true`·`end_good` · 엔딩 전용 라디오 방송 · `mo001_wake` 엔딩 뒤 줄 2개·금고 혼잣말 · 마사 대화 금고 선택지 · 숙박 장부 살펴보기 (로비 카운터) · `dlg_003` 금고 물건 반응 2줄 · 라디오 `npc_002` 루틴·멘트
 
 ---
 
@@ -1220,7 +1220,7 @@
 | `variable.csv` | 각 절 "남는 것"의 `mem` 전부(int는 `(횟수)` 표시) + "데이터에 넣을 것"의 그날 변수 — 7장 끝 · 8.2 · 8.3 · 8.4 · 8.5 · 8.6 · 9.3 · 9.4 · 9.5 · 9.6 · 9.7 · 10.4 (**반영함**, 2026-12-10) |
 | `config.csv` | 이야기 문턱은 **부록 4 표** (반영함, 값은 임시) |
 | `player_action.csv` | 7장 끝 · 8.2 · 8.3 · 8.4 · 8.5 · 9.7 · 10.4 (**반영함**, 2026-12-10) |
-| `item.csv` · `shop_item.csv` · `npc_stat.csv` | 8.2 · 8.3 · 8.4 · 10.4 |
+| `item.csv` · `shop_item.csv` · `npc_stat.csv` | 8.2 · 8.3 · 8.4 · 10.4 (**반영함**, 2026-12-11) |
 | `dlg_001` 필 (`mo001_wake` 기상 혼잣말 · 예언 대사) | 8.7 · 9.3 · 9.4 · 9.7 · 10.4 |
 | `dlg_003` 리타 | 9.7 · 10.4 |
 | `dlg_005` 마사 (금고 선택지) | 10.4 |

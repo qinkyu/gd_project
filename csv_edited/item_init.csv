@@ -16,6 +16,9 @@ box_police_station_desk,whiskey,1,FALSE,,,프랭크가 숨겨 둔 술
 box_police_station_desk,pistol,1,FALSE,,,프랭크 책상의 권총 (SD 예시)
 lodg_dining,toaster,1,FALSE,i_counter,,숙소 식당의 토스터 (SD toaster_bath)
 lodg_rm1,pencil,1,FALSE,i_desk,,필의 방 책상의 연필 (단계 2 break_pencil)
+bruce,cash_bag,1,FALSE,,,수금한 돈가방 — 11:30 싣기·18:15 내리기는 루틴 (plan 8.3)
+police_station,frank_album,1,FALSE,i_album,,프랭크 책상 위 (plan 8.4)
+lodg_lobby,guest_ledger,1,FALSE,i_counter,,로비 카운터 (plan 10.4)
 box_lodg_rm1_safe,stopped_watch,1,FALSE,,,게임 시작 때 한 번만 (PB4)
 box_lodg_rm1_safe,old_ticket,1,FALSE,,,게임 시작 때 한 번만 (PB4)
 #────────── 열쇠 (자동 열쇠 폐지, 2026-12-02) ──────────,,,,,,
