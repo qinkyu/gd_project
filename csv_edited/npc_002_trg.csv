@@ -1,0 +1,5 @@
+id,cond,mode,label,param,actor,priority,repeat,cooldown,force,_note
+string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|always,int,bool,string
+아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
+smashed,radio_broken,jump,on_smashed,,,110,once,,,WK14 라디오 부수기 (꺼진 뒤 부숴도 한 번)
+off,radio_silenced && !radio_broken,jump,on_off,,,100,once,,,WK13 라디오 끄기

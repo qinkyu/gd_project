@@ -2092,8 +2092,8 @@ ctl | cond                                         | speaker | text             
 
 | # | 규칙 |
 |---|---|
-| WK13 | `player_action` `radio_off` (`interact`, 대상 `radio`): 효과 `radio_silenced = TRUE` (그날 변수) → 라디오 트리거(`npc_002_trg`)가 `radio_silenced`이면 방송을 멈춤 (`end`). **그 루프에서만** 효과 (다음 아침엔 다시 똑같이 켜짐 — 원작의 반복 감각) |
-| WK14 | 부수기 같은 변형 = `radio_off` 행을 늘림 → **`radio_smash`**(`loop >= 10`부터 보임, 효과는 `radio_off`와 같고 부서진 모델은 연출, 다음 아침엔 멀쩡함) |
+| WK13 | `player_action` `radio_off` (`interact`, 대상 `radio`): 효과 `radio_silenced = TRUE` (그날 변수) → 라디오 트리거(`npc_002_trg` `off`)가 `radio_silenced && !radio_broken`이면 처리 구간 `on_off` — 조용히 꺼짐 (`end`). **그 루프에서만** 효과 (다음 아침엔 다시 똑같이 켜짐 — 원작의 반복 감각) |
+| WK14 | **부수기는 끄기와 따로** → **`radio_smash`**(`loop >= 10`부터 보임, 꺼진 라디오도 부술 수 있음): 효과 `radio_silenced = TRUE / radio_broken = TRUE` → 트리거 `smashed`(우선순위가 `off`보다 높음)가 처리 구간 `on_smashed` — 잡음 1분(`radio_crackle`) 뒤 부서진 채 멈춤. 다음 아침엔 멀쩡함 |
 
 **컷신 형식**
 
@@ -2106,10 +2106,10 @@ ctl | cond                                         | speaker | text             
 | # | 규칙 |
 |---|---|
 | CS1 | **컷신 id** = `opening`(WK0) · `end_radio`(엔딩 아침 라디오, ED5) · 엔딩 컷신(`ending.csv`의 `cutscene` 칸, 예: `end_true`·`end_good`) · 차 컷신 `{차 id}_leave`·`{차 id}_return` (VH4, 예: `van_leave`). 전역 중복 금지 (1.3) |
-| CS2 | **시트** = `cut_{컷신 id}` (예: `cut_end_true`). 컬럼 `pic, ctl, cond, speaker, text, sound, _note` |
+| CS2 | **시트** = `cut_{컷신 id}` (예: `cut_end_true`). 컬럼 `pic, ctl, cond, speaker, text, sound, voice, _note` |
 | CS3 | `pic` = 그림 id **`{컷신 id}_{nn}`** (예: `end_true_01`). 채워진 줄에서 그림이 바뀜(페이드), 비우면 앞 그림 그대로. 그림이 없는 컷신(`end_radio`)은 지금 게임 화면 위에서 소리·대사만 재생 |
 | CS4 | 대사 분기는 7.7 `ctl`·`cond` 그대로 (예: 기억에 따라 한 줄이 바뀜). **선택지 없음** |
-| CS5 | `sound` = 효과음·곡 이름 (비우면 앞 소리 계속) |
+| CS5 | `sound` = 효과음·곡 이름 (비우면 앞 소리 계속, `stop` = 끔) / `voice` = 목소리 id — 대사 시트와 같은 규칙 (7.8) |
 | CS6 | 파이썬 검사: 없는 컷신 시트·그림 → 오류 / 컷신 목록·그림 목록 → 보고서 |
 
 - 상수: `wake_skip_from` · `wake_short_from`
@@ -2484,7 +2484,7 @@ move   | house_nancy_front | mo015_hum | tk015_walk   ← 혼잣말 / 말 걸기
 
 **컬럼**
 ```
-dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal, _note
+dlg, opt, ctl, cond, speaker, text, sound, voice, face, anim, pct, time, mem, effect, journal, _note
 ```
 | 컬럼 | 뜻 |
 |---|---|
@@ -2493,6 +2493,8 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
 | `ctl` / `cond` | 흐름 표시 (7.7) / `*`·`?` 줄의 조건 |
 | `speaker` | 말하는 사람 (DE1·DE3, 선택지 줄은 `phil`) |
 | `text` | 대사. **비우면 침묵 대사** (`anim`만, 7.3 DC4). 한 줄짜리 `bk`는 시작 줄의 `text`만 쓰면 끝 (DE6) |
+| `sound` | 배경음·효과음 이름. **그 줄에서 시작해 대사와 동시에** 깔림. 비우면 앞 소리 계속, `stop` = 끔. 대화(노드)가 끝나면 멈춤. 엿듣기·`bark`는 말하는 사람 위치에서 나서 같은 공간(RM9)에서만 들림 (예: 라디오 `ov002_morning`) |
+| `voice` | 그 줄의 목소리(더빙) id. **비우면 글자만**. 녹음할 때 `{대화 id}_{nn}`(대화 안 줄 순서, 예: `ov002_morning_01`)로 채우고 파일은 `voice/{id}`. **id는 있는데 파일이 없으면 글자만 나오고 멈추지 않음** → 녹음된 줄부터 차례로 넣을 수 있음. id를 칸에 직접 적는 이유: 줄을 끼워 넣어도 목소리가 밀리지 않게 |
 | `face` / `anim` | 그래픽 노블 표정 (DE2) / 3D 동작 |
 | `pct` | `ov` 대화의 시간 위치 0~100 (빈칸은 글자 수로 자동 배분, 7.3) |
 | `time` | 이 줄의 분을 직접 지정 (DT2) |
@@ -2546,7 +2548,7 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
 
 **루틴·데이터 미완**
 - [x] `character.csv`의 `bed` — `spot.csv`의 `bed_` spot으로 채움 (2026-12-03, SP16)
-- [ ] 라디오 루틴·트리거 (`npc_002`, `npc_002_trg`) — 6.3 WK4·WK13. 방송 내용은 plan.md 10.4
+- [x] 라디오 루틴·트리거 (`npc_002`, `npc_002_trg`, 대사 `dlg_002`) — 6.3 WK4·WK13·WK14 (2026-12-11, 첫 루틴 시트)
 - [ ] 마못(`npc_018`)과 나머지 NPC의 루틴·트리거·대사 시트
 - [ ] 대사 시트 — 초반 레일 대사(`rail.csv`의 가칭 id, 대화 안 `mem.rail_stage` 분기)부터. 이야기 쪽 목록은 plan.md 부록 3번 색인
 - [ ] 밸런스 확인 (플레이 때): `speed`·`agility` 기본값 50인데 `phil_cap` 60 → 성장 여유 10 / `speed_fast`(70)가 상한보다 높아 필은 장비 없이는 빠른 단계에 못 감 — 의도인지 확인
@@ -2696,6 +2698,8 @@ dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal,
 | `--` 빠짐 의심 패턴 / `->` 남용 / 행 순서가 크게 바뀜 | 경고 | 7.7 |
 | `ov` 경로별 퍼센트가 줄어듦 / 경로 수 과다 / 말풍선이 `bubble_min_sec`초 미만 | 경고 | DC3 · DC4 · TS6 |
 | 경로별 1초당 글자 수 / 경로 시간 변화 / 대화를 나무 모양으로 펼친 미리보기 / 전체 대화 목록 | 보고 | DC4 · DT4 · DE4 · 7.8 |
+| `voice` id 중복 (대사·컷신 시트 전체) | 오류 | 7.8 |
+| `voice`가 빈 줄 목록 = 녹음 대본 / `voice` id는 있는데 파일 없음 | 보고 | 7.8 |
 
 **D11. 레일 (`rail.csv`)**
 | 검사 | 결과 | 근거 |

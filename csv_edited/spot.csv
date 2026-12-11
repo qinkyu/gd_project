@@ -9,6 +9,7 @@ lodg_front,puddle,,,웅덩이·빙판 — slip_ice가 매번 같은 곳 (네드 
 lodg_lobby,seat_sofa,3,,퀴즈 TV 17:30 마사·노라 / 로비에서 기다리기
 lodg_lobby,i_counter,,,로비 카운터 숙박 장부 (examine_ledger · plan 10.4)
 lodg_dining,i_counter,,,토스터 자리 (toaster_bath)
+lodg_rm1,nightstand,,,협탁 위 라디오 시계 (npc_002 · 오프닝 그림 6)
 lodg_rm1,bed_1,,,필
 lodg_rm1,bed_2,,,2인용 침대의 빈자리 — 리타·데비와의 밤 (plan.md 9.6·9.7)
 lodg_rm1,i_safe,,,box_lodg_rm1_safe (금고)

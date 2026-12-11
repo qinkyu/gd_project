@@ -75,3 +75,5 @@ rita_together,bool,,,FALSE,loop,오늘 리타와 숙소1에서 함께 잠 → �
 helped_today,int,0,9,0,loop,오늘 파티에서 인사한 도운 사람 수 → perfect_day (plan 8.5·10.1)
 safe_seen,bool,,,FALSE,mem,필의 방 금고를 봄 → 마사 선택지 (plan 10.4)
 safe_story,bool,,,FALSE,mem,마사에게 금고 사연을 들음 → 장부 강조 (plan 10.4)
+radio_broken,bool,,,FALSE,loop,필이 라디오를 부숨 → 라디오 트리거 on_smashed (WK14 · radio_smash)
+safe_echo,bool,,,FALSE,mem,금고 비밀을 안 뒤 라디오 "내일은 2월 3일"에 혼잣말을 함 — 한 번만 (plan 10.4 · ov002_morning)

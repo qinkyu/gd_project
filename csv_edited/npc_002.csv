@@ -1,0 +1,9 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+morning,,!06:00,5,,stay,,,,,ov002_morning,,,,,nightstand,broadcast,,DJ 멘트(날짜·시간) + 배경 노래 (WK4·WK5) / 매 루프 똑같음
+music,,,,30:00,stay,,,,,ov002_music,,,,,nightstand,broadcast,,하루 끝까지 음악 (필이 방을 나가도 계속)
+,,,,,end,,,,,,,,,,nightstand,idle,,본 루틴 끝
+on_off,,,,,end,,,,,,,,,,nightstand,radio_off,,radio_off → 조용히 꺼짐 (WK13)
+on_smashed,,,1,,stay,,,,,ov002_broken,,,,,nightstand,radio_broken,,radio_smash → 잡음 1분 (WK14)
+,,,,,end,,,,,,,,,,nightstand,radio_broken,,부서진 채로 끝 / 다음 아침엔 멀쩡함

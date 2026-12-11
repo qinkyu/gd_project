@@ -1141,7 +1141,8 @@
 ### 10.4 라디오·금고 (이야기 조각)
 
 **라디오 방송** (`radio`, `npc_002`) — 매 루프 똑같음 (WK4)
-- 06:00 오리지널 곡 한 곡 → DJ 멘트: 폭설로 도로가 막혔다는 소식 · 07:20 광장 마못 행사 안내 · 마지막 **"내일은 2월 3일, 봄을 기다려 봅시다."**
+- **06:00 DJ 멘트로 시작** — 첫 줄은 오늘 날짜·시간 "2월 2일, 아침 6시입니다" + 오리지널 곡이 멘트 뒤 배경으로 → 폭설로 도로가 막혔다는 소식 · 07:20 광장 마못 행사 안내 · 마지막 **"내일은 2월 3일, 봄을 기다려 봅시다."** → 하루 끝까지 음악
+- 끄기(`radio_off`) = 조용히 꺼짐 / 부수기(`radio_smash`, 10루프부터) = 잡음 뒤 멈춤 — 둘 다 그 루프만
 - 매일 "내일은 2월 3일"을 듣다가 엔딩 아침에만 "2월 3일 아침입니다" (10.2)
 
 **필의 방 금고 비밀번호** `0203` (알아낸 기억 = `mem.safe_code`, bool) — 대화 한 번 + 살펴보기 한 번
@@ -1152,14 +1153,14 @@
 | ② 마사에게 물음 | 숙소 로비 | 선택지 "제 방 금고, 누구 거예요?" → 마사: "몇 년 전 손님 거예요. 비밀번호를 '떠나는 날'로 해 뒀다더니, 결국 열지도 못하고 가 버렸어요. 장부에 이름이 있을 텐데." | `mem.safe_story` |
 | ③ 장부를 봄 | 로비 카운터 숙박 장부 | [장부 살펴보기] `examine_ledger`(아이템 `guest_ledger`)에서 그 손님 줄이 강조됨: "체크아웃 예정 2월 3일" (실제 체크아웃 칸은 비어 있음) | `mem.safe_code` |
 
-- 금고를 연 뒤 라디오의 "내일은 2월 3일"을 들으면 필 혼잣말 "……그 사람도 이 날을 기다렸겠지." (한 번만)
+- 금고를 연 뒤 라디오의 "내일은 2월 3일"을 들으면 필 혼잣말 "……그 사람도 이 날을 기다렸겠지." (한 번만 — 라디오 멘트 `ov002_morning` 끝 줄, `mem.safe_echo`)
 
 **금고 내용물** — 옛 손님의 물건, 끝까지 수수께끼
 - `stopped_watch` 6시에 멈춘 회중시계 · `old_ticket` 날짜가 지워진 버스표 (`item.csv` 그대로)
 - 리타에게 보여 주면 한 줄씩: 시계 "6시에 멈췄네. 아침이야, 저녁이야?" / 버스표 "날짜가 지워졌네. 이 사람은 언제 떠나려 했을까?"
 
 - **남는 것**: `mem.safe_seen` · `mem.safe_story` · `mem.safe_code`
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `variable.csv`에 `helped_today`(그날)·`rita_together`(그날)·`safe_seen`·`safe_story`·`safe_code`(`mem`) (반영함) · `config.csv`에 `perfect_day` · `player_action.csv`에 `examine_safe`·`examine_ledger` (반영함) · `item.csv`에 `guest_ledger` (반영함) · `party_praise` 인사 노드마다 `helped_today +1` · 컷신 `end_true`·`end_good` · 엔딩 전용 라디오 방송 · `mo001_wake` 엔딩 뒤 줄 2개·금고 혼잣말 · 마사 대화 금고 선택지 · 숙박 장부 살펴보기 (로비 카운터) · `dlg_003` 금고 물건 반응 2줄 · 라디오 `npc_002` 루틴·멘트
+- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `variable.csv`에 `helped_today`(그날)·`rita_together`(그날)·`safe_seen`·`safe_story`·`safe_code`(`mem`) (반영함) · `config.csv`에 `perfect_day` · `player_action.csv`에 `examine_safe`·`examine_ledger` (반영함) · `item.csv`에 `guest_ledger` (반영함) · `party_praise` 인사 노드마다 `helped_today +1` · 컷신 `end_true`·`end_good` · 엔딩 전용 라디오 방송 · `mo001_wake` 엔딩 뒤 줄 2개 · 금고 혼잣말(`ov002_morning`, 반영함) · 마사 대화 금고 선택지 · 숙박 장부 살펴보기 (로비 카운터) · `dlg_003` 금고 물건 반응 2줄 · 라디오 `npc_002` 루틴·멘트 (반영함)
 
 ---
 

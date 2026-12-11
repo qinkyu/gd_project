@@ -1,13 +1,13 @@
-dlg,opt,ctl,cond,speaker,text,face,anim,pct,time,mem,effect,journal,_note
-string,string,string,expr,ref:character,string,string,string,int,int,string,expr,string,string
-대화 id(채우면 시작),대화 설정,흐름 표시,조건,말하는 사람(비우면 위와 같음),대사(비우면 침묵),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
-mo001_wake,,?,mem.rail_stage == 1,phil,또 이 동네군. 하루만 버티자.,tired,wake_normal,,,,,,단계 1 = 평범한 아침 (WK8 · 다시 해도 같은 줄) / 조작 안내를 여기에
-,,?,mem.rail_stage == 5 && !mem.bookmark_unlocked,phil,(흥얼거리며) 낸시…… 이번엔 그 순간을 붙잡아 둬야지.,happy,wake_normal,,,bookmark_unlocked,,,책갈피 해금 (6.4 BM12) / 단계 5 — 죽음 줄보다 위에 둬서 해금이 막히지 않게
-,,?,end.reason == suicide && ends(suicide) >= cfg.suicide_streak_min,phil,……역시 안 되는구나.,blank,wake_still,,,,,,
-,,?,end.reason == suicide || end.reason == died,phil,(숨을 몰아쉰다) 살아 있어……?,shock,wake_gasp,,,,,,
-,,?,mem.rail_stage == 2,phil,"잠깐, 이 노래…… 어제도?",confused,wake_confused,,,,,,단계 2 (rail.csv)
-,,?,mem.rail_stage == 3,phil,연필이…… 붙어 있어?,shock,wake_gasp,,,,,,단계 3 — 단계 2에 부러뜨린 연필이 멀쩡함
-,,?,mem.rail_stage == 4,phil,좋은 아침! 오늘은 뭘 해 볼까?,happy,wake_normal,,,,,,단계 4 — 생각의 전환 뒤 (mem.no_tomorrow)
-,,?,end.reason == rewound,phil,"……다시, 그 순간으로.",blank,wake_still,,,,,,책갈피 불러오기 (6.4 BM6)
-,,?,end.drunk >= 70,phil,머리가…… 안 아프네?,confused,wake_normal,,,,,,
-,,?,,phil,,,wake_normal,,,,,,그 외 = 혼잣말 없이 일어남
+dlg,opt,ctl,cond,speaker,text,sound,voice,face,anim,pct,time,mem,effect,journal,_note
+string,string,string,expr,ref:character,string,string,string,string,string,int,int,string,expr,string,string
+대화 id(채우면 시작),대화 설정,흐름 표시,조건,말하는 사람(비우면 위와 같음),대사(비우면 침묵),배경음·효과음(비우면 앞 소리 계속·stop = 끔),목소리 id(비우면 글자만),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
+mo001_wake,,?,mem.rail_stage == 1,phil,또 이 동네군. 하루만 버티자.,,,tired,wake_normal,,,,,,단계 1 = 평범한 아침 (WK8 · 다시 해도 같은 줄) / 조작 안내를 여기에
+,,?,mem.rail_stage == 5 && !mem.bookmark_unlocked,phil,(흥얼거리며) 낸시…… 이번엔 그 순간을 붙잡아 둬야지.,,,happy,wake_normal,,,bookmark_unlocked,,,책갈피 해금 (6.4 BM12) / 단계 5 — 죽음 줄보다 위에 둬서 해금이 막히지 않게
+,,?,end.reason == suicide && ends(suicide) >= cfg.suicide_streak_min,phil,……역시 안 되는구나.,,,blank,wake_still,,,,,,
+,,?,end.reason == suicide || end.reason == died,phil,(숨을 몰아쉰다) 살아 있어……?,,,shock,wake_gasp,,,,,,
+,,?,mem.rail_stage == 2,phil,"잠깐, 이 노래…… 어제도?",,,confused,wake_confused,,,,,,단계 2 (rail.csv)
+,,?,mem.rail_stage == 3,phil,연필이…… 붙어 있어?,,,shock,wake_gasp,,,,,,단계 3 — 단계 2에 부러뜨린 연필이 멀쩡함
+,,?,mem.rail_stage == 4,phil,좋은 아침! 오늘은 뭘 해 볼까?,,,happy,wake_normal,,,,,,단계 4 — 생각의 전환 뒤 (mem.no_tomorrow)
+,,?,end.reason == rewound,phil,"……다시, 그 순간으로.",,,blank,wake_still,,,,,,책갈피 불러오기 (6.4 BM6)
+,,?,end.drunk >= 70,phil,머리가…… 안 아프네?,,,confused,wake_normal,,,,,,
+,,?,,phil,,,,,wake_normal,,,,,,그 외 = 혼잣말 없이 일어남
