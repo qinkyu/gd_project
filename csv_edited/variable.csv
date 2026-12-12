@@ -43,6 +43,7 @@ barney_accepted,bool,,,FALSE,mem,바니의 죽음을 받아들임 → 두 엔딩
 nancy_crown,bool,,,FALSE,mem,낸시의 축제 여왕 후보 이야기를 들음 → 점심 결정타·루프 증명 (plan 9.3)
 nancy_night,bool,,,FALSE,mem,낸시와 하룻밤 → 리타 공략 동기 (plan 9.3)
 nancy_party_date,bool,,,FALSE,loop,오늘 낸시와 파티에 같이 가기로 약속함 (plan 9.3)
+nancy_classmate,bool,,,FALSE,loop,오늘 필이 낸시에게 동창인 척함 → 그날은 필·낸시가 서로 반말 (character/_speech.md 3장 · plan 9.3)
 lucy_dream,bool,,,FALSE,mem,루시의 승무원 꿈을 들음 → lucy_promise·루프 증명 (plan 9.4)
 lucy_parents,bool,,,FALSE,mem,루시의 부모 사정을 들음 → lucy_blessing (plan 9.4)
 frank_crush,bool,,,FALSE,mem,프랭크가 루시를 좋아함을 앎 → frank_lucy (plan 9.4)

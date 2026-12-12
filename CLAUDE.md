@@ -9,6 +9,7 @@
 | `md/plan.md` | 기획 문서 — 인물·장소·타임라인·사건·플러팅·엔딩 (이야기) |
 | `md/system.md` | 시스템 규칙 — 데이터 시트 형식과 게임 규칙 (규칙 접두어 + 번호, 예: `ED5`) |
 | `md/cheatsheet.md` | system.md 요약 |
+| `character/` | 인물 문서 — 성격·말투·배경 이야기 (`_guide.md` 작성 규칙 · `_speech.md` 말높이·호칭 표 · `{id}.md`). 대사를 만들 때 먼저 읽음 |
 | `csv/` | 원본 데이터 시트 — **수정하지 않음** |
 | `csv_edited/` | 규칙을 적용해 정리한 데이터 시트 (최신) |
 | `map/` | 마을 배치 편집기 (HTML 편집기·`layout.json`·`build_map.py`) — 배치는 사용자가 직접 그림 |
