@@ -7,7 +7,7 @@ tk015_work,,?,talked(tk015_work),,nancy,또 왔어요? 저 바빠요.,,,annoyed,
 ,,?,,,,"어머, 처음 뵙는 분이네요?",,,smile,,,,,,,
 ,,--,,,,,,,,,,,,,,
 ,,=ask,,,,무슨 일이세요?,,,normal,,,,,,,
-,,*praise,phil.charm >= 40,,,오늘 정말 멋져 보이세요.,,,,,,,,,,
+,,*praise,,phil.charm < 40,,오늘 정말 멋져 보이세요.,,,,,,,,,,매력이 모자라면 회색 (7.7 CH2 · 능력은 회색)
 ,,,,,nancy,"어머, 정말요? 호호.",,,happy,,,,,"nancy.mood +10 / rel(nancy, phil, affinity) +10",낸시를 칭찬했다,
 ,,*school,,,,어느 학교 나오셨어요?,,,,,,,,,,
 ,,,,,nancy,그건 왜 물어요?,,,doubt,,,,,,,

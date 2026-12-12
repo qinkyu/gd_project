@@ -2420,7 +2420,7 @@ move   | house_nancy_front | mo015_hum | tk015_walk   ← 혼잣말 / 말 걸기
 2  | ?        |                                  | nancy   | 어머, 처음 뵙는 분이네요?
 3  | --       |
 4  | =ask     |                                  | nancy   | 무슨 일이세요?
-5  | *praise  | phil.charm >= 40                 |         | 오늘 정말 멋져 보이세요.
+5  | *praise  |                                  |         | 오늘 정말 멋져 보이세요.        | locked phil.charm < 40 (매력이 모자라면 회색, CH2)
 6  |          |                                  | nancy   | 어머, 정말요? 호호.            | nancy.mood +10 / rel(nancy, phil, affinity) +10
 7  | *school  |                                  |         | 어느 학교 나오셨어요?
 8  |          |                                  | nancy   | 그건 왜 물어요?
