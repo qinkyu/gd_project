@@ -94,7 +94,7 @@
 | 2 | `nancy` | 확정 (2026-12-12) |
 | 3 | `lucy` · `frank` | 확정 (2026-12-12) |
 | 4 | `claire` | 확정 (2026-12-12) |
-| 5 | `fred` · `debbie` | |
+| 5 | `fred` · `debbie` | 확정 (2026-12-12) |
 | 6 | `arthur` · `martha` | |
 | 7 | `bruce` · `maria` · `tommy` | |
 | 8 | `gus` · `olive` · `amy` | |
