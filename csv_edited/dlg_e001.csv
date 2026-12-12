@@ -1,20 +1,20 @@
-dlg,opt,ctl,cond,speaker,text,sound,voice,face,anim,pct,time,mem,effect,journal,_note
-string,string,string,expr,ref:character,string,string,string,string,string,int,int,string,expr,string,string
-대화 id(채우면 시작),대화 설정,흐름 표시,조건,말하는 사람(비우면 위와 같음),대사(비우면 침묵),배경음·효과음(비우면 앞 소리 계속·stop = 끔),목소리 id(비우면 글자만),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
-ove001_prep,,,,arthur,"자, 조금만 기다려 주세요! 곧 시작합니다!",crowd_murmur,,,,0,,,,,
-ove001_speech,,,,arthur,"주민 여러분, 오늘은 마못의 날입니다!",crowd_murmur,,,,0,,,,,
-,,,,,"자, 우리의 예언자가 나옵니다!",,,,,25,,,,,
-,,,,marmot,,crowd_cheer,,,peek,45,,,,,침묵 대사 · 07:20:30 마못 등장
-,,,,arthur,그림자를 봤답니다! 겨울은 6주 더 이어집니다!,,,,,70,,,,,
-ove001_quiet,,,,marmot,,crowd_murmur,,,peek,0,,,,,침묵 대사 · 아서 없는 짧은 행사
-tke001_broadcast,,,,rita,"필, 카메라 돌아간다. 들어가자.",,,normal,,,,,,,
-,,*normal,,,"마못이 그림자를 봤고, 겨울은 6주 더 이어진답니다. 지금까지 전해 드렸습니다.",,,,,,,,,마못 행사를 평소처럼 방송했다,① 평소 방송
-,,,,rita,……응. 무난하네.,,,bored,,,,,,,
-,,*cynical,,,"여러분, 해마다 동물 한 마리한테 날씨를 묻는 게 정말 괜찮으세요?",,,,,,,,"rel(arthur, phil, affinity) -20 / rel(rita, phil, affinity) -10",방송에서 마을 행사를 비꼬았다,② 냉소 방송 — 아서 분노
-,,,,rita,"필! ……컷, 컷!",,,angry,,,,,,,
-,,*great,mem.read_poems && phil.speech >= cfg.speech_broadcast_min,,"긴 겨울 끝에서도 서로를 데워 줄 사람이 곁에 있다면, 6주쯤은 기다릴 만하지 않을까요.",,,,,,,great_broadcast,"rel(rita, phil, affinity) +15",방송에서 진심을 담아 이야기했다,③ 멋진 연설 — 시집을 읽은 기억 + 화술 문턱 / 원작 인용 아님
-,,,,rita,"……필. 방금 그거, 진심이었어?",,,surprised,,,,,,,
-,,--,,,,,,,,,,,,,
-ove001_rita_solo,,,,rita,PD가 직접 하게 될 줄이야…….,,,,,0,,,,,
-,,,,,"마못의 날 소식, 리타가 전해 드렸습니다.",,,,,60,,,,,
-ove001_close,,,,arthur,내년 이맘때 다시 만납시다!,crowd_cheer,,,,0,,,,,
+dlg,opt,ctl,cond,locked,speaker,text,sound,voice,face,anim,pct,time,mem,effect,journal,_note
+string,string,string,expr,expr,ref:character,string,string,string,string,string,int,int,string,expr,string,string
+대화 id(채우면 시작),대화 설정,흐름 표시,조건,회색 조건(선택지만·조건 ? 필 bark),말하는 사람(비우면 위와 같음),대사(비우면 침묵),배경음·효과음(비우면 앞 소리 계속·stop = 끔),목소리 id(비우면 글자만),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
+ove001_prep,,,,,arthur,"자, 조금만 기다려 주세요! 곧 시작합니다!",crowd_murmur,,,,0,,,,,
+ove001_speech,,,,,arthur,"주민 여러분, 오늘은 마못의 날입니다!",crowd_murmur,,,,0,,,,,
+,,,,,,"자, 우리의 예언자가 나옵니다!",,,,,25,,,,,
+,,,,,marmot,,crowd_cheer,,,peek,45,,,,,침묵 대사 · 07:20:30 마못 등장
+,,,,,arthur,그림자를 봤답니다! 겨울은 6주 더 이어집니다!,,,,,70,,,,,
+ove001_quiet,,,,,marmot,,crowd_murmur,,,peek,0,,,,,침묵 대사 · 아서 없는 짧은 행사
+tke001_broadcast,,,,,rita,"필, 카메라 돌아간다. 들어가자.",,,normal,,,,,,,
+,,*normal,,,,"마못이 그림자를 봤고, 겨울은 6주 더 이어진답니다. 지금까지 전해 드렸습니다.",,,,,,,,,마못 행사를 평소처럼 방송했다,① 평소 방송
+,,,,,rita,……응. 무난하네.,,,bored,,,,,,,
+,,*cynical,,,,"여러분, 해마다 동물 한 마리한테 날씨를 묻는 게 정말 괜찮으세요?",,,,,,,,"rel(arthur, phil, affinity) -20 / rel(rita, phil, affinity) -10",방송에서 마을 행사를 비꼬았다,② 냉소 방송 — 아서 분노
+,,,,,rita,"필! ……컷, 컷!",,,angry,,,,,,,
+,,*great,mem.read_poems,phil.speech < cfg.speech_broadcast_min ? bk001_speech_low,,"긴 겨울 끝에서도 서로를 데워 줄 사람이 곁에 있다면, 6주쯤은 기다릴 만하지 않을까요.",,,,,,,great_broadcast,"rel(rita, phil, affinity) +15",방송에서 진심을 담아 이야기했다,③ 멋진 연설 — 시집을 안 읽었으면 숨김(스포일러) · 화술이 모자라면 회색 + 필 속마음 (CH1·CH2) / 원작 인용 아님
+,,,,,rita,"……필. 방금 그거, 진심이었어?",,,surprised,,,,,,,
+,,--,,,,,,,,,,,,,,
+ove001_rita_solo,,,,,rita,PD가 직접 하게 될 줄이야…….,,,,,0,,,,,
+,,,,,,"마못의 날 소식, 리타가 전해 드렸습니다.",,,,,60,,,,,
+ove001_close,,,,,arthur,내년 이맘때 다시 만납시다!,crowd_cheer,,,,0,,,,,

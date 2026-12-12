@@ -1,10 +1,10 @@
-dlg,opt,ctl,cond,speaker,text,sound,voice,face,anim,pct,time,mem,effect,journal,_note
-string,string,string,expr,ref:character,string,string,string,string,string,int,int,string,expr,string,string
-대화 id(채우면 시작),대화 설정,흐름 표시,조건,말하는 사람(비우면 위와 같음),대사(비우면 침묵),배경음·효과음(비우면 앞 소리 계속·stop = 끔),목소리 id(비우면 글자만),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
-ov002_morning,,,,radio,"좋은 아침입니다. 2월 2일, 아침 6시입니다.",song_morning,,,,0,,,,,06:00 첫 줄 = 날짜·시간 / 노래는 멘트 뒤 배경 (WK4·WK5 오리지널 곡)
-,,,,,밤새 내린 폭설로 마을 밖으로 나가는 도로가 모두 막혔습니다.,,,,,20,,,,,
-,,,,,"오늘 아침 7시 20분, 광장에서 마못 행사가 열립니다. 따뜻하게 입고 나오세요.",,,,,45,,,,,
-,,,,,"내일은 2월 3일, 봄을 기다려 봅시다.",,,,,70,,,,,plan 10.4 / 엔딩 아침에만 다른 방송 (end_radio)
-,,,mem.safe_code && !mem.safe_echo,phil,……그 사람도 이 날을 기다렸겠지.,,,,,85,,safe_echo,,,plan 10.4 금고 혼잣말 / 한 번만
-ov002_music,,,,radio,,radio_music,,,,0,,,,,침묵 대사 / 하루 끝까지 음악
-ov002_broken,,,,radio,,radio_crackle,,,,0,,,,,침묵 대사 / 부순 뒤 잡음 1분 (WK14)
+dlg,opt,ctl,cond,locked,speaker,text,sound,voice,face,anim,pct,time,mem,effect,journal,_note
+string,string,string,expr,expr,ref:character,string,string,string,string,string,int,int,string,expr,string,string
+대화 id(채우면 시작),대화 설정,흐름 표시,조건,회색 조건(선택지만·조건 ? 필 bark),말하는 사람(비우면 위와 같음),대사(비우면 침묵),배경음·효과음(비우면 앞 소리 계속·stop = 끔),목소리 id(비우면 글자만),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
+ov002_morning,,,,,radio,"좋은 아침입니다. 2월 2일, 아침 6시입니다.",song_morning,,,,0,,,,,06:00 첫 줄 = 날짜·시간 / 노래는 멘트 뒤 배경 (WK4·WK5 오리지널 곡)
+,,,,,,밤새 내린 폭설로 마을 밖으로 나가는 도로가 모두 막혔습니다.,,,,,20,,,,,
+,,,,,,"오늘 아침 7시 20분, 광장에서 마못 행사가 열립니다. 따뜻하게 입고 나오세요.",,,,,45,,,,,
+,,,,,,"내일은 2월 3일, 봄을 기다려 봅시다.",,,,,70,,,,,plan 10.4 / 엔딩 아침에만 다른 방송 (end_radio)
+,,,mem.safe_code && !mem.safe_echo,,phil,……그 사람도 이 날을 기다렸겠지.,,,,,85,,safe_echo,,,plan 10.4 금고 혼잣말 / 한 번만
+ov002_music,,,,,radio,,radio_music,,,,0,,,,,침묵 대사 / 하루 끝까지 음악
+ov002_broken,,,,,radio,,radio_crackle,,,,0,,,,,침묵 대사 / 부순 뒤 잡음 1분 (WK14)
