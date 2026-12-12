@@ -1,0 +1,19 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,!07:00,,07:20,gather,,arthur?|rita?|marmot,,,,,,ruined,,,,,마못은 필수 · 07:20까지 기다림 / 아서·리타는 늦게 합류 가능 (GB4)
+prep,,,,07:20,stay,arthur,,,,ove001_prep,,,stolen,,,prep,,무대 준비 · 군중 소리
+speech,"near(arthur, ceremony)",,10,,stay,arthur,,,,ove001_speech,,quiet,stolen,,,speech,,07:20:30 마못 등장 → 예언 (plan 4.3)
+,,,,,goto,,,,,,cast,,,,,,,
+quiet,,,10,,stay,,,,,ove001_quiet,,,stolen,,,idle,,아서가 없음 → 진행 멘트 없이 마못만 (EX1 대신 말할 사람 없음)
+cast,"near(phil, ceremony) && near(rita, ceremony)",!07:35,,07:37,interrupt,rita,phil,,tke001_broadcast,,,solo,solo,,,,,필의 방송 (plan 8.2 great_broadcast) / 리타의 평가 tk003_review는 리타 루틴
+,,,,,goto,,,,,,close,,,,,,,
+solo,"near(rita, ceremony)",,5,,stay,rita,,,,ove001_rita_solo,,close,,,,broadcast,,필 없이 리타 혼자 방송 (rail 단계 4)
+close,,,,07:50,stay,arthur,,,,ove001_close,,,,,,close,,마무리
+,,,,,release,,,,,,,,,,,,,모두 해산 → 참여자는 join의 next
+,,,,,end,,,,,,,,,,,,,본 루틴 끝
+ruined,,,,,set,,ceremony_ruined,TRUE,,,,,,,,,,행사 전에 마못이 오지 않음 (필이 안고 감) → 행사 취소 / 아서·리타 반응은 각자 join의 fail
+,,,,,end,,,,,,,,,,,,,
+stolen,,,,,set,,ceremony_ruined,TRUE,,,,,,,,,,"행사 중 마못이 빠짐 (GC1 absent) / 프랭크 추격은 프랭크 트리거 saw(frank, grab_marmot)"
+,,,,,release,,,,,,,,,,,,,
+,,,,,end,,,,,,,,,,,,,

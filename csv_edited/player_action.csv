@@ -26,7 +26,7 @@ break_pencil,interact,연필 부러뜨리기,item,,target == pencil && !mem.penc
 turn_back,situation,돌아서기,none,,,0,,FALSE,,,turn_back,,,,,,,6.6 RL4 레일 밖 장소로 나가려 하면 문 앞에서 돌아섬 + 필 혼잣말 / 일지 없음
 hurry,situation,서두르기,none,,,0,,FALSE,,,walk_fast,,,,,,,6.6 RL5 deadline을 넘기면 필이 route_to로 스스로 걸어감 (조작을 빼앗음 · 도착하면 돌려줌)
 bar_rampage,situation,술집 난동,none,,,5,"gus.anger +40 / rel(gus, phil, trust) -30",FALSE,,,rampage,,,,술집에서 난동을 부렸다,always,,단계 3 late = execute (rail.csv) / 무전취식·폭행 연출 → 거스 트리거가 프랭크를 부름 → arrest
-grab_marmot,interact,마못 안기,character,,target == marmot && !marmot_held,1,marmot_held = TRUE,FALSE,,struggle,grab,,45,,마못을 안아 들었다,always,,plan 8.2 marmot_steal / 마못이 필을 따라다님 (마못 트리거) / 행사 전이면 아서 트리거가 ceremony_ruined · 행사 중이면 프랭크 추격 → arrest
+grab_marmot,interact,마못 안기,character,,target == marmot && !marmot_held,1,marmot_held = TRUE,FALSE,,struggle,grab,,45,,마못을 안아 들었다,always,,plan 8.2 marmot_steal / 마못이 필을 따라다님 (마못 트리거) / 행사 전 → event_001이 07:20에 ceremony_ruined (ruined) · 행사 중 → event_001 stolen + 프랭크 추격 → arrest
 jump_cliff_marmot,interact,마못을 안고 뛰어내리기,none,,phil.place == cliff && marmot_held,0,,FALSE,,,jump,,,,마못을 안고 절벽에서 뛰어내렸다,,suicide,plan 8.2 / SD 원형 메뉴 + 확인 창 / jump_cliff와 함께 보임
 catch_child,interact,받기,character,,target == tommy && tommy.node == tree_fall,1,tommy_saved = TRUE,FALSE,,,catch,2.5,60,,나무에서 떨어지는 토미를 받았다,,,plan 8.3 tommy_tree / tree_fall = 토미 루틴 가칭 label (14:00 공원 나무) / 토미는 인사 없이 뛰어감
 fix_tire,interact,타이어 갈기,character,,target == nora && nora.node == tire && !tire_fixed,30,tire_fixed = TRUE,FALSE,,smile,crouch,,50,!mem.car_repair ? bk001_tire_how / phil.strength < cfg.strength_help_min ? bk001_tire_nut,노라의 타이어를 갈아 주었다,,,plan 8.3 nora_tire / tire = 노라 루틴 가칭 label (14:30 숙소앞) / 스페어·잭은 노라 차 트렁크
