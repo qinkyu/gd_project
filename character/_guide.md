@@ -92,7 +92,7 @@
 | 공통 | `_guide.md` · `_speech.md` | 확정 (2026-12-12) |
 | 1 | `phil` · `rita` | 확정 (2026-12-12) |
 | 2 | `nancy` | 확정 (2026-12-12) |
-| 3 | `lucy` · `frank` | |
+| 3 | `lucy` · `frank` | 확정 (2026-12-12) |
 | 4 | `claire` | |
 | 5 | `fred` · `debbie` | |
 | 6 | `arthur` · `martha` | |
