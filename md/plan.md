@@ -239,7 +239,7 @@
 | id | 행사 | 시작 장소 · 시각 | 진행 (`actor`) | 참여자 (`?` = 선택) | 구간 · 분기 |
 |---|---|---|---|---|---|
 | `ceremony` | 마못 행사 | `town_square` · 07:00~07:50 | 아서(진행) · 리타(07:35 필을 방송에 부름) | `arthur?` · `marmot` · `rita?` | 아서가 없으면 진행 멘트 없이 마못만 · 07:35 방송(필이 없으면 리타 혼자) (8.2) · 마못이 없으면 `ceremony_ruined` — **`event_001` 반영함** |
-| `party` | 저녁 파티 | `church_hall` · 19:30~22:00 | 아서 → 없으면 사무엘 (8.5 `arthur_choke`) | `arthur?` · `samuel?` · `maria?`(연주) · 파티에 오는 사람들 | 구간 `auction` 20:30 자선 총각 경매 (9.7) · 인사 `party_praise` (8.5) |
+| `party` | 저녁 파티 | `church_hall` · 19:30~22:00 | 아서 → 없으면 사무엘 (8.5 `arthur_choke`) — 여는 말·경매·맺는 말마다 그 시각에 고름 | `arthur?` · `samuel?` · `maria?`(연주) · 파티에 오는 사람들 (모두 선택) | 19:30 여는 말 → 마리아 연주 → 인사 `party_praise` (8.5, 루시 차례 = 축복 9.4) → 춤 → 구간 `auction` 20:30 자선 총각 경매 (9.7) → 맺는 말 — **`event_002` 반영함** |
 | `wedding` | 결혼식 | `church` · 15:00 | 사무엘(주례) → 없으면 **주례 없이 하객 앞에서 서약만** | `fred` · `debbie` (필수) · `samuel?` · 하객 | 15:30까지 신랑·신부가 모이지 않으면 **취소** (기본값 = 데비가 안 옴, 8.3 `wedding_doubt`) · 피로연은 `party` |
 
 ---
@@ -669,6 +669,7 @@
 
   - `party_played`는 셈에 넣지 않음 (도운 사람이 없음, 리타 호감 ↑는 `party_piano` 결과에 이미 있음)
 - 총각 경매(9.7 `bachelor_auction`)·엔딩 판정이 이 결과를 읽음. 인사마다 `helped_today` +1 → 엔딩 문턱 (10.1)
+- 인사 = 그 사람이 필에게 다가와 짧은 대화 (`interrupt`, 필이 홀에 있어야 함 · 20:28까지 기다림). 리타가 곁에 있으면 인사마다 호감 `+praise_rita_affinity` — `event_002` 반영함
 - **데이터에 넣을 것**: `player_action.csv`에 `heimlich`·`carry_bag`·`play_piano` (반영함) · `variable.csv`에 `bruce_helped`·`arthur_saved`·`party_played` (반영함) (루틴·트리거 시트를 만들 때)
 
 ### 8.6 묶음 5 — 밤 (바니)
@@ -1077,7 +1078,7 @@
 - **엔딩**: 탈출 여부는 10.1 `true_end` / `good_end` (`rita_together` + `helped_today` + `mem.barney_accepted`)
 
 - **남는 것**: `mem.rita_snow` · `mem.rita_toast` · `mem.rita_fail`(횟수) — 리타의 마음은 매일 0부터
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_003`(리타) 출발 취소·고장 반응·저녁 기억 대화·데이트·문 앞 거절·진심 선택지·경매 입찰·조각 반응·같이 잠 · `dlg_001` `mo001_wake` 조작 실패 3단계·낸시 동기 줄 · `player_action.csv`에 `break_van` (반영함) · 리타 루틴(붙잡은 날 오후 마을에 남음) · `party` 이벤트 `auction` 구간(리타·노라 입찰) · 리타 루틴 22:00 노드 분기(약속 → 공원·작업실) · `variable.csv`에 `loop_proven_today`·`auction_won`·`rita_honest`·`rita_ice_done`·`rita_together`·`van_broken` (반영함) · `config.csv`에 경매 리타 호감 문턱·`rita_ice` `sculpt` 문턱·같이 잠 연애감정 문턱
+- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_003`(리타) 출발 취소·고장 반응·저녁 기억 대화·데이트·문 앞 거절·진심 선택지·경매 입찰·조각 반응·같이 잠 · `dlg_001` `mo001_wake` 조작 실패 3단계·낸시 동기 줄 · `player_action.csv`에 `break_van` (반영함) · 리타 루틴(붙잡은 날 오후 마을에 남음) · `party` 이벤트 `auction` 구간(리타·노라 입찰, 반영함) · 리타 루틴 22:00 노드 분기(약속 → 공원·작업실) · `variable.csv`에 `loop_proven_today`·`auction_won`·`rita_honest`·`rita_ice_done`·`rita_together`·`van_broken` (반영함) · `config.csv`에 경매 리타 호감 문턱·`rita_ice` `sculpt` 문턱·같이 잠 연애감정 문턱
 
 ---
 
@@ -1160,7 +1161,7 @@
 - 리타에게 보여 주면 한 줄씩: 시계 "6시에 멈췄네. 아침이야, 저녁이야?" / 버스표 "날짜가 지워졌네. 이 사람은 언제 떠나려 했을까?"
 
 - **남는 것**: `mem.safe_seen` · `mem.safe_story` · `mem.safe_code`
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `variable.csv`에 `helped_today`(그날)·`rita_together`(그날)·`safe_seen`·`safe_story`·`safe_code`(`mem`) (반영함) · `config.csv`에 `perfect_day` · `player_action.csv`에 `examine_safe`·`examine_ledger` (반영함) · `item.csv`에 `guest_ledger` (반영함) · `party_praise` 인사 노드마다 `helped_today +1` · 컷신 `end_true`·`end_good` · 엔딩 전용 라디오 방송 · `mo001_wake` 엔딩 뒤 줄 2개 · 금고 혼잣말(`ov002_morning`, 반영함) · 마사 대화 금고 선택지 · 숙박 장부 살펴보기 (로비 카운터) · `dlg_003` 금고 물건 반응 2줄 · 라디오 `npc_002` 루틴·멘트 (반영함)
+- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `variable.csv`에 `helped_today`(그날)·`rita_together`(그날)·`safe_seen`·`safe_story`·`safe_code`(`mem`) (반영함) · `config.csv`에 `perfect_day` · `player_action.csv`에 `examine_safe`·`examine_ledger` (반영함) · `item.csv`에 `guest_ledger` (반영함) · `party_praise` 인사 노드마다 `helped_today +1` (반영함) · 컷신 `end_true`·`end_good` · 엔딩 전용 라디오 방송 · `mo001_wake` 엔딩 뒤 줄 2개 · 금고 혼잣말(`ov002_morning`, 반영함) · 마사 대화 금고 선택지 · 숙박 장부 살펴보기 (로비 카운터) · `dlg_003` 금고 물건 반응 2줄 · 라디오 `npc_002` 루틴·멘트 (반영함)
 
 ---
 
@@ -1232,7 +1233,7 @@
 | 루틴·트리거 | 라디오 `npc_002` 10.4 · 루시 쟁반·네드 웅덩이 8.7 · 낸시 9.3 · 루시·프랭크 9.4 · 클레어 9.5 · 프레드 9.6 · 리타·경매 9.7 · 파티 인사 `helped_today` 10.4 |
 | 죄책감 bark | 9.4 · 9.6 |
 | 컷신·그림 | 오프닝 6.2·6.4 · 엔딩 10.2·10.4 |
-| `event.csv` | 4.5 (`party`·`wedding` 추가) · `event_001` 반영함 |
+| `event.csv` | 4.5 (`party`·`wedding` 추가) · `event_001`·`event_002` 반영함 |
 | `rail.csv` | 9.3 (`nancy_lunch`, 그대로) |
 | 이미 반영 | `stat.csv` (8.4) · `character.csv`·`relation.csv` (9.4·9.5) · `config.csv` (부록 4) |
 
@@ -1258,6 +1259,7 @@
 | `sculpt_doubt_min` | `sculpt` — 데비 털어놓기 | 9.6 | < `sculpt_ice_min` |
 | `debbie_escape_affinity_min` | 데비 그날 호감 — 도망 제안 | 9.6 | |
 | `rita_auction_affinity_min` | 리타 그날 호감 — 경매 낙찰 | 9.7 | |
+| `praise_rita_affinity` | 파티 인사마다 리타가 지켜보면 오르는 호감 (문턱이 아니라 양) | 8.5 | |
 | `sculpt_ice_min` | `sculpt` — 리타 얼음 조각 | 9.7 | > `sculpt_doubt_min` |
 | `rita_sleep_love_min` | 리타 연애감정 — 같이 잠 | 9.7 | |
 | `alms_money` | 바니에게 주는 돈 (문턱이 아니라 금액) | 8.6 | |

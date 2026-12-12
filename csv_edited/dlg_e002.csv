@@ -1,0 +1,78 @@
+dlg,opt,ctl,cond,locked,speaker,text,sound,voice,face,anim,pct,time,mem,effect,journal,_note
+string,string,string,expr,expr,ref:character,string,string,string,string,string,int,int,string,expr,string,string
+대화 id(채우면 시작),대화 설정,흐름 표시,조건,회색 조건(선택지만·조건 ? 필 bark),말하는 사람(비우면 위와 같음),대사(비우면 침묵),배경음·효과음(비우면 앞 소리 계속·stop = 끔),목소리 id(비우면 글자만),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
+ove002_open_arthur,,,,,arthur,"자, 여러분! 마못의 날 저녁 파티를 시작합니다!",crowd_cheer,,,,0,,,,,
+,,,,,,오늘 밤엔 자선 총각 경매도 있으니 지갑 단단히 챙기세요!,,,,,50,,,,,
+ove002_open_samuel,,,,,samuel,아서 씨가 몸이 좋지 않아 제가 대신 인사드립니다.,crowd_murmur,,,,0,,,,,
+,,,,,,자선의 밤입니다. 이웃을 위해 마음을 열어 주십시오.,,,,,50,,,,,문밖의 바니와 대비 (plan 3.2)
+ove002_piano,,,,,maria,,piano_party,,,play_piano,0,,,,,침묵 대사 · 연주
+tke002_thanks_ned,,,,,ned,"필! 내 은인! 여러분, 이 사람이 오늘 우리 보험을 전부 들어 줬어요!",,,,,,,,helped_today +1,,
+,,?,"near(rita, phil)",,rita,,,,smile,,,,,"rel(rita, phil, affinity) +cfg.praise_rita_affinity",,리타가 지켜봄 (침묵 대사)
+,,?,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+tke002_thanks_maria,,,,,maria,토미를 받아 주셨다면서요. 그 애는 고맙단 말도 없이 뛰어갔죠? 대신 제가 할게요.,,,,,,,,helped_today +1,,
+,,?,"near(rita, phil)",,rita,,,,smile,,,,,"rel(rita, phil, affinity) +cfg.praise_rita_affinity",,리타가 지켜봄 (침묵 대사)
+,,?,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+tke002_thanks_nora,,,,,nora,타이어 고쳐 준 청년이네! 덕분에 퀴즈를 처음부터 봤다우.,,,,,,,,helped_today +1,,
+,,?,"near(rita, phil)",,rita,,,,smile,,,,,"rel(rita, phil, affinity) +cfg.praise_rita_affinity",,리타가 지켜봄 (침묵 대사)
+,,?,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+tke002_thanks_fred,,,,,fred,"필 씨, 오늘 우리가 결혼할 수 있었던 건 당신 덕분이에요.",,,,,,,,helped_today +1,,
+,,?,"wedding_vow && near(debbie, phil)",,debbie,"그 서약, 당신이 전해 줬죠. 평생 잊지 않을게요.",,,,,,,,,,wedding_vow 특별 인사 (셈은 같음)
+,,?,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+,,?,"near(rita, phil)",,rita,,,,smile,,,,,"rel(rita, phil, affinity) +cfg.praise_rita_affinity",,리타가 지켜봄 (침묵 대사)
+,,?,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+tke002_thanks_bruce,,,,,bruce,허리 멀쩡하게 파티에 온 건 처음이야. 한잔 살게.,,,,,,,,helped_today +1,,
+,,?,"near(rita, phil)",,rita,,,,smile,,,,,"rel(rita, phil, affinity) +cfg.praise_rita_affinity",,리타가 지켜봄 (침묵 대사)
+,,?,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+tke002_thanks_arthur,,,,,arthur,"여러분, 제 목숨을 구해 준 사람입니다! 필, 이리 와요!",,,,,,,,helped_today +1,,
+,,?,"near(rita, phil)",,rita,,,,smile,,,,,"rel(rita, phil, affinity) +cfg.praise_rita_affinity",,리타가 지켜봄 (침묵 대사)
+,,?,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+ove002_blessing,,,,,lucy,"엄마, 아빠. 나…… 승무원이 되고 싶어.",,,,,0,,,,,
+,,,,,arthur,"……그래. 날아가렴, 우리 딸.",,,,,35,,,,,
+,,?,"near(martha, party) && frank_lucy_today && near(frank, party)",,martha,프랭크가 곁에 있으니 마음이 놓이네.,,,,,60,,,,,루시 이야기의 가장 좋은 모습 (frank_lucy_today)
+,,?,"near(martha, party)",,martha,"몸 조심하고, 자주 편지하렴.",,,,,60,,,,,
+,,?,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+tke002_lucy,,,,,lucy,……고마워요. 딱 한 번만 말할게요.,,,,,,,,helped_today +1,,루시의 인사 (lucy_cheered)
+,,*lie,,,,내일 같이 떠나자.,,,,,,,,,루시에게 같이 떠나자고 거짓말했다,"22:00 숙소3 → 루시 루틴이 chose(tke002_lucy, lie)"
+,,,,,lucy,……정말요?,,,happy,,,,,,,
+,,*bless,,,,축하해. 마을 밖에서 만나면 한번 보자.,,,,,,,lucy_blessed,,루시의 꿈을 축복했다,
+,,,,,lucy,네. 꼭이요.,,,smile,,,,,,,
+,,--,,,,,,,,,,,,,,
+,,?,"near(rita, phil)",,rita,,,,smile,,,,,"rel(rita, phil, affinity) +cfg.praise_rita_affinity",,리타가 지켜봄 (침묵 대사)
+,,?,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+tke002_thanks_frank,,,,,frank,……루시랑 이야기할 수 있게 해 줘서 고맙네. 경찰이 이런 말 하기 쉽지 않아.,,,,,,,,helped_today +1,,
+,,?,"near(rita, phil)",,rita,,,,smile,,,,,"rel(rita, phil, affinity) +cfg.praise_rita_affinity",,리타가 지켜봄 (침묵 대사)
+,,?,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+tke002_thanks_claire,,,,,claire,"""봄이 오면"" 메모를 버렸어요. 조금 더 해 보려고요. 당신 덕분이에요.",,,,,,,,helped_today +1,,
+,,?,"near(rita, phil)",,rita,,,,smile,,,,,"rel(rita, phil, affinity) +cfg.praise_rita_affinity",,리타가 지켜봄 (침묵 대사)
+,,?,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+ove002_dance,,,,,frank,,waltz,,,dance,0,,,,,침묵 대사
+,,,,,lucy,,,,,dance,10,,,,,
+tke002_auction_arthur,,,,,arthur,다음 총각은…… 필! 오늘의 깜짝 매물입니다! 10달러부터!,crowd_cheer,,,,,,,,,
+,,?,"rita_honest && rel(rita, phil, affinity) >= cfg.rita_auction_affinity_min && near(rita, phil)",,rita,……전부 다 걸게요.,,,shy,,,,,,,
+,,,,,arthur,낙찰! 리타 양가 가져갑니다!,,,,,,,,auction_won = TRUE,총각 경매에서 리타가 나를 낙찰받았다,
+,,?,"near(nora, phil)",,nora,3달러!,,,,,,,,,,
+,,,,,arthur,낙찰! 노라 씨가 가져갑니다!,,,,,,,,,,
+,,,,,phil,……리타는 손도 안 들었네.,,,,,,,,,노라에게 3달러에 낙찰됐다,힌트 혼잣말 (plan 9.7)
+,,?,,,arthur,……아무도 없나요? 유찰입니다.,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+tke002_auction_samuel,,,,,samuel,"짧게 하겠습니다. 필 씨, 5달러부터.",,,,,,,,,,
+,,?,"rita_honest && rel(rita, phil, affinity) >= cfg.rita_auction_affinity_min && near(rita, phil)",,rita,……전부 다 걸게요.,,,shy,,,,,,,
+,,,,,samuel,"……리타 양, 낙찰입니다.",,,,,,,,auction_won = TRUE,총각 경매에서 리타가 나를 낙찰받았다,
+,,?,"near(nora, phil)",,nora,3달러!,,,,,,,,,,
+,,,,,samuel,"……노라 씨, 낙찰입니다.",,,,,,,,,,
+,,,,,phil,……리타는 손도 안 들었네.,,,,,,,,,노라에게 3달러에 낙찰됐다,힌트 혼잣말 (plan 9.7)
+,,?,,,samuel,……아무도 없나요? 유찰입니다.,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+ove002_close_arthur,,,,,arthur,봄이 올 때까지 다들 따뜻하게!,crowd_cheer,,,,0,,,,,
+ove002_close_samuel,,,,,samuel,평안히 돌아가십시오.,,,,,0,,,,,

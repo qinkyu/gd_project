@@ -1,0 +1,28 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,!19:30,,,gather,,arthur?|samuel?|maria?|rita?|nora?|nancy?|lucy?|martha?|ned?|bruce?|fred?|debbie?|frank?|claire?|tommy?,,,,,,,,,,,모두 선택 참여 · 누가 오는지는 각자 루틴 (plan 4.5)
+open,"near(arthur, party)",,5,,stay,arthur,,,,ove002_open_arthur,,open_s,,,,speech,,19:30 그 시각에 아서가 있으면 아서
+,,,,,goto,,,,,,piano,,,,,,,
+open_s,"near(samuel, party)",,5,,stay,samuel,,,,ove002_open_samuel,,,,,,speech,,아서가 없으면 사무엘 대리 사회 (plan 8.5 arthur_choke)
+piano,"near(maria, party)",,,19:50,stay,maria,,,,ove002_piano,,,,,,play_piano,,마리아 연주 · 없으면 빈 시간 → 필이 play_piano로 채움 (plan 8.5 party_piano)
+praise,"ned_insured && near(ned, party) && near(phil, party)",,,20:28,interrupt,ned,phil,,tke002_thanks_ned,,,,,,,,,party_praise 시작 · 인사 = 사람 기준 한 번 · 대화 효과 helped_today +1 (plan 8.5·10.4) / 20:28까지 필을 기다림
+,"tommy_saved && near(maria, party) && near(phil, party)",,,20:28,interrupt,maria,phil,,tke002_thanks_maria,,,,,,,,,party_praise maria (tommy_saved) / 실패·조건 거짓 → 다음 사람
+,"tire_fixed && near(nora, party) && near(phil, party)",,,20:28,interrupt,nora,phil,,tke002_thanks_nora,,,,,,,,,party_praise nora (tire_fixed) / 실패·조건 거짓 → 다음 사람
+,"wedding_done && near(fred, party) && near(phil, party)",,,20:28,interrupt,fred,phil,,tke002_thanks_fred,,,,,,,,,party_praise 부부 한 번 (actor 프레드) · wedding_vow면 데비 특별 줄
+,"bruce_helped && near(bruce, party) && near(phil, party)",,,20:28,interrupt,bruce,phil,,tke002_thanks_bruce,,,,,,,,,party_praise bruce (bruce_helped) / 실패·조건 거짓 → 다음 사람
+,"arthur_saved && near(arthur, party) && near(phil, party)",,,20:28,interrupt,arthur,phil,,tke002_thanks_arthur,,,,,,,,,party_praise arthur (arthur_saved) / 실패·조건 거짓 → 다음 사람
+blessing,"lucy_cheered && near(lucy, party) && near(arthur, party)",,5,,stay,arthur,,,,ove002_blessing,,,,,,hug,,plan 9.4 lucy_blessing — 루시가 꿈을 털어놓고 아서·마사가 축복
+,"lucy_cheered && near(lucy, party) && near(arthur, party) && near(phil, party)",,,20:28,interrupt,lucy,phil,,tke002_lucy,,,,,,,,,루시의 인사 = 마지막 선택 (lie → 밤은 루시 루틴이 chose로 읽음 · bless → mem.lucy_blessed)
+,"frank_lucy_today && near(frank, party) && near(phil, party)",,,20:28,interrupt,frank,phil,,tke002_thanks_frank,,,,,,,,,party_praise frank (frank_lucy_today) / 실패·조건 거짓 → 다음 사람
+,"claire_stays_today && near(claire, party) && near(phil, party)",,,20:28,interrupt,claire,phil,,tke002_thanks_claire,,,,,,,,,party_praise claire (claire_stays_today) / 실패·조건 거짓 → 다음 사람
+dance,"frank_lucy_today && near(frank, party) && near(lucy, party)",,5,,stay,frank,,,,ove002_dance,,,,,,dance,,프랭크·루시 춤 (plan 9.4)
+auction,"near(phil, party) && near(arthur, party)",!20:30,,20:35,interrupt,arthur,phil,,tke002_auction_arthur,,,auction_s,,,,,,구간 auction · 늦게 온 아서 = 긴 경매 (plan 9.7)
+,,,,,goto,,,,,,late,,,,,,,
+auction_s,"near(phil, party) && near(samuel, party)",,,20:35,interrupt,samuel,phil,,tke002_auction_samuel,,,,,,,,,사무엘 대리 = 짧고 썰렁한 경매
+late,,,,21:55,stay,,,,,,,,,,,idle,,파티 계속 (자유 시간)
+close,"near(arthur, party)",,5,,stay,arthur,,,,ove002_close_arthur,,close_s,,,,speech,,맺는 말
+,,,,,goto,,,,,,bye,,,,,,,
+close_s,"near(samuel, party)",,5,,stay,samuel,,,,ove002_close_samuel,,,,,,speech,,
+bye,,,,,release,,,,,,,,,,,,,22:00 해산 → 각자 귀가 (join의 next)
+,,,,,end,,,,,,,,,,,,,본 루틴 끝
