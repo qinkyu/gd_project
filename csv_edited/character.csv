@@ -15,7 +15,7 @@ int,string,enum:player|npc|object|animal,string,int,enum:m|f|none,string,ref:pla
 11,fred,npc,프레드,32,m,의사,house_fred_bedroom,bed_1,12,Fred,Doctor,프레드32남 의사,의처가,데비와 약혼 상태
 12,debbie,npc,데비,27,f,조각가,house_fred_bedroom,bed_2,13,Debbie,Sculptor,데비27여 조각가,자유분방,결혼을 다시 생각중
 13,claire,npc,클레어,33,f,정신과의사,house_claire_bedroom,bed_1,14,Claire,Psych,클레어33여 정신과의사,이성적,피아노 배움 / '봄이 오면' 병원을 접으려 함
-14,nancy,npc,낸시,35,f,간호사,house_nancy_bedroom,bed_1,15,Nancy,Nurse,낸시35여 간호사,공주병,칭찬에 약함
+14,nancy,npc,낸시,30,f,간호사,house_nancy_bedroom,bed_1,15,Nancy,Nurse,낸시30여 간호사,공주병,칭찬에 약함
 15,maria,npc,마리아,39,f,피아노선생,piano_acad_bedroom,bed_2,16,Maria,Pianist,마리아39여 피아노선생,의욕적,부업으로 하루한명 레슨
 16,nora,npc,노라,63,f,여행노인,lodg_rm2,bed_1,17,Nora,Tourist,노라63여 여행노인,쾌활함,여행가 마못 보러 들름
 17,marmot,animal,필,3,m,마못,marmot_burrow,,18,Phil,Groundhog,필3남 마못,천진함,행사 주인공
