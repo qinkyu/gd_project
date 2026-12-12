@@ -102,6 +102,7 @@
 | arthur → samuel | 해요체 | 목사님 | |
 | martha → 손님 (phil · rita · nora) | 해요체 | 이름 씨 | |
 | martha ↔ olive | 반말 | 이름 | 수다 친구 |
+| martha → 마을의 젊은 사람 (frank · nancy 등) | 반말 | 이름 | 어릴 때부터 본 동네 아이들 — 아서와 달리 다정한 반말 |
 | 마을 사람 → arthur | 해요체 | 회장님 | |
 
 ### 브루스 `bruce` (42) · 마리아 `maria` (39) · 토미 `tommy` (11)

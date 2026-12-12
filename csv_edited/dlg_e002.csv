@@ -68,7 +68,7 @@ ove002_dance,,,,,frank,,waltz,,,dance,0,,,,,침묵 대사
 ,,,,,lucy,,,,,dance,10,,,,,
 tke002_auction_arthur,,,,,arthur,다음 총각은…… 필! 오늘의 깜짝 매물입니다! 10달러부터!,crowd_cheer,,,,,,,,,
 ,,?,"rita_honest && rel(rita, phil, affinity) >= cfg.rita_auction_affinity_min && near(rita, phil)",,rita,……전부 다 걸게요.,,,shy,,,,,,,
-,,,,,arthur,낙찰! 리타 양가 가져갑니다!,,,,,,,,auction_won = TRUE,총각 경매에서 리타가 나를 낙찰받았다,
+,,,,,arthur,낙찰! 리타 양이 가져갑니다!,,,,,,,,auction_won = TRUE,총각 경매에서 리타가 나를 낙찰받았다,
 ,,?,"near(nora, phil)",,nora,3달러!,,,,,,,,,,
 ,,,,,arthur,낙찰! 노라 씨가 가져갑니다!,,,,,,,,,,
 ,,,,,phil,……리타는 손도 안 들었네.,,,,,,,,,노라에게 3달러에 낙찰됐다,힌트 혼잣말 (plan 9.7)
