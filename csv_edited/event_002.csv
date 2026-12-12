@@ -10,7 +10,7 @@ piano,"near(maria, party)",,,19:50,stay,maria,,,,ove002_piano,,piano_empty,,,,pl
 piano_empty,,,,19:50,stay,,,,,,,,,,,idle,,마리아 없음 → 빈 무대로 19:50까지 유지 (필이 play_piano로 채울 수 있음)
 piano_after,"party_played && near(phil, party) && near(rita, phil)",,,19:55,interrupt,rita,phil,,tke002_piano_rita,,praise,,,,,,,"필 연주 뒤 리타 ""피아노도 칠 줄 알아요?"" (마리아가 있으면 ""제 학생이에요~"") · 리타 호감 +cfg.piano_rita_affinity"
 ,"party_played && near(phil, party) && near(maria, phil)",,,19:55,interrupt,maria,phil,,tke002_piano_maria,,,,,,,,,"리타가 없고 마리아만 → ""정말 잘했어요!"""
-praise,"ned_insured && near(ned, party) && near(phil, party)",,,20:28,interrupt,ned,phil,,tke002_thanks_ned,,,,,,,,,party_praise 시작 · 인사 = 사람 기준 한 번 · 대화 효과 helped_today +1 (plan 8.5·10.4) / 20:28까지 필을 기다림
+praise,"ned_insured && near(ned, party) && near(phil, party)",,,20:28,interrupt,ned,phil,,tke002_thanks_ned,,,,,,,,,party_praise 시작 · 인사 = 사람 기준 한 번 · 대화 효과 helped_today +1 (plan 8.5·10.4) / 한 사람씩 차례로 (대화 중 시간 정지) · 그 차례에 필이 홀에 없으면 건너뜀 · 마감 20:28
 ,"tommy_saved && near(maria, party) && near(phil, party)",,,20:28,interrupt,maria,phil,,tke002_thanks_maria,,,,,,,,,party_praise maria (tommy_saved) / 실패·조건 거짓 → 다음 사람
 ,"tire_fixed && near(nora, party) && near(phil, party)",,,20:28,interrupt,nora,phil,,tke002_thanks_nora,,,,,,,,,party_praise nora (tire_fixed) / 실패·조건 거짓 → 다음 사람
 ,"wedding_done && near(fred, party) && near(phil, party)",,,20:28,interrupt,fred,phil,,tke002_thanks_fred,,,,,,,,,party_praise 부부 한 번 (actor 프레드) · wedding_vow면 데비 특별 줄

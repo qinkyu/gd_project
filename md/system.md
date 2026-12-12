@@ -1559,7 +1559,7 @@ id, kind, group, name, min, max, default, phil_wake, phil_cap, name_eng, _desc
 **플레이어 행동 테이블 — `player_action.csv`** ✅
 | # | 규칙 |
 |---|---|
-| PA1 | 컬럼 `id, kind, name, target, item, cond, minutes, effect, damage, bark, react_anim, anim, range, priority, locked, journal, witness, ends_loop, _note` (`minutes` 바로 뒤에 `until`) / `kind` = `interact`(버튼, ②) · `strike`(타격 판정, ③) · `situation`(조작을 빼앗음, ④ — NPC의 `execute`가 발동) / `target` = `character`·`place`·`item`·`container`·`none` / `damage` = TRUE면 맞았을 때 CB5 피해 공식으로 건강 감소 (건강 피해는 `effect`에 쓰지 않음) / `until` = 끝 시각 `HH:MM` (PA5) / `bark` = 대상의 반응 대사, 필의 혼잣말이면 `bk001_*` (말하는 사람은 시트 번호, 7.8 ID4) / `locked` = 회색 조건 `조건 ? bark id`를 ` / `로 나열 (bark는 생략 가능, 하나라도 참이면 회색, 비우면 회색 없음) / `react_anim` = 대상의 즉각 반응 (연출) / `range` = 버튼 안내 거리(m, 비우면 `interact_range`, 연출) / `ends_loop` = 루프를 끝냄: `died`(`situation`만, 사고) · `suicide`(`interact`만, 스스로 고름) (6.1 LE3·SD1) / `witness` = 목격 판정 `none`(비움)·`stealth`(은신 판정)·`always`(같은 장소 모두 봄) (5.5 WT) / `item` = 이 아이템을 가졌을 때만 가능, 소지품 화면 [사용] 아래에도 나옴 (6.1 SD4) |
+| PA1 | 컬럼 `id, kind, name, target, item, cond, minutes, until, effect, damage, bark, react_anim, anim, range, priority, locked, journal, witness, ends_loop, _note` / `kind` = `interact`(버튼, ②) · `strike`(타격 판정, ③) · `situation`(조작을 빼앗음, ④ — NPC의 `execute`가 발동) / `target` = `character`·`place`·`item`·`container`·`none` / `damage` = TRUE면 맞았을 때 CB5 피해 공식으로 건강 감소 (건강 피해는 `effect`에 쓰지 않음) / `until` = 끝 시각 `HH:MM` (PA5) / `bark` = 대상의 반응 대사, 필의 혼잣말이면 `bk001_*` (말하는 사람은 시트 번호, 7.8 ID4) / `locked` = 회색 조건 `조건 ? bark id`를 ` / `로 나열 (bark는 생략 가능, 하나라도 참이면 회색, 비우면 회색 없음) / `react_anim` = 대상의 즉각 반응 (연출) / `range` = 버튼 안내 거리(m, 비우면 `interact_range`, 연출) / `ends_loop` = 루프를 끝냄: `died`(`situation`만, 사고) · `suicide`(`interact`만, 스스로 고름) (6.1 LE3·SD1) / `witness` = 목격 판정 `none`(비움)·`stealth`(은신 판정)·`always`(같은 장소 모두 봄) (5.5 WT) / `item` = 이 아이템을 가졌을 때만 가능, 소지품 화면 [사용] 아래에도 나옴 (6.1 SD4) |
 | PA2 | `effect` = 한 칸에 ` / `로 나열. **문법**: `대상 = 값`(덮어쓰기) / `대상 +식`·`대상 -식`(변화량, RS4) — `set`이라고 쓰지 않고, 부호와 값은 붙여 씀. 값 자리에는 숫자 또는 `cfg.이름` (`rel(target, phil, fear) +10 / target.anger +cfg.caught_anger / radio_silenced = TRUE`). 대화 효과도 같은 표기. 플레이어 행동은 남의 스탯을 바꿀 수 있음 (RS3) |
 | PA3 | `acted(행동, 대상)` / `acted(행동)` = 일어난 **다음 1분 동안만** 참 → 트리거는 한 번 반응 |
 | PA4 | `interact` = 3D `range` 안 **그리고** `cond` 참일 때 안내 / `strike` = 언제든 휘두르고, 맞혔을 때만 사건. `cond`는 "이 대상에게 효과가 있는가" |
@@ -2637,7 +2637,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | 같은 `home`·같은 `bed`를 쓰는 사람이 둘 | 경고 | BD6 |
 | 루틴·트리거가 `persist` 보관함을 씀 | 오류 | PB8 · PB12 |
 
-**D4. 처리 구간·트리거 (`npc_{nnn}_trg`)**
+**D4. 처리 구간·트리거 (`npc_{nnn}_trg` · `event_{nnn}_trg`)**
 | 검사 | 결과 | 근거 |
 |---|---|---|
 | 행 순서로 `on_` 구간에 흘러듦 / 첫 `on_` label 아래에 `on_`이 아닌 label | 오류 | TR2-3 · TR10 |

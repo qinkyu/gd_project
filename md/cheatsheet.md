@@ -123,9 +123,11 @@ no_bat | move   | bar          |            ← 맨손으로 술집에
 
 ## 5. 대사 시트 (7.7·7.8)
 
-**컬럼**: `dlg, opt, ctl, cond, speaker, text, face, anim, pct, time, mem, effect, journal, _note`
+**컬럼**: `dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time, mem, effect, journal, _note`
 - `dlg`가 채워진 줄 = 대화 시작. `speaker` 비움 = 위와 같음, 선택지 줄은 필
 - `mem` = 듣는 순간 얻는 기억 / `effect` = 대화가 끝날 때 적용 / `journal` = 그 줄을 지나면 일지
+- `sound` = 그 줄부터 대사와 함께 깔리는 배경음 (비우면 계속 · `stop` = 끔) / `voice` = 더빙 id `{대화 id}_{nn}` (비우면 글자만 · 파일이 없어도 멈추지 않음) (7.8)
+- **선택지 숨김·회색** (7.7 CH1~CH5): 스포일러가 될 것(지식 `mem`·사건 상황)은 `cond`로 **숨김**, 시도를 권할 것(능력·돈·도구)은 `locked`로 **회색** — `locked` = `조건 ? bark id`를 ` / `로 나열, 선택지 줄에만. `player_action`의 `cond`·`locked`도 같은 원칙
 
 **`ctl` 기호**
 | 기호 | 뜻 |

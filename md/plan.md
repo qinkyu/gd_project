@@ -669,7 +669,7 @@
 
   - `party_played`는 셈에 넣지 않음 (도운 사람이 없음, 리타 호감 ↑는 `party_piano` 결과에 이미 있음)
 - 총각 경매(9.7 `bachelor_auction`)·엔딩 판정이 이 결과를 읽음. 인사마다 `helped_today` +1 → 엔딩 문턱 (10.1)
-- 인사 = 그 사람이 필에게 다가와 짧은 대화 (`interrupt`, 필이 홀에 있어야 함 · 20:28까지 기다림). 리타가 곁에 있으면 인사마다 호감 `+praise_rita_affinity` — `event_002` 반영함
+- 인사 = 그 사람이 필에게 다가와 짧은 대화 (`interrupt`, 표 순서대로 한 사람씩 · 마감 20:28). 인사 대화 중에는 시간이 멈추므로 다음 사람은 차례를 기다림 (필이 다른 사람과 대화 중이어도 같음). 그 차례에 필이 홀에 없으면 그 사람의 인사는 건너뛰고 다시 오지 않음. 리타가 곁에 있으면 인사마다 호감 `+praise_rita_affinity` — `event_002` 반영함
 - **데이터에 넣을 것**: `player_action.csv`에 `heimlich`·`carry_bag`·`play_piano` (반영함) · `variable.csv`에 `bruce_helped`·`arthur_saved`·`party_played` (반영함) (루틴·트리거 시트를 만들 때)
 
 ### 8.6 묶음 5 — 밤 (바니)
