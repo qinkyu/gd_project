@@ -2562,6 +2562,11 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 **루틴·데이터 미완**
 - [x] `character.csv`의 `bed` — `spot.csv`의 `bed_` spot으로 채움 (2026-12-03, SP16)
 - [x] 라디오 루틴·트리거 (`npc_002`, `npc_002_trg`, 대사 `dlg_002`) — 6.3 WK4·WK13·WK14 (2026-12-11, 첫 루틴 시트)
+- [x] 큰 이벤트 `event_001`(행사)·`event_002`(파티, 트리거 `event_002_trg`)·`event_003`(결혼식) + 대사 `dlg_e001`~`dlg_e003` (2026-12-12)
+- [ ] 예배당 `church`는 처음 `locked` — 사무엘 루틴이 아침에 열고 밤에 잠가야 결혼식·파티(교회 홀)에 들어갈 수 있음 (`event_003` 때 발견)
+- [ ] `gather`가 실패할 때 먼저 와서 `join`한 참여자가 참여자로 남는지, `join`이 어떤 실패 코드로 끝나는지 규칙에 없음 — 지금은 실패 처리에서 배우를 쓰지 않고 각자 `join`의 `fail`로 넘김 (`event_001`·`event_003`)
+- [ ] 돈가방 `cash_bag`이 금고(4칸)에 여러 개 쌓일 수 있음 — 막을지 사용자 결정 대기 (plan 8.3)
+- [ ] 남은 가칭 — 루틴 label `tree_fall`·`tire`·`ice_work`·`choke`·`unload` / bark `bk001_clumsy`·`bk001_darts_drunk`·`bk001_tire_how`·`bk001_tire_nut`·`bk001_safe_why`·`bk001_speech_low` / 대화 `tk013_doubt` — 루틴·대사 단계에서 확정
 - [ ] 마못(`npc_018`)과 나머지 NPC의 루틴·트리거·대사 시트
 - [ ] 대사 시트 — 초반 레일 대사(`rail.csv`의 가칭 id, 대화 안 `mem.rail_stage` 분기)부터. 이야기 쪽 목록은 plan.md 부록 3번 색인
 - [ ] 밸런스 확인 (플레이 때): `speed`·`agility` 기본값 50인데 `phil_cap` 60 → 성장 여유 10 / `speed_fast`(70)가 상한보다 높아 필은 장비 없이는 빠른 단계에 못 감 — 의도인지 확인
@@ -2808,6 +2813,8 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | 공통 실패 | `move`의 `locked`, `talk`의 `dlg_*`를 `action.csv`에 적음 | FT·FD·FA1(이동)은 공통 → CSV에 적지 않음 (4.11) |
 | plan.md ↔ CSV 차이 (부록 A) | plan.md의 예전 인물·숙소 설정 16항목 | plan.md 2장에 반영 (2026-12-01), 얼음 조각 선생님 = 데비 (plan.md 8.4) — 부록 A 끝 (2026-12-08) |
 | 추가가 필요한 인물 (부록 B) | 술집 상점의 판매자가 없음 | 거스 `gus` + 사무엘·올리브·에이미 (2026-12-01) — 부록 B 끝 |
+| `player_action` 회색 표시 | `show_locked` (bool) | `locked` 조건식 `조건 ? bark` 나열 (5.1, 2026-12-11) → 대사 선택지도 같은 칸 (7.7 CH, 2026-12-12) |
+| 프랭크·루시 그날 변수 | `frank_lucy_done` | `frank_lucy_today` (기억과 짝인 그날 변수는 `_today`, 2026-12-11) |
 | 이야기에서 채울 것 (부록 C) | 금고 단서·내용물·라디오·책갈피 튜토리얼·엔딩 | plan.md 10장·단계 5 (2026-12-05~08). 남은 초반 레일 대사는 system.md 8장(남은 일)으로 — 부록 C 끝 |
 
 - **끝난 논의 목록** (옛 4.12 · 5.7 · 7장): 노드 컬럼 구조 · `action.csv` 값 검토 · 노드별 끊김 설정 · 진행 중 말 걸기 · NPC 상태값 · 모든 노드에 `cond` · 같은 분 처리 순서 · 루틴 안 재사용(묶음) · 트리거 정책 · 변수 테이블 · 플레이어 개입·전투 · 시간 비율 · 대사 흐름 표기·대사 시트 · 장소 연결 · 기억·일지 · 아이템 시스템 · 세이브·책갈피 · 목격자 판정 · 성장 밸런스 · 엿듣기 들키기 · 게임 엔딩 · 루프 시스템(끝·남는 것·보관함·시작 연출) → 모두 본문에 반영됨
