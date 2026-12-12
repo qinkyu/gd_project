@@ -5,7 +5,11 @@ string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,re
 open,"near(arthur, party)",,5,,stay,arthur,,,,ove002_open_arthur,,open_s,,,,speech,,19:30 그 시각에 아서가 있으면 아서
 ,,,,,goto,,,,,,piano,,,,,,,
 open_s,"near(samuel, party)",,5,,stay,samuel,,,,ove002_open_samuel,,,,,,speech,,아서가 없으면 사무엘 대리 사회 (plan 8.5 arthur_choke)
-piano,"near(maria, party)",,,19:50,stay,maria,,,,ove002_piano,,,,,,play_piano,,마리아 연주 · 없으면 빈 시간 → 필이 play_piano로 채움 (plan 8.5 party_piano)
+piano,"near(maria, party)",,,19:50,stay,maria,,,,ove002_piano,,piano_empty,,,,play_piano,,마리아 연주 19:35~19:50 · 필이 치면 event_002_trg → on_phil_piano (plan 8.5 party_piano)
+,,,,,goto,,,,,,piano_after,,,,,,,
+piano_empty,,,,19:50,stay,,,,,,,,,,,idle,,마리아 없음 → 빈 무대로 19:50까지 유지 (필이 play_piano로 채울 수 있음)
+piano_after,"party_played && near(phil, party) && near(rita, phil)",,,19:55,interrupt,rita,phil,,tke002_piano_rita,,praise,,,,,,,"필 연주 뒤 리타 ""피아노도 칠 줄 알아요?"" (마리아가 있으면 ""제 학생이에요~"") · 리타 호감 +cfg.piano_rita_affinity"
+,"party_played && near(phil, party) && near(maria, phil)",,,19:55,interrupt,maria,phil,,tke002_piano_maria,,,,,,,,,"리타가 없고 마리아만 → ""정말 잘했어요!"""
 praise,"ned_insured && near(ned, party) && near(phil, party)",,,20:28,interrupt,ned,phil,,tke002_thanks_ned,,,,,,,,,party_praise 시작 · 인사 = 사람 기준 한 번 · 대화 효과 helped_today +1 (plan 8.5·10.4) / 20:28까지 필을 기다림
 ,"tommy_saved && near(maria, party) && near(phil, party)",,,20:28,interrupt,maria,phil,,tke002_thanks_maria,,,,,,,,,party_praise maria (tommy_saved) / 실패·조건 거짓 → 다음 사람
 ,"tire_fixed && near(nora, party) && near(phil, party)",,,20:28,interrupt,nora,phil,,tke002_thanks_nora,,,,,,,,,party_praise nora (tire_fixed) / 실패·조건 거짓 → 다음 사람
@@ -26,3 +30,5 @@ close,"near(arthur, party)",,5,,stay,arthur,,,,ove002_close_arthur,,close_s,,,,s
 close_s,"near(samuel, party)",,5,,stay,samuel,,,,ove002_close_samuel,,,,,,speech,,
 bye,,,,,release,,,,,,,,,,,,,22:00 해산 → 각자 귀가 (join의 next)
 ,,,,,end,,,,,,,,,,,,,본 루틴 끝
+on_phil_piano,,,,19:50,stay,maria,,,,ove002_yield,,,,,,listen,,트리거 phil_piano — 마리아가 자리를 양보하고 들음
+,,,,,goto,,,,,,piano_after,,,,,,,

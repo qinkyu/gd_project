@@ -1559,11 +1559,11 @@ id, kind, group, name, min, max, default, phil_wake, phil_cap, name_eng, _desc
 **플레이어 행동 테이블 — `player_action.csv`** ✅
 | # | 규칙 |
 |---|---|
-| PA1 | 컬럼 `id, kind, name, target, item, cond, minutes, effect, damage, bark, react_anim, anim, range, priority, locked, journal, witness, ends_loop, _note` / `kind` = `interact`(버튼, ②) · `strike`(타격 판정, ③) · `situation`(조작을 빼앗음, ④ — NPC의 `execute`가 발동) / `target` = `character`·`place`·`item`·`container`·`none` / `damage` = TRUE면 맞았을 때 CB5 피해 공식으로 건강 감소 (건강 피해는 `effect`에 쓰지 않음) / `bark` = 대상의 반응 대사, 필의 혼잣말이면 `bk001_*` (말하는 사람은 시트 번호, 7.8 ID4) / `locked` = 회색 조건 `조건 ? bark id`를 ` / `로 나열 (bark는 생략 가능, 하나라도 참이면 회색, 비우면 회색 없음) / `react_anim` = 대상의 즉각 반응 (연출) / `range` = 버튼 안내 거리(m, 비우면 `interact_range`, 연출) / `ends_loop` = 루프를 끝냄: `died`(`situation`만, 사고) · `suicide`(`interact`만, 스스로 고름) (6.1 LE3·SD1) / `witness` = 목격 판정 `none`(비움)·`stealth`(은신 판정)·`always`(같은 장소 모두 봄) (5.5 WT) / `item` = 이 아이템을 가졌을 때만 가능, 소지품 화면 [사용] 아래에도 나옴 (6.1 SD4) |
+| PA1 | 컬럼 `id, kind, name, target, item, cond, minutes, effect, damage, bark, react_anim, anim, range, priority, locked, journal, witness, ends_loop, _note` (`minutes` 바로 뒤에 `until`) / `kind` = `interact`(버튼, ②) · `strike`(타격 판정, ③) · `situation`(조작을 빼앗음, ④ — NPC의 `execute`가 발동) / `target` = `character`·`place`·`item`·`container`·`none` / `damage` = TRUE면 맞았을 때 CB5 피해 공식으로 건강 감소 (건강 피해는 `effect`에 쓰지 않음) / `until` = 끝 시각 `HH:MM` (PA5) / `bark` = 대상의 반응 대사, 필의 혼잣말이면 `bk001_*` (말하는 사람은 시트 번호, 7.8 ID4) / `locked` = 회색 조건 `조건 ? bark id`를 ` / `로 나열 (bark는 생략 가능, 하나라도 참이면 회색, 비우면 회색 없음) / `react_anim` = 대상의 즉각 반응 (연출) / `range` = 버튼 안내 거리(m, 비우면 `interact_range`, 연출) / `ends_loop` = 루프를 끝냄: `died`(`situation`만, 사고) · `suicide`(`interact`만, 스스로 고름) (6.1 LE3·SD1) / `witness` = 목격 판정 `none`(비움)·`stealth`(은신 판정)·`always`(같은 장소 모두 봄) (5.5 WT) / `item` = 이 아이템을 가졌을 때만 가능, 소지품 화면 [사용] 아래에도 나옴 (6.1 SD4) |
 | PA2 | `effect` = 한 칸에 ` / `로 나열. **문법**: `대상 = 값`(덮어쓰기) / `대상 +식`·`대상 -식`(변화량, RS4) — `set`이라고 쓰지 않고, 부호와 값은 붙여 씀. 값 자리에는 숫자 또는 `cfg.이름` (`rel(target, phil, fear) +10 / target.anger +cfg.caught_anger / radio_silenced = TRUE`). 대화 효과도 같은 표기. 플레이어 행동은 남의 스탯을 바꿀 수 있음 (RS3) |
 | PA3 | `acted(행동, 대상)` / `acted(행동)` = 일어난 **다음 1분 동안만** 참 → 트리거는 한 번 반응 |
 | PA4 | `interact` = 3D `range` 안 **그리고** `cond` 참일 때 안내 / `strike` = 언제든 휘두르고, 맞혔을 때만 사건. `cond`는 "이 대상에게 효과가 있는가" |
-| PA5 | `strike`는 `minutes` 0. `interact`·`situation`은 `minutes`만큼 경과, 대상 노드는 `player_talk` 규칙 (absorb·pause). 대상이 `block` 노드면 `interact` 불가(거절 bark), `strike`는 맞으면 인정 |
+| PA5 | `strike`는 `minutes` 0. `interact`·`situation`은 `minutes`만큼 경과 — **`until`이 있으면 언제 시작하든 그 시각에 끝남** (`minutes` 대신, 루틴 노드 `end`와 같은 생각 4.7. 예: 파티 연주 `play_piano` 19:50), 대상 노드는 `player_talk` 규칙 (absorb·pause). 대상이 `block` 노드면 `interact` 불가(거절 bark), `strike`는 맞으면 인정 |
 | PA6 | 연타 = 맞을 때마다 효과 적용, 같은 분은 합산(RS4) 후 min~max로 자름. `acted`는 그 분 한 번 |
 | PA7 | NPC의 반격은 `fight` 노드가 담당 (5.2). `execute punched` 등 상황은 전투 결과·트리거 연출에만 |
 | PA8 | `journal`에 `{target}` 자리 표시. `bark`도 `{target}` 치환 (`{target}_hit` → 대상 번호로 `bk006_hit`, 7.8 ID4), 없으면 생략 + 파이썬 경고 |
@@ -2695,6 +2695,8 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 |---|---|---|
 | `ends_loop`: `interact` + `died` / `situation` + `suicide` / 스스로 죽음에 `locked` 값이 있음 | 오류 | SD1 · SD3 |
 | `{target}_…` bark가 없음 | 경고 | PA8 |
+| `until`과 `minutes`가 둘 다 있음 / `cond`가 `until` 뒤에도 참일 수 있음 (지난 시각에 시작) | 경고 | PA5 |
+| `strike`에 `until` | 오류 | PA5 |
 | 행동별 목격 처리 방식 · `saw()`를 쓰는 트리거 | 보고 | WT12 |
 | 엔딩 조건 식 오류·정의 안 된 변수 | 오류 | ED8 |
 | 도달할 수 없어 보이는 엔딩 (쓰는 변수를 아무도 `set`하지 않음) | 경고 | ED8 |

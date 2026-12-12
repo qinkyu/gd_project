@@ -1,44 +1,44 @@
-id,kind,name,target,item,cond,minutes,effect,damage,bark,react_anim,anim,range,priority,locked,journal,witness,ends_loop,_note
-string,enum:interact|strike|situation,string,enum:character|place|item|container|none,ref:item,expr,int,expr,bool,string,string,string,float,int,expr,string,enum:none|stealth|always,enum:none|died|suicide,string
-아이디,종류(버튼/타격/상황),이름,대상 종류,필요 아이템(소지품 [사용]에도 표시),가능 조건,걸리는 시간(분),효과(/로 나열),피해 공식 적용,반응 대사(대상 / 필 혼잣말이면 bk001_),대상 반응 동작,필 동작,안내 거리(m 비우면 1.5),대표 순위(높을수록 대표),회색 조건(조건 ? 필 bark / 나열 · 하나라도 참이면 회색),일지,목격 판정(비우면 none),루프 끝냄(비우면 none),메모
-knock_door,interact,문 두드리기,place,,target.state != open,1,,FALSE,,,knock,1.2,50,,{target} 문을 두드렸다,,,효과 없음 → 안에 있는 NPC가 acted(knock_door · 장소)로 반응
-pick_lock,interact,자물쇠 따기,place,,target.state == locked,5,target.state = open,FALSE,,,crouch,1.2,40,phil.dexterity < cfg.pick_place_min,{target} 자물쇠를 땄다,stealth,,손재주 부족이면 회색 표시 → 성장 목표 / sealed는 불가
-compliment,interact,칭찬하기,character,,,1,"target.mood +10 / rel(target, phil, affinity) +5",FALSE,{target}_complimented,smile,talk_short,,30,phil.speech < 30,{target}를 칭찬했다,,,낸시는 트리거로 추가 반응 (칭찬에 약함)
-exercise,interact,운동하기,none,,phil.place == park,30,phil.strength +1 / phil.fatigue +20,FALSE,,,exercise,,20,,공원에서 운동했다,,,필 성장 예시 (스탯 기본값이 루프를 넘어 남음)
-practice_piano,interact,피아노 연습,none,,(phil.place == piano_acad_lesson || phil.place == church_hall) && mem.maria_student && !party.active && phil.dexterity >= cfg.dex_piano_min,60,phil.piano +1,FALSE,,,play_piano,,20,,피아노를 연습했다,,,plan 8.4 learn_piano / 학원 레슨실·교회 홀 피아노 / 마리아 레슨(+3)은 대화 효과 / 손재주 미달이면 practice_piano_clumsy
-practice_piano_clumsy,interact,피아노 연습,none,,(phil.place == piano_acad_lesson || phil.place == church_hall) && mem.maria_student && !party.active && phil.dexterity < cfg.dex_piano_min,60,,FALSE,bk001_clumsy,,play_piano,,20,,피아노를 연습했지만 손이 따라 주지 않았다,,,"plan 8.4 / 시간은 쓰고 piano는 오르지 않음 + 필 혼잣말 ""손재주가 부족해서……"""
-punch,strike,주먹,character,,,0,"rel(target, phil, fear) +10 / rel(target, phil, affinity) -10 / target.anger +10",TRUE,{target}_hit,hit,punch,,,,{target}를 때렸다,always,,건강 피해는 CB5 공식 (effect에 쓰지 않음) / 호전성에 따라 기본 반응 (CB1)
-shove,strike,밀치기,character,,,0,"target.anger +5 / rel(target, phil, affinity) -5",FALSE,{target}_shoved,stagger,shove,,,,{target}를 밀쳤다,always,,피해 없음 / 힘이 높으면 넘어뜨리기는 추후
-punched,situation,얻어맞음,none,,,2,phil.mood -5,FALSE,,,knocked_down,,,,얻어맞고 쓰러졌다,,,전투 패배 (CB6) 또는 NPC 트리거의 execute
-slip_ice,situation,빙판에 미끄러짐,none,,,1,phil.health -5 / phil.mood -5,FALSE,,,slip,,,,빙판에 미끄러졌다,,,필이 피하지 않으면 매번 같은 곳에서 (영화의 웅덩이 장면처럼)
-arrest,situation,체포,none,,,10,phil.place = police_station_cell,FALSE,,,,,,,유치장에 갇혔다,,,프랭크 등의 execute / 필을 유치장으로 순간 이동 (sealed 장소)
-sleep,interact,잠자기,none,,!fighting(phil) && !phil.talking,,,FALSE,,,sleep,,10,,잠들었다,,,시간은 선택 창에서 (SL3 · sleep_step_minutes 단위 최대 sleep_max_minutes) / 근처 빈 bed_ spot이 있으면 침대에 누움 (SL2)
-fall_death,situation,추락사,none,,,1,,FALSE,,,fall,,,,떨어져 죽었다,,died,LE3 예시 / ends_loop = died → 연출 후 바로 06:00
-shoot_self,interact,권총,none,pistol,,0,,FALSE,,,shoot_self,,,,권총을 머리에 댔다,,suicide,SD 예시 / item = pistol / 원형 메뉴에서만 + 확인 창 (SD2)
-jump_cliff,interact,절벽에서 뛰어내리기,none,,phil.place == cliff,0,,FALSE,,,jump,,,,절벽에서 뛰어내렸다,,suicide,SD 예시 / 절벽까지 가야 보임
-overdose,interact,약을 한꺼번에 삼키기,none,medicine,"has(phil, medicine, 3)",1,,FALSE,,,drink,,,,약을 한꺼번에 삼켰다,,suicide,SD 예시 / item = medicine / 약 3개를 모아야 보임
-jump_tower,interact,종탑에서 뛰어내리기,none,,phil.place == church_tower,0,,FALSE,,,jump,,,,종탑에서 뛰어내렸다,,suicide,SD / 종탑은 잠김 → key_church 필요 (plan.md 8장 #8)
-toaster_bath,interact,욕조에 토스터 던지기,none,toaster,phil.place == lodg_bath,0,,FALSE,,,throw,,,,욕조에 토스터를 던져 넣었다,,suicide,SD / 원작 장면 / 토스터는 숙소 식당 (plan.md 8장 #9 — 차에 뛰어들기 대신)
-radio_off,interact,라디오 끄기,character,,target == radio && !radio_silenced,0,radio_silenced = TRUE,FALSE,,,press,,50,,라디오를 껐다,,,WK13 / 그 루프에서만 / 라디오 트리거가 radio_silenced면 방송 end
-radio_smash,interact,라디오 부수기,character,,target == radio && !radio_broken && loop >= 10,0,radio_silenced = TRUE / radio_broken = TRUE,FALSE,,,smash,,40,,라디오를 부숴 버렸다,,,WK14 / 반복에 지친 뒤(10루프부터)만 보임 / 꺼진 라디오도 부술 수 있음 / 라디오 트리거 on_smashed(잡음 1분 뒤 멈춤) / 부서진 모델은 연출 / 다음 아침엔 멀쩡함 (plan.md 8장 #6)
-wake_npc,interact,깨우기,character,,asleep(target),0,,FALSE,,,shake,,40,,{target}를 깨웠다,,,WT11 / 내장 반응 woken → 끝나면 남은 sleep으로 복귀
-break_pencil,interact,연필 부러뜨리기,item,,target == pencil && !mem.pencil_broken,1,mem.pencil_broken = TRUE,FALSE,,,break,,40,,연필을 부러뜨렸다,,,단계 2 (rail.csv) / 연필은 다음 루프에 멀쩡히 놓임 (월드 아이템) → 단계 3 기상 반응
-turn_back,situation,돌아서기,none,,,0,,FALSE,,,turn_back,,,,,,,6.6 RL4 레일 밖 장소로 나가려 하면 문 앞에서 돌아섬 + 필 혼잣말 / 일지 없음
-hurry,situation,서두르기,none,,,0,,FALSE,,,walk_fast,,,,,,,6.6 RL5 deadline을 넘기면 필이 route_to로 스스로 걸어감 (조작을 빼앗음 · 도착하면 돌려줌)
-bar_rampage,situation,술집 난동,none,,,5,"gus.anger +40 / rel(gus, phil, trust) -30",FALSE,,,rampage,,,,술집에서 난동을 부렸다,always,,단계 3 late = execute (rail.csv) / 무전취식·폭행 연출 → 거스 트리거가 프랭크를 부름 → arrest
-grab_marmot,interact,마못 안기,character,,target == marmot && !marmot_held,1,marmot_held = TRUE,FALSE,,struggle,grab,,45,,마못을 안아 들었다,always,,plan 8.2 marmot_steal / 마못이 필을 따라다님 (마못 트리거) / 행사 전 → event_001이 07:20에 ceremony_ruined (ruined) · 행사 중 → event_001 stolen + 프랭크 추격 → arrest
-jump_cliff_marmot,interact,마못을 안고 뛰어내리기,none,,phil.place == cliff && marmot_held,0,,FALSE,,,jump,,,,마못을 안고 절벽에서 뛰어내렸다,,suicide,plan 8.2 / SD 원형 메뉴 + 확인 창 / jump_cliff와 함께 보임
-catch_child,interact,받기,character,,target == tommy && tommy.node == tree_fall,1,tommy_saved = TRUE,FALSE,,,catch,2.5,60,,나무에서 떨어지는 토미를 받았다,,,plan 8.3 tommy_tree / tree_fall = 토미 루틴 가칭 label (14:00 공원 나무) / 토미는 인사 없이 뛰어감
-fix_tire,interact,타이어 갈기,character,,target == nora && nora.node == tire && !tire_fixed,30,tire_fixed = TRUE,FALSE,,smile,crouch,,50,!mem.car_repair ? bk001_tire_how / phil.strength < cfg.strength_help_min ? bk001_tire_nut,노라의 타이어를 갈아 주었다,,,plan 8.3 nora_tire / tire = 노라 루틴 가칭 label (14:30 숙소앞) / 스페어·잭은 노라 차 트렁크
-play_darts,interact,다트 던지기,none,,phil.place == bar && time >= 17:00 && phil.drunk < cfg.drunk_min,15,phil.dexterity +1,FALSE,,,throw_dart,,20,,술집에서 다트를 던졌다,,,plan 8.4 / 상한은 stat.csv dexterity phil_cap 60 (= darts_dex_cap)
-play_darts_drunk,interact,다트 던지기,none,,phil.place == bar && time >= 17:00 && phil.drunk >= cfg.drunk_min,15,,FALSE,bk001_darts_drunk,,throw_dart,,20,,취해서 다트가 빗나가기만 했다,,,plan 8.4 / 취하면 손이 떨려 dexterity가 오르지 않음
-practice_sculpt,interact,얼음 조각 연습,none,chisel,phil.place == park && mem.debbie_student && phil.dexterity >= cfg.dex_sculpt_min,60,phil.sculpt +1,FALSE,,,sculpt,,20,,공원 얼음 덩어리에서 조각을 연습했다,,,plan 8.4 learn_ice / 조각칼 chisel(잡화점) 필요 / 데비 레슨은 대화 효과
-practice_sculpt_clumsy,interact,얼음 조각 연습,none,chisel,phil.place == park && mem.debbie_student && phil.dexterity < cfg.dex_sculpt_min,60,,FALSE,bk001_clumsy,,sculpt,,20,,조각을 연습했지만 손이 따라 주지 않았다,,,plan 8.4 / 시간은 쓰고 sculpt는 오르지 않음
-carry_ice,interact,얼음 나르기,character,,"target == debbie && debbie.node == ice_work && !saw(debbie, carry_ice)",30,"rel(debbie, phil, affinity) +10 / mem.debbie_student = TRUE",FALSE,,nod,carry,,50,phil.strength < cfg.strength_help_min,데비의 얼음 덩어리를 날라 주었다,,,plan 8.4 learn_ice / ice_work = 데비 루틴 가칭 label (10:00~12:00 작업실) / 하루 한 번 (9.6 도망 호감 문턱)
-examine_album,interact,앨범 살펴보기,item,,target == frank_album && !mem.frank_card,1,mem.frank_card = TRUE,FALSE,,,look,,40,,프랭크 책상의 야구 카드 앨범을 보았다,,,plan 8.4 frank_card / 빈칸 하나 남은 앨범 (경찰서 사무실)
-heimlich,interact,하임리히,character,,target == arthur && arthur.node == choke && mem.heimlich_known,1,arthur_saved = TRUE,FALSE,,cough,heimlich,,70,,목이 막힌 아서를 하임리히법으로 구했다,,,plan 8.5 arthur_choke / choke = 아서 루틴 가칭 label (19:00 식당) / 모르면 숨김 (회색이면 답이 보임)
-carry_bag,interact,가방 내려 주기,character,,target == bruce && bruce.node == unload && !bruce_helped,10,bruce_helped = TRUE,FALSE,,nod,carry,,50,phil.strength < cfg.strength_help_min,브루스 대신 돈가방을 내려 주었다,,,plan 8.5 bruce_back / unload = 브루스 루틴 가칭 label (18:15 수송차 귀환)
-play_piano,interact,연주하기,none,,phil.place == church_hall && party.active && !party_played,30,party_played = TRUE,FALSE,,,play_piano,,60,phil.piano < cfg.piano_play_min,파티에서 피아노를 연주했다,,,plan 8.5 party_piano / 마리아는 트리거로 자리를 양보
-break_van,interact,고장 내기,none,,phil.place == van_front && time < 11:40 && mem.car_repair && !van_broken,10,van_broken = TRUE,FALSE,,,crouch,,40,,중계차를 몰래 고장 냈다,stealth,,plan 9.7 rita_stay / 리타 루틴이 loop_proven_today || van_broken이면 남음
-examine_safe,interact,금고 살펴보기,container,,target == box_lodg_rm1_safe && !mem.safe_seen,1,mem.safe_seen = TRUE,FALSE,bk001_safe_why,,look,,40,,방 안의 낡은 금고를 살펴보았다,,,"plan 10.4 ① / 필 ""내 방에 왜 금고가……"""
-examine_ledger,interact,장부 살펴보기,item,,target == guest_ledger && mem.safe_story && !mem.safe_code,2,mem.safe_code = TRUE,FALSE,,,look,,40,,숙박 장부에서 옛 손님의 체크아웃 날짜를 찾았다,,,plan 10.4 ③ / 마사 이야기(safe_story) 뒤에만 / 체크아웃 예정 2월 3일
+id,kind,name,target,item,cond,minutes,until,effect,damage,bark,react_anim,anim,range,priority,locked,journal,witness,ends_loop,_note
+string,enum:interact|strike|situation,string,enum:character|place|item|container|none,ref:item,expr,int,time,expr,bool,string,string,string,float,int,expr,string,enum:none|stealth|always,enum:none|died|suicide,string
+아이디,종류(버튼/타격/상황),이름,대상 종류,필요 아이템(소지품 [사용]에도 표시),가능 조건,걸리는 시간(분),끝 시각(채우면 언제 시작하든 그 시각에 끝남 · minutes 대신),효과(/로 나열),피해 공식 적용,반응 대사(대상 / 필 혼잣말이면 bk001_),대상 반응 동작,필 동작,안내 거리(m 비우면 1.5),대표 순위(높을수록 대표),회색 조건(조건 ? 필 bark / 나열 · 하나라도 참이면 회색),일지,목격 판정(비우면 none),루프 끝냄(비우면 none),메모
+knock_door,interact,문 두드리기,place,,target.state != open,1,,,FALSE,,,knock,1.2,50,,{target} 문을 두드렸다,,,효과 없음 → 안에 있는 NPC가 acted(knock_door · 장소)로 반응
+pick_lock,interact,자물쇠 따기,place,,target.state == locked,5,,target.state = open,FALSE,,,crouch,1.2,40,phil.dexterity < cfg.pick_place_min,{target} 자물쇠를 땄다,stealth,,손재주 부족이면 회색 표시 → 성장 목표 / sealed는 불가
+compliment,interact,칭찬하기,character,,,1,,"target.mood +10 / rel(target, phil, affinity) +5",FALSE,{target}_complimented,smile,talk_short,,30,phil.speech < 30,{target}를 칭찬했다,,,낸시는 트리거로 추가 반응 (칭찬에 약함)
+exercise,interact,운동하기,none,,phil.place == park,30,,phil.strength +1 / phil.fatigue +20,FALSE,,,exercise,,20,,공원에서 운동했다,,,필 성장 예시 (스탯 기본값이 루프를 넘어 남음)
+practice_piano,interact,피아노 연습,none,,(phil.place == piano_acad_lesson || phil.place == church_hall) && mem.maria_student && !party.active && phil.dexterity >= cfg.dex_piano_min,60,,phil.piano +1,FALSE,,,play_piano,,20,,피아노를 연습했다,,,plan 8.4 learn_piano / 학원 레슨실·교회 홀 피아노 / 마리아 레슨(+3)은 대화 효과 / 손재주 미달이면 practice_piano_clumsy
+practice_piano_clumsy,interact,피아노 연습,none,,(phil.place == piano_acad_lesson || phil.place == church_hall) && mem.maria_student && !party.active && phil.dexterity < cfg.dex_piano_min,60,,,FALSE,bk001_clumsy,,play_piano,,20,,피아노를 연습했지만 손이 따라 주지 않았다,,,"plan 8.4 / 시간은 쓰고 piano는 오르지 않음 + 필 혼잣말 ""손재주가 부족해서……"""
+punch,strike,주먹,character,,,0,,"rel(target, phil, fear) +10 / rel(target, phil, affinity) -10 / target.anger +10",TRUE,{target}_hit,hit,punch,,,,{target}를 때렸다,always,,건강 피해는 CB5 공식 (effect에 쓰지 않음) / 호전성에 따라 기본 반응 (CB1)
+shove,strike,밀치기,character,,,0,,"target.anger +5 / rel(target, phil, affinity) -5",FALSE,{target}_shoved,stagger,shove,,,,{target}를 밀쳤다,always,,피해 없음 / 힘이 높으면 넘어뜨리기는 추후
+punched,situation,얻어맞음,none,,,2,,phil.mood -5,FALSE,,,knocked_down,,,,얻어맞고 쓰러졌다,,,전투 패배 (CB6) 또는 NPC 트리거의 execute
+slip_ice,situation,빙판에 미끄러짐,none,,,1,,phil.health -5 / phil.mood -5,FALSE,,,slip,,,,빙판에 미끄러졌다,,,필이 피하지 않으면 매번 같은 곳에서 (영화의 웅덩이 장면처럼)
+arrest,situation,체포,none,,,10,,phil.place = police_station_cell,FALSE,,,,,,,유치장에 갇혔다,,,프랭크 등의 execute / 필을 유치장으로 순간 이동 (sealed 장소)
+sleep,interact,잠자기,none,,!fighting(phil) && !phil.talking,,,,FALSE,,,sleep,,10,,잠들었다,,,시간은 선택 창에서 (SL3 · sleep_step_minutes 단위 최대 sleep_max_minutes) / 근처 빈 bed_ spot이 있으면 침대에 누움 (SL2)
+fall_death,situation,추락사,none,,,1,,,FALSE,,,fall,,,,떨어져 죽었다,,died,LE3 예시 / ends_loop = died → 연출 후 바로 06:00
+shoot_self,interact,권총,none,pistol,,0,,,FALSE,,,shoot_self,,,,권총을 머리에 댔다,,suicide,SD 예시 / item = pistol / 원형 메뉴에서만 + 확인 창 (SD2)
+jump_cliff,interact,절벽에서 뛰어내리기,none,,phil.place == cliff,0,,,FALSE,,,jump,,,,절벽에서 뛰어내렸다,,suicide,SD 예시 / 절벽까지 가야 보임
+overdose,interact,약을 한꺼번에 삼키기,none,medicine,"has(phil, medicine, 3)",1,,,FALSE,,,drink,,,,약을 한꺼번에 삼켰다,,suicide,SD 예시 / item = medicine / 약 3개를 모아야 보임
+jump_tower,interact,종탑에서 뛰어내리기,none,,phil.place == church_tower,0,,,FALSE,,,jump,,,,종탑에서 뛰어내렸다,,suicide,SD / 종탑은 잠김 → key_church 필요 (plan.md 8장 #8)
+toaster_bath,interact,욕조에 토스터 던지기,none,toaster,phil.place == lodg_bath,0,,,FALSE,,,throw,,,,욕조에 토스터를 던져 넣었다,,suicide,SD / 원작 장면 / 토스터는 숙소 식당 (plan.md 8장 #9 — 차에 뛰어들기 대신)
+radio_off,interact,라디오 끄기,character,,target == radio && !radio_silenced,0,,radio_silenced = TRUE,FALSE,,,press,,50,,라디오를 껐다,,,WK13 / 그 루프에서만 / 라디오 트리거가 radio_silenced면 방송 end
+radio_smash,interact,라디오 부수기,character,,target == radio && !radio_broken && loop >= 10,0,,radio_silenced = TRUE / radio_broken = TRUE,FALSE,,,smash,,40,,라디오를 부숴 버렸다,,,WK14 / 반복에 지친 뒤(10루프부터)만 보임 / 꺼진 라디오도 부술 수 있음 / 라디오 트리거 on_smashed(잡음 1분 뒤 멈춤) / 부서진 모델은 연출 / 다음 아침엔 멀쩡함 (plan.md 8장 #6)
+wake_npc,interact,깨우기,character,,asleep(target),0,,,FALSE,,,shake,,40,,{target}를 깨웠다,,,WT11 / 내장 반응 woken → 끝나면 남은 sleep으로 복귀
+break_pencil,interact,연필 부러뜨리기,item,,target == pencil && !mem.pencil_broken,1,,mem.pencil_broken = TRUE,FALSE,,,break,,40,,연필을 부러뜨렸다,,,단계 2 (rail.csv) / 연필은 다음 루프에 멀쩡히 놓임 (월드 아이템) → 단계 3 기상 반응
+turn_back,situation,돌아서기,none,,,0,,,FALSE,,,turn_back,,,,,,,6.6 RL4 레일 밖 장소로 나가려 하면 문 앞에서 돌아섬 + 필 혼잣말 / 일지 없음
+hurry,situation,서두르기,none,,,0,,,FALSE,,,walk_fast,,,,,,,6.6 RL5 deadline을 넘기면 필이 route_to로 스스로 걸어감 (조작을 빼앗음 · 도착하면 돌려줌)
+bar_rampage,situation,술집 난동,none,,,5,,"gus.anger +40 / rel(gus, phil, trust) -30",FALSE,,,rampage,,,,술집에서 난동을 부렸다,always,,단계 3 late = execute (rail.csv) / 무전취식·폭행 연출 → 거스 트리거가 프랭크를 부름 → arrest
+grab_marmot,interact,마못 안기,character,,target == marmot && !marmot_held,1,,marmot_held = TRUE,FALSE,,struggle,grab,,45,,마못을 안아 들었다,always,,plan 8.2 marmot_steal / 마못이 필을 따라다님 (마못 트리거) / 행사 전 → event_001이 07:20에 ceremony_ruined (ruined) · 행사 중 → event_001 stolen + 프랭크 추격 → arrest
+jump_cliff_marmot,interact,마못을 안고 뛰어내리기,none,,phil.place == cliff && marmot_held,0,,,FALSE,,,jump,,,,마못을 안고 절벽에서 뛰어내렸다,,suicide,plan 8.2 / SD 원형 메뉴 + 확인 창 / jump_cliff와 함께 보임
+catch_child,interact,받기,character,,target == tommy && tommy.node == tree_fall,1,,tommy_saved = TRUE,FALSE,,,catch,2.5,60,,나무에서 떨어지는 토미를 받았다,,,plan 8.3 tommy_tree / tree_fall = 토미 루틴 가칭 label (14:00 공원 나무) / 토미는 인사 없이 뛰어감
+fix_tire,interact,타이어 갈기,character,,target == nora && nora.node == tire && !tire_fixed,30,,tire_fixed = TRUE,FALSE,,smile,crouch,,50,!mem.car_repair ? bk001_tire_how / phil.strength < cfg.strength_help_min ? bk001_tire_nut,노라의 타이어를 갈아 주었다,,,plan 8.3 nora_tire / tire = 노라 루틴 가칭 label (14:30 숙소앞) / 스페어·잭은 노라 차 트렁크
+play_darts,interact,다트 던지기,none,,phil.place == bar && time >= 17:00 && phil.drunk < cfg.drunk_min,15,,phil.dexterity +1,FALSE,,,throw_dart,,20,,술집에서 다트를 던졌다,,,plan 8.4 / 상한은 stat.csv dexterity phil_cap 60 (= darts_dex_cap)
+play_darts_drunk,interact,다트 던지기,none,,phil.place == bar && time >= 17:00 && phil.drunk >= cfg.drunk_min,15,,,FALSE,bk001_darts_drunk,,throw_dart,,20,,취해서 다트가 빗나가기만 했다,,,plan 8.4 / 취하면 손이 떨려 dexterity가 오르지 않음
+practice_sculpt,interact,얼음 조각 연습,none,chisel,phil.place == park && mem.debbie_student && phil.dexterity >= cfg.dex_sculpt_min,60,,phil.sculpt +1,FALSE,,,sculpt,,20,,공원 얼음 덩어리에서 조각을 연습했다,,,plan 8.4 learn_ice / 조각칼 chisel(잡화점) 필요 / 데비 레슨은 대화 효과
+practice_sculpt_clumsy,interact,얼음 조각 연습,none,chisel,phil.place == park && mem.debbie_student && phil.dexterity < cfg.dex_sculpt_min,60,,,FALSE,bk001_clumsy,,sculpt,,20,,조각을 연습했지만 손이 따라 주지 않았다,,,plan 8.4 / 시간은 쓰고 sculpt는 오르지 않음
+carry_ice,interact,얼음 나르기,character,,"target == debbie && debbie.node == ice_work && !saw(debbie, carry_ice)",30,,"rel(debbie, phil, affinity) +10 / mem.debbie_student = TRUE",FALSE,,nod,carry,,50,phil.strength < cfg.strength_help_min,데비의 얼음 덩어리를 날라 주었다,,,plan 8.4 learn_ice / ice_work = 데비 루틴 가칭 label (10:00~12:00 작업실) / 하루 한 번 (9.6 도망 호감 문턱)
+examine_album,interact,앨범 살펴보기,item,,target == frank_album && !mem.frank_card,1,,mem.frank_card = TRUE,FALSE,,,look,,40,,프랭크 책상의 야구 카드 앨범을 보았다,,,plan 8.4 frank_card / 빈칸 하나 남은 앨범 (경찰서 사무실)
+heimlich,interact,하임리히,character,,target == arthur && arthur.node == choke && mem.heimlich_known,1,,arthur_saved = TRUE,FALSE,,cough,heimlich,,70,,목이 막힌 아서를 하임리히법으로 구했다,,,plan 8.5 arthur_choke / choke = 아서 루틴 가칭 label (19:00 식당) / 모르면 숨김 (회색이면 답이 보임)
+carry_bag,interact,가방 내려 주기,character,,target == bruce && bruce.node == unload && !bruce_helped,10,,bruce_helped = TRUE,FALSE,,nod,carry,,50,phil.strength < cfg.strength_help_min,브루스 대신 돈가방을 내려 주었다,,,plan 8.5 bruce_back / unload = 브루스 루틴 가칭 label (18:15 수송차 귀환)
+play_piano,interact,연주하기,none,,phil.place == church_hall && party.active && time >= 19:35 && time < 19:45 && !party_played,,19:50,party_played = TRUE,FALSE,,,play_piano,,60,phil.piano < cfg.piano_play_min,파티에서 피아노를 연주했다,,,plan 8.5 party_piano / 19:35~19:45에 시작 · 언제 시작해도 19:50에 끝남 (event_002 piano 노드 end와 같음) / 마리아는 event_002_trg로 양보 / 19:50 연주 뒤 반응 piano_after
+break_van,interact,고장 내기,none,,phil.place == van_front && time < 11:40 && mem.car_repair && !van_broken,10,,van_broken = TRUE,FALSE,,,crouch,,40,,중계차를 몰래 고장 냈다,stealth,,plan 9.7 rita_stay / 리타 루틴이 loop_proven_today || van_broken이면 남음
+examine_safe,interact,금고 살펴보기,container,,target == box_lodg_rm1_safe && !mem.safe_seen,1,,mem.safe_seen = TRUE,FALSE,bk001_safe_why,,look,,40,,방 안의 낡은 금고를 살펴보았다,,,"plan 10.4 ① / 필 ""내 방에 왜 금고가……"""
+examine_ledger,interact,장부 살펴보기,item,,target == guest_ledger && mem.safe_story && !mem.safe_code,2,,mem.safe_code = TRUE,FALSE,,,look,,40,,숙박 장부에서 옛 손님의 체크아웃 날짜를 찾았다,,,plan 10.4 ③ / 마사 이야기(safe_story) 뒤에만 / 체크아웃 예정 2월 3일

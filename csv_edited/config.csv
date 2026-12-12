@@ -86,6 +86,7 @@ speech_doubt_min,story,int,40,,plan 9.6 데비 털어놓기 화술 문턱 (임�
 sculpt_doubt_min,story,int,30,,plan 9.6 데비 털어놓기 sculpt 문턱 (< sculpt_ice_min · 임시값)
 debbie_escape_affinity_min,story,int,40,,plan 9.6 도망 제안 데비 그날 호감 문턱 (임시값)
 rita_auction_affinity_min,story,int,50,,plan 9.7 경매 낙찰 리타 그날 호감 문턱 (임시값)
+piano_rita_affinity,story,int,15,,plan 8.5 파티 연주 뒤 리타가 곁에 있으면 오르는 호감 (임시값)
 praise_rita_affinity,story,int,5,,plan 8.5 파티 인사마다 리타가 지켜보면 오르는 호감 (임시값 · 금액처럼 끝말 없음)
 sculpt_ice_min,story,int,50,,plan 9.7 리타 얼음 조각 sculpt 문턱 (> sculpt_doubt_min · 임시값)
 rita_sleep_love_min,story,int,60,,plan 9.7 리타와 같이 잠 연애감정 문턱 (임시값)

@@ -6,6 +6,14 @@ ove002_open_arthur,,,,,arthur,"자, 여러분! 마못의 날 저녁 파티를 �
 ove002_open_samuel,,,,,samuel,아서 씨가 몸이 좋지 않아 제가 대신 인사드립니다.,crowd_murmur,,,,0,,,,,
 ,,,,,,자선의 밤입니다. 이웃을 위해 마음을 열어 주십시오.,,,,,50,,,,,문밖의 바니와 대비 (plan 3.2)
 ove002_piano,,,,,maria,,piano_party,,,play_piano,0,,,,,침묵 대사 · 연주
+ove002_yield,,,,,maria,"어머, 들려주세요!",,,happy,,0,,,,,필이 연주를 시작함 → 자리 양보
+tke002_piano_rita,,,,,rita,필! 피아노도 칠 줄 알아요?,,,surprised,,,,,"rel(rita, phil, affinity) +cfg.piano_rita_affinity",,plan 8.5 party_piano — 연주 뒤 리타가 곁에 있음
+,,,,,phil,……조금 배웠어.,,,,,,,,,,
+,,?,"near(maria, phil)",,maria,제 학생이에요~ 실력이 쑥쑥 늘었죠?,,,proud,,,,,,,리타·마리아 모두 → 마리아가 자랑
+,,,,,rita,선생님이 계셨구나. 오늘 진짜 멋졌어요.,,,smile,,,,,,,
+,,?,,,rita,언제 배운 거예요? 오늘 진짜 멋졌어요.,,,smile,,,,,,,
+,,--,,,,,,,,,,,,,,
+tke002_piano_maria,,,,,maria,정말 잘했어요! 연습한 보람이 있네요.,,,proud,,,,,,,리타가 없고 마리아만 → 필에게 칭찬
 tke002_thanks_ned,,,,,ned,"필! 내 은인! 여러분, 이 사람이 오늘 우리 보험을 전부 들어 줬어요!",,,,,,,,helped_today +1,,
 ,,?,"near(rita, phil)",,rita,,,,smile,,,,,"rel(rita, phil, affinity) +cfg.praise_rita_affinity",,리타가 지켜봄 (침묵 대사)
 ,,?,,,,,,,,,,,,,,

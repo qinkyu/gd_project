@@ -1,0 +1,4 @@
+id,cond,mode,label,param,actor,priority,repeat,cooldown,force,_note
+string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|always,int,bool,string
+아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
+phil_piano,"acted(play_piano) && near(maria, party)",jump,on_phil_piano,,,50,once,,,필이 연주를 시작하면 마리아가 양보 (plan 8.5)
