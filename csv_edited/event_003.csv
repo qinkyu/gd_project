@@ -1,0 +1,13 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,!15:00,,15:30,gather,,fred|debbie|samuel?,,,,,,cancelled,,,,,프레드·데비 필수 · 둘이 모이면 바로 시작 / 하객은 루틴 단계에서 ?로 추가 (plan 4.5) / 예배당 church는 처음 locked → 사무엘 루틴이 아침에 열어야 함
+vows,"near(samuel, wedding)",,15,,stay,samuel,,,,ove003_vows_samuel,,vows_plain,,,,speech,,사무엘 주례 예식
+,,,,,goto,,,,,,vow_key,,,,,,,
+vows_plain,,,10,,stay,fred,,,,ove003_vows_plain,,,,,,,,사무엘이 없으면 주례 없이 서약만 (plan 4.5)
+vow_key,"chose(tk013_doubt, vow)",,,,set,,wedding_vow,TRUE,,,,,,,,,,서약 전하기 길 — 프레드가 서약을 읽고 작업실 열쇠를 건넴 (plan 9.6 fred_vow) / tk013_doubt = 가칭 (데비 루틴 단계에서 확정)
+wed,,,,,set,,wedding_done,TRUE,,,,,,,,,,결혼식이 열림 → 파티 인사 부부 (plan 8.3·8.5)
+,,,,,release,,,,,,,,,,,,,해산 → 프레드·데비는 join의 next (저녁 파티)
+,,,,,end,,,,,,,,,,,,,본 루틴 끝
+cancelled,,,,,release,,,,,,,,,,,,,"15:30까지 데비가 오지 않음 (기본값 · 도망친 날 포함) → 취소 / 프레드의 ""안 오는구나"" 반응·술집행은 프레드 join의 fail (plan 8.3·9.6)"
+,,,,,end,,,,,,,,,,,,,

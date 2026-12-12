@@ -1,0 +1,17 @@
+dlg,opt,ctl,cond,locked,speaker,text,sound,voice,face,anim,pct,time,mem,effect,journal,_note
+string,string,string,expr,expr,ref:character,string,string,string,string,string,int,int,string,expr,string,string
+대화 id(채우면 시작),대화 설정,흐름 표시,조건,회색 조건(선택지만·조건 ? 필 bark),말하는 사람(비우면 위와 같음),대사(비우면 침묵),배경음·효과음(비우면 앞 소리 계속·stop = 끔),목소리 id(비우면 글자만),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
+ove003_vows_samuel,,,,,samuel,오늘 우리는 프레드와 데비의 앞날을 축복하려 모였습니다.,wedding_march,,,,0,,,,,
+,,?,"chose(tk013_doubt, vow)",,fred,(서약 카드를 펼친다) 작업실 열쇠는 당신이 가져. 나는 문 두드리는 법부터 배울게.,,,,,,,,,,서약 전하기 길 (plan 9.6) · 열쇠를 건넴
+,,,,,debbie,……바보.,,,smile,,,,,,,
+,,?,,,fred,평생 아끼겠습니다.,,,,,,,,,,설득 길 — 데비는 아직 굳은 얼굴 (plan 9.6 표)
+,,,,,debbie,……네.,,,stiff,,,,,,,
+,,--,,,,,,,,,,,,,,
+,,,,,samuel,이제 두 사람이 부부가 되었음을 선포합니다.,stop,,,,90,,,,,
+ove003_vows_plain,,,,,fred,목사님은 안 계시지만…… 우리끼리 해도 되겠지?,,,,,0,,,,,사무엘 없음 (plan 4.5)
+,,?,"chose(tk013_doubt, vow)",,fred,(서약 카드를 펼친다) 작업실 열쇠는 당신이 가져. 나는 문 두드리는 법부터 배울게.,,,,,,,,,,서약 전하기 길 (plan 9.6) · 열쇠를 건넴
+,,,,,debbie,……바보.,,,smile,,,,,,,
+,,?,,,fred,평생 아끼겠습니다.,,,,,,,,,,설득 길 — 데비는 아직 굳은 얼굴 (plan 9.6 표)
+,,,,,debbie,……네.,,,stiff,,,,,,,
+,,--,,,,,,,,,,,,,,
+,,,,,debbie,그래요.,,,,,90,,,,,
