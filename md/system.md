@@ -2249,6 +2249,12 @@ stage5, ,                    ,       6,    save,   ,     bookmark_saved,      , 
 |---|---|
 | RL10 | `start`에 `mem.free_play`가 든 레일은 **필이 고른 일**(대화 선택 `chose()` 등)로만 켜져야 하고, **`cancel` 필수 · 모든 구간 `late` = `none`**. 약속을 어기면 `cancel`로 풀리는 것이 결과 — 끌고 가지 않음. 어기면 파이썬 경고 (부록 D11) |
 
+**레일과 루틴의 맞물림 (RL11)**
+
+| # | 규칙 |
+|---|---|
+| RL11 | **레일은 NPC 루틴에 맞춘다** — 레일은 필의 움직임만 제한하고 NPC 루틴을 끊거나 끌고 다니지 않는다. 구간의 시각·장소는 그 시각 NPC 루틴의 위치에 맞춰 짓는다. `late` = `command`·`escort`이면 **마감 시각에 `late_by` NPC가 루틴대로 이미 그 구간 장소**(`places`·`route_to`의 장소)에 있어야 하고, 마감은 그 NPC 노드의 끝·`!시각`과 같은 분을 피한다 (예: 리타 출발 `!12:30` → 연행 마감 12:28). 맞출 수 없으면 `hurry`(필이 스스로 걸어감)로. NPC 루틴을 짤 때마다 그 인물이 나오는 레일 구간을 대조한다 |
+
 - 파일: `csv_edited/rail.csv` · 플레이어 행동 `turn_back` · `hurry` · `bar_rampage` (`player_action.csv`)
 - 변수: `rail_stage` · `free_play` · `bookmark_saved` (`variable.csv`)
 - 상수: 없음
@@ -2569,6 +2575,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 - [ ] `gather`가 실패할 때 먼저 와서 `join`한 참여자가 참여자로 남는지, `join`이 어떤 실패 코드로 끝나는지 규칙에 없음 — 지금은 실패 처리에서 배우를 쓰지 않고 각자 `join`의 `fail`로 넘김 (`event_001`·`event_003`)
 - [ ] 돈가방 `cash_bag`이 금고(4칸)에 여러 개 쌓일 수 있음 — 막을지 사용자 결정 대기 (plan 8.3)
 - [ ] 남은 가칭 — 루틴 label `tree_fall`·`tire`·`ice_work`·`choke`·`unload` / bark `bk001_clumsy`·`bk001_darts_drunk`·`bk001_tire_how`·`bk001_tire_nut`·`bk001_safe_why`·`bk001_speech_low` / 대화 `tk013_doubt` — 루틴·대사 단계에서 확정
+- [x] 리타 루틴·트리거 (`npc_003`, `npc_003_trg`) — 레일과 맞물림 RL11, 레일 대화 id를 시간대별로 합침 (2026-12-13)
 - [ ] 마못(`npc_018`)과 나머지 NPC의 루틴·트리거·대사 시트
 - [x] 인물 문서 `character/` (공통 2개 + 인물 21개) · 기존 대사 말높이 점검 A~D (2026-12-13)
 - [ ] 대사 시트 — 초반 레일 대사(`rail.csv`의 가칭 id, 대화 안 `mem.rail_stage` 분기)부터. 이야기 쪽 목록은 plan.md 부록 3번 색인
@@ -2736,6 +2743,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | `wait_until`이 있는 구간의 `places`에 `seat_` spot이 하나도 없음 (기다리기를 할 수 없음) | 오류 | RL6 · TS4 |
 | 마지막 구간에 `effect`가 없음 (레일이 끝나도 아무것도 안 바뀜 → 다음 날 같은 레일) | 경고 | RL2 |
 | `start`에 `mem.free_play`가 든 레일에 `cancel`이 없음 / `late`가 `none`이 아닌 구간 | 경고 | RL10 |
+| `late`가 `command`·`escort`인 구간의 마감 시각에 `late_by` NPC의 루틴 장소가 구간 장소(`places`·`route_to`) 밖 / 마감이 그 NPC 노드의 끝·`!시각`과 같은 분 | 경고 | RL11 |
 | 레일별 구간 목록·시각표 / 단계별로 쓰는 대화·bark id | 보고 | 6.6 |
 
 ---

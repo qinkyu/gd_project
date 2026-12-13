@@ -6,15 +6,15 @@ stage1,mem.rail_stage == 1,,1,wake,,phil.place == lodg_lobby,06:10,lodg_*,lodg_l
 stage1,,,2,lobby,,talked(tk004_spring) && talked(tk005_morning),06:15,lodg_*,,,none,,,none,,,,,아서 "봄은 언제 오나" · 마사 인사 (각자 루틴)
 stage1,,,3,ned,,talked(tk006_insurance),06:25,lodg_lobby|lodg_front,lodg_front,,hurry,,,none,,,,,숙소앞 네드 판매 → 웅덩이 (네드 루틴)
 stage1,,,4,to_square,,phil.place == town_square,06:58,,town_square,piano_acad_front:bk001_hurry1|house_nancy_front:bk001_hurry2,hurry,,,none,,,,,가는 길에 브루스·낸시와 인사 / "어서 광장으로 가야지…" 두 번
-stage1,,,5,meet_rita,,talked(tk003_before),07:15,town_square|van_front,,,command,rita,,none,,,,,07:00 리타와 행사 전 잡담
+stage1,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,command,rita,,none,,,,,07:00 리타와 행사 전 잡담
 stage1,,,6,ceremony,,talked(tk003_review),07:55,town_square,,,command,rita,,none,,,,,07:20 행사(event_001) → 방송 → 리타의 평가
-stage1,,,7,to_breakfast,,phil.place == restaurant,08:05,,restaurant,,escort,rita,,none,,,,,리타 "아침 먹자" → 같이 식당으로
-stage1,,,8,breakfast,,talked(tk003_noon),08:50,restaurant|restaurant_bath,,,none,,,none,,,,,식당 아침 → 리타 명령 "12시에 중계차 앞"
+stage1,,,7,to_breakfast,,phil.place == restaurant,08:05,,restaurant,,hurry,,,none,,,,,리타가 "아침 먹으러 가요" 하고 먼저 감 → 필이 따라감 (늦으면 스스로 · RL11)
+stage1,,,8,breakfast,,talked(tk003_breakfast),08:50,restaurant|restaurant_bath,,,none,,,none,,,,,식당 아침 → 리타 명령 "12시에 중계차 앞"
 stage1,,,9,to_lodging,,phil.place == lodg_rm1,09:30,lodg_*,lodg_rm1,,hurry,,,none,,,,,숙소로 짐 싸러
 stage1,,,10,wait,,time >= 11:40,,lodg_rm1,,,none,,11:40,none,,wait,mo001_tut_wait,,기다리기 튜토리얼 — 기다리기 버튼만 보임 → 11:40까지 빨리 감기
 stage1,,,11,to_van,,phil.place == van_front,12:05,,van_front,,hurry,,,none,,,,,중계차 앞으로
-stage1,,,12,depart,,phil.place == van,12:30,van_front|van,,,escort,rita,,none,,,,,리타가 태움 → 12:30 봉인 → 눈길 컷신 → 18:00 중계차앞
-stage1,,,13,dinner,18:00,talked(tk003_party),19:00,,restaurant,,escort,rita,,none,,,,,리타와 저녁 "파티 갈 거야?" → 안 감
+stage1,,,12,depart,,phil.place == van,12:28,van_front|van,,,escort,rita,,none,,,,,리타가 태움 → 12:30 봉인 → 눈길 컷신 → 18:00 중계차앞
+stage1,,,13,dinner,18:00,talked(tk003_dinner),19:00,,restaurant,,hurry,,,none,,,,,리타와 저녁 "파티 갈 거야?" → 안 감
 stage1,,,14,shower,,phil.place == lodg_bath,19:40,lodg_*,lodg_bath,lodg_bath:bk001_cold_water,hurry,,,none,,,,,숙소 샤워 — 뜨거운 물이 안 나옴
 stage1,,,15,sleep,,phil.sleeping,29:00,lodg_*,lodg_rm1,,hurry,,,auto,,,,mem.rail_stage = 2,29:00까지 안 자면 필이 스스로 침대로 (안전장치)
 #────────── 단계 2 — 반복을 처음 알아챔 + 연필 (2일째) ──────────,,,,,,,,,,,,,,,,,,,
@@ -22,15 +22,15 @@ stage2,mem.rail_stage == 2,,1,wake,,phil.place == lodg_lobby,06:10,lodg_*,lodg_l
 stage2,,,2,lobby,,talked(tk004_spring) && talked(tk005_morning),06:15,lodg_*,,,none,,,none,,,,,아서·마사가 어제와 같은 말 → 필이 실랑이 (대화의 rail_stage 분기)
 stage2,,,3,ned,,talked(tk006_insurance),06:25,lodg_lobby|lodg_front,lodg_front,,hurry,,,none,,,,,네드도 같은 말 · 웅덩이 또
 stage2,,,4,to_square,,phil.place == town_square,06:58,,town_square,piano_acad_front:bk001_strange1|house_nancy_front:bk001_strange2,hurry,,,none,,,,,"어제랑 똑같잖아…" 갸웃거리며
-stage2,,,5,meet_rita,,talked(tk003_deja),07:15,town_square|van_front,,,command,rita,,none,,,,,필이 반복을 말함 → 리타는 농담으로 넘김
+stage2,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,command,rita,,none,,,,,필이 반복을 말함 → 리타는 농담으로 넘김
 stage2,,,6,ceremony,,talked(tk003_review),07:55,town_square,,,command,rita,,none,,,,,행사·방송 그대로 (필의 대사만 다름)
-stage2,,,7,to_breakfast,,phil.place == restaurant,08:05,,restaurant,,escort,rita,,none,,,,,
-stage2,,,8,breakfast,,talked(tk003_noon),08:50,restaurant|restaurant_bath,,,none,,,none,,,,,"12시에 중계차 앞" 또
+stage2,,,7,to_breakfast,,phil.place == restaurant,08:05,,restaurant,,hurry,,,none,,,,,
+stage2,,,8,breakfast,,talked(tk003_breakfast),08:50,restaurant|restaurant_bath,,,none,,,none,,,,,12시에 중계차 앞 또
 stage2,,,9,to_lodging,,phil.place == lodg_rm1,09:30,lodg_*,lodg_rm1,,hurry,,,none,,,,,
 stage2,,,10,wait,,time >= 11:40,,lodg_*,,,none,,11:40,none,,,,,설명 없이 기다리기만 허용
 stage2,,,11,to_van,,phil.place == van_front,12:05,,van_front,,hurry,,,none,,,,,
-stage2,,,12,depart,,phil.place == van,12:30,van_front|van,,,escort,rita,,none,,,,,12:30 봉인 → 18:00 귀환
-stage2,,,13,return,18:00,talked(tk003_dinner_no),18:20,van_front,,,command,rita,,none,,,,,리타 "저녁 먹자" → 필 "숙소에 자러 갈래" (식당 안 감)
+stage2,,,12,depart,,phil.place == van,12:28,van_front|van,,,escort,rita,,none,,,,,12:30 봉인 → 18:00 귀환
+stage2,,,13,return,18:00,talked(tk003_return),18:15,van_front,,,command,rita,,none,,,,,리타 "저녁 먹자" → 필 "숙소에 자러 갈래" (식당 안 감)
 stage2,,,14,shower,,phil.place == lodg_bath,18:50,lodg_*,lodg_bath,lodg_bath:bk001_cold_water2,hurry,,,none,,,,,"또 찬물이야?"
 stage2,,,15,pencil,,mem.pencil_broken,20:30,lodg_*,lodg_rm1,lodg_rm1:bk001_pencil_idea,hurry,,,none,,,,,"내일 확인해 봐야겠어" → 책상의 연필 break_pencil
 stage2,,,16,sleep,,phil.sleeping,29:00,lodg_*,lodg_rm1,,hurry,,,auto,,,,mem.rail_stage = 3,
@@ -39,16 +39,16 @@ stage3,mem.rail_stage == 3,,1,wake,,phil.place == lodg_lobby,06:08,lodg_*,lodg_l
 stage3,,,2,lobby,,phil.place == lodg_front,06:15,lodg_*,lodg_front,,hurry,,,none,,,,,아서·마사 난입 → 필이 말을 끊음 (짧은 분기)
 stage3,,,3,ned,,talked(tk006_insurance),06:25,lodg_lobby|lodg_front,lodg_front,,hurry,,,none,,,,,뿌리치지만 웅덩이는 또
 stage3,,,4,to_square,,phil.place == town_square,06:58,,town_square,,hurry,,,none,,,,,브루스·낸시의 인사를 외면
-stage3,,,5,meet_rita,,talked(tk003_twice),07:15,town_square|van_front,,,command,rita,,none,,,,,"두 번이나 반복됐어" → 리타 "식당에서 기다려" (명령)
-stage3,,,6,to_restaurant,,phil.place == restaurant,07:30,,restaurant,,command,rita,,none,,,,,행사·방송은 리타 혼자 (필 없는 B층 분기)
+stage3,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,command,rita,,none,,,,,두 번이나 반복됐어 → 리타 "식당에서 기다려" (명령)
+stage3,,,6,to_restaurant,,phil.place == restaurant,07:30,,restaurant,,hurry,,,none,,,,,행사·방송은 리타 혼자 (필 없는 B층 분기)
 stage3,,,7,wait,08:00,rita.place == restaurant,,restaurant|restaurant_bath,,,none,,08:00,none,,,,,식당에서 기다리기
-stage3,,,8,breakfast,,talked(tk003_help),08:50,restaurant|restaurant_bath,,,none,,,none,,,,,옆자리 브루스가 끼어듦 "필은 마못 이름이야" (tk011_marmot_name) → "병원에 가 봐"
+stage3,,,8,breakfast,,talked(tk003_breakfast),08:50,restaurant|restaurant_bath,,,none,,,none,,,,,옆자리 브루스가 끼어듦 "필은 마못 이름이야" (tk011_marmot_name) → "병원에 가 봐"
 stage3,,,9,to_hospital,,phil.place == hospital_exam,09:10,,hospital_exam,,hurry,,,none,,,,,
 stage3,,,10,fred,09:00,talked(tk012_exam),09:40,hospital|hospital_exam|hospital_bath,,,none,,,none,,,,,"아무 이상 없어요 · 정신과에 가 보세요"
 stage3,,,11,to_psych,,phil.place == psych_clinic_office,10:00,,psych_clinic_office,,hurry,,,none,,,,,
 stage3,,,12,claire,,talked(tk014_counsel),10:40,psych_clinic|psych_clinic_office,,,none,,,none,,,,,소득 없는 상담
 stage3,,,13,to_van,,phil.place == van_front,12:05,psych_clinic*|van_front,van_front,,hurry,,11:50,none,,,,,리타를 따라 다시 떠나 보기로
-stage3,,,14,depart,,phil.place == van,12:30,van_front|van,,,escort,rita,,none,,,,,또 막힘 — 탈출 실패를 한 번 더
+stage3,,,14,depart,,phil.place == van,12:28,van_front|van,,,escort,rita,,none,,,,,또 막힘 — 탈출 실패를 한 번 더
 stage3,,,15,to_bar,18:00,phil.place == bar,18:40,bar|bar_bath,bar,van_front:bk001_stuck_again,hurry,,,none,,,,,리타의 저녁 초대는 뿌리침
 stage3,,,16,bar_talk,,talked(tk011_no_tomorrow),19:40,bar|bar_bath,,,command,bruce,19:00,none,,,,mem.no_tomorrow = TRUE,브루스·거스 "내일이 없다면?" → 생각의 전환
 stage3,,,17,rampage,,phil.place == police_station_cell,20:30,bar|bar_front|bar_storage|bar_bath,,,execute,bar_rampage,,none,gus|bruce|frank,,,,무전취식·폭행 → 거스 신고 → 프랭크 → 경찰에게도 주문 → 제압 → arrest / 안 하면 20:30에 필이 스스로
@@ -58,10 +58,10 @@ stage4,mem.rail_stage == 4,,1,wake,,phil.place == lodg_lobby,06:10,lodg_*,lodg_l
 stage4,,,2,lobby,,talked(tk004_spring) && talked(tk005_morning),06:15,lodg_*,,,none,,,none,,,,,아서·마사에게 즐겁게 응대
 stage4,,,3,ned,,ned_knocked_out || talked(tk006_insurance),06:30,lodg_lobby|lodg_front,lodg_front,lodg_front:bk001_punch_hint,none,,,none,ned,,,,타격 튜토리얼 "한 방이면 조용해지겠지" → 기절시키면 웅덩이도 피함 / 안 때려도 진행 (싸움은 이동이 필요해 집중 모드 아님)
 stage4,,,4,to_square,,phil.place == town_square,06:58,,town_square,piano_acad_front:bk001_cheer1|house_nancy_front:bk001_cheer2,hurry,,,none,,,,,브루스·낸시와 즐겁게 인사
-stage4,,,5,meet_rita,,talked(tk003_go_eat),07:15,town_square|van_front,,,command,rita,,none,,,,,리타 "방송은 알아서 할게 · 식당 가 있어"
+stage4,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,command,rita,,none,,,,,리타 "방송은 알아서 할게 · 식당 가 있어"
 stage4,,,6,to_restaurant,,phil.place == restaurant,07:30,,restaurant,,hurry,,,none,,,,,
 stage4,,,7,wait,08:00,rita.place == restaurant,,restaurant|restaurant_bath,,,none,,08:00,none,,,,,
-stage4,,,8,feast,,talked(tk003_fed_up),08:30,restaurant|restaurant_bath,,,none,,,none,,,,,필이 마구 먹으며 헛소리 → 리타 질려서 먼저 감
+stage4,,,8,feast,,talked(tk003_breakfast),08:30,restaurant|restaurant_bath,,,none,,,none,,,,,필이 마구 먹으며 헛소리 → 리타 질려서 먼저 감
 stage4,,,9,nancy,,talked(tk015_breakfast),08:50,restaurant|restaurant_bath,nancy,,hurry,,,none,,,,,"매력적인 아가씨인데?" → 고교·은사 정보 (대화가 mem.nancy_info) / 늦으면 필이 낸시에게 걸어감
 stage4,,,10,to_bed,,phil.place == lodg_rm1,09:40,lodg_*,lodg_rm1,restaurant_front:bk001_enough,hurry,,,none,,,,,"오늘은 이걸로 충분해"
 stage4,,,11,sleep1,,talked(mo001_day_end),,lodg_rm1,,,none,,,window,,sleep:600,mo001_tut_sleep,,10시간 고정 · [일어나기] 숨김 → 19:30에 깨면 자동 혼잣말 "하루는 정해진 때에만 끝나"
@@ -79,7 +79,7 @@ stage5,,,8,load,,,,house_nancy_front,,,none,,,none,,bookmark_load,mo001_tut_load
 stage6,mem.rail_stage == 6,,1,to_nancy,,phil.place == house_nancy_front,06:33,,house_nancy_front,,hurry,,,none,,,,,불러왔으면 이미 06:35 그 자리 (바로 통과) / 새 날이면 걸어감
 stage6,,,2,nancy,,"chose(tk015_promise, yes)",,house_nancy_front,,,none,,,none,,talk:nancy|bookmark_load,mo001_tut_again,,"이번엔 다르게" → mem.nancy_wrong로 새 선택지 → 12:00 점심 약속 / 또 틀리면 다시 불러오기
 stage6,,,3,to_square,,phil.place == town_square,06:58,,town_square,,hurry,,,none,,,,,
-stage6,,,4,meet_rita,,talked(tk003_happy),07:15,town_square|van_front,,,command,rita,,none,,,,mem.free_play = TRUE / mem.rail_stage = 7,"오늘 기분 최고야" → 07:20 행사부터 자유
+stage6,,,4,meet_rita,,talked(tk003_square),07:15,town_square,,,command,rita,,none,,,,mem.free_play = TRUE / mem.rail_stage = 7,오늘 기분 최고야 → 07:20 행사부터 자유
 #────────── 자유 이후 레일 (예시 · 주석) — 필이 고른 일로만 켜짐 · cancel 필수 · late none (RL10) ──────────,,,,,,,,,,,,,,,,,,,
 # nancy_lunch,"mem.free_play && chose(tk015_promise, yes) && time >= 11:50",time >= 12:30 && phil.place != restaurant,1,to_restaurant,,phil.place == restaurant,12:05,,restaurant,,none,,,none,,,,,약속을 수락했을 때만 · 12:30까지 안 가면 풀림(약속 깨짐) / 주석 행
 # nancy_lunch,,,2,lunch,,talked(tk015_lunch_talk),,restaurant,,,none,,,none,,,,mem.nancy_lunch_done = TRUE,식사 대화가 끝나면 레일 끝 / 주석 행

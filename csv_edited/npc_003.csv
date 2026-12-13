@@ -1,0 +1,58 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,,,06:10,stay,,,,,,,,,,bed_1,dress,,숙소4에서 준비
+,,,,,move,,lodg_lobby,,,,,,,,,,,06:11 로비를 지나감
+,phil.place == lodg_lobby,,,,bark,,,bk003_seven,,,,,,,,,,"""필 씨, 7시 광장이에요!"" (오프닝 ""내일 7시, 광장에서요!""와 이어짐)"
+,,,,,move,,van_front,,,,,,,,,,,숙소앞은 06:12에 지남 → 06:15 네드 장면 전 (네드는 필과 단둘일 때만 고향 이야기)
+,,,,06:55,stay,,,,,,,,,,rear,camera,아침 일찍 중계차 앞에서 카메라를 챙기는 리타를 봤다,
+,,,,,move,,town_square,,,,,,,,,,,06:58 도착
+square,,,,07:20,join,,ceremony,,tk003_square,,,,ruined,,report,idle,,행사 전 잡담 — 단계별 ? 분기 (mem.rail_stage) / 레일 meet_rita 07:15
+ruined,ceremony_ruined,,,,bark,,,bk003_ruined,,,,,,,,,,"""어…… 마못이 어디 갔어요?"" — 행사 전 취소·도중에 사라짐 모두"
+,ceremony_ruined,,,,set,,"rel(self, phil, affinity)",-cfg.ruined_rita_affinity,,,,,,,,,,행사를 망친 날 (plan 9.7 ↓)
+review,,,,07:58,stay,,,,tk003_review,,,,,,report,pack,,"방송 평가 chose(tke001_broadcast …) / 레일 ceremony 07:55 · ""아침 먹으러 가요"" 하고 먼저 감"
+,,,,,move,,restaurant,,,,,,,,,,,08:04 도착 / 레일 to_breakfast 08:05 hurry · 단계 3·4 wait = rita.place == restaurant
+breakfast,,,,08:50,stay,,,,tk003_breakfast,,,,work,,seat_table_1,eat,,"""12시에 중계차 앞"" · 루프 증명 · 단계 4는 대사 ->fail:fed_up으로 먼저 나감"
+work,,,,,move,,town_square,,,,,,,,,,,
+,,,,10:30,stay,,,,tk003_work,,,,,,report,pack,광장에서 혼자 장비를 정리하는 리타를 봤다,중계차 고장 낼 틈 = 사실상 이 시간 (break_van < 11:40)
+,,,,,move,,van_front,,,,,,,,,,,
+,,,,,unlock,,van,,,,,,,,,,,
+,,,,11:40,stay,,,,tk003_work,,,,,,rear,load,중계차에 장비를 싣는 리타를 봤다,레일 to_van 12:05
+,van_broken,,,,goto,,,,,,broken,,,,,,,rita_stay — 고장 냈으면 남음 (plan 9.7)
+,loop_proven_today,,,,goto,,,,,,stay_day,,,,,,,rita_stay — 루프를 증명했으면 남음 (plan 8.3·9.7)
+,,,,12:30,stay,,,,tk003_depart,,,,,,rear,wait,,"""타요!"" / 레일 depart 연행(12:28)이 여기에 끼어듦 (RL11)"
+depart,,!12:30,,,move,,van,,,,,,,,,,,연행으로 이미 타 있으면 그대로
+,,,,18:00,seal,,van,,,,,,,,,,"12시 반, 리타가 중계차를 몰고 마을을 떠났다",봉인 = 마을 밖 / 필이 타 있으면 컷신 van_leave·van_return (VH4)
+,,,,18:00,stay,,,,,,,,,FALSE,,drive,,마을 밖 (막힌 걸 뒤늦게 알고 귀환)
+,,,,,move,,van_front,,,,,,,,,,,봉인 자동 해제(18:00) 뒤
+,,,,,lock,,van,,,,,,,,,,,
+return,,,,18:20,stay,,,,tk003_return,,,,,,rear,stretch,,귀환 대화 — 단계별 ? 분기 / 레일 단계 2 return 18:15
+dinner,,,,,move,,restaurant,,,,,,,,,,,18:25 도착
+,,,,19:10,stay,,,,tk003_dinner,mo003_toast,,,,,seat_table_1,eat,식당에서 저녁을 먹는 리타를 봤다,"""파티 갈 거예요?"" · mem.rita_snow · 진심 선택지 / 혼잣말 = mem.rita_toast / 레일 단계 1 dinner 19:00 hurry"
+,,,,,move,,church_hall,,,,,,,,,,,19:20 도착
+party,,,,19:40,join,,party,,tk003_party,,,,night,,,,,"경매(event_002 auction) 뒤 ""보여 줄 게 있어"" 선택지 *show"
+,"!chose(tk003_party, show)",,,,goto,,,,,,night,,,,,,,약속 안 함 → 숙소로
+,wedding_vow,,,,move,,house_fred_studio,,,,ice,,,,,,,서약 날은 데비 작업실 (plan 9.6·9.7)
+,,,,,move,,park,,,,,,,,,,,
+ice,rita_ice_done,,,23:30,wait_until,,,,tk003_ice,,,,night,,camera,cold,,rita_ice 얼음 조각을 기다림
+night,,,,,move,,lodg_hall,,,,,,,,,,,
+,,,5,,stay,,,,tk003_night,,,,,,door_rm4,key,,문 앞 거절 (rita_date) · 같이 잠 (rita_sleep) 대화
+,,,,,tpl,,go_home,,,,,,,,,,,숙소4 → 잠 → end
+broken,,,,,bark,,,bk003_van_broken,,,,,,,,,,"""아, 진짜……! 오늘은 못 가요."""
+,,,,,set,,"rel(self, phil, affinity)",-cfg.van_broken_rita_affinity,,,,,,,,,,고장 날의 시작값 (plan 9.7)
+stay_day,,,,,lock,,van,,,,,,,,,,,
+,,,,,move,,park,,,,,,,,,,,
+date_park,rita_honest,,,15:00,wait_until,,,,tk003_date,,follow,,,,camera,film,공원에서 마을을 찍는 리타를 봤다,남는 날 오후 — 조작 데이트 대화 / 14:00 토미 나무를 볼 수 있음 / 시간이 다 되면 다음 행
+,,,,,move,,town_square,,,,,,,,,,,
+date_square,rita_honest,,,18:00,wait_until,,,,tk003_date,,follow,,dinner,,report,film,광장에서 마을을 찍는 리타를 봤다,
+follow,,,,18:00,follow,,phil,,,,,,,,,,리타가 나를 따라다녔다,진심 뒤 같이 다니기 (plan 9.7)
+,,,,,goto,,,,,,dinner,,,,,,,
+on_helped,,,,,bark,,,bk003_helped,,,,,,,,,,"""……저 사람이 저런 것도 하는구나."""
+,,,,,set,,"rel(self, phil, affinity)",+cfg.help_seen_rita_affinity,,,,,,,,,,
+,,,,,return,,,,,,,,,,,,,
+on_jealous,,,,,bark,,,bk003_jealous,,,,,,,,,,"""……즐거워 보이네요."" (plan 9.2)"
+,,,,,set,,"rel(self, phil, affinity)",-cfg.flirt_seen_rita_affinity,,,,,,,,,,
+,,,,,return,,,,,,,,,,,,,
+on_together,,,,,move,,lodg_rm1,,,,,,,,,,,rita_sleep 같이 잠
+,,,,,sleep,,,,,,,,,,bed_2,,,day_end까지
+,,,,,end,,,,,,,,,,,,,
