@@ -123,6 +123,8 @@ no_bat | move   | bar          |            ← 맨손으로 술집에
 
 ## 5. 대사 시트 (7.7·7.8)
 
+**말투 기준**: 말높이·호칭 `character/_speech.md` · 인물 말투 `character/{id}.md` · 순서 `character/_guide.md` 4장 · 말줄임은 "……"
+
 **컬럼**: `dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time, mem, effect, journal, _note`
 - `dlg`가 채워진 줄 = 대화 시작. `speaker` 비움 = 위와 같음, 선택지 줄은 필
 - `mem` = 듣는 순간 얻는 기억 / `effect` = 대화가 끝날 때 적용 / `journal` = 그 줄을 지나면 일지
