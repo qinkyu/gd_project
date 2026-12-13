@@ -97,7 +97,7 @@
 | 5 | `fred` · `debbie` | 확정 (2026-12-12) |
 | 6 | `arthur` · `martha` | 확정 (2026-12-12) |
 | 7 | `bruce` · `maria` · `tommy` | 확정 (2026-12-13) |
-| 8 | `gus` · `olive` · `amy` | |
+| 8 | `gus` · `olive` · `amy` | 확정 (2026-12-13) |
 | 9 | `ned` · `barney` · `samuel` · `nora` · `radio` | |
 
 - 모든 인물 파일이 끝나면 `_speech.md` 6장의 기존 대사를 한 번에 점검한다 (CSV 제작 6단계 대사 전에)
