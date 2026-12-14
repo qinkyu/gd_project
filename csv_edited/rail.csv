@@ -58,7 +58,7 @@ stage3,,,19,cell,,phil.sleeping,29:00,police_station_cell,police_station_cell,,p
 #────────── 단계 4 — 즐기기 · 네드 타격 · 낸시 정보 · 잠 튜토리얼 (4일째) ──────────,,,,,,,,,,,,,,,,,,,,,
 stage4,mem.rail_stage == 4,,1,wake,,phil.place == lodg_lobby,06:10,lodg_*,lodg_lobby,auto,,,none,,,none,,,,,"mo001_wake ""좋은 아침!"" (mem.no_tomorrow)"
 stage4,,,2,lobby,,talked(tk004_spring) && talked(tk005_morning),06:15,lodg_*,,,,arthur:lobby|martha:lobby,none,,,none,,,,,아서·마사에게 즐겁게 응대
-stage4,,,3,ned,,ned_knocked_out || talked(tk006_insurance),06:30,lodg_lobby|lodg_front,lodg_front,,lodg_front:bk001_punch_hint,ned:insurance,none,,,none,ned,,,,"타격 튜토리얼 ""한 방이면 조용해지겠지"" → 기절시키면 웅덩이도 피함 / 안 때려도 진행 (싸움은 이동이 필요해 집중 모드 아님)"
+stage4,,,3,ned,,talked(tk006_insurance),06:30,lodg_lobby|lodg_front,lodg_front,auto,,ned:insurance,none,,,none,,,,,"네드의 보험 권유 — 선택지 ""한 방 먹인다"" (mem.no_tomorrow · 대사가 ned_knocked_out) → 웅덩이도 피함 / 안 고르면 웅덩이"
 stage4,,,4,to_square,,phil.place == town_square,06:58,,town_square,auto,piano_acad_front:bk001_cheer1|house_nancy_front:bk001_cheer2,,none,,,none,,,,,브루스·낸시와 즐겁게 인사
 stage4,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,,rita:square,none,,,none,,,,,"""좋은 아침! 오늘 방송 끝내주게 해 볼게요"" → 어제와 딴사람 같은 필에 리타가 어리둥절 (리타가 먼저 말을 걺)"
 stage4,,,6,ceremony,,talked(tk003_review),07:55,town_square,,,,rita:review,none,,,none,,,,,07:20 행사(event_001) → 07:35 필이 방송 (선택지를 처음 마주함 · 멋진 연설은 회색) → 리타의 평가
@@ -71,7 +71,7 @@ stage4,,,12,sleep2,,time >= 29:59 && phil.sleeping,,lodg_rm1,,,,,none,,,window,,
 #────────── 단계 5 — 책갈피 저장 (5일째) ──────────,,,,,,,,,,,,,,,,,,,,,
 stage5,mem.rail_stage == 5,,1,wake,,mem.bookmark_unlocked,,lodg_rm1,,,,,none,,,none,,,,,"흥얼거림 + ""이번엔 그 순간을 붙잡아 둬야지"" (mo001_wake rail_stage 5 줄) → 해금"
 stage5,,,2,lobby,,phil.place == lodg_front,06:15,lodg_*,lodg_front,auto,,,none,,,none,,,,,즐겁게 인사하며 지나감
-stage5,,,3,ned,,ned_knocked_out || talked(tk006_insurance),06:25,lodg_lobby|lodg_front,lodg_front,,,ned:insurance,none,,,none,ned,,,,
+stage5,,,3,ned,,talked(tk006_insurance),06:25,lodg_lobby|lodg_front,lodg_front,auto,,ned:insurance,none,,,none,,,,,즐겁게 지나감 (한 방 선택지도 있음)
 stage5,,,4,to_nancy,,phil.place == house_nancy_front,06:33,,house_nancy_front,auto,,,none,,,none,,,,,어서 낸시를 만나러 가 보자~
 stage5,,,5,hello,06:35,talked(tk015_hello),,house_nancy_front,,,,,none,,,none,,talk:nancy,mo001_tut_nancy,,06:35 낸시가 나옴 → 첫인사 한 줄
 stage5,,,6,save,,bookmark_saved,,house_nancy_front,,,,,none,,,none,,bookmark_save,mo001_tut_save,,첫인사 직후를 저장 (시간이 멈춰 낸시가 기다림)
