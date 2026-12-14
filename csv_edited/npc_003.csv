@@ -34,7 +34,7 @@ depart,,!12:30,,,move,,van,,,,,,,,,,,연행으로 이미 타 있으면 그대로
 ,,,,,move,,van_front,,,,,,,,,,,봉인 자동 해제(18:00) 뒤
 ,,,,,lock,,van,,,,,,,,,,,
 ,,,,18:05,stay,,,,,,,,,,rear,stretch,,귀환 직후 정리
-return,"near(rita, phil) && !talked(tk003_return)",,,18:14,interrupt,,phil,,tk003_return,,,,,,,,,레일 단계 2 return gate (마감 18:15 · RL12) — 리타가 먼저 말을 걺 / 단계 조건 없음 = 자유에도 필이 곁에 있으면 같은 대사
+return,"near(rita, phil) && !talked(tk003_return)",,,18:14,interrupt,,phil,,tk003_return,,,,,,,,,레일 단계 2·3 return gate (마감 18:15 · RL12) — 리타가 먼저 말을 걺 / 단계 조건 없음 = 자유에도 필이 곁에 있으면 같은 대사
 rt_stay,,,,18:20,stay,,,,tk003_return,,,,,,rear,stretch,,귀환 대화 — 단계별 ? 분기
 dinner,,,,,move,,restaurant,,,,,,,,,,,18:25 도착
 ,,,,19:10,stay,,,,tk003_dinner,mo003_toast,,,,,seat_table_1,eat,식당에서 저녁을 먹는 리타를 봤다,"""파티 갈 거예요?"" · mem.rita_snow · 진심 선택지 / 혼잣말 = mem.rita_toast / 레일 단계 1 to_dinner(go auto) → dinner (트리거 dinner_talk)"
