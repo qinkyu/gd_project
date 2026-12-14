@@ -16,12 +16,13 @@
 | 처리 구간 label | `on_` 으로 시작, 본 루틴의 마지막 `end` 아래 (TR2) | `on_help_ned` |
 | spot | 장소 이름 없이 snake_case. 예약: `entry` · `i_entry` · `i_…`(아이템) · `bed_…` · `seat_…` (SP10~SP16). 새 spot은 `csv_edited/spot.csv`에 먼저 (`entry`·`i_entry`는 안 적음) | `counter`, `bed_1` |
 | 보관함 / 상점 | `box_{장소}_{spot에서 i_ 뺀 이름}` / `shop_{장소}` | `box_police_station_desk` |
-| 묶음 | `tpl` 시트에 묶음 이름, 루틴에서 `tpl` 행으로 부름 (4.16) | `tpl breakfast work=restaurant` |
+| 묶음 | `tpl` 시트에 묶음 이름, 루틴에서 `tpl` 행으로 부름 (4.16). 묶음 안 `_after` = 묶음 바로 다음 행 (TP9) | `tpl breakfast work=restaurant` |
 
 - 필(`phil`)은 루틴 시트가 없음 — `dlg_001`만 (ET1-3)
 - 숫자로 조절할 값은 `config.csv` 상수로 → 조건식에서 `cfg.이름` (CF2)
-- 초반 단계 1~6의 흐름은 `rail.csv` 레일이 정함 (6.6). **루틴은 단계와 상관없이 매일 같게** 쓰고, 단계별 차이는 대화 안의 `?` 분기(`mem.rail_stage == 3` 등)로
-- **레일은 루틴에 맞춤** (RL11): 루틴을 짤 때 `rail.csv`에서 그 인물이 나오는 구간을 대조 — `late` = `command`·`escort`면 마감 시각에 그 NPC가 루틴대로 이미 구간 장소에 있어야 함 (마감은 노드 끝·`!시각`과 다른 분)
+- 초반 단계 1~6: **레일**(`rail.csv`, 6.6) = 필 쪽 제한만 (갈 곳·숨김·마감·늦으면 필 스스로 `hurry`·`approach`·`execute`). **루틴은 매일 같은 시각·장소**로 쓰고, 단계별 대사 차이는 대화 안의 `?` 분기(`mem.rail_stage == 3` 등)로
+- **단계 노드** (RL12): 필을 이끄는 NPC 행동(`command`·`escort`·`interrupt`)은 루틴에 — 레일 단계에서만 강제할 것은 `cond`에 단계 조건(`mem.rail_stage <= 2` · `!mem.free_play`), `command`·`escort`는 묶음 한 줄 `tpl stage_force` (값 `act`·`place`·`talk`·`end`·`quit`, 자유 = 같은 대사만). 자유에도 필요하면 단계 조건 없는 강제 노드 가능 (레일 구간 밖으로는 이끌지 않음)
+- **레일은 루틴에 맞춤** (RL11): 루틴을 짤 때 `rail.csv`의 `gate` 칸에서 그 인물을 찾아 그 label을 만듦 (목록 = plan.md 7장 "단계 노드 목록") — 그 시각 그 NPC가 루틴대로 구간 장소에 있어야 함 (마감은 노드 끝·`!시각`과 다른 분). 순서 = system.md 6.6 "루틴 작업 순서"
 
 ---
 

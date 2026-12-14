@@ -25,6 +25,7 @@ wake_npc,interact,깨우기,character,,asleep(target),0,,,FALSE,,,shake,,40,,{ta
 break_pencil,interact,연필 부러뜨리기,item,,target == pencil && !mem.pencil_broken,1,,mem.pencil_broken = TRUE,FALSE,,,break,,40,,연필을 부러뜨렸다,,,단계 2 (rail.csv) / 연필은 다음 루프에 멀쩡히 놓임 (월드 아이템) → 단계 3 기상 반응
 turn_back,situation,돌아서기,none,,,0,,,FALSE,,,turn_back,,,,,,,6.6 RL4 레일 밖 장소로 나가려 하면 문 앞에서 돌아섬 + 필 혼잣말 / 일지 없음
 hurry,situation,서두르기,none,,,0,,,FALSE,,,walk_fast,,,,,,,6.6 RL5 deadline을 넘기면 필이 route_to로 스스로 걸어감 (조작을 빼앗음 · 도착하면 돌려줌)
+approach,situation,다가가 말 걸기,character,,,0,,,FALSE,,,walk_fast,,,,,,,6.6 RL5 deadline을 넘기면 필이 route_to 인물에게 걸어가 goal의 대화를 시작 (조작을 빼앗음 · 대화가 끝나면 돌려줌)
 bar_rampage,situation,술집 난동,none,,,5,,"gus.anger +40 / rel(gus, phil, trust) -30",FALSE,,,rampage,,,,술집에서 난동을 부렸다,always,,단계 3 late = execute (rail.csv) / 무전취식·폭행 연출 → 거스 트리거가 프랭크를 부름 → arrest
 grab_marmot,interact,마못 안기,character,,target == marmot && !marmot_held,1,,marmot_held = TRUE,FALSE,,struggle,grab,,45,,마못을 안아 들었다,always,,plan 8.2 marmot_steal / 마못이 필을 따라다님 (마못 트리거) / 행사 전 → event_001이 07:20에 ceremony_ruined (ruined) · 행사 중 → event_001 stolen + 프랭크 추격 → arrest
 jump_cliff_marmot,interact,마못을 안고 뛰어내리기,none,,phil.place == cliff && marmot_held,0,,,FALSE,,,jump,,,,마못을 안고 절벽에서 뛰어내렸다,,suicide,plan 8.2 / SD 원형 메뉴 + 확인 창 / jump_cliff와 함께 보임
