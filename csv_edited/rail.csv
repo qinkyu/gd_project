@@ -8,7 +8,7 @@ stage1,,,3,ned,,talked(tk006_insurance),06:25,lodg_lobby|lodg_front,lodg_front,a
 stage1,,,4,to_square,,phil.place == town_square,06:58,,town_square,auto,piano_acad_front:bk001_hurry1|house_nancy_front:bk001_hurry2,,none,,,none,,,,,"가는 길에 브루스·낸시와 인사 / ""어서 광장으로 가야지…"" 두 번"
 stage1,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,,rita:square,none,,,none,,,,,07:00 리타가 먼저 말을 걺 (리타 square) → 행사 전 잡담
 stage1,,,6,ceremony,,talked(tk003_review),07:55,town_square,,,,rita:review,none,,,none,,,,,07:20 행사(event_001) → 방송 → 리타의 평가
-stage1,,,7,to_breakfast,,phil.place == restaurant,08:05,,restaurant,auto,,,none,,,none,,,,,"리타가 ""아침 먹으러 가요"" 하고 먼저 감 → 필이 따라감 (늦으면 스스로 · RL11)"
+stage1,,,7,to_breakfast,07:58,phil.place == restaurant,08:05,,restaurant,auto,,,none,,,none,,,,,"리타 ""아침 먹으러 가요"" → 07:58 리타와 같이 식당으로 (go auto · from = 리타 출발)"
 stage1,,,8,breakfast,,talked(tk003_breakfast),08:48,restaurant|restaurant_bath,,,,rita:bf_force,none,,,none,,,,,"식당 아침 → 리타 명령 ""12시에 중계차 앞 · 짐 싸요"" (단계 노드 command → 숙소1)"
 stage1,,,9,to_lodging,,phil.place == lodg_rm1,09:30,lodg_*,lodg_rm1,auto,,,none,,,none,,,,,숙소로 짐 싸러
 stage1,,,10,wait,,time >= 11:40,,lodg_rm1,,,,,none,,11:40,none,,wait,mo001_tut_wait,,기다리기 튜토리얼 — 기다리기 버튼만 보임 → 11:40까지 빨리 감기
@@ -25,7 +25,7 @@ stage2,,,3,ned,,talked(tk006_insurance),06:25,lodg_lobby|lodg_front,lodg_front,a
 stage2,,,4,to_square,,phil.place == town_square,06:58,,town_square,auto,piano_acad_front:bk001_strange1|house_nancy_front:bk001_strange2,,none,,,none,,,,,어제랑 똑같잖아… 갸웃거리며
 stage2,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,,rita:square,none,,,none,,,,,필이 반복을 말함 → 리타는 농담으로 넘김
 stage2,,,6,ceremony,,talked(tk003_review),07:55,town_square,,,,rita:review,none,,,none,,,,,행사·방송 그대로 (필의 대사만 다름)
-stage2,,,7,to_breakfast,,phil.place == restaurant,08:05,,restaurant,auto,,,none,,,none,,,,,
+stage2,,,7,to_breakfast,07:58,phil.place == restaurant,08:05,,restaurant,auto,,,none,,,none,,,,,07:58 리타와 같이 식당으로
 stage2,,,8,breakfast,,talked(tk003_breakfast),08:48,restaurant|restaurant_bath,,,,rita:bf_force,none,,,none,,,,,12시에 중계차 앞 또
 stage2,,,9,to_lodging,,phil.place == lodg_rm1,09:30,lodg_*,lodg_rm1,auto,,,none,,,none,,,,,
 stage2,,,10,wait,,time >= 11:40,,lodg_*,,,,,none,,11:40,none,,,,,설명 없이 기다리기만 허용
@@ -60,9 +60,9 @@ stage4,mem.rail_stage == 4,,1,wake,,phil.place == lodg_lobby,06:10,lodg_*,lodg_l
 stage4,,,2,lobby,,talked(tk004_spring) && talked(tk005_morning),06:15,lodg_*,,,,arthur:lobby|martha:lobby,none,,,none,,,,,아서·마사에게 즐겁게 응대
 stage4,,,3,ned,,ned_knocked_out || talked(tk006_insurance),06:30,lodg_lobby|lodg_front,lodg_front,,lodg_front:bk001_punch_hint,ned:insurance,none,,,none,ned,,,,"타격 튜토리얼 ""한 방이면 조용해지겠지"" → 기절시키면 웅덩이도 피함 / 안 때려도 진행 (싸움은 이동이 필요해 집중 모드 아님)"
 stage4,,,4,to_square,,phil.place == town_square,06:58,,town_square,auto,piano_acad_front:bk001_cheer1|house_nancy_front:bk001_cheer2,,none,,,none,,,,,브루스·낸시와 즐겁게 인사
-stage4,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,,rita:square,none,,,none,,,,,"리타 ""방송은 알아서 할게 · 식당 가 있어"""
-stage4,,,6,to_restaurant,,phil.place == restaurant,07:30,,restaurant,auto,,,none,,,none,,,,,
-stage4,,,7,wait,08:00,rita.place == restaurant,,restaurant|restaurant_bath,,,,,none,,08:00,none,,,,,
+stage4,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,,rita:square,none,,,none,,,,,"""좋은 아침! 오늘 방송 끝내주게 해 볼게요"" → 어제와 딴사람 같은 필에 리타가 어리둥절 (리타가 먼저 말을 걺)"
+stage4,,,6,ceremony,,talked(tk003_review),07:55,town_square,,,,rita:review,none,,,none,,,,,07:20 행사(event_001) → 07:35 필이 방송 (선택지를 처음 마주함 · 멋진 연설은 회색) → 리타의 평가
+stage4,,,7,to_breakfast,07:58,phil.place == restaurant,08:05,,restaurant,auto,,,none,,,none,,,,,"리타 ""아침 먹으러 가요"" → 07:58 리타와 같이 식당으로"
 stage4,,,8,feast,,talked(tk003_breakfast),08:30,restaurant|restaurant_bath,,,,rita:bf_force,none,,,none,,,,,필이 마구 먹으며 헛소리 → 리타 질려서 먼저 감
 stage4,,,9,nancy,,talked(tk015_breakfast),08:40,restaurant|restaurant_bath,nancy,auto,,,none,,,none,,,,,"""매력적인 아가씨네요?"" → 고교·은사 정보 (대화가 mem.nancy_info) / 필이 낸시에게 자동으로 걸어가 말을 검 (go auto · 인물) · 낸시는 08:45 병원으로 (RL11)"
 stage4,,,10,to_bed,,phil.place == lodg_rm1,09:40,lodg_*,lodg_rm1,auto,restaurant_front:bk001_enough,,none,,,none,,,,,오늘은 이걸로 충분해

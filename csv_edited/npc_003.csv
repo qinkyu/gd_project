@@ -7,17 +7,17 @@ string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,re
 ,,,,,move,,van_front,,,,,,,,,,,숙소앞은 06:12에 지남 → 06:15 네드 장면 전 (네드는 필과 단둘일 때만 고향 이야기)
 ,,,,06:55,stay,,,,,,,,,,rear,camera,아침 일찍 중계차 앞에서 카메라를 챙기는 리타를 봤다,
 ,,,,,move,,town_square,,,,,,,,,,,06:58 도착
-square,mem.rail_stage == 3 || mem.rail_stage == 4,07:00,,,tpl,,stage_force,act=command|place=restaurant|talk=tk003_square|end=07:18|quit=_after,,,,,,,,,,"단계 노드 (RL12) 레일 meet_rita gate — 단계 3·4: ""식당에서 기다려요"" 명령 / 그 밖(단계 1·2·6·자유): 필이 곁에 있으면 같은 대사 (07:00)"
+square,mem.rail_stage == 3,07:00,,,tpl,,stage_force,act=command|place=restaurant|talk=tk003_square|end=07:18|quit=_after,,,,,,,,,,"단계 노드 (RL12) 레일 meet_rita gate — 단계 3: 횡설수설하는 필에게 ""우선 식당에서 기다려요"" 명령 / 그 밖(단계 1·2·4·6·자유): 필이 곁에 있으면 같은 대사 (07:00)"
 sq_join,,,,07:20,join,,ceremony,,tk003_square,,,,ruined,,report,idle,,행사 전 잡담 — 단계별 ? 분기 (mem.rail_stage) / 레일 meet_rita 07:15
 ruined,ceremony_ruined,,,,bark,,,bk003_ruined,,,,,,,,,,"""어…… 마못이 어디 갔어요?"" — 행사 전 취소·도중에 사라짐 모두"
 ,ceremony_ruined,,,,set,,"rel(self, phil, affinity)",-cfg.ruined_rita_affinity,,,,,,,,,,행사를 망친 날 (plan 9.7 ↓)
 ,,,,07:40,stay,,,,,,,,,,report,pack,,방송(07:35~07:37) 뒤 장비 정리
-review,"near(rita, phil) && !talked(tk003_review)",,,07:54,interrupt,,phil,,tk003_review,,,,,,,,,레일 ceremony gate (단계 1·2 · RL12) — 리타가 먼저 평가를 꺼냄 / 단계 조건 없음 = 자유에도 필이 곁에 있으면 같은 대사
-rv_stay,,,,07:58,stay,,,,tk003_review,,,,,,report,pack,,"방송 평가 chose(tke001_broadcast …) · ""아침 먹으러 가요"" 하고 먼저 감"
-,,,,,move,,restaurant,,,,,,,,,,,08:04 도착 / 레일 to_breakfast(go auto)로 필이 먼저 와 있음 · 단계 3·4 wait = rita.place == restaurant
+review,"near(rita, phil) && !talked(tk003_review)",,,07:54,interrupt,,phil,,tk003_review,,,,,,,,,레일 ceremony gate (단계 1·2·4 · RL12) — 리타가 먼저 평가를 꺼냄 / 단계 조건 없음 = 자유에도 필이 곁에 있으면 같은 대사
+rv_stay,,,,07:58,stay,,,,tk003_review,,,,,,report,pack,,"방송 평가 chose(tke001_broadcast …) · ""아침 먹으러 가요"" 하고 07:58 출발 (단계 1·2·4는 필과 같이)"
+,,,,,move,,restaurant,,,,,,,,,,,07:58 출발 → 08:04 도착 / 단계 1·2·4 필이 같이 걸어옴 (레일 to_breakfast from 07:58) · 단계 3 wait = rita.place == restaurant
 breakfast,mem.rail_stage == 3,,,08:50,command,,phil,hospital_exam,tk003_breakfast,,bf_eat,,bf_eat,,seat_table_1,eat,,"단계 노드 (RL12) 레일 stage3 breakfast gate — ""병원에 가 봐요"" 명령 / 옆자리 브루스 끼어듦은 브루스 루틴 (bruce:marmot_name)"
 bf_force,mem.rail_stage <= 2,,,,tpl,,stage_force,act=command|place=lodg_rm1|talk=tk003_breakfast|end=08:50|quit=work,,,,,,,,,,"단계 노드 (RL12) 레일 breakfast·feast gate — 단계 1·2: ""12시에 중계차 앞 · 짐 싸요"" 명령 / 그 밖(단계 4·자유): 필이 곁에 있으면 같은 대사 · 단계 4는 대사 ->fail:fed_up으로 work"
-bf_eat,,,,08:50,stay,,,,tk003_breakfast,,,,work,,seat_table_1,eat,,필이 나중에 말 걸어도 같은 대화 / 08:04 도착 · 단계 3·4 레일 wait = rita.place == restaurant
+bf_eat,,,,08:50,stay,,,,tk003_breakfast,,,,work,,seat_table_1,eat,,필이 나중에 말 걸어도 같은 대화 / 08:04 도착 · 단계 3 레일 wait = rita.place == restaurant
 work,,,,,move,,town_square,,,,,,,,,,,
 ,,,,10:30,stay,,,,tk003_work,,,,,,report,pack,광장에서 혼자 장비를 정리하는 리타를 봤다,중계차 고장 낼 틈 = 사실상 이 시간 (break_van < 11:40)
 ,,,,,move,,van_front,,,,,,,,,,,
