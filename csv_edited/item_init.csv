@@ -21,7 +21,7 @@ police_station,frank_album,1,FALSE,i_album,,프랭크 책상 위 (plan 8.4)
 lodg_lobby,guest_ledger,1,FALSE,i_counter,,로비 카운터 (plan 10.4)
 box_lodg_rm1_safe,stopped_watch,1,FALSE,,,게임 시작 때 한 번만 (PB4)
 box_lodg_rm1_safe,old_ticket,1,FALSE,,,게임 시작 때 한 번만 (PB4)
-#────────── 열쇠 (자동 열쇠 폐지, 2026-12-02) ──────────,,,,,,
+#────────── 열쇠 (자동 열쇠 폐지 · 2026-12-02) ──────────,,,,,,
 phil,key_lodg_rm1,1,FALSE,,,필 방 열쇠 — 기본 빈손의 예외 (IN6)
 nora,key_lodg_rm2,1,FALSE,,,
 lucy,key_lodg_rm3,1,FALSE,,,
@@ -37,6 +37,7 @@ amy,key_house_gus,1,FALSE,,,
 fred,key_house_fred,1,FALSE,,,
 debbie,key_house_fred,1,FALSE,,,
 nancy,key_house_nancy,1,FALSE,,,
+nancy,key_hospital,1,FALSE,,,23:00 당직 때 병원 문을 엶 (plan 9.3)
 frank,key_house_frank,1,FALSE,,,
 ned,key_house_ned,1,FALSE,,,
 claire,key_house_claire,1,FALSE,,,

@@ -63,7 +63,7 @@ stage4,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,rita:square,none,
 stage4,,,6,to_restaurant,,phil.place == restaurant,07:30,,restaurant,,,hurry,,,none,,,,,
 stage4,,,7,wait,08:00,rita.place == restaurant,,restaurant|restaurant_bath,,,,none,,08:00,none,,,,,
 stage4,,,8,feast,,talked(tk003_breakfast),08:30,restaurant|restaurant_bath,,,rita:bf_force,none,,,none,,,,,필이 마구 먹으며 헛소리 → 리타 질려서 먼저 감
-stage4,,,9,nancy,,talked(tk015_breakfast),08:50,restaurant|restaurant_bath,nancy,,,approach,,,none,,,,,"""매력적인 아가씨네요?"" → 고교·은사 정보 (대화가 mem.nancy_info) / 늦으면 필이 낸시에게 걸어가 말을 검 (approach)"
+stage4,,,9,nancy,,talked(tk015_breakfast),08:40,restaurant|restaurant_bath,nancy,,,approach,,,none,,,,,"""매력적인 아가씨네요?"" → 고교·은사 정보 (대화가 mem.nancy_info) / 늦으면 필이 낸시에게 걸어가 말을 검 (approach) · 낸시는 08:45 병원으로 (RL11)"
 stage4,,,10,to_bed,,phil.place == lodg_rm1,09:40,lodg_*,lodg_rm1,restaurant_front:bk001_enough,,hurry,,,none,,,,,오늘은 이걸로 충분해
 stage4,,,11,sleep1,,talked(mo001_day_end),,lodg_rm1,,,,none,,,window,,sleep:600,mo001_tut_sleep,,"10시간 고정 · [일어나기] 숨김 → 19:30에 깨면 자동 혼잣말 ""하루는 정해진 때에만 끝나"""
 stage4,,,12,sleep2,,time >= 29:59 && phil.sleeping,,lodg_rm1,,,,none,,,window,,sleep,mo001_tut_day_end,mem.rail_stage = 5,"시간 창에 ""06:00 = 그대로 마감"" → 30:00 slept"
@@ -74,13 +74,13 @@ stage5,,,3,ned,,ned_knocked_out || talked(tk006_insurance),06:25,lodg_lobby|lodg
 stage5,,,4,to_nancy,,phil.place == house_nancy_front,06:33,,house_nancy_front,,,hurry,,,none,,,,,어서 낸시를 만나러 가 보자~
 stage5,,,5,hello,06:35,talked(tk015_hello),,house_nancy_front,,,,none,,,none,,talk:nancy,mo001_tut_nancy,,06:35 낸시가 나옴 → 첫인사 한 줄
 stage5,,,6,save,,bookmark_saved,,house_nancy_front,,,,none,,,none,,bookmark_save,mo001_tut_save,,첫인사 직후를 저장 (시간이 멈춰 낸시가 기다림)
-stage5,,,7,wrong,,talked(tk015_wrong),,house_nancy_front,,,,none,,,none,,talk:nancy,,mem.nancy_wrong = TRUE / mem.rail_stage = 6,맞는 선택지 없음 → 낸시가 떠나는 연출 → 후회
+stage5,,,7,wrong,,talked(tk015_promise),,house_nancy_front,,,,none,,,none,,talk:nancy,,mem.nancy_wrong = TRUE / mem.rail_stage = 6,첫인사 뒤 대화 tk015_promise — 이 단계엔 맞는 선택지가 없음 (? 분기) → 낸시가 떠나는 연출 → 후회
 stage5,,,8,load,,,,house_nancy_front,,,,none,,,none,,bookmark_load,mo001_tut_load,,불러오기만 보임 (goal 비움 = 루프가 끝날 때까지 · 불러오면 rewound로 끝남)
 #────────── 단계 6 — 다른 선택 → 자유 (6일째) ──────────,,,,,,,,,,,,,,,,,,,,
 stage6,mem.rail_stage == 6,,1,to_nancy,,phil.place == house_nancy_front,06:33,,house_nancy_front,,,hurry,,,none,,,,,불러왔으면 이미 06:35 그 자리 (바로 통과) / 새 날이면 걸어감
 stage6,,,2,nancy,,"chose(tk015_promise, yes)",,house_nancy_front,,,,none,,,none,,talk:nancy|bookmark_load,mo001_tut_again,,이번엔 다르게 → mem.nancy_wrong로 새 선택지 → 12:00 점심 약속 / 또 틀리면 다시 불러오기
 stage6,,,3,to_square,,phil.place == town_square,06:58,,town_square,,,hurry,,,none,,,,,
 stage6,,,4,meet_rita,,talked(tk003_square),07:15,town_square,,,rita:square,none,,,none,,,,mem.free_play = TRUE / mem.rail_stage = 7,오늘 기분 최고야 → 07:20 행사부터 자유
-#────────── 자유 이후 레일 (예시 · 주석) — 필이 고른 일로만 켜짐 · cancel 필수 · late none (RL10) ──────────,,,,,,,,,,,,,,,,,,,,
-# nancy_lunch,"mem.free_play && chose(tk015_promise, yes) && time >= 11:50",time >= 12:30 && phil.place != restaurant,1,to_restaurant,,phil.place == restaurant,12:05,,restaurant,,,none,,,none,,,,,약속을 수락했을 때만 · 12:30까지 안 가면 풀림(약속 깨짐) / 주석 행
-# nancy_lunch,,,2,lunch,,talked(tk015_lunch_talk),,restaurant,,,,none,,,none,,,,mem.nancy_lunch_done = TRUE,식사 대화가 끝나면 레일 끝 / 주석 행
+#────────── 자유 이후 레일 — 필이 고른 일로만 켜짐 · cancel 필수 · late none (RL10) ──────────,,,,,,,,,,,,,,,,,,,,
+nancy_lunch,"mem.free_play && chose(tk015_promise, yes) && time >= 11:50",time >= 12:30 && phil.place != restaurant,1,to_restaurant,,phil.place == restaurant,12:05,,restaurant,,,none,,,none,,,,,약속을 수락했을 때만 · 12:30까지 안 가면 풀림(약속 깨짐) / 낸시 루틴 lunch (npc_015)
+nancy_lunch,,,2,lunch,,talked(tk015_lunch_talk),,restaurant,,,nancy:l_talk,none,,,none,,,,mem.nancy_lunch_done = TRUE,식사 대화가 끝나면 레일 끝 / 낸시 루틴 lunch (npc_015)

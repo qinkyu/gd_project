@@ -2635,6 +2635,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 - [ ] 남은 가칭 — 루틴 label `tree_fall`·`tire`·`ice_work`·`choke`·`unload` / bark `bk001_clumsy`·`bk001_darts_drunk`·`bk001_tire_how`·`bk001_tire_nut`·`bk001_safe_why`·`bk001_speech_low` / 대화 `tk013_doubt` — 루틴·대사 단계에서 확정
 - [x] 리타 루틴·트리거 (`npc_003`, `npc_003_trg`) — 레일과 맞물림 RL11, 레일 대화 id를 시간대별로 합침 (2026-12-13)
 - [x] 레일 역할 재정리 (2026-12-14) — 레일은 필 쪽만, 필을 이끄는 NPC 행동은 루틴의 단계 노드(RL12) · `gate` 칸 · `late` = `approach` · 묶음 `stage_force` · 막힘 안전장치 RL13 · 레일 점검 RL14. 리타 단계 노드 반영 / **다른 인물의 단계 노드는 plan.md 7장 "단계 노드 목록"대로 각 루틴 때**
+- [x] 낸시 루틴·트리거 (`npc_015`, `npc_015_trg`) — 단계 4~6 레일과 맞물림, 자유 레일 `nancy_lunch` 사용 시작 (2026-12-14)
 - [ ] 레일 점검 도구 — 정적 검사·기준표 생성(RL14-1·2)·봇 시험 `rail_test.csv`(RL14-3·4)·디버그 메뉴(RL14-5). 파이썬은 지시 뒤
 - [ ] 마못(`npc_018`)과 나머지 NPC의 루틴·트리거·대사 시트
 - [x] 인물 문서 `character/` (공통 2개 + 인물 21개) · 기존 대사 말높이 점검 A~D (2026-12-13)

@@ -31,6 +31,7 @@ piano_acad_tommy,bed_1,,,토미
 #────────── 400 낸시집 (house_nancy) ──────────,,,,
 house_nancy,bed_sofa,,,예비 침대 (거실 소파)
 house_nancy_bedroom,bed_1,,,낸시
+house_nancy_bedroom,bed_2,,,필 (낸시와 하룻밤 · plan 9.3)
 #────────── 500 프랭크집 (house_frank) ──────────,,,,
 house_frank,bed_sofa,,,예비 침대 (거실 소파)
 house_frank_bedroom,bed_1,,,프랭크
@@ -57,6 +58,7 @@ restaurant,seat_counter,3,,"카운터 의자 — 브루스 (단계 3 ""필은 �
 #────────── 1100 병원 (hospital) ──────────,,,,
 hospital,i_cabinet,,,box_hospital_cabinet (약장)
 hospital,seat_bench,3,,대기 의자
+hospital,desk,,write,접수대 — 낸시 (근무·당직)
 hospital_exam,seat_doctor,,,프레드
 hospital_exam,seat_patient,,,필 진찰 (단계 3)
 hospital_ward,bed_1,,,예비 침대 (병실)

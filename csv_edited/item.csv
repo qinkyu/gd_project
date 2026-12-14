@@ -9,7 +9,7 @@ glasses,equip,안경,head,perception +15,,1,40,FALSE,FALSE,15,,,,,,,Glasses,
 work_gloves,equip,작업 장갑,hand,dexterity +10,,1,10,FALSE,FALSE,10,,,,,,,Work Gloves,소매치기 능력에도 반영
 key_restaurant,key,식당 열쇠,none,,restaurant,1,,FALSE,FALSE,15,,,,,,,Restaurant Key,거래 불가 · 훔치기만
 key_police,key,경찰서 열쇠,none,,police_station|police_station_cell|box_police_station_desk,1,,FALSE,FALSE,25,,,,,,,Police Key,거래 불가 · 훔치기만
-key_hospital,key,병원 열쇠,none,,hospital|box_hospital_cabinet,1,,FALSE,FALSE,25,,,,,,,Hospital Key,거래 불가 · 훔치기만 / 프레드 소지
+key_hospital,key,병원 열쇠,none,,hospital|box_hospital_cabinet,1,,FALSE,FALSE,25,,,,,,,Hospital Key,거래 불가 · 훔치기만 / 프레드·낸시 소지 (낸시 = 23:00 당직)
 key_lodg_rm1,key,숙소1 열쇠,none,,lodg_rm1,1,,FALSE,FALSE,15,,,,,,,Room 1 Key,거래 불가 · 훔치기만 / 필의 방 / 필이 루프마다 들고 시작 (IN6 예외)
 key_lodg_rm2,key,숙소2 열쇠,none,,lodg_rm2,1,,FALSE,FALSE,15,,,,,,,Room 2 Key,거래 불가 · 훔치기만 / 노라
 key_lodg_rm3,key,숙소3 열쇠,none,,lodg_rm3,1,,FALSE,FALSE,15,,,,,,,Room 3 Key,거래 불가 · 훔치기만 / 루시
