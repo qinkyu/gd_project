@@ -11,11 +11,11 @@ square,mem.rail_stage == 3,07:00,,,tpl,,stage_force,act=command|place=restaurant
 sq_join,,,,07:20,join,,ceremony,,tk003_square,,,,ruined,,report,idle,,행사 전 잡담 — 단계별 ? 분기 (mem.rail_stage) / 레일 meet_rita 07:15
 ruined,ceremony_ruined,,,,bark,,,bk003_ruined,,,,,,,,,,"""어…… 마못이 어디 갔어요?"" — 행사 전 취소·도중에 사라짐 모두"
 ,ceremony_ruined,,,,set,,"rel(self, phil, affinity)",-cfg.ruined_rita_affinity,,,,,,,,,,행사를 망친 날 (plan 9.7 ↓)
-,,,,07:40,stay,,,,,,,,,,report,pack,,방송(07:35~07:37) 뒤 장비 정리
-review,"near(rita, phil) && !talked(tk003_review)",,,07:54,interrupt,,phil,,tk003_review,,,,,,,,,레일 ceremony gate (단계 1·2·4 · RL12) — 리타가 먼저 평가를 꺼냄 / 단계 조건 없음 = 자유에도 필이 곁에 있으면 같은 대사
+review,"near(rita, phil) && !talked(tk003_review)",,,07:54,interrupt,,phil,,tk003_review,,,,,,,,,레일 ceremony gate (단계 1·2·4 · RL12) — 행사 해산(07:50) 직후 리타가 먼저 평가를 꺼냄 / 단계 조건 없음 = 자유에도 필이 곁에 있으면 같은 대사
 rv_stay,,,,07:58,stay,,,,tk003_review,,,,,,report,pack,,"방송 평가 chose(tke001_broadcast …) · ""아침 먹으러 가요"" 하고 07:58 출발 (단계 1·2·4는 필과 같이)"
 ,,,,,move,,restaurant,,,,,,,,,,,07:58 출발 → 08:04 도착 / 단계 1·2·4 필이 같이 걸어옴 (레일 to_breakfast from 07:58) · 단계 3 wait = rita.place == restaurant
-breakfast,mem.rail_stage == 3,,,08:50,command,,phil,hospital_exam,tk003_breakfast,,bf_eat,,bf_eat,,seat_table_1,eat,,"단계 노드 (RL12) 레일 stage3 breakfast gate — ""병원에 가 봐요"" 명령 / 옆자리 브루스 끼어듦은 브루스 루틴 (bruce:marmot_name)"
+,,,,08:06,stay,,,,tk003_breakfast,,,,,,seat_table_1,sit,,자리에 앉음 — 같이 걸어온 필이 도착할 틈 (08:04 동시 도착 경합 방지 · 단계 1·2·4)
+breakfast,mem.rail_stage == 3,,,08:50,command,,phil,hospital_exam,tk003_breakfast,,bf_eat,,bf_eat,,seat_table_1,eat,,"단계 노드 (RL12) 레일 stage3 breakfast gate — ""병원에 가 봐요"" 명령 / 옆자리 브루스 ""필은 마못 이름이야""는 tk003_breakfast 단계 3 갈래 안의 줄 (speaker bruce · 브루스가 식당에 있을 때)"
 bf_force,mem.rail_stage <= 2,,,,tpl,,stage_force,act=command|place=lodg_rm1|talk=tk003_breakfast|end=08:50|quit=work,,,,,,,,,,"단계 노드 (RL12) 레일 breakfast·feast gate — 단계 1·2: ""12시에 중계차 앞 · 짐 싸요"" 명령 / 그 밖(단계 4·자유): 필이 곁에 있으면 같은 대사 · 단계 4는 대사 ->fail:fed_up으로 work"
 bf_eat,,,,08:50,stay,,,,tk003_breakfast,,,,work,,seat_table_1,eat,,필이 나중에 말 걸어도 같은 대화 / 08:04 도착 · 단계 3 레일 wait = rita.place == restaurant
 work,,,,,move,,town_square,,,,,,,,,,,
