@@ -2210,17 +2210,23 @@ good_end, helped_today >= cfg.perfect_day && mem.barney_accepted && end.reason =
 
 | 층 | 맡는 일 | 맡지 않는 일 |
 |---|---|---|
-| **레일** `rail.csv` | **필 쪽 제한만** — 갈 곳·숨기는 행동·마감·늦었을 때 필 스스로 하는 행동(`hurry`·`approach`·`execute`)·집중 모드·단계 변수 올리기 · 구간을 맡은 NPC 노드를 `gate` 칸에 **적어 두기**(검사용) | NPC를 움직이거나 말하게 하기 (실행하지 않음) |
+| **레일** `rail.csv` | **필 쪽 제한만** — 갈 곳·**자동 이동**(`go` = `auto`)·숨기는 행동·마감·늦었을 때 필 스스로 하는 행동(`hurry`·`execute`)·집중 모드·단계 변수 올리기 · 구간을 맡은 NPC 노드를 `gate` 칸에 **적어 두기**(검사용) | NPC를 움직이거나 말하게 하기 (실행하지 않음) |
 | **NPC 루틴** | 필을 움직이게 하는 NPC 행동 `command`·`escort`·`interrupt` 전부. **단계 노드**(`mem.rail_stage` 조건 = 레일 단계에서만 필을 이끎, RL12)와 **일반 강제 노드**(단계 조건 없음 = 자유에도 이야기에 필요하면 씀, RL12-5) | 레일 구간 밖으로 필을 끌고 가기 |
 | **대사** `dlg_` | 단계별 문장 차이 (`?` 분기 `mem.rail_stage`). **명령 대사는 모든 단계에서 같게** — 강제 여부는 루틴 노드가 정함 | 강제 이동 |
 
+**레일 단계 = 이동 자유 없음 (2026-12-14 확정)** — 레일 단계 1~6은 **스토리·튜토리얼 전달**이 목적이라 필의 이동 자유를 완전히 빼앗아도 된다
+- 장소를 옮기는 구간(목표 = `phil.place == …`)은 **모두 `go` = `auto`** — 구간이 시작되면 레일이 필을 목적지로 바로 걸어가게 함 (RL4-1). 필이 직접 하는 것은 대화 선택·튜토리얼 버튼(기다리기·잠·책갈피·`act:` 행동)·정해진 행동(네드 타격·난동)뿐
+- 그래서 **필은 늘 NPC 장면보다 먼저 도착해 기다린다** → NPC 루틴은 "필이 늦게 오는 경우"를 처리하지 않아도 됨 (기다리기 행을 넣지 않음). 장면 구간(`meet_rita` 등) 안에서는 `places` 안만 다닐 수 있음
+- 예외 = 이동이 곧 튜토리얼·행동인 곳: 단계 4 `ned`(타격, 싸움은 이동이 필요) · NPC가 데려가는 구간(`gate`의 `escort`, 예: `depart`) · 필의 상황 행동 구간(`late` = `execute`, 예: `rampage`)
+- **자유 이후 레일**(RL10)은 이 원칙이 아님 — `go` = `free`, 약속을 어기면 풀릴 뿐
+
 ```
 rail.csv (발췌)
-rail,   start,               cancel, step, label,     from, goal,                     deadline, places,            route_to,   barks, gate,          late,  late_act, wait_until, sleep, strike, only,          hint,           effect, _note
-stage1, mem.rail_stage == 1, ,       1,    wake,      ,     phil.place == lodg_lobby, 06:10,    lodg_*,            lodg_lobby, ,      ,              hurry, ,         ,           none,  ,       ,              ,               ,       06:00 라디오 → 로비로
-stage1, ,                    ,       8,    breakfast, ,     talked(tk003_breakfast),  08:50,    restaurant|…,      ,           ,      rita:bf_force, none,  ,         ,           none,  ,       ,              ,               ,       리타 명령 "12시에 중계차 앞"
-stage1, ,                    ,       10,   wait,      ,     time >= 11:40,            ,         lodg_rm1,          ,           ,      ,              none,  ,         11:40,      none,  ,       wait,          mo001_tut_wait, ,       기다리기 튜토리얼
-stage5, ,                    ,       6,    save,      ,     bookmark_saved,           ,         house_nancy_front, ,           ,      ,              none,  ,         ,           none,  ,       bookmark_save, mo001_tut_save, ,       저장 튜토리얼
+rail,   start,               cancel, step, label,     from, goal,                     deadline, places,            route_to,   go,   barks, gate,          late,  late_act, wait_until, sleep, strike, only,          hint,           effect, _note
+stage1, mem.rail_stage == 1, ,       1,    wake,      ,     phil.place == lodg_lobby, 06:10,    lodg_*,            lodg_lobby, auto, ,      ,              none,  ,         ,           none,  ,       ,              ,               ,       06:00 라디오 → 로비로 자동 이동
+stage1, ,                    ,       8,    breakfast, ,     talked(tk003_breakfast),  08:48,    restaurant|…,      ,           ,     ,      rita:bf_force, none,  ,         ,           none,  ,       ,              ,               ,       리타 명령 "12시에 중계차 앞"
+stage1, ,                    ,       10,   wait,      ,     time >= 11:40,            ,         lodg_rm1,          ,           ,     ,      ,              none,  ,         11:40,      none,  ,       wait,          mo001_tut_wait, ,       기다리기 튜토리얼
+stage5, ,                    ,       6,    save,      ,     bookmark_saved,           ,         house_nancy_front, ,           ,     ,      ,              none,  ,         ,           none,  ,       bookmark_save, mo001_tut_save, ,       저장 튜토리얼
 ```
 
 **켜고 끄기·진행 (RL1~RL3)**
@@ -2236,9 +2242,10 @@ stage5, ,                    ,       6,    save,      ,     bookmark_saved,     
 | # | 규칙 |
 |---|---|
 | RL4 | **장소**: `places`(`\|`로 구분, `lodg_*`처럼 끝에 `*` = 접두어) + `route_to`까지의 **최단 경로의 장소**(자동 허용)에만 갈 수 있음. `route_to`는 장소 id 또는 **인물 id**(그 인물이 지금 있는 장소). 그 밖으로 나가려 하면 `execute turn_back` (문 앞에서 돌아섬 + 필 혼잣말). `places`·`route_to`가 모두 비면 지금 장소만 |
-| RL5 | **늦음**: `deadline`까지 `goal`을 못 이루면 `late` — **필 쪽 처리만** (NPC를 부리지 않음, 2026-12-14에 `command`·`escort` 값을 뺌): `none`(아무것도 안 함) · `hurry`(`execute hurry`: 필이 `route_to`로 스스로 걸어감) · `approach`(`execute approach`: 필이 `route_to` **인물**에게 걸어가 `goal`의 대화를 시작 — 필이 먼저 말을 거는 장면, 예: 단계 4 낸시) · `execute`(`late_act`에 적은 **필의 상황 행동** 실행, 예: `bar_rampage`) |
+| RL4-1 | **자동 이동 `go`**: `free`(비우면) = 필이 직접 걸어감, 마감에 `late` 처리 / **`auto`** = 구간에 들어서면 (`from`이 있으면 그 시각에) **필이 `route_to`로 바로 자동으로 걸어감** — 이동·행동 조작은 잠기고 대화·bark·트리거는 그대로 (지나가는 길의 `barks`도 나옴), 화면은 평소 속도로 걸어감. `route_to`가 **인물**이고 `goal`이 `talked()`면 도착한 뒤 그 대화를 시작 (`execute approach`, 예: 단계 4 낸시). 잠긴 문을 만나면 그 앞에서 기다림. `auto` 구간의 `late` = `none`, `deadline` = **도착해야 하는 시각**(검사 기준). 집중 모드(`only`)와 함께 쓰면 **도착한 뒤** 집중 모드가 시작됨 (예: 단계 2 `pencil`) |
+| RL5 | **늦음**: `deadline`까지 `goal`을 못 이루면 `late` — **필 쪽 처리만** (NPC를 부리지 않음, 2026-12-14에 `command`·`escort` 값을 뺌): `none`(아무것도 안 함) · `hurry`(`execute hurry`: 필이 `route_to`로 스스로 걸어감 — `go` = `free` 구간용, 레일 단계에선 잠 구간 29:00 안전장치) · `execute`(`late_act`에 적은 **필의 상황 행동** 실행, 예: `bar_rampage`). 필이 먼저 다가가 말을 거는 장면은 `late`가 아니라 `go` = `auto` + `route_to` 인물 (RL4-1, 2026-12-14에 `approach` 값을 뺌) |
 | RL5-1 | **`gate`** = 이 구간을 맡은 NPC 노드 `인물:label` (여럿은 `\|`, 예: `rita:breakfast\|bruce:marmot_name`). 레일은 실행하지 않고 **검사·기준표에만** 씀 (RL14). label은 그 인물 루틴의 노드·`tpl` 행·`on_` 처리 구간(트리거로 부름) 어느 것이든 됨. 아직 루틴이 없는 인물은 **만들 label 이름을 미리 적어 둠** (그 루틴을 짤 때 이 이름으로 만듦) |
-| RL5-2 | **`gate`를 채운 구간의 `late`** = `none` 또는 `hurry`만 (`hurry` = 필을 그 NPC 앞까지 걸어가게 하는 것, 예: 단계 1 네드). 대화가 목표(`talked()`)인 구간은 **`gate` · `late` = `approach` · 집중 모드 `only` = `talk:인물` 중 하나가 반드시 있어야 함** — 없으면 필이 가만히 있을 때 영원히 막힘 (부록 D11 오류). 필의 혼잣말(`mo`)이 목표면 예외 (자동으로 나옴) |
+| RL5-2 | **`gate`를 채운 구간의 `late`** = `none` 또는 `hurry`만 (`hurry` = 필을 그 NPC 앞까지 걸어가게 하는 것, 예: 단계 1 네드). 대화가 목표(`talked()`)인 구간은 **`gate` · `go` = `auto` + `route_to` 인물 · 집중 모드 `only` = `talk:인물` 중 하나가 반드시 있어야 함** — 없으면 필이 가만히 있을 때 영원히 막힘 (부록 D11 오류). 필의 혼잣말(`mo`)이 목표면 예외 (자동으로 나옴) |
 | RL6 | **숨기는 행동**: 훔치기 · 자물쇠 따기 · 스스로 죽음(`ends_loop` = `suicide`) 은 레일이 켜진 동안 **숨김** (회색이 아니라 안 보임). 타격은 `strike`에 적은 대상만. 기다리기는 `wait_until`이 있을 때만 그 시각까지 (의자 `seat_` spot이 있는 곳에서, TS4 — 기다리기 구간의 장소에는 의자를 둠, 부록 D11). 잠은 `sleep` — `none`(숨김) · `auto`(침대를 누르면 시간 창 없이 `day_end`까지) · `window`(시간 창 SL3) |
 | RL7 | **혼잣말**: `barks` = `장소:bark_id`를 `\|`로 나열. 그 구간에서 그 장소에 **처음 들어설 때** 필의 bark (7.5) |
 | RL8 | **반복 피로 줄이기**: 레일 구간의 대화는 **전에 읽은 줄을 빨리 넘길 수 있음** (`ever_talked`로 판단). 같은 단계를 다시 할 때도 같음 |
@@ -2248,7 +2255,7 @@ stage5, ,                    ,       6,    save,      ,     bookmark_saved,     
 | # | 규칙 |
 |---|---|
 | RL9 | 레일 구간의 `only`를 채우면 그 구간은 **집중 모드** — 세부 규칙은 아래 FO |
-| FO1 | **허용 목록**: `only`에 적은 것만 보이고 나머지 행동·메뉴는 모두 숨김. 값 = `wait` · `sleep` · `sleep:분`(시간 고정) · `bookmark_save` · `bookmark_load` · `talk:인물` · `strike:인물`, `\|`로 나열 |
+| FO1 | **허용 목록**: `only`에 적은 것만 보이고 나머지 행동·메뉴는 모두 숨김. 값 = `wait` · `sleep` · `sleep:분`(시간 고정) · `bookmark_save` · `bookmark_load` · `talk:인물` · `strike:인물` · **`act:행동id`**(`player_action.csv`의 그 행동 버튼 하나, 예: `act:break_pencil`), `\|`로 나열 |
 | FO2 | **이동 잠금**: 걷기 불가, 허용 대상 쪽으로 몸만 돌림 (싸움처럼 움직여야 하는 행동은 집중 모드에 넣지 않음) |
 | FO3 | **시간 정지**: 허용 행동을 **시작할 때까지** 화면·로직 시간 모두 멈춤 (대화 중과 같음, TS3). 시작한 행동(기다리기·잠)은 평소처럼 흐름. `from` 전에는 집중 모드가 아님 |
 | FO4 | **난입 보류**: NPC의 `interrupt`·`command`·`escort`(4.11 `action.csv`)는 집중 모드가 풀릴 때까지 미룸 |
@@ -2266,7 +2273,7 @@ stage5, ,                    ,       6,    save,      ,     bookmark_saved,     
 
 | # | 규칙 |
 |---|---|
-| RL11 | **레일은 NPC 루틴에 맞춘다** — 레일은 필의 움직임만 제한하고 NPC 루틴을 끊거나 끌고 다니지 않는다. 구간의 시각·장소는 그 시각 NPC 루틴의 위치에 맞춰 짓는다. `gate`를 채운 구간은 **그 NPC가 루틴대로 그 시각에 구간 장소**(`places`·`route_to`의 장소)에 있어야 하고, 구간 `deadline`은 그 노드의 끝·`!시각`과 같은 분을 피한다 (예: 리타 출발 `!12:30` → 연행 노드 12:25~12:27 → 마감 12:28). 맞출 수 없으면 레일 쪽 시각·장소를 고친다 (`hurry`로 필이 스스로 가게 하는 등). NPC 루틴을 짤 때마다 아래 "루틴 작업 순서"로 그 인물이 나오는 레일 구간을 대조한다 |
+| RL11 | **레일은 NPC 루틴에 맞춘다** — 레일은 필의 움직임만 제한하고 NPC 루틴을 끊거나 끌고 다니지 않는다. 구간의 시각·장소는 그 시각 NPC 루틴의 위치에 맞춰 짓는다. `gate`를 채운 구간은 **그 NPC가 루틴대로 그 시각에 구간 장소**(`places`·`route_to`의 장소)에 있어야 하고, 구간 `deadline`은 그 노드의 끝·`!시각`과 같은 분을 피한다 (예: 리타 출발 `!12:30` → 연행 노드 12:25~12:27 → 마감 12:28). 맞출 수 없으면 레일 쪽 시각·장소를 고친다. **레일 단계의 이동 구간은 `go` = `auto`라 필이 먼저 도착해 기다리므로, NPC 장면 시각 ≥ 필의 자동 도착 예정 시각이면 맞물림** (NPC 루틴에 "필을 기다리는 행"을 넣지 않음). NPC 루틴을 짤 때마다 아래 "루틴 작업 순서"로 그 인물이 나오는 레일 구간을 대조한다 |
 
 **단계 노드 (RL12)** — 레일 단계에서만 필을 이끄는 NPC 노드
 
@@ -2299,20 +2306,20 @@ review,   near(rita, phil) && !talked(tk003_review), 07:54, interrupt, phil, ,  
 | # | 규칙 |
 |---|---|
 | RL14 | 레일 점검은 세 가지: ① 정적 검사 ② 봇 시험 ③ 디버그 메뉴. ①·②는 파이썬(부록 D11), ③은 게임 안 |
-| RL14-1 | **① 정적 검사** (데이터만 읽음): `gate` 노드가 있는지 · 그 `cond`가 해당 단계를 포함하는지(단계 조건이 없으면 통과) · 노드 시각이 앞 구간 시작과 이 구간 `deadline` 사이인지 · 그 시각 NPC 위치가 구간 장소 안인지 · 대화 목표에 `gate`/`approach`/`talk:` 중 하나가 있는지(RL5-2) · 일반 강제 노드가 레일 밖으로 필을 이끄는지(RL12-5). 아직 루틴이 없는 인물의 `gate`는 **보고**(미작성 목록)만 |
+| RL14-1 | **① 정적 검사** (데이터만 읽음): `gate` 노드가 있는지 · 그 `cond`가 해당 단계를 포함하는지(단계 조건이 없으면 통과) · 노드 시각이 앞 구간 시작과 이 구간 `deadline` 사이인지 · 그 시각 NPC 위치가 구간 장소 안인지 · 대화 목표에 `gate`/`auto`+인물/`talk:` 중 하나가 있는지(RL5-2) · 자동 이동 도착 예정이 다음 `gate` 노드 시각·`deadline` 전인지(RL4-1) · 일반 강제 노드가 레일 밖으로 필을 이끄는지(RL12-5). 아직 루틴이 없는 인물의 `gate`는 **보고**(미작성 목록)만 |
 | RL14-2 | **기준표 자동 생성**: 정적 검사가 단계별로 "구간 · 시각 · 필이 갈 곳 · 마감·늦음 처리 · `gate` 노드 · 그 시각 각 NPC의 위치"를 표로 출력한다. **이 표를 문서에 손으로 옮겨 적지 않는다** (루틴이 바뀌면 어긋나므로) — 루틴 작업 때 이 출력을 본다 |
 | RL14-3 | **② 봇 시험**: 화면 없이 단계 1~6을 하루씩 실제 규칙으로 돌림. 필 역할 봇 4종 — `ideal`(목표를 바로 이룸) · `idle`(아무것도 안 함, 집중 모드에선 허용 버튼만 누름) · `wander`(계속 레일 밖으로 나가려 함 → `turn_back` 확인) · `chaos`(죽음·책갈피 불러오기·NPC 없음 등을 시험 목록대로 일으킴). **합격 기준: `idle` 봇으로도 모든 단계가 끝까지 감** (= 레일과 단계 노드만으로 이야기가 진행됨) · RL13 막힘 0건 · 단계 변수가 순서대로 오름 |
-| RL14-4 | **시험 목록 `rail_test.csv`** (형식만 정함, 파일·파이썬은 지시 뒤): `test`(id) · `stage`(단계) · `bot` · `inject`(일으킬 일, 예: `kill@07:30` · `load@06:40` · `absent:ned`) · `expect`(기대 결과 식, 예: `mem.rail_stage == 2`) · `_note`. 결과 보고서 = 구간마다 들어간 시각 · 넘어간 방법(`goal` / `hurry` / `approach` / `execute` / `gate` 노드 / RL13 막힘) |
+| RL14-4 | **시험 목록 `rail_test.csv`** (형식만 정함, 파일·파이썬은 지시 뒤): `test`(id) · `stage`(단계) · `bot` · `inject`(일으킬 일, 예: `kill@07:30` · `load@06:40` · `absent:ned`) · `expect`(기대 결과 식, 예: `mem.rail_stage == 2`) · `_note`. 결과 보고서 = 구간마다 들어간 시각 · 넘어간 방법(`goal` / 자동 이동 `auto` / `hurry` / `execute` / `gate` 노드 / RL13 막힘) |
 | RL14-5 | **③ 디버그 메뉴** (개발판): 단계·시각을 골라 바로 이동 (`mem.rail_stage` 설정 + 그 시각의 루틴 상태로 시작), 지금 구간·`gate` 노드·막힘 타이머 표시 |
 
 **루틴 작업 순서 — 레일 대조** (NPC 루틴을 새로 짤 때마다)
 1. `rail.csv`의 `gate` 칸에서 그 인물 이름을 찾는다 → 만들어야 할 label 목록 (plan.md 7장 "단계 노드 목록"에도 있음)
-2. 각 label의 구간 시각·장소(`places`·`route_to`)에 그 인물이 **루틴대로** 있게 짠다 (RL11). 안 맞으면 레일 쪽을 고친다
+2. 각 label의 구간 시각·장소(`places`·`route_to`)에 그 인물이 **루틴대로** 있게 짠다 (RL11). 필은 앞 구간의 자동 이동(`go` = `auto`)으로 **먼저 와 있다고 보고** 그 인물의 장면 시각을 정한다 — 필을 기다리는 행은 넣지 않음. 안 맞으면 레일 쪽을 고친다
 3. 단계에서만 강제할 것은 단계 노드(`stage_force` 또는 단계 조건 `cond`), 늘 하는 것은 일반 강제 노드로 (RL12)
 4. 대사는 단계별 차이를 `?` 분기로 — 같은 `talk_id`
 5. 그 인물이 나오는 레일 구간의 `_note`를 고친 내용에 맞춘다 / 정적 검사(RL14-1)를 돌릴 수 있게 되면 돌린다
 
-- 파일: `csv_edited/rail.csv` · 플레이어 행동 `turn_back` · `hurry` · `approach` · `bar_rampage` (`player_action.csv`) · 묶음 `stage_force` (`tpl.csv`) · 단계 노드 예 `npc_003`(리타)·`npc_003_trg`(`dinner_talk`)
+- 파일: `csv_edited/rail.csv` · 플레이어 행동 `turn_back` · `hurry` · `approach`(자동 이동으로 인물에게 다가가 말 걸기) · `break_pencil`(단계 2 집중 모드 `act:`) · `bar_rampage` (`player_action.csv`) · 묶음 `stage_force` (`tpl.csv`) · 단계 노드 예 `npc_003`(리타)·`npc_003_trg`(`dinner_talk`)
 - 변수: `rail_stage` · `free_play` · `bookmark_saved` (`variable.csv`)
 - 상수: `rail_stuck_min` (RL13)
 - 시험 목록: `rail_test.csv` (RL14-4, 형식만 · 아직 없음)
@@ -2634,7 +2641,8 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 - [ ] 돈가방 `cash_bag`이 금고(4칸)에 여러 개 쌓일 수 있음 — 막을지 사용자 결정 대기 (plan 8.3)
 - [ ] 남은 가칭 — 루틴 label `tree_fall`·`tire`·`ice_work`·`choke`·`unload` / bark `bk001_clumsy`·`bk001_darts_drunk`·`bk001_tire_how`·`bk001_tire_nut`·`bk001_safe_why`·`bk001_speech_low` / 대화 `tk013_doubt` — 루틴·대사 단계에서 확정
 - [x] 리타 루틴·트리거 (`npc_003`, `npc_003_trg`) — 레일과 맞물림 RL11, 레일 대화 id를 시간대별로 합침 (2026-12-13)
-- [x] 레일 역할 재정리 (2026-12-14) — 레일은 필 쪽만, 필을 이끄는 NPC 행동은 루틴의 단계 노드(RL12) · `gate` 칸 · `late` = `approach` · 묶음 `stage_force` · 막힘 안전장치 RL13 · 레일 점검 RL14. 리타 단계 노드 반영 / **다른 인물의 단계 노드는 plan.md 7장 "단계 노드 목록"대로 각 루틴 때**
+- [x] 레일 역할 재정리 (2026-12-14) — 레일은 필 쪽만, 필을 이끄는 NPC 행동은 루틴의 단계 노드(RL12) · `gate` 칸 · `late` = `approach`(같은 날 `go` = `auto`로 대체) · 묶음 `stage_force` · 막힘 안전장치 RL13 · 레일 점검 RL14. 리타 단계 노드 반영 / **다른 인물의 단계 노드는 plan.md 7장 "단계 노드 목록"대로 각 루틴 때**
+- [x] 레일 단계 = 이동 자유 없음 (2026-12-14) — 이동 구간 `go` = `auto`(RL4-1), `late`의 `approach` 제거, 집중 모드 `act:`(연필), 단계 2·3 귀환 대화 구간에서 중계차 자동 하차, 단계 3 저녁 `return` 구간 추가
 - [x] 낸시 루틴·트리거 (`npc_015`, `npc_015_trg`) — 단계 4~6 레일과 맞물림, 자유 레일 `nancy_lunch` 사용 시작 (2026-12-14)
 - [ ] 레일 점검 도구 — 정적 검사·기준표 생성(RL14-1·2)·봇 시험 `rail_test.csv`(RL14-3·4)·디버그 메뉴(RL14-5). 파이썬은 지시 뒤
 - [ ] 마못(`npc_018`)과 나머지 NPC의 루틴·트리거·대사 시트
@@ -2800,9 +2808,12 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 |---|---|---|
 | `start`·`cancel`이 첫 행이 아닌 곳에 있음 / 첫 행에 `start`가 없음 / 같은 `rail`의 행이 떨어져 있음 / `step`이 1부터 이어지지 않음 | 오류 | RL1 · RL2 |
 | `places`·`route_to`·`barks`의 장소 id, `late_act`의 행동 id, `strike`·`only`·`gate`의 인물 id가 없음 / `only` 값이 목록 밖 | 오류 | RL4~RL7 · FO1 · RL5-1 |
-| `late`가 `execute`인데 `late_act`가 `situation` 행동이 아님 / `execute`가 아닌데 `late_act`가 참 / `hurry`인데 `route_to`가 빔 / `approach`인데 `route_to`가 인물이 아니거나 `goal`이 `talked()`가 아님 | 오류 | RL5 |
+| `late`가 `execute`인데 `late_act`가 `situation` 행동이 아님 / `execute`가 아닌데 `late_act`가 참 / `hurry`인데 `route_to`가 빔 | 오류 | RL5 |
+| `go` = `auto`인데 `route_to`가 빔 / `late`가 `none`이 아님 / 자동 이동 도착 예정이 `deadline`·다음 구간 `gate` 노드 시각보다 늦음 | 오류 | RL4-1 |
+| 레일 단계(`start`에 `mem.rail_stage`)의 이동 구간(`goal` = `phil.place == …`)이 `go` = `free`인데 `gate`도 `late` = `execute`도 없음 (일부러 남긴 곳은 `_note`에 이유) | 경고 | 6.6 "이동 자유 없음" |
 | `gate`를 채운 구간의 `late`가 `none`·`hurry`가 아님 | 오류 | RL5-2 |
-| `goal`이 `talked(tk…)`인데 `gate`·`late` = `approach`·`only` = `talk:` 가 모두 없음 (필이 가만히 있으면 막힘) | 오류 | RL5-2 |
+| `goal`이 `talked(tk…)`인데 `gate`·`go` = `auto` + `route_to` 인물·`only` = `talk:` 가 모두 없음 (필이 가만히 있으면 막힘) | 오류 | RL5-2 |
+| `only`의 `act:` 행동이 `player_action.csv`에 없음 | 오류 | FO1 |
 | `gate`의 label이 그 인물 루틴(펼친 `tpl` 포함)·처리 구간에 없음 | 오류 (루틴 시트가 아직 없으면 **보고** = 미작성 목록) | RL5-1 · RL14-1 |
 | `gate` 노드의 `cond`에 단계 조건이 있는데 이 구간의 단계가 빠짐 / 노드 시각이 앞 구간 시작 ~ 이 구간 `deadline` 밖 | 오류 | RL12-1 · RL14-1 |
 | `places`·`route_to`가 모두 비어 있고 `only`도 빔 (지금 장소에 묶임) | 경고 | RL4 |
@@ -2887,6 +2898,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | 세이브/로드 튜토리얼 | 5·6루프 세이브·로드 | **책갈피** 저장(5루프)·불러오기(6루프), 해금 = 5루프 필의 혼잣말 (BM12, 2026-12-05) → 단계 5 저장·불러오기 / 단계 6 다른 선택 (2026-12-06) |
 | 초반 진행 | 루프 번호(1~6루프)로 셈, 자유도 제한 방식 미정 | **단계** `mem.rail_stage` 1~6 + `rail.csv` 레일 (6.6, 2026-12-06). 못 마치면 같은 단계 반복, 단계 6 끝 = `free_play`. 기상 혼잣말 조건도 `loop == 2` → `mem.rail_stage == 2` |
 | 레일의 늦음 처리 | `late` = `command`·`escort` + `late_by` NPC — 마감이 지나면 레일이 NPC를 부림 | **레일은 필 쪽만** (`none`·`hurry`·`approach`·`execute` + `late_act`), 필을 이끄는 NPC 행동은 루틴의 **단계 노드** (RL12) + 레일 `gate` 칸은 검사용 (2026-12-14). 이유: 레일이 루틴 밖에서 NPC를 끼워 넣어 하루가 밀리고, 마감 뒤에만 작동해 NPC가 먼저 거는 장면을 못 만들어 대화 목표 구간 13곳이 막혔음 |
+| 레일 단계의 이동 | 필이 직접 걸어가고 마감에 `hurry` · `approach` | **`go` = `auto` 자동 이동** — 레일 단계는 이동 자유 없음 (스토리·튜토리얼 전달이 목적, 2026-12-14). 이유: 필이 늦게 오면 NPC 단계 노드가 `absent`로 빗나가 진행이 막힘 |
 | 잠 상한 | `sleep_max_minutes` 600 | 720 — 단계 4 잠 튜토리얼에서 19:30 → 30:00(630분)을 한 번에 (2026-12-06) |
 | 자살 방법 | 절벽·권총·약 | + 종탑 `jump_tower` · 욕조 토스터 `toaster_bath` (차에 뛰어들기 대신), 라디오 부수기 `radio_smash` (`loop >= 10`) (2026-12-05) |
 | spot 목록 | Godot 장면의 Marker3D가 원본 | `csv_edited/spot.csv`가 원본, 위치만 배치·장면 (SP2·SP16, 2026-12-03). `character.csv`의 `bed` 채움 |
