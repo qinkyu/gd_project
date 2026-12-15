@@ -8,7 +8,7 @@ speech,"near(arthur, ceremony)",,10,,stay,arthur,,,,ove001_speech,,quiet,stolen,
 quiet,,,10,,stay,,,,,ove001_quiet,,,stolen,,,idle,,아서가 없음 → 진행 멘트 없이 마못만 (EX1 대신 말할 사람 없음)
 cast,"near(phil, ceremony) && near(rita, ceremony)",!07:35,,07:37,interrupt,rita,phil,,tke001_broadcast,,,solo,solo,,,,,필의 방송 (plan 8.2 great_broadcast) / 리타의 평가 tk003_review는 리타 루틴
 ,,,,,goto,,,,,,close,,,,,,,
-solo,"near(rita, ceremony)",,5,,stay,rita,,,,ove001_rita_solo,,close,,,,broadcast,,필 없이 리타 혼자 방송 (rail 단계 4)
+solo,"near(rita, ceremony)",,5,,stay,rita,,,,ove001_rita_solo,,close,,,,broadcast,,필 없이 리타 혼자 방송 (rail 단계 3 — 필은 식당)
 close,,,,07:50,stay,arthur,,,,ove001_close,,,,,,close,,마무리
 ,,,,,release,,,,,,,,,,,,,모두 해산 → 참여자는 join의 next
 ,,,,,end,,,,,,,,,,,,,본 루틴 끝

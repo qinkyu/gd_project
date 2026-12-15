@@ -5,7 +5,7 @@ string,expr,expr,int,string,time,expr,time,string,string,enum:free|auto,string,s
 stage1,mem.rail_stage == 1,,1,wake,,phil.place == lodg_lobby,06:10,lodg_*,lodg_lobby,auto,,,none,,,none,,,,,06:00 라디오 난입(라디오 루틴) → 로비로
 stage1,,,2,lobby,,talked(tk004_spring) && talked(tk005_morning),06:15,lodg_*,,,,arthur:lobby|martha:lobby,none,,,none,,,,,"아서 ""봄은 언제 오나"" · 마사 인사 (각자 루틴)"
 stage1,,,3,ned,,talked(tk006_insurance),06:25,lodg_lobby|lodg_front,lodg_front,auto,,ned:insurance,none,,,none,,,,,숙소앞 네드 판매 → 웅덩이 (네드 루틴)
-stage1,,,4,to_square,,phil.place == town_square,06:58,,town_square,auto,piano_acad_front:bk001_hurry1|house_nancy_front:bk001_hurry2,,none,,,none,,,,,"가는 길에 브루스·낸시와 인사 / ""어서 광장으로 가야지…"" 두 번"
+stage1,,,4,to_square,,phil.place == town_square,06:58,,town_square,auto,piano_acad_front:bk001_hurry1|house_nancy_front:bk001_hurry2,,none,,,none,,,,,"가는 길에 브루스와 인사 (낸시는 06:35에 나와 06:52 광장에서 인사 · 트리거 greet) / ""어서 광장으로 가야지…"" 두 번"
 stage1,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,,rita:square,none,,,none,,,,,07:00 리타가 먼저 말을 걺 (리타 square) → 행사 전 잡담
 stage1,,,6,ceremony,,talked(tk003_review),07:55,town_square,,,,rita:review,none,,,none,,,,,07:20 행사(event_001) → 07:35 방송 → 07:50 해산 직후 리타의 평가
 stage1,,,7,to_breakfast,07:58,phil.place == restaurant,08:05,,restaurant,auto,,,none,,,none,,,,,"리타 ""아침 먹으러 가요"" → 07:58 리타와 같이 식당으로 (go auto · from = 리타 출발)"
@@ -39,7 +39,7 @@ stage2,,,16,sleep,,phil.sleeping,29:00,lodg_*,lodg_rm1,,,,hurry,,,auto,,,,mem.ra
 stage3,mem.rail_stage == 3,,1,wake,,phil.place == lodg_lobby,06:08,lodg_*,lodg_lobby,auto,,,none,,,none,,,,,"mo001_wake ""연필이… 붙어 있어?"" → 뛰쳐나감"
 stage3,,,2,lobby,,phil.place == lodg_front,06:15,lodg_*,lodg_front,auto,,,none,,,none,,,,,아서·마사 난입 → 필이 말을 끊음 (짧은 분기)
 stage3,,,3,ned,,talked(tk006_insurance),06:25,lodg_lobby|lodg_front,lodg_front,auto,,ned:insurance,none,,,none,,,,,뿌리치지만 웅덩이는 또
-stage3,,,4,to_square,,phil.place == town_square,06:58,,town_square,auto,,,none,,,none,,,,,브루스·낸시의 인사를 외면
+stage3,,,4,to_square,,phil.place == town_square,06:58,,town_square,auto,,,none,,,none,,,,,브루스의 인사를 외면 (낸시는 06:52 광장에서)
 stage3,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,,rita:square,none,,,none,,,,,"두 번이나 반복됐어 → 리타 ""식당에서 기다려요"" (단계 노드 command → 식당)"
 stage3,,,6,to_restaurant,,phil.place == restaurant,07:30,,restaurant,auto,,,none,,,none,,,,,행사·방송은 리타 혼자 (필 없는 B층 분기)
 stage3,,,7,wait,08:00,rita.place == restaurant,,restaurant|restaurant_bath,,,,,none,,08:00,none,,,,,식당에서 기다리기
@@ -59,7 +59,7 @@ stage3,,,19,cell,,phil.sleeping,29:00,police_station_cell,police_station_cell,,p
 stage4,mem.rail_stage == 4,,1,wake,,phil.place == lodg_lobby,06:10,lodg_*,lodg_lobby,auto,,,none,,,none,,,,,"mo001_wake ""좋은 아침!"" (mem.no_tomorrow)"
 stage4,,,2,lobby,,talked(tk004_spring) && talked(tk005_morning),06:15,lodg_*,,,,arthur:lobby|martha:lobby,none,,,none,,,,,아서·마사에게 즐겁게 응대
 stage4,,,3,ned,,talked(tk006_insurance),06:30,lodg_lobby|lodg_front,lodg_front,auto,,ned:insurance,none,,,none,,,,,"네드의 보험 권유 — 선택지 ""한 방 먹인다"" (mem.no_tomorrow · 대사가 ned_knocked_out) → 웅덩이도 피함 / 안 고르면 웅덩이"
-stage4,,,4,to_square,,phil.place == town_square,06:58,,town_square,auto,piano_acad_front:bk001_cheer1|house_nancy_front:bk001_cheer2,,none,,,none,,,,,브루스·낸시와 즐겁게 인사
+stage4,,,4,to_square,,phil.place == town_square,06:58,,town_square,auto,piano_acad_front:bk001_cheer1|house_nancy_front:bk001_cheer2,,none,,,none,,,,,브루스와 즐겁게 인사 (낸시는 06:52 광장에서)
 stage4,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,,rita:square,none,,,none,,,,,"""좋은 아침! 오늘 방송 끝내주게 해 볼게요"" → 어제와 딴사람 같은 필에 리타가 어리둥절 (리타가 먼저 말을 걺)"
 stage4,,,6,ceremony,,talked(tk003_review),07:55,town_square,,,,rita:review,none,,,none,,,,,07:20 행사(event_001) → 07:35 방송 → 07:50 해산 직후 리타의 평가 — 단계 4는 필이 방송 (선택지를 처음 마주함 · 멋진 연설은 회색)
 stage4,,,7,to_breakfast,07:58,phil.place == restaurant,08:05,,restaurant,auto,,,none,,,none,,,,,"리타 ""아침 먹으러 가요"" → 07:58 리타와 같이 식당으로"
@@ -72,7 +72,7 @@ stage4,,,12,sleep2,,time >= 29:59 && phil.sleeping,,lodg_rm1,,,,,none,,,window,,
 stage5,mem.rail_stage == 5,,1,wake,,mem.bookmark_unlocked,,lodg_rm1,,,,,none,,,none,,,,,"흥얼거림 + ""이번엔 그 순간을 붙잡아 둬야지"" (mo001_wake rail_stage 5 줄) → 해금"
 stage5,,,2,lobby,,phil.place == lodg_front,06:15,lodg_*,lodg_front,auto,,,none,,,none,,,,,즐겁게 인사하며 지나감
 stage5,,,3,ned,,talked(tk006_insurance),06:25,lodg_lobby|lodg_front,lodg_front,auto,,ned:insurance,none,,,none,,,,,즐겁게 지나감 (한 방 선택지도 있음)
-stage5,,,4,to_nancy,,phil.place == house_nancy_front,06:33,,house_nancy_front,auto,,,none,,,none,,,,,어서 낸시를 만나러 가 보자~
+stage5,,,4,to_nancy,,phil.place == house_nancy_front,06:34,,house_nancy_front,auto,,,none,,,none,,,,,어서 낸시를 만나러 가 보자~ (네드 마감 06:25 + 9분 = 06:34)
 stage5,,,5,hello,06:35,talked(tk015_hello),,house_nancy_front,,,,,none,,,none,,talk:nancy,mo001_tut_nancy,,06:35 낸시가 나옴 → 첫인사 한 줄
 stage5,,,6,save,,bookmark_saved,,house_nancy_front,,,,,none,,,none,,bookmark_save,mo001_tut_save,,첫인사 직후를 저장 (시간이 멈춰 낸시가 기다림)
 stage5,,,7,wrong,,talked(tk015_promise),,house_nancy_front,,,,,none,,,none,,talk:nancy,,mem.nancy_wrong = TRUE / mem.rail_stage = 6,첫인사 뒤 대화 tk015_promise — 이 단계엔 맞는 선택지가 없음 (? 분기) → 낸시가 떠나는 연출 → 후회

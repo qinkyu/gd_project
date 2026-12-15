@@ -22,7 +22,7 @@ lb_miss,,,,,bark,,,bk007_nerve,,,,,,,,,,"""(헛기침) 다음에."" — 필이 �
 lb_back,,,,,move,,police_station,,,,,,,,,,,
 office_pm,,,,19:20,stay,,,,tk007_office,mo007_album,,,,,seat_desk,write,경찰서에서 서류를 보는 프랭크를 봤다,
 ,,,,,move,,church_hall,,,,,,,,,,,19:30 도착
-party,,,,19:40,join,,party,,tk007_party,,home,,home,,,,,파티 (event_002 gather frank?) → 22:00 해산 / frank_lucy_today면 인사·춤 (event_002)
+party,,,,19:40,join,,party,,tk007_party,,home,,home,,,,,파티 (event_002 gather frank?) → 22:00 해산 / frank_lucy_today면 인사·춤 (event_002) / 단계 3 체포 뒤 돌아오면 join 마감 19:40이 지나 home (의도)
 home,,,,,tpl,,go_home,,,,,,,,,,,프랭크집 침실 22:28 도착 → 잠 → end
 probe,,,,13:30,stay,,,,tk007_probe,,,,,,truck_side,investigate,수송차 앞에서 수사하는 프랭크를 봤다,"털린 날 — ""현장 보존합니다. 아무도 움직이지 마십시오."" (plan 8.3 · 목격이 없으면 필은 안 잡힘)"
 ,,,,,move,,police_station,,,,,,,,,,,13:49 도착

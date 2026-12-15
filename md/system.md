@@ -2290,6 +2290,7 @@ stage5, ,                    ,       6,    save,      ,     bookmark_saved,     
 | RL12-3 | **묶음 `stage_force`** (`tpl.csv`, 4.16): `command`·`escort` 단계 노드는 이 묶음 한 줄로 쓴다 → 펼치면 ① 단계 조건 참 = `{act}`(대사 `{talk}` + 강제) ② 거짓 = 필이 곁에 있고 아직 안 들었으면 같은 대사 `interrupt` ③ 묶음 다음 행 = 원래 노드(`stay` + 같은 `talk_id`, 끝 시각 그대로). 부르는 `tpl` 행의 `cond`에 단계 조건, `label`에 `gate` 이름 (TP4). 값 = `act`(`command`/`escort`) · `place` · `talk` · `end`(강제 노드의 끝) · `quit`(대사 `->fail`이 갈 label, 없으면 `_after`) |
 | RL12-4 | **시간은 원래 루틴 그대로**: 단계 노드는 원래 노드의 시간 안에 넣고 **그 뒤 노드의 끝 시각을 바꾸지 않는다** → 단계에 따라 NPC의 하루가 밀리지 않음 (RL11). `command`의 `end` = 기다리는 한계 (필이 안 가면 `refused` → 다음 행), `interrupt`의 `end` = 이 시각까지 못 걸면 실패 |
 | RL12-5 | **일반 강제 노드**: 단계 조건 없는 `command`·`escort`·`interrupt`도 쓸 수 있다 — 자유에서도 이야기에 필요하면 (예: 리타가 먼저 평가를 꺼냄 `interrupt`, 체포·부탁 장면). 단 레일 단계 중에 실행될 수 있으면 **그 시각 레일 구간의 `places` 안으로만** 필을 이끌어야 하고, 아니면 `cond`에 `mem.free_play`를 붙인다. 집중 모드 중이면 FO4대로 미뤄짐. 같은 대사를 두 번 걸지 않게 `!talked(대화)`를 붙이는 것을 권함 |
+| RL12-6 | **같은 분 강제 노드 겹침**: 여러 NPC가 같은 분에 필에게 강제 노드(`command`·`escort`·`interrupt`)를 시작하면 **시트 번호(`character.csv` `sheet_num`)가 작은 쪽이 먼저** (결정성) — 뒤쪽 노드는 앞 노드의 대화가 끝난 뒤(PT4 시간 정지) `cond`를 다시 판정해 거짓이면 `else`(비면 다음 행), 필이 이미 떠났으면 FA2 실패. 예: 파티 해산 22:00 루시 `after`(009)가 낸시 `night`(015)보다 먼저 (2026-12-15) |
 
 ```
 npc_003 (리타, 발췌)
@@ -2905,6 +2906,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | 초반 진행 | 루프 번호(1~6루프)로 셈, 자유도 제한 방식 미정 | **단계** `mem.rail_stage` 1~6 + `rail.csv` 레일 (6.6, 2026-12-06). 못 마치면 같은 단계 반복, 단계 6 끝 = `free_play`. 기상 혼잣말 조건도 `loop == 2` → `mem.rail_stage == 2` |
 | 레일의 늦음 처리 | `late` = `command`·`escort` + `late_by` NPC — 마감이 지나면 레일이 NPC를 부림 | **레일은 필 쪽만** (`none`·`hurry`·`approach`·`execute` + `late_act`), 필을 이끄는 NPC 행동은 루틴의 **단계 노드** (RL12) + 레일 `gate` 칸은 검사용 (2026-12-14). 이유: 레일이 루틴 밖에서 NPC를 끼워 넣어 하루가 밀리고, 마감 뒤에만 작동해 NPC가 먼저 거는 장면을 못 만들어 대화 목표 구간 13곳이 막혔음 |
 | 레일 단계의 이동 | 필이 직접 걸어가고 마감에 `hurry` · `approach` | **`go` = `auto` 자동 이동** — 레일 단계는 이동 자유 없음 (스토리·튜토리얼 전달이 목적, 2026-12-14). 이유: 필이 늦게 오면 NPC 단계 노드가 `absent`로 빗나가 진행이 막힘 |
+| 같은 분 강제 노드 겹침 | 규칙 없음 | **시트 번호 순**, 뒤쪽은 대화가 끝난 뒤 재판정 (RL12-6, 2026-12-15) |
 | 잠 상한 | `sleep_max_minutes` 600 | 720 — 단계 4 잠 튜토리얼에서 19:30 → 30:00(630분)을 한 번에 (2026-12-06) |
 | 자살 방법 | 절벽·권총·약 | + 종탑 `jump_tower` · 욕조 토스터 `toaster_bath` (차에 뛰어들기 대신), 라디오 부수기 `radio_smash` (`loop >= 10`) (2026-12-05) |
 | spot 목록 | Godot 장면의 Marker3D가 원본 | `csv_edited/spot.csv`가 원본, 위치만 배치·장면 (SP2·SP16, 2026-12-03). `character.csv`의 `bed` 채움 |

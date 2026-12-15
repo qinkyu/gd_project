@@ -6,9 +6,9 @@ string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,re
 ,,,,,lock,,house_nancy,,,,,,,,,,,
 front,talked(tk015_hello),,,06:40,wait_until,,,,tk015_hello,mo015_hum,,,walk,,,scarf,,첫인사를 기다림 — 단계 5·6 집중 모드 talk:nancy (시간이 멈춰 낸시가 기다림) / 자유: 필이 말 걸면 첫인사
 promise,,,,06:43,stay,,,,tk015_promise,,,,walk,,,scarf,,첫인사 뒤 이어지는 대화 — 단계 5 = 맞는 선택지 없음 → ->fail로 떠남 (mem.nancy_wrong) / 단계 6·자유 = 일기예보 리포터 어필 → 12:00 점심 약속 (? 분기 mem.rail_stage·mem.nancy_wrong)
-walk,,,,,move,,town_square,,,,,,,,,,,06:52 도착 / 단계 1~4 필이 지나가며 인사 (트리거 greet)
+walk,,,,,move,,town_square,,,,,,,,,,,06:52 도착 / 단계 1~4 필은 06:24~06:34에 집앞을 먼저 지나감 → 광장에서 인사 (트리거 greet)
 ,,,,07:50,stay,,,,tk015_square,,,,,,crowd,watch,광장에서 마못 행사를 구경하는 낸시를 봤다,행사 구경 (구경꾼 · 4.3 EX1)
-,,,,,move,,restaurant,,,,,,,,,,,07:56 도착 (루시가 08:00 전에 문을 엶)
+,,,,,move,,restaurant,,,,,,,,,,,07:56 도착 (식당은 루시가 06:24에 엶)
 breakfast,,,,08:45,stay,,,,tk015_breakfast,,,,,,seat_table_2,eat,식당에서 아침을 먹는 낸시를 봤다,"""매력적인 아가씨네요?"" → 고교·은사 정보 (mem.nancy_info) / 레일 단계 4 nancy (필이 자동으로 걸어와 말을 검 · 마감 08:40 · RL11)"
 ,,,,,move,,hospital_front,,,,,,,,,,,09:00 도착
 ,,,,,unlock,,hospital,,,,,,,,,,,프레드가 이미 열었으면 그대로 (낸시도 key_hospital)
@@ -24,17 +24,17 @@ afternoon,,,,19:10,stay,,,,tk015_work,mo015_hum,,,,,desk,write,병원 접수대�
 ,,,,,move,,church_hall,,,,,,,,,,,19:27 도착
 p_date,nancy_party_date,19:30,,22:00,follow,,phil,,tk015_party,,night,,party,,,,파티에서 낸시가 내 곁에 있었다,파티 약속한 날 필 옆에 머묾 (plan 9.3) / 필이 없으면 그냥 파티에 참여
 party,,,,19:40,join,,party,,tk015_party,,,,alone,,,,,파티 (event_002 gather nancy?) → 22:00 해산 뒤 다음 행
-night,"nancy_party_date && near(nancy, phil)",,,22:15,escort,,phil,house_nancy_bedroom,tk015_invite,,,alone,alone,,,,,"일반 강제 노드 (RL12-5) — ""우리 집에서 한잔 더 할래?"" 거절하면 ->fail / 낸시 열쇠로 함께 들어감 (KY2)"
+night,"nancy_party_date && near(nancy, phil)",,,22:15,escort,,phil,house_nancy_bedroom,tk015_invite,,,alone,alone,,,,,"일반 강제 노드 (RL12-5) — ""우리 집에서 한잔 더 할래?"" 거절하면 ->fail / 낸시 열쇠로 함께 들어감 (KY2) / 루시 after와 같은 분이면 루시(009)가 먼저 (RL12-6)"
 ,,,,,interrupt,,phil,,tk015_night,,,,n_sleep,,,,,"밤 대화 ""그 리타라는 사람 좋아하죠?"" → mem.nancy_night"
 n_sleep,,,,,sleep,,,,,,,,,,bed_1,,,day_end까지 — 23:00 당직을 빼먹음 (바니 장면 그날 불가 · plan 9.3) / 필은 bed_2
 ,,,,,end,,,,,,,,,,,,,
-alone,,,,,move,,house_nancy_front,,,,,,,,,,,22:19 도착
+alone,,,,,move,,house_nancy_front,,,,,,,,,,,22:16 도착
 ,,,,,unlock,,house_nancy,,,,,,,,,,,
 ,,,,,move,,house_nancy_bedroom,,,,,,,,,,,
 ,,,,22:35,stay,,,,,,,,,,bed_1,dress,,당직 준비
 ,,,,,move,,house_nancy_front,,,,,,,,,,,
 ,,,,,lock,,house_nancy,,,,,,,,,,,
-,,,,,move,,hospital_front,,,,,,,,,,,22:58 도착
+,,,,,move,,hospital_front,,,,,,,,,,,22:54 도착
 ,,,,,unlock,,hospital,,,,,,,,,,,밤엔 잠겨 있음 (낸시 key_hospital)
 ,,,,,move,,hospital,,,,,,,,,,,
 duty,,,,30:00,stay,,,,tk015_duty,mo015_hum,,,,,desk,write,밤에 병원에서 당직을 서는 낸시를 봤다,23:00 당직 — 바니가 오면 트리거 barney

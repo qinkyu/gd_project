@@ -1,6 +1,6 @@
 id,cond,mode,label,param,actor,priority,repeat,cooldown,force,_note
 string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|always,int,bool,string
 아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
-greet,"near(nancy, phil) && time < 07:00",bark,,bk015_morning,,10,once,,,"""안녕하세요~ 오늘 춥죠?"" — 단계 1~4 필이 광장 가는 길 (레일 to_square)"
+greet,"near(nancy, phil) && time < 07:00",bark,,bk015_morning,,10,once,,,"""안녕하세요~ 오늘 춥죠?"" — 단계 1~4 광장에서 06:52 (필이 먼저 와 있음 · 레일 to_square)"
 rita_seen,"nancy_party_date && near(nancy, rita) && party.active",bark,,bk015_rita,,10,once,,,"""……저분이 그 리타?"" (character/nancy.md 7장)"
 barney,"time >= 23:00 && barney.place == hospital && near(nancy, phil)",call,on_barney,,,30,once,,,필이 바니를 병원으로 데려옴 (plan 8.6 barney_save) — 당직을 빼먹은 날은 낸시가 없어 안 켜짐

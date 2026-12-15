@@ -16,10 +16,10 @@ lunch,,,,13:00,stay,,,,tk009_serve,ov009_claire_gossip,,,,,counter,serve,식당�
 ,,,,,move,,lodg_lobby,,,,,,,,,,,13:58 도착
 lobby,,,,16:00,stay,,,,tk009_lobby,mo009_lobby,,,,,seat_sofa,magazine,숙소 로비에서 승무원 잡지를 보는 루시를 봤다,"mem.lucy_dream → mem.lucy_parents → 거짓 약속 *promise / ""부모님께 먼저 말해 봐"" lucy_cheered (plan 9.4) / frank_lucy 날 15:00 프랭크가 옴 (npc_007) · 17:30 퀴즈 TV 전에 비움"
 ,,,,,move,,restaurant,,,,,,,,,,,16:18 도착
-dinner,,,,19:15,stay,,,,tk009_serve,,,,,,counter,serve,식당에서 저녁을 나르는 루시를 봤다,저녁 서빙 — 리타·필 18:25~ / 아서 질식은 트리거 choke (jump)
+dinner,,,,19:15,stay,,,,tk009_serve,,,,,,counter,serve,식당에서 저녁을 나르는 루시를 봤다,저녁 서빙 — 리타 18:24~18:59·필 / 19:00 아서 질식은 트리거 choke (jump)
 to_party,,,,,move,,church_hall,,,,,,,,,,,19:25 도착 — 아서가 무사한 날 (질식을 구하면 on_choke에서 여기로)
 party,,,,19:40,join,,party,,tk009_party,,after,,after,,,,,파티 (event_002 gather lucy?) / lucy_cheered면 축복·인사 tke002_lucy · frank_lucy_today면 춤
-after,"(chose(tk009_lobby, promise) || chose(tke002_lucy, lie)) && near(lucy, phil)",,,22:15,escort,,phil,lodg_rm3,tk009_invite,,night,home,home,,,,,일반 강제 노드 (RL12-5 · 자유에만 생기는 약속) — 거짓 약속한 날 필과 숙소3으로 / 거절하면 ->fail
+after,"(chose(tk009_lobby, promise) || chose(tke002_lucy, lie)) && near(lucy, phil)",,,22:15,escort,,phil,lodg_rm3,tk009_invite,,night,home,home,,,,,일반 강제 노드 (RL12-5 · 자유에만 생기는 약속) — 거짓 약속한 날 필과 숙소3으로 / 거절하면 ->fail / 낸시 night와 같은 분이면 루시가 먼저 (RL12-6 · 시트 번호 순)
 home,,,,,move,,lodg_hall,,,,,,,,,,,파티 뒤 22:28 · 병원에서 21:54
 ,"!chose(tk009_lobby, promise) && !chose(tke002_lucy, lie)",,,,goto,,,,,,alone,,,,,,,약속 없는 날
 ,"near(lucy, phil)",,,23:00,wait_until,,,,tk009_invite,,,,alone,,door_rm3,wait,,약속한 날 문 앞에서 필을 기다림 (필이 파티에 안 온 날 · 병원에 간 날)
