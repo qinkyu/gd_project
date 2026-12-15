@@ -1,0 +1,38 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,,,09:50,stay,,,,,,,,,,bed_2,dress,,프레드집 부부방에서 준비 (프레드는 08:09에 나감)
+,,,,,unlock,,house_fred,,,,,,,,,,,작업 시간에 집을 열어 둠 (안에서 엶 KY3) — 필이 작업실·13:30 거실로 올 수 있음
+,,,,,move,,house_fred_studio,,,,,,,,,,,09:54 도착
+ice_work,,,,12:00,stay,,,,tk013_work,mo013_work,,,,,work,sculpt,작업실에서 얼음 백조를 깎는 데비를 봤다,"10:00~12:00 피로연 얼음 백조 (plan 8.4 learn_ice) — 처음 온 사람은 ""오늘은 안 돼요"" / 얼음 나르기 carry_ice (debbie.node == ice_work) → 제자 / 화술·sculpt 문턱 → mem.debbie_doubt · 미달이면 ""……결혼이 좋은 걸까요?"""
+,,,,,move,,house_fred,,,,,,,,,,,12:02 도착
+,,,,13:30,stay,,,,,mo013_doubt,,,,,,eat,,점심 — 혼자
+doubt,,,,14:30,stay,,,,tk013_doubt,mo013_doubt,,,,,,dress,프레드집에서 결혼을 망설이는 데비를 봤다,"13:30 망설임 (plan 8.3 wedding_doubt) — 혼잣말 ""드레스는 걸어 뒀는데."" / 설득 *persuade (mem.debbie_doubt + 화술 · 결혼 선물) · 서약 전하기 *vow (mem.fred_vow) · 도망 *flee (그날 호감 ≥ 문턱 → debbie_fled · 트리거 flee)"
+,"!chose(tk013_doubt, persuade) && !chose(tk013_doubt, vow)",,,,goto,,,,,,no_wed,,,,,,,기본값 = 결혼식에 안 감
+wed,,,,,lock,,house_fred,,,,,,,,,,,
+,,,,,move,,church,,,,,,,,,,,14:46 도착
+wedding,,,,15:30,join,,wedding,,tk013_wedding,,w_done,,no_wed,,,,,"결혼식 (event_003 필수 참여) · 서약 전하기 날 프레드가 서약을 읽고 작업실 열쇠를 건넴 → ""……바보."""
+w_done,,,,,move,,house_fred_bedroom,,,,,,,,,,,해산(15:15쯤) 뒤 18분
+,wedding_vow,,,,unlock,,house_fred,,,,,,,,,,,"서약 날 = 집을 열어 둠 → 밤에 리타·필이 작업실을 씀 (plan 9.6 ""작업실은 언제든"" · 리타 rita_ice 22:20 도착)"
+,,,,19:09,stay,,,,tk013_home,,,,,,,rest,,결혼식을 올린 날 — 집에서 프레드와 쉼
+,,,,,move,,church_hall,,,,,,,,,,,19:29 도착
+party,,,,19:40,join,,party,,tk013_party,,home,,home,,,,,"파티 (event_002 gather debbie?) — 부부 인사는 프레드 (tke002_thanks_fred) · wedding_vow면 ""작업실은 언제든 써요"""
+home,,,,,tpl,,go_home,,,,,,,,,,,프레드집 부부방 → 잠 → end
+no_wed,,,,,lock,,house_fred,,,,,,,,,,,
+,,,,,move,,park,,,,,,,,,,,14:43 도착
+,,,,18:00,stay,,,,tk013_park,mo013_park,,,,,ice_block,sculpt,공원에서 혼자 얼음을 깎는 데비를 봤다,"결혼식에 안 간 날 — 공원 얼음 덩어리 · 혼잣말 ""3시까지…… 아직 시간 있어."" (15:30 넘으면 ""……끝났네."") / 프레드는 15:48~17:49 집에 혼자 (npc_012)"
+,,,,,move,,house_fred_bedroom,,,,,,,,,,,18:15 도착 — 프레드는 술집
+,,,,22:00,stay,,,,,,,,,,,read,,파티에 안 감
+,,,,,goto,,,,,,home,,,,,,,
+on_flee,,,,22:00,follow,,phil,,tk013_flee,,,,,,,,데비가 나를 따라다녔다,"트리거 flee — 도망 (plan 9.6 debbie_escape) · 필을 따라다님: 마을 출구(트리거 no_exit ""……도망칠 데도 없네"") → 공원 얼음 덩어리에서 함께 조각 / 15:00 결혼식에 안 감 → 취소"
+,,,,22:12,escort,,phil,lodg_hall,tk013_hide,,,,f_alone,,,,,"일반 강제 노드 (RL12-5 · 자유에만 생기는 약속) — ""어디 숨을 데 없어요?"" 숙소로 (공원에서 9분)"
+,lodg_rm1.state == open,,,22:22,wait_until,,,,tk013_hide,,,,f_alone,,door_rm1,wait,,필이 숙소1 문을 열어 주기를 기다림 (unlock_door · KY7) — 프레드 22:23 도착 전
+,,,,,move,,lodg_rm1,,,,,,,,,,,
+hide,fred.node == home,,,23:30,wait_until,,,,,,,,f_alone,FALSE,bed_2,nervous,,"프레드가 돌아갈 때까지 — 필이 문을 잠갔으면(lock_door) 23:00까지 두드리다 감 / 열려 있으면 난입 → 트리거 caught"
+,,,,,interrupt,,phil,,tk013_night,,,,f_alone,,,,숙소1에서 데비와 밤을 보냈다,"밤 대화 ""나는 도망칠 핑계가 필요했을 뿐이에요. 당신도 그렇죠?"" → mem.debbie_night (암전 · plan 9.6)"
+,,,,,sleep,,,,,,,,,,bed_2,,,day_end까지 / 필은 bed_1
+,,,,,end,,,,,,,,,,,,,
+f_alone,,,,,bark,,,bk013_nowhere,,,,,,,,,,"""……역시 갈 데가 없네."" — 필이 문을 안 열어 줌 · 곁에 없음"
+,,,,,goto,,,,,,home,,,,,,,
+on_caught,,,,23:30,follow,,fred,,,,,,,FALSE,,,프레드에게 끌려 돌아가는 데비를 봤다,트리거 caught — 프레드가 들이닥침 (npc_012 burst) → 필 기절 · 프레드를 따라 귀가 · 하룻밤 실패
+,,,,,goto,,,,,,home,,,,,,,

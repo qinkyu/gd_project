@@ -51,6 +51,8 @@ house_gus_amy,bed_1,,,에이미
 house_fred,bed_sofa,,,예비 침대 (거실 소파)
 house_fred_bedroom,bed_1,,,프레드
 house_fred_bedroom,bed_2,,,데비
+house_fred_studio,work,2,,작업대 — 데비 얼음 백조 10:00~12:00 · 필 함께 작업 (npc_013 · plan 8.4)
+house_fred_studio,camera,,,리타 자리 — 서약 날 얼음 조각 기다림 (npc_003 ice · plan 9.7)
 #────────── 900 클레어집 (house_claire) ──────────,,,,
 house_claire,bed_sofa,,,예비 침대 (거실 소파)
 house_claire_bedroom,bed_1,,,클레어
@@ -89,6 +91,7 @@ town_square,guard,,,행사 경비 — 프랭크 07:00~07:50 (npc_007)
 town_square,crowd,8,,구경꾼 (EX1 — 루틴 NPC들이 모임)
 park,i_bench,,,item_init 처음 배치
 park,camera,,,리타 촬영 자리 — 남는 날 오후·얼음 조각 기다림 (npc_003)
+park,ice_block,2,,공원 얼음 덩어리 — 데비 혼자 조각 · 필 연습 practice_sculpt (npc_013 · plan 8.4·9.6)
 van_front,rear,,,중계차 트렁크 앞 — 리타 장비 싣기 (npc_003)
 slum_area,bed_box,,,바니 (상자 잠자리)
 #────────── 1800 차 (vehicle) ──────────,,,,

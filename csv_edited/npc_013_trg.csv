@@ -1,0 +1,6 @@
+id,cond,mode,label,param,actor,priority,repeat,cooldown,force,_note
+string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|always,int,bool,string
+아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
+flee,"debbie_fled && near(debbie, phil)",jump,on_flee,,,30,once,,,"13:30 대화에서 ""그럼 도망가요. 나랑."" (대사 효과 debbie_fled) → 바로 따라나섬 (plan 9.6)"
+caught,fred.node == burst && debbie.place == lodg_rm1,jump,on_caught,,,40,once,,TRUE,프레드가 숙소1에 들이닥침 (npc_012 burst) — 다른 처리보다 먼저
+no_exit,debbie_fled && debbie.place == town_exit,bark,,bk013_no_escape,,10,once,,,"""……도망칠 데도 없네."" 막힌 길 (plan 9.6)"
