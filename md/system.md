@@ -2247,7 +2247,7 @@ stage5, ,                    ,       6,    save,      ,     bookmark_saved,     
 | RL4-1 | **자동 이동 `go`**: `free`(비우면) = 필이 직접 걸어감, 마감에 `late` 처리 / **`auto`** = 구간에 들어서면 (`from`이 있으면 그 시각에) **필이 `route_to`로 바로 자동으로 걸어감** (`from` 전에는 지금 장소에 머묾 — 이동만 잠기고 기다리기 `wait_until`은 허용. 예: 단계 1·2·4 `to_breakfast` `from` 07:58 = 리타가 식당으로 출발하는 순간 같이 걸어감) — 이동·행동 조작은 잠기고 대화·bark·트리거는 그대로 (지나가는 길의 `barks`도 나옴), 화면은 평소 속도로 걸어감. `route_to`가 **인물**이고 `goal`이 `talked()`면 도착한 뒤 그 대화를 시작 (`execute approach`, 예: 단계 4 낸시). 잠긴 문을 만나면 그 앞에서 기다림. `auto` 구간의 `late` = `none`, `deadline` = **도착해야 하는 시각**(검사 기준). 집중 모드(`only`)와 함께 쓰면 **도착한 뒤** 집중 모드가 시작됨 (예: 단계 2 `pencil`) |
 | RL5 | **늦음**: `deadline`까지 `goal`을 못 이루면 `late` — **필 쪽 처리만** (NPC를 부리지 않음, 2026-12-14에 `command`·`escort` 값을 뺌): `none`(아무것도 안 함) · `hurry`(`execute hurry`: 필이 `route_to`로 스스로 걸어감 — `go` = `free` 구간용, 레일 단계에선 잠 구간 29:00 안전장치) · `execute`(`late_act`에 적은 **필의 상황 행동** 실행, 예: `bar_rampage`). 필이 먼저 다가가 말을 거는 장면은 `late`가 아니라 `go` = `auto` + `route_to` 인물 (RL4-1, 2026-12-14에 `approach` 값을 뺌) |
 | RL5-1 | **`gate`** = 이 구간을 맡은 NPC 노드 `인물:label` (여럿은 `\|`, 예: `arthur:lobby\|martha:lobby`). 레일은 실행하지 않고 **검사·기준표에만** 씀 (RL14). label은 그 인물 루틴의 노드·`tpl` 행·`on_` 처리 구간(트리거로 부름) 어느 것이든 됨. 아직 루틴이 없는 인물은 **만들 label 이름을 미리 적어 둠** (그 루틴을 짤 때 이 이름으로 만듦) |
-| RL5-2 | **`gate`를 채운 구간의 `late`** = `none` 또는 `hurry`만 (`hurry` = 필을 그 NPC 앞까지 걸어가게 하는 것, 예: 단계 1 네드). 대화가 목표(`talked()`)인 구간은 **`gate` · `go` = `auto` + `route_to` 인물 · 집중 모드 `only` = `talk:인물` 중 하나가 반드시 있어야 함** — 없으면 필이 가만히 있을 때 영원히 막힘 (부록 D11 오류). 필의 혼잣말(`mo`)이 목표면 예외 (자동으로 나옴) |
+| RL5-2 | **`gate`를 채운 구간의 `late`** = `none` 또는 `hurry`만 (`hurry` = 필을 `route_to`로 걸어가게 하는 것 · 레일 단계에선 장소 이동이 모두 `go` = `auto`라 쓸 일이 거의 없음). 대화가 목표(`talked()`)인 구간은 **`gate` · `go` = `auto` + `route_to` 인물 · 집중 모드 `only` = `talk:인물` 중 하나가 반드시 있어야 함** — 없으면 필이 가만히 있을 때 영원히 막힘 (부록 D11 오류). 필의 혼잣말(`mo`)은 목표로 쓰지 않음 — 혼잣말을 띄우는 곳이 없어 영원히 막힘 (2026-12-15 단계 4 잠 1). 상태(깨어남·도착 등)를 목표로 하고 혼잣말은 다음 구간 `hint`나 `barks`로. **`deadline`이 빈 구간(RL13 안전장치 밖)은 `goal`이 반드시 이뤄지는 길을 확인** |
 | RL6 | **숨기는 행동**: 훔치기 · 자물쇠 따기 · 스스로 죽음(`ends_loop` = `suicide`) 은 레일이 켜진 동안 **숨김** (회색이 아니라 안 보임). 타격은 `strike`에 적은 대상만. 기다리기는 `wait_until`이 있을 때만 그 시각까지 (의자 `seat_` spot이 있는 곳에서, TS4 — 기다리기 구간의 장소에는 의자를 둠, 부록 D11). 잠은 `sleep` — `none`(숨김) · `auto`(침대를 누르면 시간 창 없이 `day_end`까지) · `window`(시간 창 SL3) |
 | RL7 | **혼잣말**: `barks` = `장소:bark_id`를 `\|`로 나열. 그 구간에서 그 장소에 **처음 들어설 때** 필의 bark (7.5) |
 | RL8 | **반복 피로 줄이기**: 레일 구간의 대화는 **전에 읽은 줄을 빨리 넘길 수 있음** (`ever_talked`로 판단). 같은 단계를 다시 할 때도 같음 |
@@ -2259,7 +2259,7 @@ stage5, ,                    ,       6,    save,      ,     bookmark_saved,     
 | RL9 | 레일 구간의 `only`를 채우면 그 구간은 **집중 모드** — 세부 규칙은 아래 FO |
 | FO1 | **허용 목록**: `only`에 적은 것만 보이고 나머지 행동·메뉴는 모두 숨김. 값 = `wait` · `sleep` · `sleep:분`(시간 고정) · `bookmark_save` · `bookmark_load` · `talk:인물` · `strike:인물` · **`act:행동id`**(`player_action.csv`의 그 행동 버튼 하나, 예: `act:break_pencil`), `\|`로 나열 |
 | FO2 | **이동 잠금**: 걷기 불가, 허용 대상 쪽으로 몸만 돌림 (싸움처럼 움직여야 하는 행동은 집중 모드에 넣지 않음) |
-| FO3 | **시간 정지**: 허용 행동을 **시작할 때까지** 화면·로직 시간 모두 멈춤 (대화 중과 같음, TS3). 시작한 행동(기다리기·잠)은 평소처럼 흐름. `from` 전에는 집중 모드가 아님 |
+| FO3 | **시간 정지**: 허용 행동을 **시작할 때까지** 화면·로직 시간 모두 멈춤 (대화 중과 같음, TS3). 시작한 행동(기다리기·잠)은 평소처럼 흐름. `from` 전에는 집중 모드가 아님 — **멈춘 동안 NPC 노드도 넘어가지 않음**: 대화가 끝나 조건이 참이 된 `wait_until`도 그대로라, 말 걸기(GC4)로는 그 노드의 대화(예: 낸시 `front` = 첫인사)만 나옴 → 다음 대화는 레일이 `go` = `auto` + `route_to` 인물 + `talked()`로 직접 시작 (RL4-1, 단계 5 `wrong`·단계 6 `promise`). NPC가 집중 모드 장소에 도착하는 분과 `from`이 같으면 도착이 다음 분에 보이므로(TR13-2) `from`은 도착 다음 분으로 (단계 5·6 `hello` 06:36) |
 | FO4 | **난입 보류**: NPC의 `interrupt`·`command`·`escort`(4.11 `action.csv`)는 집중 모드가 풀릴 때까지 미룸 |
 | FO5 | **안내**: 허용 버튼을 강조하고 `hint`의 필 혼잣말(`dlg_001` `mo001_tut_…`)을 띄움 |
 | FO6 | **예외 고정**: `goal`을 이루기 전에는 잠의 [일어나기] (SL5)를 숨김. `sleep:분`이면 시간 창 값이 그 분으로 고정. 집중 모드가 아닐 때의 책갈피 불러오기도 레일이 켜진 동안은 숨김 (BM10 예외) — 불러오기는 `only`에 `bookmark_load`가 있을 때만 |
@@ -2299,7 +2299,7 @@ npc_003 (리타, 발췌)
 label,    cond,                 end,   action,    target, param,                                                         talk_id,         fail
 bf_force, mem.rail_stage <= 2,  ,      tpl,       stage_force, act=command|place=lodg_rm1|talk=tk003_breakfast|end=08:50|quit=work
 bf_eat,   ,                     08:50, stay,      ,       ,                                                              tk003_breakfast, work
-review,   near(rita, phil) && !talked(tk003_review), 07:54, interrupt, phil, ,                                           tk003_review       ← 일반 강제 노드 (단계 1·2 ceremony gate이기도 함)
+review,   near(rita, phil) && !talked(tk003_review), 07:54, interrupt, phil, ,                                           tk003_review       ← 일반 강제 노드 (단계 1·2·4 ceremony gate이기도 함)
 ```
 - 단계 1·2: 리타가 "12시에 중계차 앞 · 짐 싸요" 하고 `command` → 레일 `to_lodging`이 필의 갈 곳을 숙소로 묶음 / 단계 4·자유: 같은 대사만, 필은 어디든 감
 
