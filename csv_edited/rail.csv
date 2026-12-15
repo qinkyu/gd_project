@@ -70,16 +70,16 @@ stage4,,,10,to_bed,,phil.place == lodg_rm1,09:40,lodg_*,lodg_rm1,auto,restaurant
 stage4,,,11,sleep1,,time >= 18:00 && !phil.sleeping,,lodg_rm1,,,,,none,,,window,,sleep:600,mo001_tut_sleep,,10시간 고정 · [일어나기] 숨김 — 08:28쯤 누움 → 18:28쯤 깨면 goal (깨어남 · 08:28 전에는 못 자므로 18:00 전에 깨는 일 없음) → 잠 2 안내 혼잣말로
 stage4,,,12,sleep2,,time >= 29:59 && phil.sleeping,,lodg_rm1,,,,,none,,,window,,sleep,mo001_tut_day_end,mem.rail_stage = 5,"깬 직후 집중 모드 시작 = hint mo001_tut_day_end 첫 줄 ""하루는 정해진 때에만 끝나"" + 하루 마감 안내 (FO5) → 시간 창 마지막 칸 ""06:00 = 그대로 마감"" (SL3) → 30:00 slept"
 #────────── 단계 5 — 책갈피 저장 (5일째) ──────────,,,,,,,,,,,,,,,,,,,,,
-stage5,mem.rail_stage == 5,,1,wake,,mem.bookmark_unlocked,,lodg_rm1,,,,,none,,,none,,,,,"흥얼거림 + ""이번엔 그 순간을 붙잡아 둬야지"" (mo001_wake rail_stage 5 줄) → 해금"
-stage5,,,2,lobby,,phil.place == lodg_front,06:15,lodg_*,lodg_front,auto,,,none,,,none,,,,,즐겁게 인사하며 지나감
+stage5,mem.rail_stage == 5,,1,wake,,mem.bookmark_unlocked && phil.place == lodg_lobby,06:08,lodg_*,lodg_lobby,auto,,,none,,,none,,,,,"흥얼거림 + ""이번엔 그 순간을 붙잡아 둬야지"" (mo001_wake rail_stage 5 줄) → 해금 → 06:03 로비 (단계 3과 같은 모양)"
+stage5,,,2,lobby,06:06,phil.place == lodg_front,06:15,lodg_*,lodg_front,auto,,,none,,,none,,,,,즐겁게 인사하며 지나감 — 06:06까지 로비에 머묾 (아서·마사 06:04 도착 → 06:05 말을 걺 · 단계 5 갈래) → 06:07 숙소앞
 stage5,,,3,ned,,talked(tk006_insurance),06:25,lodg_lobby|lodg_front,lodg_front,auto,,ned:on_insurance,none,,,none,,,,,즐겁게 지나감 (한 방 선택지도 있음)
 stage5,,,4,to_nancy,,phil.place == house_nancy_front,06:34,,house_nancy_front,auto,,,none,,,none,,,,,어서 낸시를 만나러 가 보자~ (네드 마감 06:25 + 9분 = 06:34)
-stage5,,,5,hello,06:35,talked(tk015_hello),,house_nancy_front,,,,,none,,,none,,talk:nancy,mo001_tut_nancy,,06:35 낸시가 나옴 → 첫인사 한 줄
+stage5,,,5,hello,06:36,talked(tk015_hello),,house_nancy_front,,,,,none,,,none,,talk:nancy,mo001_tut_nancy,,낸시가 06:35에 집앞에 나옴 → 06:36 집중 모드 (같은 분 도착은 다음 분에 보임 TR13-2 · 낸시는 06:40까지 기다림) → 첫인사 한 줄
 stage5,,,6,save,,bookmark_saved,,house_nancy_front,,,,,none,,,none,,bookmark_save,mo001_tut_save,,첫인사 직후를 저장 (시간이 멈춰 낸시가 기다림)
-stage5,,,7,wrong,,talked(tk015_promise),,house_nancy_front,,,,,none,,,none,,talk:nancy,,mem.nancy_wrong = TRUE / mem.rail_stage = 6,첫인사 뒤 대화 tk015_promise — 이 단계엔 맞는 선택지가 없음 (? 분기) → 낸시가 떠나는 연출 → 후회
+stage5,,,7,wrong,,talked(tk015_promise),,house_nancy_front,nancy,auto,,,none,,,none,,,,mem.nancy_wrong = TRUE / mem.rail_stage = 6,첫인사 뒤 대화 tk015_promise — 레일이 직접 시작 (go auto + 인물 route_to + talked() = execute approach RL4-1 · 시간이 멈춰 낸시가 아직 front 노드(대화 = 첫인사)라 말 걸기로는 promise가 안 나옴 GC4·FO3) — 이 단계엔 맞는 선택지가 없음 (? 분기) → 낸시가 떠나는 연출 → 후회
 stage5,,,8,load,,,,house_nancy_front,,,,,none,,,none,,bookmark_load,mo001_tut_load,,불러오기만 보임 (goal 비움 = 루프가 끝날 때까지 · 불러오면 rewound로 끝남)
 #────────── 단계 6 — 다른 선택 → 자유 (6일째) ──────────,,,,,,,,,,,,,,,,,,,,,
-stage6,mem.rail_stage == 6,,1,to_nancy,,phil.place == house_nancy_front,06:33,,house_nancy_front,auto,,,none,,,none,,,,,불러왔으면 이미 06:35 그 자리 (바로 통과) / 새 날이면 걸어감
+stage6,mem.rail_stage == 6,,1,to_nancy,,phil.place == house_nancy_front,06:33,,house_nancy_front,auto,,,none,,,none,,,,,불러왔으면 이미 06:36 그 자리 (바로 통과) / 새 날이면 걸어감
 stage6,,,2,nancy,,"chose(tk015_promise, yes)",,house_nancy_front,,,,,none,,,none,,talk:nancy|bookmark_load,mo001_tut_again,,이번엔 다르게 → mem.nancy_wrong로 새 선택지 → 12:00 점심 약속 / 또 틀리면 다시 불러오기
 stage6,,,3,to_square,,phil.place == town_square,06:58,,town_square,auto,,,none,,,none,,,,,
 stage6,,,4,meet_rita,,talked(tk003_square),07:15,town_square,,,,rita:square,none,,,none,,,,mem.free_play = TRUE / mem.rail_stage = 7,오늘 기분 최고야 → 07:20 행사부터 자유
