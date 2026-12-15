@@ -29,7 +29,7 @@ stage2,,,6,ceremony,,talked(tk003_review),07:55,town_square,,,,rita:review,none,
 stage2,,,7,to_breakfast,07:58,phil.place == restaurant,08:05,,restaurant,auto,,,none,,,none,,,,,07:58 리타와 같이 식당으로
 stage2,,,8,breakfast,,talked(tk003_breakfast),08:48,restaurant|restaurant_bath,,,,rita:bf_force,none,,,none,,,,,12시에 중계차 앞 또
 stage2,,,9,to_lodging,,phil.place == lodg_rm1,09:30,lodg_*,lodg_rm1,auto,,,none,,,none,,,,,
-stage2,,,10,wait,,time >= 11:40,,lodg_*,,,,,none,,11:40,none,,,,,설명 없이 기다리기만 허용
+stage2,,,10,wait,,time >= 11:40,,lodg_*,,,,,none,,11:40,none,,,,,숙소 안 자유 (로비 아서·마사와 이야기 가능) · 기다리기는 의자(숙소1 의자·로비 소파)에서 안내 없이 — 단계 1보다 한 걸음 풀린 첫 탐색
 stage2,,,11,to_van,,phil.place == van_front,12:05,,van_front,auto,,,none,,,none,,,,,
 stage2,,,12,depart,,phil.place == van,12:28,van_front|van,,,,rita:dp_force,none,,,none,,,,,12:30 봉인 → 18:00 귀환
 stage2,,,13,return,18:00,talked(tk003_return),18:15,van_front,van_front,auto,,rita:return,none,,,none,,,,,"리타가 먼저 말을 걺 (18:05) ""저녁 먹어요"" → 필 ""숙소에 자러 갈래"" (식당 안 감) / 18:00 봉인이 풀리면 필이 중계차에서 자동으로 내림 (go auto)"
