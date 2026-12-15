@@ -9,7 +9,7 @@ promise,,,,06:43,stay,,,,tk015_promise,,,,walk,,,scarf,,첫인사 뒤 이어지�
 walk,,,,,move,,town_square,,,,,,,,,,,06:52 도착 / 단계 1~4 필은 06:24~06:34에 집앞을 먼저 지나감 → 광장에서 인사 (트리거 greet)
 ,,,,07:50,stay,,,,tk015_square,,,,,,crowd,watch,광장에서 마못 행사를 구경하는 낸시를 봤다,행사 구경 (구경꾼 · 4.3 EX1)
 ,,,,,move,,restaurant,,,,,,,,,,,07:56 도착 (식당은 루시가 06:24에 엶)
-breakfast,,,,08:45,stay,,,,tk015_breakfast,,,,,,seat_table_2,eat,식당에서 아침을 먹는 낸시를 봤다,"""매력적인 아가씨네요?"" → 고교·은사 정보 (mem.nancy_info) / 레일 단계 4 nancy (필이 자동으로 걸어와 말을 검 · 마감 08:40 · RL11)"
+breakfast,,,,08:45,stay,,,,tk015_breakfast,,,,,,seat_table_2,eat,식당에서 아침을 먹는 낸시를 봤다,"""매력적인 아가씨네요?"" → 고교·은사 정보 (mem.nancy_info) / 레일 단계 4 nancy (필이 자동으로 걸어와 말을 검 · 마감 08:40 · RL11) / 대사 갈래: 단계 1~3은 짧은 인사만 ""안녕하세요~ 맛있게 드세요"" · 단계 4~ 필 ""매력적인 아가씨네요?"" + mem.nancy_info (단계 1·2 아침 08:04~08:40에 필이 먼저 말 걸 수 있음)"
 ,,,,,move,,hospital_front,,,,,,,,,,,09:00 도착
 ,,,,,unlock,,hospital,,,,,,,,,,,프레드가 이미 열었으면 그대로 (낸시도 key_hospital)
 ,,,,,move,,hospital,,,,,,,,,,,
