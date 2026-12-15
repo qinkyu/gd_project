@@ -2,7 +2,7 @@ label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next
 string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
 라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
 ,,,,06:08,stay,,,,,,,,,,bed_1,,,"네드집 침실에서 준비 — ""오늘은 한 건만…… 딱 한 건만."""
-,,,,,move,,lodg_front,,,,,,,,,,,06:13 도착 — 루시 06:08·리타 06:12가 지나간 뒤 (필과 단둘)
+,,,,,move,,lodg_front,,,,,,,,,,,06:13 도착 — 루시 06:08·리타 06:11이 지나간 뒤 (필과 단둘)
 front,talked(tk006_insurance),,,06:30,wait_until,,,,,,,,,,,,,필을 기다림 — 필이 오면 트리거 insurance (레일 단계 1~5 ned gate · 마감 06:25 / 단계 4 06:30) / 자유: 필이 안 오면 06:30에 떠남
 crowd,,,,,move,,town_square,,,,,,,,,,,06:48 도착
 ,,,,07:50,stay,,,,tk006_chat,,,,,,crowd,,,"행사 구경꾼 사이에서 영업 ""안녕! 보험 있어? 없지?"" (남 앞에서는 고향 이야기 안 함)"

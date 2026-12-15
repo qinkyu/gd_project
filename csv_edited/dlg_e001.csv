@@ -10,7 +10,7 @@ ove001_quiet,,,,,marmot,,crowd_murmur,,,peek,0,,,,,침묵 대사 · 아서 없�
 tke001_broadcast,,,,,rita,"필 씨, 카메라 돌아가요. 들어가요.",,,normal,,,,,,,
 ,,*normal,,,,"마못이 그림자를 봤고, 겨울은 6주 더 이어진답니다. 지금까지 전해 드렸습니다.",,,,,,,,,마못 행사를 평소처럼 방송했다,① 평소 방송
 ,,,,,rita,……네. 무난하네요.,,,bored,,,,,,,
-,,*cynical,,,,"여러분, 해마다 동물 한 마리한테 날씨를 묻는 게 정말 괜찮으세요?",,,,,,,,"rel(arthur, phil, affinity) -20 / rel(rita, phil, affinity) -10",방송에서 마을 행사를 비꼬았다,② 냉소 방송 — 아서 분노
+,,*cynical,mem.rail_stage >= 4,,,"여러분, 해마다 동물 한 마리한테 날씨를 묻는 게 정말 괜찮으세요?",,,,,,,,"rel(arthur, phil, affinity) -20 / rel(rita, phil, affinity) -10",방송에서 마을 행사를 비꼬았다,② 냉소 방송 — 아서 분노 / 단계 4부터 (단계 1·2는 평소 하나만 · plan 7장)
 ,,,,,rita,"필! ……컷, 컷!",,,angry,,,,,,,
 ,,*great,mem.read_poems,phil.speech < cfg.speech_broadcast_min ? bk001_speech_low,,"긴 겨울 끝에서도 서로를 데워 줄 사람이 곁에 있다면, 6주쯤은 기다릴 만하지 않을까요.",,,,,,,great_broadcast,"rel(rita, phil, affinity) +15",방송에서 진심을 담아 이야기했다,③ 멋진 연설 — 시집을 안 읽었으면 숨김(스포일러) · 화술이 모자라면 회색 + 필 속마음 (CH1·CH2) / 원작 인용 아님
 ,,,,,rita,"……필 씨. 방금 그거, 진심이었어요?",,,surprised,,,,,,,

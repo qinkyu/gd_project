@@ -1,10 +1,10 @@
 label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
 string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
 라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
-,,,,06:10,stay,,,,,,,,,,bed_1,dress,,숙소4에서 준비
-,,,,,move,,lodg_lobby,,,,,,,,,,,06:11 로비를 지나감
-,phil.place == lodg_lobby,,,,bark,,,bk003_seven,,,,,,,,,,"""필 씨, 7시 광장이에요!"" (오프닝 ""내일 7시, 광장에서요!""와 이어짐)"
-,,,,,move,,van_front,,,,,,,,,,,숙소앞은 06:12에 지남 → 06:15 네드 장면 전 (네드는 필과 단둘일 때만 고향 이야기)
+,,,,06:06,stay,,,,,,,,,,bed_1,dress,,숙소4에서 준비
+,,,,,move,,lodg_front,,,,,,,,,,,06:11 도착 (로비 06:10에 지남) — 필은 06:06부터 숙소앞 · 네드 06:13 전 (네드는 필과 단둘일 때만 고향 이야기)
+,"near(rita, phil)",,,,bark,,,bk003_seven,,,,,,,,,,"""필 씨, 7시 광장이에요!"" (오프닝 ""내일 7시, 광장에서요!""와 이어짐) — 단계 1·2 필이 숙소앞에서 네드를 기다릴 때"
+,,,,,move,,van_front,,,,,,,,,,,06:30 도착
 ,,,,06:55,stay,,,,,,,,,,rear,camera,아침 일찍 중계차 앞에서 카메라를 챙기는 리타를 봤다,
 ,,,,,move,,town_square,,,,,,,,,,,06:58 도착
 square,mem.rail_stage == 3,07:00,,,tpl,,stage_force,act=command|place=restaurant|talk=tk003_square|end=07:18|quit=_after,,,,,,,,,,"단계 노드 (RL12) 레일 meet_rita gate — 단계 3: 횡설수설하는 필에게 ""우선 식당에서 기다려요"" 명령 / 그 밖(단계 1·2·4·6·자유): 필이 곁에 있으면 같은 대사 (07:00)"
@@ -15,6 +15,7 @@ review,"near(rita, phil) && !talked(tk003_review)",,,07:54,interrupt,,phil,,tk00
 rv_stay,,,,07:58,stay,,,,tk003_review,,,,,,report,pack,,"방송 평가 chose(tke001_broadcast …) · ""아침 먹으러 가요"" 하고 07:58 출발 (단계 1·2·4는 필과 같이)"
 ,,,,,move,,restaurant,,,,,,,,,,,07:58 출발 → 08:04 도착 / 단계 1·2·4 필이 같이 걸어옴 (레일 to_breakfast from 07:58) · 단계 3 wait = rita.place == restaurant
 ,,,,08:06,stay,,,,tk003_breakfast,,,,,,seat_table_1,sit,,자리에 앉음 — 같이 걸어온 필이 도착할 틈 (08:04 동시 도착 경합 방지 · 단계 1·2·4)
+,mem.rail_stage <= 2,,,08:40,stay,,,,,,,,,,seat_table_1,eat,,단계 1·2 필과 함께 아침 — 끝 무렵 08:40에 명령 (plan 4.3 · 08:30 루시 쟁반을 필이 봄) / 참여 대화를 비움 = 필이 먼저 말을 걸어 명령을 앞당기지 않음
 breakfast,mem.rail_stage == 3,,,08:50,command,,phil,hospital_exam,tk003_breakfast,,bf_eat,,bf_eat,,seat_table_1,eat,,"단계 노드 (RL12) 레일 stage3 breakfast gate — ""병원에 가 봐요"" 명령 / 옆자리 브루스 ""필은 마못 이름이야""는 tk003_breakfast 단계 3 갈래 안의 줄 (speaker bruce · 브루스가 식당에 있을 때)"
 bf_force,mem.rail_stage <= 2,,,,tpl,,stage_force,act=command|place=lodg_rm1|talk=tk003_breakfast|end=08:50|quit=work,,,,,,,,,,"단계 노드 (RL12) 레일 breakfast·feast gate — 단계 1·2: ""12시에 중계차 앞 · 짐 싸요"" 명령 / 그 밖(단계 4·자유): 필이 곁에 있으면 같은 대사 · 단계 4는 대사 ->fail:fed_up으로 work"
 bf_eat,,,,08:50,stay,,,,tk003_breakfast,,,,work,,seat_table_1,eat,,필이 나중에 말 걸어도 같은 대화 / 08:04 도착 · 단계 3 레일 wait = rita.place == restaurant
@@ -34,7 +35,7 @@ depart,,!12:30,,,move,,van,,,,,,,,,,,연행으로 이미 타 있으면 그대로
 ,,,,,move,,van_front,,,,,,,,,,,봉인 자동 해제(18:00) 뒤
 ,,,,,lock,,van,,,,,,,,,,,
 ,,,,18:05,stay,,,,,,,,,,rear,stretch,,귀환 직후 정리
-return,"near(rita, phil) && !talked(tk003_return)",,,18:14,interrupt,,phil,,tk003_return,,,,,,,,,레일 단계 2·3 return gate (마감 18:15 · RL12) — 리타가 먼저 말을 걺 / 단계 조건 없음 = 자유에도 필이 곁에 있으면 같은 대사
+return,"near(rita, phil) && !talked(tk003_return)",,,18:14,interrupt,,phil,,tk003_return,,,,,,,,,레일 단계 1·2·3 return gate (마감 18:15 · RL12 · 단계 1 ""저녁 먹어요"" → 18:20 같이 식당) — 리타가 먼저 말을 걺 / 단계 조건 없음 = 자유에도 필이 곁에 있으면 같은 대사
 rt_stay,,,,18:20,stay,,,,tk003_return,,,,,,rear,stretch,,귀환 대화 — 단계별 ? 분기
 dinner,,,,,move,,restaurant,,,,,,,,,,,18:24 도착
 ,,,,18:59,stay,,,,tk003_dinner,mo003_toast,,,,,seat_table_1,eat,식당에서 저녁을 먹는 리타를 봤다,"""파티 갈 거예요?"" · mem.rita_snow · 진심 선택지 / 혼잣말 = mem.rita_toast / 레일 단계 1 to_dinner(go auto) → dinner (트리거 dinner_talk) / 18:59에 떠남 = 19:00 아서 질식은 리타가 떠난 직후 (plan 8.5)"
