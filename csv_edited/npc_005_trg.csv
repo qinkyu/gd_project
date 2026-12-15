@@ -1,0 +1,6 @@
+id,cond,mode,label,param,actor,priority,repeat,cooldown,force,_note
+string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|always,int,bool,string
+아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
+lobby,"martha.place == lodg_lobby && near(martha, phil) && time < 06:30 && !talked(tk005_morning)",call,on_lobby,,,20,once,,,필이 로비에 오면 먼저 인사 (06:05 · 아서 on_lobby 뒤 같은 분 · RL12-6) — 레일 단계 1·2·4 lobby gate
+choke,"arthur.node == choke && near(martha, arthur)",jump,on_choke,,,40,once,,TRUE,아서가 목이 막힘 (plan 8.5) — 저녁 중에도 끊음
+barney,"barney.place == lodg_lobby && near(martha, barney) && near(martha, phil)",call,on_barney,,,30,once,,,필이 바니를 숙소 로비로 데려옴 (plan 8.6 barney_save 따뜻한 곳)

@@ -1,0 +1,31 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,,,,move,,lodg_lobby,,,,,,,,,,,06:00 주인방에서 나옴 → 06:04 도착 (아서와 함께 · 필 06:03)
+lobby,,,,06:30,stay,,,,tk005_morning,,,,,,counter,,,"""좋은 아침이에요, 필 씨! 오늘은 좋은 날이 될 거예요."" — 필이 오면 트리거 lobby (06:05 · 아서 tk004_spring 뒤 · RL12-6 시트 번호 순) / 단계 3 ""아이고, 바쁘신가 보네."" · 단계 4 즐거운 응대 — 대화 갈래"
+coffee,,,,,move,,lodg_dining,,,,,,,,,,,06:32 도착
+,,,,08:50,stay,,,,tk005_chat,ov005_coffee,,,,,,,,"숙소 식당 아침 커피 (오프닝 ""아침 커피는 식당에서 드려요"") — 노라·손님 / 08:23 아서가 오면 ""여보, 천천히 좀 드세요"" (아서 행 ov004_breakfast의 말하는 사람)"
+desk,,,,,move,,lodg_lobby,,,,,,,,,,,08:52 도착
+,,,,11:40,stay,,,,tk005_chat,,,,,,counter,,,"카운터 장부 정리 — 금고 질문 ""제 방 금고, 누구 거예요?"" (mem.safe_seen → mem.safe_story · plan 10.4 ②) / 아서도 로비"
+lunch,,,,,move,,restaurant,,,,,,,,,,,11:58 도착 — 아서와 함께
+,,,,13:00,stay,,,,tk005_chat,,,,,,seat_table_2,,,"점심 — 아서·마사 · ""여보, 천천히 좀 드세요"" (아서 행 ov004_lunch의 말하는 사람)"
+chores,,,,,move,,lodg_dining,,,,,,,,,,,13:20 도착
+,,,,17:28,stay,,,,tk005_chat,,,,,,,,,숙소 식당 — 저녁 장·보일러 손보기 / 14:00~16:00 루시 로비 대화·15:00 프랭크와 안 겹침 (옆방)
+,,,,,move,,lodg_lobby,,,,,,,,,,,17:30 도착
+quiz,,,,18:20,stay,,,,tk005_quiz,ov005_quiz,,,,,seat_sofa,,,"퀴즈 TV (plan 8.5 quiz_tv) — 노라와 함께 · 끝까지 보면 mem.quiz_answers (ov 마지막 줄) → 다음부터 필이 먼저 정답 ""아이고, 세상에! 필 씨 천재 아니에요?"" (대화 갈래)"
+dinner,,,,,move,,restaurant,,,,,,,,,,,18:38 도착 — 아서가 18:20쯤 로비를 지나 함께 감
+,,,,19:20,stay,,,,tk005_chat,ov005_dinner,,,,,seat_table_2,,,"저녁 — ""여보, 천천히 좀 드세요! 누가 쫓아와요?"" / 19:00쯤 아서 질식 → 트리거 choke"
+to_party,,,,,move,,church_hall,,,,,,,,,,,19:30 도착 (질식이 없던 날) · 구한 날 19:1x
+party,,,,19:40,join,,party,,tk005_party,,night,,night,,,,,"파티 (event_002 gather martha?) — lucy_cheered면 축복 ""몸 조심하고, 자주 편지하렴"" (blessing · frank_lucy_today면 ""프랭크가 있으니 마음이 놓이네"")"
+night,,,,,move,,lodg_lobby,,,,,,,,,,,파티 뒤 22:26 · 병원에서 21:55 도착
+,,,,24:00,stay,,,,tk005_chat,,,,,,counter,,,"늦게 오는 손님을 기다림 — 필이 바니를 데려오면 트리거 barney (plan 8.6 ""숙소 로비 마사가 허락"") · 23:40 바니 사망까지 로비에 있음"
+home,,,,,tpl,,go_home,,,,,,,,,,,주인방 24:04 → 잠 → end
+on_lobby,,,,,interrupt,,phil,,tk005_morning,,,,,,,,,트리거 lobby — 레일 단계 1·2·4 lobby gate (RL12) · 단계 조건 없음 = 대화 안 단계 갈래
+,,,,,return,,,,,,,,,,,,,
+on_choke,,,,,bark,,,bk005_choke,,,,,,,,,,"""아이고, 여보! 여보!"" (plan 8.5 arthur_choke)"
+,arthur.node != choke,,,19:30,wait_until,,,,,,,,,,,,,질식이 끝날 때까지 (필의 하임리히 → arthur_saved)
+,arthur_saved,,,,goto,,,,,,to_party,,,,,,,구함 → 아서와 파티로 (축복 장면 가능)
+,,,,21:35,follow,,arthur,,tk005_hospital,,,,,,,,,기본값 — 아서를 따라 병원 (루시와 함께 · 아서 병실 19:21~21:35)
+,,,,,goto,,,,,,night,,,,,,,
+on_barney,,,,,interrupt,,phil,,tk005_barney,,,,,,,,,"""아이고, 얼마나 추우셨어요. 들어와요, 들어와."" — 바니를 로비에 들임 (사무엘의 거절과 대비 · 바니의 마지막 장면은 바니 루틴)"
+,,,,,return,,,,,,,,,,,,,

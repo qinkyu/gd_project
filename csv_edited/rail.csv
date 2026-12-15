@@ -3,7 +3,7 @@ string,expr,expr,int,string,time,expr,time,string,string,enum:free|auto,string,s
 레일 id(같은 id = 한 레일),켜지는 조건(첫 행만),풀리는 조건(첫 행만·비우면 끝까지),구간 순서,구간 이름(보고서용),이 시각 전에는 다음 구간으로 안 넘어감,구간 목표(비우면 루프 끝까지),이때까지 못 이루면 late,갈 수 있는 장소(|로 구분·접두어*),목적지(장소 또는 인물 id·최단 경로 자동 허용),이동 방식(비우면 free · auto = 구간 시작(from)에 필이 route_to로 자동으로 걸어감 · RL4-1),처음 들어설 때 필의 혼잣말(장소:bark_id|…),이 구간을 맡은 NPC 단계 노드(인물:label · |로 구분 · 검사용 RL12),늦었을 때 필 쪽 처리(비우면 none · auto·gate 구간은 none),execute할 필의 상황 행동 id,이 시각까지 기다리기 허용,잠(비우면 none),때릴 수 있는 대상(|로 구분),집중 모드 허용 목록(채우면 집중 모드·6.6 RL9),집중 모드 안내 혼잣말 id,구간을 마치면 적용(마지막 구간 = 레일 끝),메모
 #────────── 단계 1 — 평범한 하루 (원작 1일째) ──────────,,,,,,,,,,,,,,,,,,,,,
 stage1,mem.rail_stage == 1,,1,wake,,phil.place == lodg_lobby,06:10,lodg_*,lodg_lobby,auto,,,none,,,none,,,,,06:00 라디오 난입(라디오 루틴) → 로비로
-stage1,,,2,lobby,,talked(tk004_spring) && talked(tk005_morning),06:15,lodg_*,,,,arthur:on_lobby|martha:lobby,none,,,none,,,,,"아서 ""봄은 언제 오나"" · 마사 인사 (각자 루틴)"
+stage1,,,2,lobby,,talked(tk004_spring) && talked(tk005_morning),06:15,lodg_*,,,,arthur:on_lobby|martha:on_lobby,none,,,none,,,,,"아서 ""봄은 언제 오나"" · 마사 인사 (각자 루틴)"
 stage1,,,3,ned,,talked(tk006_insurance),06:25,lodg_lobby|lodg_front,lodg_front,auto,,ned:insurance,none,,,none,,,,,숙소앞 네드 판매 → 웅덩이 (네드 루틴)
 stage1,,,4,to_square,,phil.place == town_square,06:58,,town_square,auto,piano_acad_front:bk001_hurry1|house_nancy_front:bk001_hurry2,,none,,,none,,,,,"가는 길에 브루스와 인사 (낸시는 06:35에 나와 06:52 광장에서 인사 · 트리거 greet) / ""어서 광장으로 가야지…"" 두 번"
 stage1,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,,rita:square,none,,,none,,,,,07:00 리타가 먼저 말을 걺 (리타 square) → 행사 전 잡담
@@ -20,7 +20,7 @@ stage1,,,15,shower,,phil.place == lodg_bath,19:40,lodg_*,lodg_bath,auto,lodg_bat
 stage1,,,16,sleep,,phil.sleeping,29:00,lodg_*,lodg_rm1,,,,hurry,,,auto,,,,mem.rail_stage = 2,29:00까지 안 자면 필이 스스로 침대로 (안전장치)
 #────────── 단계 2 — 반복을 처음 알아챔 + 연필 (2일째) ──────────,,,,,,,,,,,,,,,,,,,,,
 stage2,mem.rail_stage == 2,,1,wake,,phil.place == lodg_lobby,06:10,lodg_*,lodg_lobby,auto,,,none,,,none,,,,,"같은 라디오 · mo001_wake ""어제도?"" (rail_stage 2 줄)"
-stage2,,,2,lobby,,talked(tk004_spring) && talked(tk005_morning),06:15,lodg_*,,,,arthur:on_lobby|martha:lobby,none,,,none,,,,,아서·마사가 어제와 같은 말 → 필이 실랑이 (대화의 rail_stage 분기)
+stage2,,,2,lobby,,talked(tk004_spring) && talked(tk005_morning),06:15,lodg_*,,,,arthur:on_lobby|martha:on_lobby,none,,,none,,,,,아서·마사가 어제와 같은 말 → 필이 실랑이 (대화의 rail_stage 분기)
 stage2,,,3,ned,,talked(tk006_insurance),06:25,lodg_lobby|lodg_front,lodg_front,auto,,ned:insurance,none,,,none,,,,,네드도 같은 말 · 웅덩이 또
 stage2,,,4,to_square,,phil.place == town_square,06:58,,town_square,auto,piano_acad_front:bk001_strange1|house_nancy_front:bk001_strange2,,none,,,none,,,,,어제랑 똑같잖아… 갸웃거리며
 stage2,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,,rita:square,none,,,none,,,,,필이 반복을 말함 → 리타는 농담으로 넘김
@@ -57,7 +57,7 @@ stage3,,,18,rampage,,phil.place == police_station_cell,20:30,bar|bar_front|bar_s
 stage3,,,19,cell,,phil.sleeping,29:00,police_station_cell,police_station_cell,,police_station_cell:bk001_all_gone,,hurry,,,auto,,,,mem.rail_stage = 4,어차피 다 없어질 거야 → bed_cell
 #────────── 단계 4 — 즐기기 · 네드 타격 · 낸시 정보 · 잠 튜토리얼 (4일째) ──────────,,,,,,,,,,,,,,,,,,,,,
 stage4,mem.rail_stage == 4,,1,wake,,phil.place == lodg_lobby,06:10,lodg_*,lodg_lobby,auto,,,none,,,none,,,,,"mo001_wake ""좋은 아침!"" (mem.no_tomorrow)"
-stage4,,,2,lobby,,talked(tk004_spring) && talked(tk005_morning),06:15,lodg_*,,,,arthur:on_lobby|martha:lobby,none,,,none,,,,,아서·마사에게 즐겁게 응대
+stage4,,,2,lobby,,talked(tk004_spring) && talked(tk005_morning),06:15,lodg_*,,,,arthur:on_lobby|martha:on_lobby,none,,,none,,,,,아서·마사에게 즐겁게 응대
 stage4,,,3,ned,,talked(tk006_insurance),06:30,lodg_lobby|lodg_front,lodg_front,auto,,ned:insurance,none,,,none,,,,,"네드의 보험 권유 — 선택지 ""한 방 먹인다"" (mem.no_tomorrow · 대사가 ned_knocked_out) → 웅덩이도 피함 / 안 고르면 웅덩이"
 stage4,,,4,to_square,,phil.place == town_square,06:58,,town_square,auto,piano_acad_front:bk001_cheer1|house_nancy_front:bk001_cheer2,,none,,,none,,,,,브루스와 즐겁게 인사 (낸시는 06:52 광장에서)
 stage4,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,,rita:square,none,,,none,,,,,"""좋은 아침! 오늘 방송 끝내주게 해 볼게요"" → 어제와 딴사람 같은 필에 리타가 어리둥절 (리타가 먼저 말을 걺)"

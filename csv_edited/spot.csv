@@ -8,6 +8,7 @@ ref:place,string,int,string,string
 lodg_front,puddle,,,웅덩이·빙판 — slip_ice가 매번 같은 곳 (네드 장면)
 lodg_lobby,seat_sofa,3,,퀴즈 TV 17:30 마사·노라 / 로비에서 기다리기
 lodg_lobby,i_counter,,,로비 카운터 숙박 장부 (examine_ledger · plan 10.4)
+lodg_lobby,counter,,,카운터 — 마사 (아침 인사·장부·밤 손님맞이 · npc_005)
 lodg_dining,i_counter,,,토스터 자리 (toaster_bath)
 lodg_hall,door_rm3,,,숙소3 문 앞 — 루시가 약속한 밤 필을 기다림 (npc_009 · plan 9.4)
 lodg_hall,door_rm4,,,숙소4 문 앞 — 리타 밤 대화 (npc_003 · plan 9.7 문 앞 거절·같이 잠)
