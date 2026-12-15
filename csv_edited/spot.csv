@@ -9,6 +9,7 @@ lodg_front,puddle,,,웅덩이·빙판 — slip_ice가 매번 같은 곳 (네드 
 lodg_lobby,seat_sofa,3,,퀴즈 TV 17:30 마사·노라 / 로비에서 기다리기
 lodg_lobby,i_counter,,,로비 카운터 숙박 장부 (examine_ledger · plan 10.4)
 lodg_dining,i_counter,,,토스터 자리 (toaster_bath)
+lodg_hall,door_rm3,,,숙소3 문 앞 — 루시가 약속한 밤 필을 기다림 (npc_009 · plan 9.4)
 lodg_hall,door_rm4,,,숙소4 문 앞 — 리타 밤 대화 (npc_003 · plan 9.7 문 앞 거절·같이 잠)
 lodg_rm1,nightstand,,,협탁 위 라디오 시계 (npc_002 · 오프닝 그림 6)
 lodg_rm1,bed_1,,,필
@@ -18,6 +19,7 @@ lodg_rm1,seat_chair,,,필의 의자 — 단계 1·2 기다리기 (TS4)
 lodg_rm1,i_desk,,,연필 (break_pencil · 단계 2)
 lodg_rm2,bed_1,,,노라
 lodg_rm3,bed_1,,,루시
+lodg_rm3,bed_2,,,필 (루시와 하룻밤 · plan 9.4 · npc_009)
 lodg_rm4,bed_1,,,리타
 lodg_owner,bed_1,,,아서
 lodg_owner,bed_2,,,마사
@@ -75,10 +77,12 @@ church_rectory,bed_1,,,사무엘
 #────────── 1600 경찰서 (police_station) ──────────,,,,
 police_station,i_desk,,,box_police_station_desk
 police_station,i_album,,,프랭크 책상 위 카드 앨범 (examine_album · plan 8.4)
+police_station,seat_desk,,,프랭크 근무 자리 (npc_007)
 police_station_cell,bed_cell,,,예비 침대 (유치장)
 #────────── 1700 야외 ──────────,,,,
 town_square,stage,2,,행사 무대 — 아서·마못 07:20
 town_square,report,,,방송 자리 — 리타 카메라·필 07:35
+town_square,guard,,,행사 경비 — 프랭크 07:00~07:50 (npc_007)
 town_square,crowd,8,,구경꾼 (EX1 — 루틴 NPC들이 모임)
 park,i_bench,,,item_init 처음 배치
 park,camera,,,리타 촬영 자리 — 남는 날 오후·얼음 조각 기다림 (npc_003)

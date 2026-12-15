@@ -435,7 +435,7 @@ lodg_hall,lodg_lobby,1,,FALSE,TRUE,복도 ↔ 로비 = 열린 통로
 
 **행동 이름** (`acted()`·`saw()`의 행동 칸, 예약어 — 변수 이름으로 못 씀)
 - `player_action.csv`의 id 전부 (`punch`·`radio_off`·`examine_safe` …)
-- **내장 행동**: `trade`(거래) · `trade_closed`(영업 외 협상 실패, SH14) · `steal`(훔치기) · `steal_caught`(훔치다 들킴, ST8) · `slip`(몰래 넣기) · `box_take`·`box_put`(보관함에서 꺼내기·넣기) · `eavesdrop`(엿듣다 들킴, 7.2 OH8)
+- **내장 행동**: `trade`(거래) · `trade_closed`(영업 외 협상 실패, SH14) · `steal`(훔치기) · `steal_caught`(훔치다 들킴, ST8) · `slip`(몰래 넣기) · `box_take`·`box_put`(보관함에서 꺼내기·넣기) · `eavesdrop`(엿듣다 들킴, 7.2 OH8) · `drop`(필이 아이템을 바닥에 내려놓음, 대상 = 아이템 id — 예: `acted(drop, rookie_card)` 프랭크 카드 트리거)
 
 **예시**
 ```

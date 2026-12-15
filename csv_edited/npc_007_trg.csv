@@ -1,0 +1,8 @@
+id,cond,mode,label,param,actor,priority,repeat,cooldown,force,_note
+string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|always,int,bool,string
+아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
+chase,"saw(frank, grab_marmot)",call,on_chase,,,30,once,,,행사 중 무대에서 마못을 안음 (plan 8.2) — 행사 전 굴에서 안으면 프랭크가 못 봄
+report,police_called,call,on_report,,,30,once,,,거스 신고 (거스 트리거가 켬) — 단계 3 rampage · 자유 prank_rampage
+stop_fight,"saw(frank, punch)",call,on_stop,,,30,once,,,폭행을 봄 (system CB9)
+stop_steal,"saw(frank, steal)",call,on_stop,,,30,once,,,훔치기를 봄 (WT7 덮어쓰기) — 수송차 털기를 들키면 체포
+card,"acted(drop, rookie_card) && near(frank, phil)",call,on_card,,,40,once,,,필이 야구 카드를 떨어뜨림 (plan 8.3·8.4) — 다른 처리보다 먼저

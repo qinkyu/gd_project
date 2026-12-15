@@ -36,6 +36,8 @@ quiz_answers,bool,,,FALSE,mem,퀴즈 방송을 끝까지 봐서 정답을 앎 (p
 heimlich_known,bool,,,FALSE,mem,낸시에게 하임리히법을 배움 → arthur_choke (plan 8.5·9.3)
 bruce_helped,bool,,,FALSE,loop,브루스 대신 짐을 들어 줌 → party_praise (plan 8.5)
 arthur_saved,bool,,,FALSE,loop,아서의 질식을 구함 → party_praise·lucy_blessing (plan 8.5)
+truck_robbed,bool,,,FALSE,loop,수송차 돈가방을 털림 — 브루스가 12:00에 켬 → 출발 취소·프랭크 수사·18:15 허리 사건 없음 (plan 8.3)
+police_called,bool,,,FALSE,loop,거스가 경찰에 신고함 → 프랭크 출동·체포 (plan 7장 단계 3 · 8.7 prank_rampage)
 party_played,bool,,,FALSE,loop,파티에서 피아노를 침 / party_praise 셈에서 빠짐 (plan 8.5)
 barney_story,bool,,,FALSE,mem,바니의 사연을 들음 (plan 8.6)
 barney_tries,int,0,,0,mem,바니를 살리려 한 루프 수 / 루프당 +1 한 번 (plan 8.6)

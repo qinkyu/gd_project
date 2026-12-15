@@ -1,0 +1,46 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,,,06:30,stay,,,,,,,,,,bed_1,dress,,프랭크집 침실에서 준비
+,,,,,move,,town_square,,,,,,,,,,,06:54 도착 (24분)
+guard,,,,07:50,stay,,,,tk007_guard,,,,,,guard,stand,광장에서 행사 경비를 서는 프랭크를 봤다,"""선 안쪽으로 물러나십시오."" / 행사 중 무대에서 마못을 안으면 트리거 chase (plan 8.2) / 단계 1~6 배경"
+,,,,,move,,police_station,,,,,,,,,,,08:04 도착
+office,,,,11:10,stay,,,,tk007_office,mo007_album,,,,,seat_desk,write,경찰서에서 서류를 보는 프랭크를 봤다,"책상 위 카드 앨범 (examine_album → mem.frank_card) / 혼잣말 ""앨범 빈칸…… 언젠가는."""
+,,,,,move,,piano_acad_front,,,,,,,,,,,11:29 도착
+truck,,,,12:00,stay,,,,tk007_truck,,,,,,truck_side,guard,수송차 옆을 지키는 프랭크를 봤다,11:30 돈가방 싣기 호위 · 11:45 토미 틈 (plan 8.3) / 야구 카드를 떨어뜨리면 트리거 card
+,,,,12:02,stay,,,,tk007_truck,,,,,,truck_side,salute,,출발 배웅 — 브루스가 12:00에 켠 truck_robbed가 다음 분에 보임 (TR13-2)
+,truck_robbed,,,,goto,,,,,,probe,,,,,,,털린 날 = 수사 (점심·로비에 안 옴 · plan 9.4)
+lunch,,,,,move,,restaurant,,,,,,,,,,,12:12 도착
+,,,,12:40,stay,,,,tk007_lunch,,,,,,seat_counter,eat,식당에서 늘 먹던 점심을 먹는 프랭크를 봤다,"""……루시 말인가? 아니, 아무것도 아니야"" mem.frank_crush / 코칭 맞는 방향 *right → ""15시에 로비에 들르지"" (plan 9.4 frank_lucy)"
+,,,,,move,,police_station,,,,,,,,,,,12:51 도착
+,"!chose(tk007_lunch, right)",,,,goto,,,,,,office_pm,,,,,,,코칭을 못 받은 날
+,,,,14:35,stay,,,,tk007_office,,,,,,seat_desk,fidget,,로비에 갈 마음을 다잡음
+,,,,,move,,lodg_lobby,,,,,,,,,,,15:00 도착 · 루시는 14:00~16:00 로비 (npc_009)
+lobby,"near(frank, phil) && near(frank, lucy)",,,15:30,wait_until,,,,tk007_lobby,,,,lb_miss,,,nervous,,"필이 곁에 오기를 기다림 (plan 9.4 ""필이 옆에 있으면"")"
+,,,,,interrupt,,phil,,tk007_lobby,,lb_back,,lb_back,,,,숙소 로비에서 프랭크가 루시에게 마음을 전했다,"일반 강제 노드 (RL12-5 · 자유에만 생기는 약속) — ""가. 아저씨·아주머니는 내가 챙길게"" → 대사 효과 frank_lucy_today · mem.frank_lucy · 루시 → 프랭크 호감 ↑"
+lb_miss,,,,,bark,,,bk007_nerve,,,,,,,,,,"""(헛기침) 다음에."" — 필이 안 와서 말을 못 꺼냄"
+lb_back,,,,,move,,police_station,,,,,,,,,,,
+office_pm,,,,19:20,stay,,,,tk007_office,mo007_album,,,,,seat_desk,write,경찰서에서 서류를 보는 프랭크를 봤다,
+,,,,,move,,church_hall,,,,,,,,,,,19:30 도착
+party,,,,19:40,join,,party,,tk007_party,,home,,home,,,,,파티 (event_002 gather frank?) → 22:00 해산 / frank_lucy_today면 인사·춤 (event_002)
+home,,,,,tpl,,go_home,,,,,,,,,,,프랭크집 침실 22:28 도착 → 잠 → end
+probe,,,,13:30,stay,,,,tk007_probe,,,,,,truck_side,investigate,수송차 앞에서 수사하는 프랭크를 봤다,"털린 날 — ""현장 보존합니다. 아무도 움직이지 마십시오."" (plan 8.3 · 목격이 없으면 필은 안 잡힘)"
+,,,,,move,,police_station,,,,,,,,,,,13:49 도착
+,,,,,goto,,,,,,office_pm,,,,,,,
+on_chase,,,,,bark,,,bk007_chase,,,,,,,,,,"""거기 서십시오! 마못을 내려놓으세요!"" (plan 8.2 marmot_steal)"
+,,,,,goto,,,,,,ar_go,,,,,,,
+on_report,,,,,bark,,,bk007_report,,,,,,,,,,"""또 술집입니까. 출동합니다."" — 거스 신고 police_called (단계 3 rampage · 자유 prank_rampage)"
+,,,,,goto,,,,,,ar_go,,,,,,,
+on_stop,,,,,bark,,,bk007_stop,,,,,,,,,,"""정지! 경찰입니다. 그 자리에 서십시오."" — 폭행·훔치기를 직접 봄 (CB9)"
+ar_go,,,,,seek,,phil,,,,,,ar_lost,,,run,,필을 쫓아감 (시간 제한 없음 · 놓치면 absent → ar_lost)
+,,,,,interrupt,,phil,,tk007_arrest,,,,,,,,,"""손님, 진정하십시오. 절차대로 연행하겠습니다."" / 단계 3 필이 주문하면 ""……근무 중입니다."" / ""규정상 하룻밤 유치장입니다."" — 사유별 ? 분기"
+,,,,,execute,,phil,arrest,,,,,,,,,,필 → 유치장 (sealed · 레일 단계 3 rampage goal)
+,,,,,move,,police_station,,,,,,,,,,,
+,,,20,,stay,,,,tk007_office,,,,,,seat_desk,write,,조서 작성
+,,,,,return,,,,,,,,,,,,,끊긴 노드로 (자동 복귀 이동 TR9-6)
+ar_lost,,,,,bark,,,bk007_lost,,,,,,,,,,"""……놓쳤군."""
+,,,,,return,,,,,,,,,,,,,
+on_card,,,,,bark,,,bk007_card,,,,,,,,,,"""이건…… 설마, 그 카드인가?"" (plan 8.4)"
+,,,,,take,,,rookie_card,,,,,,FALSE,,pick_up,프랭크가 낡은 야구 카드에 넋을 놓았다,바닥의 카드를 주움 (target 비움 = 바닥)
+,,,3,,stay,,,,,,,,,FALSE,,stare,,넋을 놓음 — stat_mod daze_mod (self.node == on_card · 관찰력 ↓) → 11:45 틈과 겹치면 털기 (plan 8.3)
+,,,,,return,,,,,,,,,,,,,
