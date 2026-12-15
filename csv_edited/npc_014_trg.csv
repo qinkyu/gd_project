@@ -1,0 +1,5 @@
+id,cond,mode,label,param,actor,priority,repeat,cooldown,force,_note
+string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|always,int,bool,string
+아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
+counsel,"mem.rail_stage == 3 && claire.place == psych_clinic_office && near(claire, phil) && !talked(tk014_counsel)",call,on_counsel,,,20,once,,,단계 3 — 필이 진찰 뒤 자동 이동으로 상담실에 오면 (09:13~09:53) 다음 분 먼저 말을 걺 (RL11-1)
+proof,"mem.free_play && mem.claire_call && mem.claire_recital && mem.claire_letters && claire.place == psych_clinic_office && near(claire, phil) && !talked(tk014_proof)",call,on_proof,,,20,once,,,증거 셋이 모인 날 상담실에 들어서자마자 (plan 9.5 claire_believes)

@@ -47,7 +47,7 @@ stage3,,,8,breakfast,,talked(tk003_breakfast),08:48,restaurant|restaurant_bath,,
 stage3,,,9,to_hospital,,phil.place == hospital_exam,09:10,,hospital_exam,auto,,,none,,,none,,,,,
 stage3,,,10,fred,09:00,talked(tk012_exam),09:40,hospital|hospital_exam|hospital_bath,,,,fred:exam,none,,,none,,,,,아무 이상 없어요 · 정신과에 가 보세요
 stage3,,,11,to_psych,,phil.place == psych_clinic_office,10:00,,psych_clinic_office,auto,,,none,,,none,,,,,
-stage3,,,12,claire,,talked(tk014_counsel),10:40,psych_clinic|psych_clinic_office,,,,claire:counsel,none,,,none,,,,,소득 없는 상담
+stage3,,,12,claire,,talked(tk014_counsel),10:40,psych_clinic|psych_clinic_office,,,,claire:on_counsel,none,,,none,,,,,소득 없는 상담 — 필이 상담실에 오면 다음 분 클레어가 먼저 말을 걺 (트리거 counsel · 09:14~09:54) · 10:20 전화는 기다리는 동안 볼 수 있음
 stage3,,,13,to_van,11:50,phil.place == van_front,12:05,psych_clinic*|van_front,van_front,auto,,,none,,11:50,none,,,,,리타를 따라 다시 떠나 보기로 — 11:50까지 정신과에서 기다리기 허용 → 11:50에 자동 이동
 stage3,,,14,depart,,phil.place == van,12:28,van_front|van,,,,rita:dp_force,none,,,none,,,,,또 막힘 — 탈출 실패를 한 번 더
 stage3,,,15,return,18:00,talked(tk003_return),18:15,van_front,van_front,auto,van_front:bk001_stuck_again,rita:return,none,,,none,,,,,귀환 → 리타의 저녁 초대 (tk003_return 단계 3 갈래) → 뿌리침 / 또 막힘 혼잣말 / 18:00 봉인이 풀리면 필이 중계차에서 자동으로 내림 (go auto)

@@ -1,0 +1,45 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,,,08:38,stay,,,,,,,,,,bed_1,dress,,클레어집 침실에서 준비
+,,,,,move,,psych_clinic_front,,,,,,,,,,,08:48 도착
+,,,,,unlock,,psych_clinic,,,,,,,,,,,개원 — 단계 3 필이 09:13쯤 도착 (RL11-2 · 09:10 전)
+,,,,,move,,psych_clinic_office,,,,,,,,,,,08:50 도착
+am,,,,10:20,stay,,,,tk014_counsel,mo014_spring,,,,,seat_doctor,write,정신과에서 서류를 쓰는 클레어를 봤다,"오전 상담 (마을 환자는 루틴 없음 = 의뢰서 정리) · 혼잣말 ""봄이 오면…… 정말 봄이 오면."" / 자유: 필이 말 걸면 상담 tk014_counsel (증거 ①~③ · 연구 상담 · 데이트 제안 갈래) / 단계 3은 트리거 counsel"
+call,,10:20,1,,stay,,,,,mo014_call,,,,FALSE,seat_doctor,phone_ignore,정신과에서 울리는 전화를 받지 않는 클레어를 봤다,"10:20 어머니 전화 — 받지 않음 · 혼잣말 ""……오늘도 정확하네."" (plan 9.5 ①)"
+,"near(claire, phil) && chose(tk014_counsel, predict)",,,10:30,interrupt,,phil,,tk014_recital,,am2,,am2,,,,,"② 필이 전화를 미리 맞힘 → ""우연이거나 조사했겠죠……"" 발표회 이야기 (대사 효과 mem.claire_recital)"
+,"near(claire, phil)",,,,bark,,,bk014_mom,,,,,,,,,,"""엄마예요. 매일 이 시간에 걸어요."""
+,"near(claire, phil) && talked(tk014_counsel) && mem.free_play",,,,set,,mem.claire_call,TRUE,,,,,,,,,,① 상담을 받고 전화까지 봄 (자유 이후만 · plan 9.5)
+am2,,,,11:51,stay,,,,tk014_counsel,mo014_spring,,,,,seat_doctor,write,정신과에서 서류를 쓰는 클레어를 봤다,단계 3 필은 11:50까지 대기실에서 기다릴 수 있음 (레일 to_van)
+,,,,,move,,psych_clinic_front,,,,,,,,,,,
+,,,,,lock,,psych_clinic,,,,,,,,,,,비울 때 잠금 (서랍의 전원 의뢰서 · 필은 자물쇠 따기로만)
+lunch,,,,,move,,restaurant,,,,,,,,,,,12:00 도착
+,,,,13:00,stay,,,,tk014_lunch,,,,,,seat_counter,eat,식당에서 루시와 수다를 떠는 클레어를 봤다,점심 — 루시와 수다 (엿듣기는 루시 행 ov009_claire_gossip) · 프랭크 12:12~12:40 같은 카운터 (slot 3)
+,,,,,move,,psych_clinic_front,,,,,,,,,,,13:07 도착
+,,,,,unlock,,psych_clinic,,,,,,,,,,,
+,,,,,move,,psych_clinic_office,,,,,,,,,,,13:09 도착
+pm,,,,15:30,stay,,,,tk014_counsel,mo014_spring,,,,,seat_doctor,write,정신과에서 서류를 쓰는 클레어를 봤다,오후 상담 — 오전과 같은 대화
+,,,,,move,,psych_clinic_front,,,,,,,,,,,
+,,,,,lock,,psych_clinic,,,,,,,,,,,
+,,,,,move,,piano_acad_lesson,,,,,,,,,,,15:50 도착 — 학원은 마리아가 열어 둠 (마리아 루틴)
+l_wait,,,,16:00,stay,,,,tk014_lesson,mo014_lesson,,,,,,cold_hands,,"레슨 전 — 순서 양보 대화 (돈·화술 / mem.claire_recital이면 ""같이 배워요"") · 혼잣말 ""손이 또 차갑네."" (plan 8.4)"
+,claire_yield,,,,goto,,,,,,home_pm,,,,,,,양보한 날 = 레슨을 빼고 귀가
+lesson,,,,17:00,stay,,,,tk014_lesson,,,,,,seat_piano,play_piano,피아노학원에서 레슨을 받는 클레어를 봤다,마리아 레슨 / 같이 배워요 날은 필도 함께 / piano ≥ 문턱이면 연탄 선택지 (연애감정 ↑ · plan 9.5)
+walk,"chose(tk014_counsel, date) && near(claire, phil)",,,17:10,escort,,phil,park,tk014_date,,w_park,home_pm,home_pm,,,,,"일반 강제 노드 (RL12-5 · 자유에만 생기는 약속) — 상담 끝 ""레슨 끝나고 같이 걸을래요?"" 수락한 날 / 17:08 도착"
+w_park,,,,17:40,stay,,,,tk014_date,,,,home_pm,,,walk,공원에서 클레어와 걸었다,산책
+,,,,17:45,escort,,phil,house_claire_front,tk014_date,,,,home_pm,,,,,17:54 도착
+,,,,18:05,interrupt,,phil,,tk014_farewell,,,,home_pm,,,,,"마지막 선택 — 솔직하게 헤어지기 → mem.claire_insight / ""어차피 내일이면……"" (화술 ≥ 문턱) → *night"
+,"!chose(tk014_farewell, night)",,,,goto,,,,,,home_pm,,,,,,,솔직한 이별 → 혼자 귀가
+,,,,18:10,escort,,phil,house_claire_bedroom,,,,,home_pm,,,,,클레어 열쇠로 함께 들어감 (KY2) · 18:00쯤
+,,,,,interrupt,,phil,,tk014_night,,,,n_sleep,,,,클레어집에서 클레어와 밤을 보냈다,밤 대화 → mem.claire_night (암전 · plan 9.5) — 파티에 안 감
+n_sleep,,,,,sleep,,,,,,,,,,bed_1,,,day_end까지 / 필은 bed_2
+,,,,,end,,,,,,,,,,,,,
+home_pm,,,,,move,,house_claire_bedroom,,,,,,,,,,,17:25 도착 (레슨 뒤) · 양보한 날 16:15
+,,,,19:11,stay,,,,,,,,,,,read,,귀가 — 쉼
+,,,,,move,,church_hall,,,,,,,,,,,19:27 도착
+party,,,,19:40,join,,party,,tk014_party,,home,,home,,,,,파티 (event_002 gather claire?) → 22:00 해산 / claire_stays_today면 인사 tke002_thanks_claire
+home,,,,,tpl,,go_home,,,,,,,,,,,클레어집 침실 22:16 도착 → 잠 → end
+on_counsel,,,,,interrupt,,phil,,tk014_counsel,,,,,,,,,"트리거 counsel — 레일 단계 3 claire gate (RL12) · 필이 상담실에 오면 다음 분 먼저 말을 걺 ""반복된다고요. 언제부터 그렇게 느끼셨어요?"" / 소득 없는 상담"
+,,,,,return,,,,,,,,,,,,,
+on_proof,,,,,interrupt,,phil,,tk014_proof,,,,,,,,,"트리거 proof — 증거 셋을 쏟아냄 → ""(펜을 내려놓는다) ……좋아요. 앉으세요."" (대사 효과 claire_believes · 이어지는 상담이 읽음 · plan 9.5)"
+,,,,,return,,,,,,,,,,,,,
