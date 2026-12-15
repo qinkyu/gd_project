@@ -1,0 +1,15 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,,,09:30,stay,,,,,,,,,,bed_1,,,거스집 부부방 늦잠 — 전날 26:00까지 영업 (shop_bar)
+,,,,,move,,house_gus,,,,,,,,,,,09:32 도착
+home,,,,16:36,stay,,,,tk019_chat,mo019_home,,,,,,,,"집 거실 — 07:20 축제 소리에 ""마못이 뭐라고 저 난리야."" / 올리브는 잡화점 · 에이미 (각자 루틴)"
+,,,,,move,,bar,,,,,,,,,,,16:52 도착
+,,,,,unlock,,bar,,,,,,,,,,,개점 준비 — 17:00 전 (네드 한턱 17:00 · 털린 날 브루스 17:03 · 프레드 18:00 · 단계 3 필 18:19) / 술 창고 bar_storage는 잠근 채
+bar,,,,21:00,stay,,,,tk019_bar,mo019_open,,,,,counter,,,"""쳇, 또 문 열 시간이네."" 영업 (shop_bar 17:00~26:00 · 다트 play_darts) / 단계 3 19:00 브루스 tk011_no_tomorrow 안의 거스 맞장구 줄 ""쳇, 내일이 없어도 장부는 있어."" (따로 노드 없음)"
+drunk,,,,26:00,stay,,,,tk019_bar,ov019_drunk,,,,,counter,,,"술버릇 ""여자한테 묶이면 남자 인생 주저앉는 거야."" → ""……올리브 가게 불 꺼졌네."" (취한 뒤 · 결혼식 취소 날 프레드가 같은 자리 — 대사 대비)"
+,,,,,lock,,bar,,,,,,,,,,,마감
+home_n,,,,,tpl,,go_home,,,,,,,,,,,"거스집 부부방 26:18 도착 → 잠 → end (""영업이 끝나기 무섭게 집으로"")"
+on_report,,,,,set,,police_called,TRUE,,,,,,,,,,트리거 report — 신고 (프랭크 트리거 report가 다음 분에 읽음 · TR13-2)
+,,,,,bark,,,bk019_report,,,,,,,,,,"""야, 돈 내! ……프랭크! 여기 또 미친놈이야!"" (단계 3 rampage · 자유 prank_rampage)"
+,,,,,return,,,,,,,,,,,,,

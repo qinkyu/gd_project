@@ -1,0 +1,4 @@
+id,cond,mode,label,param,actor,priority,repeat,cooldown,force,_note
+string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|always,int,bool,string
+아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
+report,"saw(gus, bar_rampage) || saw(gus, punch)",call,on_report,,,30,once,,,난동·폭행을 봄 (plan 7장 단계 3 · system CB9) → police_called → 프랭크 출동
