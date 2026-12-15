@@ -1,0 +1,31 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,,,06:50,stay,,,,,,,,,,bed_2,,,피아노학원 부부방
+,,,,,move,,piano_acad,,,,,,,,,,,06:52 도착
+,,,,09:00,stay,,,,tk016_chat,,,,,,,,,집 거실 — 가족 아침 (브루스 06:41~07:48 · 토미)
+,,,,,unlock,,piano_acad,,,,,,,,,,,학원 문을 엶 (처음 잠김) — 17:10까지 (클레어 15:50 도착 · 17:00 레슨 뒤 나감 · plan 7장 넘긴 조건) / 필이 낮에 찾아와 practice_piano 가능
+,,,,,move,,piano_acad_lesson,,,,,,,,,,,09:02 도착
+practice,,,,12:00,stay,,,,tk016_chat,mo016_practice,,,,,seat_piano,play_piano,,"파티 연주곡 연습 ""오늘 저녁 연주곡…… 한 번만 더."" · 처음 오는 필 ""어쩜, 피아노 배우러 오셨어요?"""
+,,,,,move,,piano_acad,,,,,,,,,,,12:02 도착
+,,,,13:00,stay,,,,tk016_chat,,,,,,,,,점심 (집)
+,,,,,move,,piano_acad_lesson,,,,,,,,,,,13:02 도착
+,,,,14:01,stay,,,,tk016_chat,,,,,,seat_piano,play_piano,,연습
+,!tommy_saved,,,,bark,,,bk016_tommy,,,,calm,,,,,,"14:00 토미가 나무에서 떨어짐 (에이미 목격 · 토미 라벨 tree_fall) → ""어쩜, 이를 어째……"" / 받았으면(tommy_saved) 그대로 calm"
+hurt,,,,,move,,park,,,,,,,,,,,14:09 도착 — 토미를 데리러 공원 (토미가 마리아를 따라감 · 토미 루틴에 넘김)
+,,,,,move,,hospital,,,,,,,,,,,14:19 도착 (프레드 진료 · 깁스)
+,,,,15:30,stay,,,,tk016_hurt,,,,,,seat_bench,,,병원 대기 — 토미 치료
+,,,,,move,,piano_acad_lesson,,,,lesson,,,,,,,"15:48 도착 — ""괜찮아요~ 레슨은 해야죠!"" (토미는 집으로 · 학원 문은 열어 둔 채였음)"
+calm,,,,15:50,stay,,,,tk016_chat,mo016_before,,,,,seat_piano,,,"""클레어 씨 오늘은 끝까지 갈 수 있으려나~"""
+lesson,,,,17:00,stay,,,,tk016_lesson,,,,,,,,,클레어 레슨 16:00~17:00 (클레어 seat_piano · 같이 배워요 날 필) — learn_piano 순서 양보는 클레어 tk014_lesson · 레슨비·mem.maria_student는 tk016_lesson (plan 8.4)
+,,,,17:10,stay,,,,tk016_chat,,,,,,,,,레슨 뒤 클레어 배웅
+,,,,,lock,,piano_acad,,,,,,,,,,,학원 문 잠금 (브루스·토미는 열쇠 있음)
+,,,,,move,,piano_acad,,,,,,,,,,,17:12 도착
+,!tommy_saved,,,,move,,piano_acad_tommy,,,,,eve,,,,,,17:14 도착 — 토미가 다친 날: 토미 곁을 지킴 → 파티 연주가 빔 (party_piano · plan 8.3)
+nurse,,,,22:30,stay,,,,tk016_nurse,mo016_nurse,,,,,,,,"""토미! 그러니까 나무는 안 된댔지."" · 브루스가 술집에 가도 토미를 혼자 둘 수 없음"
+,,,,,tpl,,go_home,,,,end,,,,,,,부부방 22:32 → 잠
+eve,,,,18:55,stay,,,,tk016_chat,mo016_evening,,,,,,,,"저녁 준비 — 브루스가 술집으로 가면(18:35) ""……오늘도 술집이구나. 괜찮아, 연주는 해야지."""
+,,,,,move,,church_hall,,,,,,,,,,,19:14 도착
+prep,,,,19:30,stay,,,,tk016_chat,mo016_party,,,,,,,,"""자, 손 풀고. 박자, 박자."" · 파티 첫 손님 리타 19:09"
+party,,,,,join,,party,,tk016_party,,,,home,,,,,파티 (event_002 gather maria? · piano 노드 19:35~19:50 · 필이 치면 on_phil_piano 양보 · tommy_saved 감사 tke002_thanks_maria) → 22:00 해산
+home,,,,,tpl,,go_home,,,,,,,,,,,부부방 22:21 → 잠 → end
