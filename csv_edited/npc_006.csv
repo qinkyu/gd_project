@@ -1,0 +1,32 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,,,06:08,stay,,,,,,,,,,bed_1,,,"네드집 침실에서 준비 — ""오늘은 한 건만…… 딱 한 건만."""
+,,,,,move,,lodg_front,,,,,,,,,,,06:13 도착 — 루시 06:08·리타 06:12가 지나간 뒤 (필과 단둘)
+front,talked(tk006_insurance),,,06:30,wait_until,,,,,,,,,,,,,필을 기다림 — 필이 오면 트리거 insurance (레일 단계 1~5 ned gate · 마감 06:25 / 단계 4 06:30) / 자유: 필이 안 오면 06:30에 떠남
+crowd,,,,,move,,town_square,,,,,,,,,,,06:48 도착
+,,,,07:50,stay,,,,tk006_chat,,,,,,crowd,,,"행사 구경꾼 사이에서 영업 ""안녕! 보험 있어? 없지?"" (남 앞에서는 고향 이야기 안 함)"
+breakfast,,,,,move,,restaurant,,,,,,,,,,,07:56 도착 (식당은 루시가 06:24에 엶)
+,,,,08:50,stay,,,,tk006_chat,,,,,,seat_table_2,,,아침 — 낸시와 같은 테이블 (단계 1~4 식당 장면 · plan 4.3)
+am_home,,,,,move,,house_ned_bedroom,,,,,,,,,,,09:12 도착 · 기절·웅덩이 날은 오전 내내 집
+,,,,11:38,stay,,,,,mo006_chart,,,,,bed_1,,,"""꼴찌…… 또 꼴찌."" 실적표"
+lunch,,,,,move,,restaurant,,,,,,,,,,,12:00 도착
+,,,,13:00,stay,,,,tk006_chat,,,,,,seat_table_2,,,점심 — 아서·마사와 같은 테이블 (plan 4.3)
+sales,,,,,move,,town_square,,,,,,,,,,,13:06 도착
+,,,,16:44,stay,,,,tk006_chat,mo006_sales,,,,,,,,"광장 영업 — ""괜찮아, 괜찮아. 다음 사람!"""
+,ned_insured,,,,goto,,,,,,treat,,,,,,,보험을 몽땅 들어 준 날 = 술집 한턱 → 파티 (plan 8.2)
+eve,,,,,move,,house_ned_bedroom,,,,,,,,,,,17:07 도착 — 기본은 파티에 안 감
+,,,,22:00,stay,,,,,mo006_chart,,,,,,,,
+,,,,,tpl,,go_home,,,,,,,,,,,네드집 침실 → 잠 → end
+treat,,,,,move,,bar,,,,,,,,,,,17:00 도착 — 거스 17:00 개점
+,,,,19:17,stay,,,,tk006_treat,ov006_treat,,,,,,,,"""거스! 오늘은 내가 쏜다! 다 마셔!"" 한턱 (plan 8.2 · 그날 변수 ned_insured)"
+,,,,,move,,church_hall,,,,,,,,,,,19:30 도착
+party,,,,19:40,join,,party,,tk006_party,,home,,home,,,,,"파티 (event_002 gather ned?) — 인사 tke002_thanks_ned ""필! 내 은인!"" (praise 첫 차례)"
+home,,,,,tpl,,go_home,,,,,,,,,,,네드집 침실 22:30 도착 → 잠 → end
+on_insurance,,,,,interrupt,,phil,,tk006_insurance,,,,,,,,,"트리거 insurance — 레일 단계 1~5 ned gate (RL12) · 단계 조건 없음 = 대화 갈래 (단계 2 실랑이 · 3 뿌리침 · 4·5 ""한 방 먹인다"" → ned_knocked_out · 자유 ""전부 다 들게"" → ned_insured · ""요즘 실적은?"" → mem.ned_fired · 단둘이면 고향 이야기)"
+,"!ned_knocked_out && !chose(tk006_insurance, dodge) && near(ned, phil)",,,,execute,,phil,slip_ice,,,,,,,,,,"웅덩이 (plan 8.2 · 단계 1~4 매번) — 한 방으로 기절시켰거나 ""웅덩이를 돌아간다""(대화 선택지 dodge · 단계 5·자유)를 골랐으면 없음"
+,,,,,return,,,,,,,,,,,,,
+on_knocked,,,30,,stay,,,,,,,,,,,knocked,숙소앞에 쓰러진 네드를 봤다,트리거 knocked — 한 방 (대화 효과 ned_knocked_out) · 한동안 쓰러져 있음 (plan 8.2)
+,,,,,goto,,,,,,am_home,,,,,,,집으로 — 그날 아침 식당에 안 옴
+on_puddle,,,,,bark,,,bk006_puddle,,,,,,,,,,"""으악! 차가워! 내 정장!"" — 필이 웅덩이로 밂 (plan 8.7 prank_ned_puddle)"
+,,,,,goto,,,,,,am_home,,,,,,,흠뻑 젖어 집으로 — 그날 아침 식당에 안 옴

@@ -1,0 +1,6 @@
+id,cond,mode,label,param,actor,priority,repeat,cooldown,force,_note
+string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|always,int,bool,string
+아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
+insurance,"ned.place == lodg_front && near(ned, phil) && time < 06:30 && !talked(tk006_insurance)",call,on_insurance,,,20,once,,,필이 숙소앞에 오면 다음 분 먼저 말을 걺 (06:14 · RL11-1) — 레일 단계 1~5 ned gate (places 로비·숙소앞 두 곳 → 트리거 패턴)
+knocked,ned_knocked_out,jump,on_knocked,,,40,once,,TRUE,"""한 방 먹인다"" (대화 효과) — 쓰러짐 → 집"
+puddle,"acted(shove, ned) && ned.place == lodg_front && time < 06:35",jump,on_puddle,,,40,once,,TRUE,숙소앞에서 필이 네드를 밂 = 웅덩이에 빠뜨림 (plan 8.7)
