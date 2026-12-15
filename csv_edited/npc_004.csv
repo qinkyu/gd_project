@@ -1,0 +1,41 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,,,,move,,lodg_lobby,,,,,,,,,,,06:00 주인방에서 나옴 → 06:04 도착 (필은 06:03쯤 로비 · 레일 wake)
+lobby,,,,06:26,stay,,,,tk004_spring,mo004_morning,,,,,,,,"""에헴, 기상캐스터 양반. 봄은 언제 오나요?"" — 필이 오면 트리거 lobby (06:05 · 레일 단계 1·2·4 lobby gate) / 단계 3·5·6·자유는 같은 대화의 갈래 (필이 말을 끊음·즐겁게 지나감) / 06:26 출발 = 네드 숙소앞 장면(06:13~06:25) 뒤"
+,,,,,move,,marmot_burrow,,,,,,,,,,,06:50 도착
+burrow,"near(arthur, marmot)",,,06:53,wait_until,,,,,mo004_burrow,,,no_marmot,,,,,"""자, 필. 추워도 조금만 참아라."" — 마못이 아서를 따라나섬 (마못 루틴 follow arthur) / 필이 먼저 안고 갔으면(marmot_held) 실패"
+to_stage,,,,,move,,town_square,,,,,,,,,,,06:58 도착 — 행사 gather !07:00 전
+ceremony,,,,07:20,join,,ceremony,,,,after,,a_ruined,,stage,,,마못 행사 진행 (event_001 · 연설 ove001_*) → 07:50 해산 / 07:20까지 마못이 안 오면 ruined → fail
+no_marmot,,,,,bark,,,bk004_no_marmot,,,,,,,,,,"""어, 어? 마못이…… 마못 어디 갔어!"""
+,,,,06:55,stay,,,,,,,,,,,,,굴 주변을 찾음
+,,,,,goto,,,,,,to_stage,,,,,,,
+after,ceremony_ruined,,,,goto,,,,,,a_ruined,,,,,,,행사 중 마못이 빠짐 (event_001 stolen → release = join 성공)
+,"chose(tke001_broadcast, cynical) && near(arthur, phil)",,,,bark,,,bk004_cynical,,,,,,,,,,"""당신 같은 사람한테 마을 행사를 맡긴 게 잘못이지."" 냉소 방송 날 (plan 8.2 · 호감은 방송 대화 효과)"
+,,,,,bark,,,bk004_done,,,,,,,,,,"""에헴, 올해도 잘 끝났다."" (혼잣말 성격의 bark)"
+,,,,,move,,marmot_burrow,,,,,,,,,,,07:55 도착 — 마못을 굴에 돌려놓음 (마못 루틴이 따라옴)
+,,,2,,stay,,,,,,bf,,,,,,,굴에 넣고 아침으로
+a_ruined,,,,,bark,,,bk004_ruined,,,,,,,,,,"""마못이…… 올해 행사가……"" 행사가 취소되거나 도중에 마못이 사라짐 (plan 8.2 아서는 당황) → 굴에 안 들르고 아침으로"
+,,,,,goto,,,,,,bf,,,,,,,
+bf,,,,,move,,lodg_dining,,,,,,,,,,,08:23 도착
+,,,,08:50,stay,,,,tk004_chat,ov004_breakfast,,,,,,,,"숙소 식당 아침 — 마사의 커피 · 마사 ""천천히 드세요"" (질식 복선 · plan 8.5 · 마사 루틴)"
+desk,,,,,move,,lodg_lobby,,,,,,,,,,,08:52 도착
+,,,,11:40,stay,,,,tk004_chat,,,,,,,,,로비에서 손님 맞이 · 파티 경매 준비
+lunch,,,,,move,,restaurant,,,,,,,,,,,11:58 도착 (식당은 루시가 06:24에 엶)
+,,,,13:00,stay,,,,tk004_chat,ov004_lunch,,,,,seat_table_2,,,"점심 — 아서·마사 · 마사 ""천천히 드세요"" (질식 복선) / 루시 서빙"
+rest,,,,,move,,lodg_owner,,,,,,,,,,,13:22 도착
+,,,,18:16,stay,,,,,mo004_speech,,,,,bed_1,,,"주인방 — 파티 연설 원고·낮잠 (14:00~16:00 루시 로비 대화와 안 겹침) / ""후…… 계단이 왜 이렇게 높아졌어."""
+dinner,,,,,move,,restaurant,,,,,,,,,,,18:38 도착
+,,,22,,stay,,,,tk004_chat,mo004_hungry,,,,,seat_table_2,,,"""배고프다, 배고파."" 급하게 먹음 — 시각이 아니라 먹은 시간(22분)에 묶음 → 필이 붙잡아 두면 질식도 늦어짐 (plan 4.2) / 보통 19:00 = 리타가 18:59에 떠난 직후"
+choke,,,3,,stay,,,,,,,,,,seat_table_2,choke,식당에서 목이 막힌 아서를 봤다,질식 (plan 8.5 arthur_choke) — 필의 heimlich (arthur.node == choke) → arthur_saved → 트리거 saved / 루시 트리거 choke
+hosp,,,,,move,,hospital_ward,,,,,,,,,,,19:21 도착 — 못 구함 = 기본값 · 루시가 따라옴 (npc_009 follow arthur ~21:35) / 병원은 프레드가 열어 둠
+,,,,21:35,stay,,,,tk004_hospital,,,,,,bed_1,,,병실에서 쉼 — 파티에 못 감 → 사무엘 대리 사회 (event_002 open_s·auction_s)
+,,,,,tpl,,go_home,,,,,,,,,,,주인방 21:58 도착 → 잠 → end
+on_saved,,,,19:10,interrupt,,phil,,tk004_saved,,,,to_party,,,,,"트리거 saved — ""에헴…… 콜록. 당신이 날 살렸소."" 감사 (그날 변수만 · 파티 인사 tke002_thanks_arthur)"
+to_party,,,,,move,,church_hall,,,,,,,,,,,19:1x 도착 (식당에서 10분) — 파티 여는 말·경매를 아서가 진행 (event_002 open·auction)
+party,,,,19:40,join,,party,,tk004_party,,home,,home,,,,,파티 (event_002 gather arthur?) → 22:00 해산
+home,,,,,tpl,,go_home,,,,,,,,,,,주인방 22:30 도착 → 잠 → end
+on_lobby,,,,,interrupt,,phil,,tk004_spring,,,,,,,,,트리거 lobby — 레일 단계 1·2·4 lobby gate (RL12) · 단계 조건 없음 = 대화 안 단계 갈래 (단계 3·5 필이 말을 끊고 지나감)
+,,,,,return,,,,,,,,,,,,,
+on_thief,,,,,bark,,,bk004_thief,,,,,,,,,,"""마못! 저 사람이 마못을 들고 간다! 프랭크!"" (plan 8.2 · 추격은 프랭크 트리거)"
+,,,,,return,,,,,,,,,,,,,

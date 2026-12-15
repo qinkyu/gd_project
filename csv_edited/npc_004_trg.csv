@@ -1,0 +1,6 @@
+id,cond,mode,label,param,actor,priority,repeat,cooldown,force,_note
+string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|always,int,bool,string
+아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
+lobby,"arthur.place == lodg_lobby && near(arthur, phil) && time < 06:26 && !talked(tk004_spring)",call,on_lobby,,,20,once,,,필이 로비에 오면 다음 분 먼저 말을 걺 (06:05 · RL11-1) — 레일 단계 1·2·4 lobby gate · 단계 3·5·6·자유는 대화 갈래
+saved,arthur_saved,jump,on_saved,,,40,once,,TRUE,필의 하임리히 (player_action heimlich → arthur_saved) — 질식 노드를 끊고 감사 → 파티
+thief,"saw(arthur, grab_marmot)",call,on_thief,,,30,once,,,행사 중 무대에서 마못을 안는 필을 봄 (plan 8.2) — 굴에서 미리 안으면 못 봄

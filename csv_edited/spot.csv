@@ -60,7 +60,7 @@ house_claire_bedroom,bed_2,,,2인용 침대의 빈자리 — 클레어와의 밤
 #────────── 1000 식당 (restaurant) ──────────,,,,
 restaurant,counter,,,루시 서빙 자리
 restaurant,seat_table_1,4,,아침 리타·필 (단계 3·4 기다리기)
-restaurant,seat_table_2,4,,아침 낸시·네드 / 점심 아서·마사
+restaurant,seat_table_2,4,,아침 낸시·네드 / 점심 아서·마사 / 저녁 아서 (18:38~ 질식 · npc_004)
 restaurant,seat_counter,3,,"카운터 의자 — 브루스 (단계 3 ""필은 마못 이름이야"")"
 #────────── 1100 병원 (hospital) ──────────,,,,
 hospital,i_cabinet,,,box_hospital_cabinet (약장)
