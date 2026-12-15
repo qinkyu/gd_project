@@ -1,0 +1,31 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,,,07:10,stay,,,,,,,,,,bed_1,,,토미방
+,,,,,move,,piano_acad,,,,,,,,,,,07:12 도착
+,,,,07:40,stay,,,,tk010_chat,,,,,,,,,"가족 아침 (마리아 · 브루스 07:48까지) ""에이~ 엄마, 연습 이따 할게!"""
+,,,,,move,,town_square,,,,,,,,,,,07:52 도착 — 축제 해산(07:50) 직후
+snow,,,,11:32,stay,,,,tk010_chat,ov010_snow,,,,,,throw_snow,,"광장 눈싸움 — 에이미와 (에이미 루틴에 넘김) ""눈 진짜 많다! 슝!"" · 필에게 ""아저씨! 눈 맞을래요? 슝!"""
+,,,,,move,,piano_acad_front,,,,,,,,,,,"11:43 도착 — ""사탕 기계…… 오늘은 빨간 거!"""
+change,,,,11:47,stay,,,,,,,,,,,,,"""아빠! 잔돈 좀 바꿔 줘! 빨리!"" — 11:45 브루스 talk tommy tk011_change의 상대 (돈가방 1분 틈 · plan 8.3) / 토미는 기다리기만"
+,,,,,move,,general_store,,,,,,,,,,,11:55 도착 (잡화점 09:00~19:00 올리브)
+,,,,12:10,stay,,,,tk010_chat,,,,,,,candy,,사탕 기계 (대사로만 — 동전 아이템 없음 · plan 8.4)
+,,,,,move,,piano_acad,,,,,,,,,,,12:19 도착
+,,,,13:00,stay,,,,tk010_chat,,,,,,,,,점심 (마리아 12:02~13:00)
+,,,,,move,,park,,,,,,,,,,,13:06 도착
+,,,,13:40,stay,,,,tk010_chat,,,,,,,,,공원 놀이 — 에이미가 따라옴 (에이미 루틴에 넘김)
+climb,,,,14:00,stay,,,,,mo010_tree,,,,,tree,climb,,"나무 오르기 ""조금만 더…… 저 가지까지!"" · ""저 너머엔 뭐가 있을까."""
+tree_fall,,14:00,1,,stay,,,,,mo010_fall,,,,,tree,fall,,"""어, 어어……!"" 떨어짐 — 이 1분 동안 필이 나무 아래에서 catch_child (tommy.node == tree_fall) → tommy_saved / 에이미 목격"
+,tommy_saved,,,,bark,,,bk010_saved,,,,hurt,,,,,,"""으악! ……아, 아저씨 힘 세다!"" → 고맙다는 말 없이 뛰어감 (plan 8.3 · 원작 오마주)"
+run,,,,17:30,stay,,,,tk010_saved,ov010_snow,,,,,,throw_snow,,"공원 눈싸움 (에이미) — 다시 만나면 ""……뭐요. 안 아파요."""
+,,,,,move,,piano_acad,,,,,,,,,,,17:36 도착
+,,,,18:55,stay,,,,tk010_chat,,,,,,,,,"저녁 — 마리아와 (브루스가 취해 오면 ""……응. 알았어."")"
+,,,,,move,,church_hall,,,,,,,,,,,19:14 도착 — 마리아와 같이 파티로
+party,,,,,join,,party,,tk010_party,,,,home,,,,,파티 (event_002 gather tommy?) — 엄마 연주를 들음 → 22:00 해산
+home,,,,,tpl,,go_home,,,,end,,,,,,,토미방 → 잠
+hurt,,,,14:20,wait_until,,,"near(tommy, maria)",,,,,h_alone,,tree,cry,,팔을 다쳐 나무 아래에서 울며 기다림 — 마리아 14:09 도착 (npc_016 hurt)
+,,,,15:30,follow,,maria,,,,,,,,,,,마리아를 따라 병원 14:19 → 프레드 진료·깁스 (병원 대기 seat_bench)
+,,,,,move,,piano_acad_tommy,,,,rest,,,,,,,15:48 도착 — 집으로 (마리아는 레슨실)
+h_alone,,,,,move,,piano_acad_tommy,,,,,,,,,,,마리아가 안 오면 혼자 집으로 (14:20 실패 → 14:28 도착)
+rest,,,,21:30,stay,,,,tk010_hurt,,,,,,bed_1,cast,,깁스한 팔로 누움 — 마리아가 17:14부터 곁에 (npc_016 nurse) · 파티 안 감
+,,,,,tpl,,go_home,,,,,,,,,,,토미방 → 잠 → end
