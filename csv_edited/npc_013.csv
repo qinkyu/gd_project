@@ -32,7 +32,7 @@ hide,fred.node == home,,,23:30,wait_until,,,,,,,,f_alone,FALSE,bed_2,nervous,,"�
 ,,,,,interrupt,,phil,,tk013_night,,,,f_alone,,,,숙소1에서 데비와 밤을 보냈다,"밤 대화 ""나는 도망칠 핑계가 필요했을 뿐이에요. 당신도 그렇죠?"" → mem.debbie_night (암전 · plan 9.6)"
 ,,,,,sleep,,,,,,,,,,bed_2,,,day_end까지 / 필은 bed_1
 ,,,,,end,,,,,,,,,,,,,
-f_alone,,,,,bark,,,bk013_nowhere,,,,,,,,,,"""……역시 갈 데가 없네."" — 필이 문을 안 열어 줌 · 곁에 없음"
+f_alone,,,,,bark,,,bk013_nowhere,,,,,,,,,,"""……역시 갈 데가 없네."" — 필이 문을 안 열어 줌 · 곁에 없음 / 프레드는 숙소에 와도 두드리지 않고 귀가 (npc_012)"
 ,,,,,goto,,,,,,home,,,,,,,
 on_caught,,,,23:30,follow,,fred,,,,,,,FALSE,,,프레드에게 끌려 돌아가는 데비를 봤다,트리거 caught — 프레드가 들이닥침 (npc_012 burst) → 필 기절 · 프레드를 따라 귀가 · 하룻밤 실패
 ,,,,,goto,,,,,,home,,,,,,,
