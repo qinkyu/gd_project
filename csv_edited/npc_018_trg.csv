@@ -1,0 +1,5 @@
+id,cond,mode,label,param,actor,priority,repeat,cooldown,force,_note
+string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|always,int,bool,string
+아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
+held,marmot_held,jump,on_held,,,50,always,,TRUE,필이 마못을 안음 (grab_marmot → marmot_held) — 행사 전·중·후 언제든
+freed,!marmot_held && marmot.node == on_held,jump,on_freed,,,50,always,,TRUE,안긴 채 marmot_held가 꺼짐 (체포 · npc_007) → 굴로
