@@ -42,6 +42,8 @@ party_played,bool,,,FALSE,loop,파티에서 피아노를 침 / party_praise 셈�
 barney_story,bool,,,FALSE,mem,바니의 사연을 들음 (plan 8.6)
 barney_tries,int,0,,0,mem,바니를 살리려 한 루프 수 / 루프당 +1 한 번 (plan 8.6)
 barney_accepted,bool,,,FALSE,mem,바니의 죽음을 받아들임 → 두 엔딩 필수 조건 (plan 8.6·10.1)
+barney_follow,bool,,,FALSE,loop,바니가 필을 따라감 — 바니 대화 선택지가 켬 · 식당·로비·교회 거절·쓰러짐에서 끔 (plan 8.6 barney_save · npc_008)
+barney_alms,bool,,,FALSE,loop,바니에게 돈을 줌 → 식당 수프 (plan 8.6 barney_alms · npc_008)
 nancy_crown,bool,,,FALSE,mem,낸시의 축제 여왕 후보 이야기를 들음 → 점심 결정타·루프 증명 (plan 9.3)
 nancy_night,bool,,,FALSE,mem,낸시와 하룻밤 → 리타 공략 동기 (plan 9.3)
 nancy_party_date,bool,,,FALSE,loop,오늘 낸시와 파티에 같이 가기로 약속함 (plan 9.3)

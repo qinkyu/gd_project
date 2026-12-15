@@ -1,0 +1,26 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,,,07:00,stay,,,,,,,,,,bed_box,,,거지구역 상자 잠자리
+beg,,,,,move,,slum_area,,,,,,,,,,,거지구역 (처음엔 제자리)
+,,,,19:00,stay,,,,tk008_alms,mo008_cold,,,,,,beg,,구걸 — 숙소앞↔마을 길목이라 필이 자주 지나감 / 대화 선택지: 돈 주기(phil.money -cfg.alms_money · barney_alms) · 곁에 앉아 이야기 듣기 30분(mem.barney_story) · 저녁·따뜻한 곳으로(barney_follow) (plan 8.6)
+eve,,,,,move,,church_front,,,,,,,,,,,19:19 도착
+,,,,22:00,stay,,,,tk008_alms,mo008_church,,,,,,shiver,,"교회앞 홀 문밖 — 안에서는 총각 경매 · ""오늘 밤은 유난히 춥구먼."" (같은 대화 선택지)"
+night,,,,,move,,slum_area,,,,,,,,,,,22:19 도착
+,,,,30:00,stay,,,,tk008_alms,,,,,,bed_box,shiver,,거지구역 — 23:00 트리거 collapse
+ret,time < 19:00,,,,goto,,beg,,,,,ret2,,,,,,처리 구간에서 돌아올 때 시각에 맞는 자리로
+ret2,time < 21:40,,,,goto,,eve,,,,,night,,,,,,
+on_follow,,,,30:00,follow,,phil,,tk008_follow,,ret,,,,,,,트리거 follow — 필을 따라감 (업어 옮기는 기능 없음 · plan 8.6) / 23:00 뒤에는 비틀거리며 / 마사 로비·사무엘 교회·식당·낸시 병원에서 끝남
+on_warm,,,,,set,,barney_follow,FALSE,,,,,,,,,,트리거 warm — 마사가 들임 (npc_005 on_barney tk005_barney)
+,,,,30:00,stay,,,,tk008_warm,,,,,,seat_sofa,,,숙소 로비 소파 — 따뜻한 곳 (23:00 그 자리에서 쓰러짐)
+on_refused,,,,,set,,barney_follow,FALSE,,,,,,,,,,트리거 refused — 사무엘이 거절 (npc_020 on_barney tk020_barney · 고정)
+,,,,,bark,,,bk008_refused,,,ret,,,,,,,"""……괜찮구먼. 늘 그랬지."" → 교회앞·거지구역으로"
+on_dinner,,,,,set,,barney_follow,FALSE,,,,,,,,,,트리거 dinner — 필을 따라 식당 (21:00 전)
+,,,30,,stay,,,,tk008_soup,,ret,,,,,eat,,"수프 한 그릇 ""……따뜻하구먼."" (식당 21:00까지 · 루시 영업)"
+on_alms,,,,,bark,,,bk008_thanks,,,,,,,,,,"트리거 alms — 돈을 받음 ""고맙구먼, 젊은이."""
+,time < 20:00,,,,move,,restaurant,,,,,ret,,,,,,식당에서 수프를 사 먹음 (그날 루틴이 바뀜 · plan 8.6) / 20:00 뒤면 그냥 제자리
+,,,30,,stay,,,,tk008_soup,,ret,,,,,eat,,수프
+on_collapse,,,,,set,,barney_follow,FALSE,,,,,,,,,,트리거 collapse 23:00 — 그 자리에서 쓰러짐 (노환과 추위)
+,,,,23:40,stay,,,,tk008_fallen,,,,,,,collapse,,"쓰러진 바니와 대화 — 선택지 ""병원으로 가요""(barney_follow → follow 트리거 → 병원 · 낸시 on_barney ""이미 늦었어요"")"
+on_die,"near(barney, phil)",,,,interrupt,,phil,,tk008_last,,,dead,dead,,,,,"트리거 die 23:40 — 필이 곁에 있는 마지막 장면 (효과 mem.barney_tries +1 · 루프당 한 번 = 죽음은 한 번 · mem.barney_story면 ""필"" 호칭 갈래)"
+dead,,,,30:00,stay,,,,,,,,,,,dead,,사망 — 어디서든 같은 시각 (병원으로 옮겨도 · plan 8.6) / 필이 없으면 혼자 길바닥에서
