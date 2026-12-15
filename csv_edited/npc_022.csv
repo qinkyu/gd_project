@@ -1,0 +1,16 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,,,06:40,stay,,,,,,,,,,bed_2,,,거스집 부부방 (거스는 26:18에 들어와 늦잠)
+,,,,,move,,house_gus,,,,,,,,,,,06:42 도착
+,,,,06:51,stay,,,,tk022_chat,,,,,,,,,"에이미와 아침 ""에이미, 오늘 행사 끝나면 들은 거 다 말해 줘."""
+,,,,,move,,town_square,,,,,,,,,,,06:58 도착
+festival,,,,07:50,stay,,,,tk022_chat,ov022_gossip,,,,,crowd,,,"행사 구경보다 소문 — ""들었어요? 오늘 아침에……"" (마사·노라와 수다)"
+,,,,,move,,general_store,,,,,,,,,,,07:55 도착 (주인 열쇠로 들어감)
+,,,,09:00,stay,,,,,mo022_prep,,,,,counter,,,"개점 준비 ""찻잔 세트는 앞에. 결혼식 날이잖아."" · ""……아버지 렌치, 아직 반짝이네."""
+,,,,,unlock,,general_store,,,,,,,,,,,09:00 개점 — 19:00까지 (shop_general_store · 노라 09:18 · 토미 11:55 사탕 · plan 7장 넘긴 조건) / 창고 general_store_storage는 잠근 채
+shop,,,,19:00,stay,,,,tk022_shop,ov022_gossip,,,,,counter,,,"잡화점 영업 — 상점(wedding_gift·chisel · rookie_card는 mem.frank_card일 때 창고 유품 상자에서 꺼내 팖 tk022_card) · 정비 기술 ""차 고치는 법 아세요?""(mem.nora_tire_seen → 30분 아버지 이야기 → mem.car_repair · plan 8.3 learn_car) · 소문 bark (점심은 가게에서)"
+,,,,,lock,,general_store,,,,,,,,,,,19:00 마감
+,,,,,move,,house_gus,,,,,,,,,,,19:04 도착
+home,,,,22:00,stay,,,,tk022_chat,mo022_home,,,,,,,,"에이미와 저녁·소문 정리 ""글쎄 말이야, 우리 양반이 또 묶인 신세 타령을 했대."" (거스는 술집 · 파티 안 감)"
+,,,,,tpl,,go_home,,,,,,,,,,,부부방 22:02 → 잠 → end

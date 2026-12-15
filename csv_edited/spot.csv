@@ -78,6 +78,8 @@ psych_clinic_office,seat_couch,,,필 상담 (단계 3)
 #────────── 1300 술집 (bar) ──────────,,,,
 bar,counter,,,거스
 bar,seat_bar,4,,브루스·거스 술자리 19:00 · 필 (단계 3 기다리기)
+#────────── 1400 잡화점 (general_store) ──────────,,,,
+general_store,counter,,,계산대 — 올리브 (npc_022)
 #────────── 1500 교회 (church) ──────────,,,,
 church_rectory,bed_1,,,사무엘
 church,altar,,,사무엘 — 예배당 정리·결혼식 주례 (npc_020)
