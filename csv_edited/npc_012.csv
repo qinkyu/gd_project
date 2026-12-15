@@ -1,0 +1,34 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,,,08:09,stay,,,,,,,,,,bed_1,dress,,프레드집 부부방에서 준비
+,,,,,move,,hospital_front,,,,,,,,,,,08:15 도착
+,,,,,unlock,,hospital,,,,,,,,,,,개원 — 단계 3 필이 아침 대화 뒤 자동 이동으로 08:25쯤 도착 (RL11-2) · 낸시 09:00 출근 / 하루 종일 잠그지 않음 (낸시가 지킴 · 아서 이송 19:00~)
+,,,,,move,,hospital_exam,,,,,,,,,,,08:18 도착
+am,,,,12:30,stay,,,,tk012_exam,mo012_nervous,,,,,seat_doctor,write,병원 진료실에서 진료하는 프레드를 봤다,"오전 진료 · 혼잣말 ""오늘이…… 결혼식이구나."" / 자유: 필이 말 걸면 진찰 tk012_exam / 단계 3은 트리거 exam (09:00~)"
+vow,,,,13:30,stay,,,,tk012_vow,ov012_vow,,,,,seat_doctor,practice,병원 진료실에서 혼자 서약문을 연습하는 프레드를 봤다,"12:30 서약문 연습 (plan 9.6) — 엿듣기 ov012_vow / ""결혼 준비 잘 돼요?"" (mem.debbie_doubt) → 서약 카드 ""작업실 열쇠는 당신이 가져. 나는 문 두드리는 법부터 배울게."" → mem.fred_vow"
+,,,,14:40,stay,,,,tk012_exam,,,,,,seat_doctor,write,,오후 진료 — 결혼식 준비로 일찍 나섬
+,,,,,move,,church,,,,,,,,,,,14:57 도착 — 예배당은 사무엘이 15:00 전에 엶
+wedding,,,,15:30,join,,wedding,,tk012_wedding,,w_done,,w_cancel,,,,,결혼식 (event_003 필수 참여) — 데비가 오면 바로 시작 · 서약 전하기 날 서약을 읽고 작업실 열쇠를 건넴 (wedding_vow) / 15:30까지 데비가 안 오면 cancelled → fail
+w_done,,,,,move,,house_fred_bedroom,,,,,,,,,,,해산(15:15쯤) 뒤 18분
+,,,,19:09,stay,,,,tk012_home,,,,,,,rest,,결혼식을 올린 날 — 집에서 데비와 쉼 (데비 루틴)
+,,,,,move,,church_hall,,,,,,,,,,,19:29 도착
+party,,,,19:40,join,,party,,tk012_party,,home,,home,,,,,파티 (event_002 gather fred?) — 결혼한 날 부부 인사 tke002_thanks_fred (wedding_vow면 데비 특별 줄)
+home,,,,,tpl,,go_home,,,,,,,,,,,프레드집 부부방 → 잠 → end (파티 뒤 22:20 · 술집 뒤 22:11)
+w_cancel,,,,,bark,,,bk012_alone,,,,,,,,,,"""……안 오는구나."" (plan 8.3 · 결혼식 취소 = 기본값)"
+,,,,,move,,house_fred_bedroom,,,,,,,,,,,15:48 도착
+,,,,17:49,stay,,,,tk012_alone,,,,,,,sit,프레드집에서 혼자 앉아 있는 프레드를 봤다,15:30~18:00 혼자 (plan 9.6)
+,,,,,move,,bar,,,,,,,,,,,18:00 도착 — 거스 17:00 개점
+drink,,,,22:00,stay,,,,tk012_bar,,,,,,seat_bar,drink,술집에서 혼자 술을 마시는 프레드를 봤다,파티 대신 술집에서 절망 / 단계 3 19:00 브루스·거스 술자리와 같은 자리 (seat_bar 4)
+,!debbie_fled,,,,goto,,,,,,home,,,,,,,
+chase,,,,,move,,lodg_hall,,,,,,,,,,,22:23 도착 — 데비가 도망친 날 추적 (plan 9.6 debbie_escape)
+,lodg_rm1.state == open && debbie.place == lodg_rm1,,,,goto,,,,,,burst,,,,,,,문이 열려 있고 데비가 안에 있음 → 들이닥침
+knock,,,,23:00,stay,,,,,ov012_knock,,,,,door_rm1,knock,숙소 복도에서 문을 두드리는 프레드를 봤다,"필이 문을 잠갔으면 23:00까지 두드리다 돌아감 ""데비, 안에 있는 거 알아."" → 하룻밤은 데비 루틴 (mem.debbie_night)"
+,,,,,bark,,,bk012_give_up,,,,,,,,,,"""……됐어."""
+,,,,,goto,,,,,,home,,,,,,,23:22 귀가
+burst,,,,,move,,lodg_rm1,,,,,,,,,,,
+,,,,,interrupt,,phil,,tk012_burst,,,,,,,,,난입 — 대사 뒤 주먹
+,,,,,execute,,phil,punched,,,,,,,,,,필 기절 (LE4 · 루프 계속) → 데비는 프레드를 따라 돌아감 (데비 루틴이 fred.node == burst를 읽음) · 하룻밤 실패
+,,,,,goto,,,,,,home,,,,,,,
+on_exam,,,,,interrupt,,phil,,tk012_exam,,,,,,,,,"트리거 exam — 레일 단계 3 fred gate (RL12) · ""아무 이상 없어요. 정신과에 가 보세요."""
+,,,,,return,,,,,,,,,,,,,

@@ -35,7 +35,7 @@ alone,,,,,move,,house_nancy_front,,,,,,,,,,,22:16 도착
 ,,,,,move,,house_nancy_front,,,,,,,,,,,
 ,,,,,lock,,house_nancy,,,,,,,,,,,
 ,,,,,move,,hospital_front,,,,,,,,,,,22:54 도착
-,,,,,unlock,,hospital,,,,,,,,,,,밤엔 잠겨 있음 (낸시 key_hospital)
+,,,,,unlock,,hospital,,,,,,,,,,,프레드가 잠그지 않음 — 열려 있으면 그대로 (낸시 key_hospital)
 ,,,,,move,,hospital,,,,,,,,,,,
 duty,,,,30:00,stay,,,,tk015_duty,mo015_hum,,,,,desk,write,밤에 병원에서 당직을 서는 낸시를 봤다,23:00 당직 — 바니가 오면 트리거 barney
 on_barney,,,,,interrupt,,phil,,tk015_barney,,,,,,,,,"""이미 늦었어요"" / mem.barney_tries >= 문턱이면 ""가끔은 그냥 가시는 분도 있어요"" → mem.barney_accepted (plan 8.6 · ? 분기)"

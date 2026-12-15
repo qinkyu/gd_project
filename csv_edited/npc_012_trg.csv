@@ -1,0 +1,4 @@
+id,cond,mode,label,param,actor,priority,repeat,cooldown,force,_note
+string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|always,int,bool,string
+아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
+exam,"mem.rail_stage == 3 && time >= 09:00 && fred.place == hospital_exam && near(fred, phil) && !talked(tk012_exam)",call,on_exam,,,20,once,,,단계 3 — 레일 fred 구간(09:00~09:40) · 필은 08:25쯤 먼저 와 있음 → 09:00에 먼저 말을 걺 / 필이 늦게 오면 다음 분
