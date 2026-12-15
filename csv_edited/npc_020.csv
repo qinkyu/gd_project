@@ -1,0 +1,21 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,,,07:30,stay,,,,,,,,,,bed_1,,,교회 사택에서 준비
+,,,,,move,,church,,,,,,,,,,,07:32 도착
+,,,,,unlock,,church,,,,,,,,,,,예배당을 엶 (처음 잠김) — 22:15까지 열어 둠 → 데비 14:46·프레드 14:57 결혼식 · 리타 19:09 파티 첫 도착 (plan 7장 넘긴 조건) / 사택·종탑은 잠근 채
+chapel,,,,14:30,stay,,,,tk020_chat,mo020_open,,,,,altar,,,"""오늘은 결혼식이 있으니 깨끗이."" 예배당 정리·헌금 장부"
+,,,,15:00,stay,,,,tk020_chat,,,,,,altar,,,결혼식 준비
+wedding,,,,15:30,join,,wedding,,tk020_wedding,,w_after,,w_cancel,,altar,,,"결혼식 주례 (event_003 gather samuel? · vows ""오늘 우리는 프레드와 데비의 앞날을 축복하려 모였습니다."") → 15:15 해산 / 15:30까지 데비가 안 오면 cancelled"
+w_cancel,,,,,bark,,,bk020_cancel,,,,,,,,,,"""……신부가 안 왔군. 체면이 말이 아니야."" (혼잣말 성격 · 프레드가 떠난 뒤)"
+w_after,,,,,move,,church_rectory,,,,,,,,,,,15:3x 도착 (해산 15:15 · 취소 15:30)
+,,,,18:40,stay,,,,,mo020_rectory,,,,,,,,사택 — 설교 준비
+,,,,,move,,church_hall,,,,,,,,,,,18:44 도착
+prep,,,,19:30,stay,,,,tk020_chat,,,,,,,,,"파티 준비·손님 맞이 ""마못의 날에 오셨군요. 평안하십시오."" (리타 19:09 첫 도착)"
+party,,,,19:40,join,,party,,tk020_party,,close,,close,,,,,"파티 (event_002 gather samuel?) — 아서가 없으면 대리 사회 open_s·auction_s(""짧게 하겠습니다. 필 씨, 5달러부터."")·close_s / 홀 문밖 바니(19:30~22:00)는 외면"
+close,,,,,move,,church,,,,,,,,,,,22:00 해산 뒤 예배당으로 (손님들이 예배당을 지나 나감)
+,,,,22:15,stay,,,,,,,,,,altar,,,모두 나갈 때까지 기다림
+,,,,,lock,,church,,,,,,,,,,,예배당 잠금 (안에서 · 사택은 그 안)
+home,,,,,tpl,,go_home,,,,,,,,,,,사택 22:17 → 잠 → end
+on_barney,,,,,interrupt,,phil,,tk020_barney,,,,,,,,,"""홀은 행사 중입니다. 다른 곳을 알아보시지요."" — 바니를 들이는 것은 거절 (plan 8.6 고정 · 위선이 드러남 · 숙소 로비 마사와 대비) / 바니가 나가는 것은 바니 루틴"
+,,,,,return,,,,,,,,,,,,,

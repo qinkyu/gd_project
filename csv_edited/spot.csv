@@ -80,6 +80,7 @@ bar,counter,,,거스
 bar,seat_bar,4,,브루스·거스 술자리 19:00 · 필 (단계 3 기다리기)
 #────────── 1500 교회 (church) ──────────,,,,
 church_rectory,bed_1,,,사무엘
+church,altar,,,사무엘 — 예배당 정리·결혼식 주례 (npc_020)
 #────────── 1600 경찰서 (police_station) ──────────,,,,
 police_station,i_desk,,,box_police_station_desk
 police_station,i_album,,,프랭크 책상 위 카드 앨범 (examine_album · plan 8.4)
