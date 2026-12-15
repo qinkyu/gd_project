@@ -5,6 +5,6 @@ die,time >= 23:40,jump,on_die,,,90,once,,TRUE,23:40 사망 (plan 8.6)
 collapse,time >= 23:00 && time < 23:40,jump,on_collapse,,,80,once,,TRUE,23:00 쓰러짐 — 어디에 있든 그 자리
 warm,barney.place == lodg_lobby && talked(tk005_barney),jump,on_warm,,,50,once,,TRUE,마사가 들여 줌 → 로비에 머묾
 refused,talked(tk020_barney),jump,on_refused,,,50,once,,TRUE,사무엘이 거절 → 따라가기 끝
-dinner,barney_follow && barney.place == restaurant && time < 20:30,jump,on_dinner,,,50,once,,TRUE,필을 따라 식당 → 수프 (저녁 먹이기 21:00 전)
+dinner,barney_follow && barney.place == bar && time >= 17:00 && time < 22:30,jump,on_dinner,,,50,once,,TRUE,필을 따라 술집 → 필이 수프를 사 줌 (저녁 먹이기 · 23:00 쓰러지기 전)
 follow,barney_follow && time < 23:40,jump,on_follow,,,40,always,,TRUE,대화 선택지로 켜짐 → 필을 따라감 (다시 켜질 때마다 · 쓰러진 뒤 병원으로도)
-alms,barney_alms && time < 23:00,jump,on_alms,,,30,once,,,돈을 받음 → 식당 수프 (plan 8.6 barney_alms)
+alms,barney_alms && time >= 17:00 && time < 22:30,jump,on_alms,,,30,once,,,돈을 받은 날 술집이 열리면 → 술집 수프 (plan 8.6 barney_alms · 낮에 받았으면 17:00까지 구걸)

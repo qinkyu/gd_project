@@ -15,11 +15,10 @@ on_warm,,,,,set,,barney_follow,FALSE,,,,,,,,,,트리거 warm — 마사가 들�
 ,,,,30:00,stay,,,,tk008_warm,,,,,,seat_sofa,,,숙소 로비 소파 — 따뜻한 곳 (23:00 그 자리에서 쓰러짐)
 on_refused,,,,,set,,barney_follow,FALSE,,,,,,,,,,트리거 refused — 사무엘이 거절 (npc_020 on_barney tk020_barney · 고정)
 ,,,,,bark,,,bk008_refused,,,ret,,,,,,,"""……괜찮구먼. 늘 그랬지."" → 교회앞·거지구역으로"
-on_dinner,,,,,set,,barney_follow,FALSE,,,,,,,,,,트리거 dinner — 필을 따라 식당 (21:00 전)
-,,,30,,stay,,,,tk008_soup,,ret,,,,,eat,,"수프 한 그릇 ""……따뜻하구먼."" (식당 21:00까지 · 루시 영업)"
-on_alms,,,,,bark,,,bk008_thanks,,,,,,,,,,"트리거 alms — 돈을 받음 ""고맙구먼, 젊은이."""
-,time < 20:00,,,,move,,restaurant,,,,,ret,,,,,,식당에서 수프를 사 먹음 (그날 루틴이 바뀜 · plan 8.6) / 20:00 뒤면 그냥 제자리
-,,,30,,stay,,,,tk008_soup,,ret,,,,,eat,,수프
+on_dinner,,,,,set,,barney_follow,FALSE,,,,,,,,,,트리거 dinner — 필을 따라 술집 (17:00~22:30 · 필이 거스에게 수프를 사 줌)
+,,,30,,stay,,,,tk008_soup,,ret,,,,,eat,,"수프 한 그릇 ""……따뜻하구먼."" (술집 · 거스 영업 · 값은 필이 냄 = 대화 효과 phil.money)"
+on_alms,,,,,move,,bar,,,,,,ret,,,,,트리거 alms 17:00~22:30 — 술집이 열리면 거스에게 수프를 사 먹음 (그날 루틴이 바뀜 · plan 8.6) / 감사 "고맙구먼" 은 돈 주기 대화 안의 줄
+,,,30,,stay,,,,tk008_soup,,ret,,,,,eat,,수프 (술집 · 바니가 받은 돈으로)
 on_collapse,,,,,set,,barney_follow,FALSE,,,,,,,,,,트리거 collapse 23:00 — 그 자리에서 쓰러짐 (노환과 추위)
 ,,,,23:40,stay,,,,tk008_fallen,,,,,,,collapse,,"쓰러진 바니와 대화 — 선택지 ""병원으로 가요""(barney_follow → follow 트리거 → 병원 · 낸시 on_barney ""이미 늦었어요"")"
 on_die,"near(barney, phil)",,,,interrupt,,phil,,tk008_last,,,dead,dead,,,,,"트리거 die 23:40 — 필이 곁에 있는 마지막 장면 (효과 mem.barney_tries +1 · 루프당 한 번 = 죽음은 한 번 · mem.barney_story면 ""필"" 호칭 갈래)"
