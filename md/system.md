@@ -2821,6 +2821,8 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | 레일 단계(`start`에 `mem.rail_stage`)의 이동 구간(`goal` = `phil.place == …`)이 `go` = `free`인데 `gate`도 `late` = `execute`도 없음 (일부러 남긴 곳은 `_note`에 이유) | 경고 | 6.6 "이동 자유 없음" |
 | `gate`를 채운 구간의 `late`가 `none`·`hurry`가 아님 | 오류 | RL5-2 |
 | `goal`이 `talked(tk…)`인데 `gate`·`go` = `auto` + `route_to` 인물·`only` = `talk:` 가 모두 없음 (필이 가만히 있으면 막힘) | 오류 | RL5-2 |
+| `goal`에 `talked(mo…)` (필의 혼잣말 — 띄우는 곳이 없어 막힘) / `deadline`이 빈 구간의 `goal`을 이루는 길이 없음 (RL13 안전장치 밖) | 오류 | RL5-2 · RL13 |
+| `only` = `talk:인물` 구간의 `goal` 대화가 그 시각 그 인물 노드의 `talk_id`가 아님 (집중 모드 중엔 노드가 안 넘어가 말 걸기로 안 나옴 → `go` = `auto` + `route_to` 인물로) / 구간 `from`이 그 인물이 구간 장소에 도착하는 분과 같음 | 오류 / 경고 | FO3 · GC4 · TR13-2 |
 | `only`의 `act:` 행동이 `player_action.csv`에 없음 | 오류 | FO1 |
 | `gate`의 label이 그 인물 루틴(펼친 `tpl` 포함)·처리 구간에 없음 | 오류 (루틴 시트가 아직 없으면 **보고** = 미작성 목록) | RL5-1 · RL14-1 |
 | `gate` 노드의 `cond`에 단계 조건이 있는데 이 구간의 단계가 빠짐 / 노드 시각이 앞 구간 시작 ~ 이 구간 `deadline` 밖 | 오류 | RL12-1 · RL14-1 |
