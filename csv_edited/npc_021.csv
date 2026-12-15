@@ -1,0 +1,23 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,,,06:38,stay,,,,,,,,,,bed_1,,,거스집 에이미방
+,,,,,move,,house_gus,,,,,,,,,,,06:40 도착
+,,,,06:51,stay,,,,tk021_chat,mo021_morning,,,,,,,,"엄마와 아침 ""오늘은 무슨 일이 생기려나!"""
+,,,,,move,,town_square,,,,,,,,,,,06:58 도착 — 엄마와 같이
+festival,,,,07:50,stay,,,,tk021_chat,,,,,,crowd,,,"행사 구경 · 처음 보는 필에게 ""아저씨 텔레비전 나오는 사람이죠?"""
+snow,,,,11:32,stay,,,,tk021_chat,ov010_snow,,,,,,throw_snow,,"광장 눈싸움 — 토미 07:52~11:32 (npc_010) ""토미 잡았다!"" / 소문 정보원: tk021_chat 안 ""프랭크 아저씨는 아직도 그 카드를 찾는대요"" → mem.frank_card (plan 8.4)"
+,,,,,move,,general_store,,,,,,,,,,,11:37 도착
+,,,,12:53,stay,,,,tk021_chat,,,,,,,eat,,엄마 가게에서 점심 — 엄마에게 소문 보고 (토미 11:55 사탕 기계)
+,,,,,move,,park,,,,,,,,,,,13:06 도착 — 토미와 같은 시각
+park,,,,14:00,stay,,,,tk021_chat,mo021_tree,,,,,,,,"토미를 따라 공원 ""토미, 나무 또 올라가면 엄마한테 이른다!"" (토미 13:40 나무)"
+witness,,14:00,1,,stay,,,,,,,,,,,look_up,,14:00 나무 사고 목격 (plan 8.3 tommy_tree)
+,tommy_saved,,,,bark,,,bk021_saved,,,,hurt,,,,,,"""와, 아저씨가 토미 받았어요! 이거 엄마한테 말해야지!"""
+,,,,17:30,stay,,,,tk021_chat,ov010_snow,,,,,,throw_snow,,공원 눈싸움 — 토미 run (npc_010)
+,,,,,move,,general_store,,,,store,,,,,,,17:43 도착
+hurt,,,,,bark,,,bk021_hurt,,,,,,,,,,"""토미! ……아줌마! 토미가 떨어졌어요!"" — 소문보다 먼저 어른을 부름 (마리아 14:02 출발 · npc_016)"
+,,,,,move,,general_store,,,,,,,,,,,14:14 도착 — 엄마에게 달려감
+store,,,,19:00,stay,,,,tk021_chat,,,,,,,,,"엄마 가게 — 오늘 소문 ""있잖아요! 토미가……"" (받은 날·다친 날 갈래)"
+,,,,,move,,house_gus,,,,,,,,,,,19:04 도착 — 엄마와 같이
+home,,,,21:00,stay,,,,tk021_chat,,,,,,,,,엄마와 저녁 (아빠는 술집)
+,,,,,tpl,,go_home,,,,,,,,,,,에이미방 21:02 → 잠 → end
