@@ -1,0 +1,29 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,,,06:30,stay,,,,,,,,,,bed_1,,,숙소2
+,,,,,move,,lodg_dining,,,,,,,,,,,06:36 도착 — 마사의 아침 커피 (06:32~)
+,,,,06:37,stay,,,,tk017_chat,mo017_morning,,,,,,,,"""오늘은 마못의 날이구려. 목록에서 하나 지우는 날이우."""
+,,,,,move,,town_square,,,,,,,,,,,06:58 도착 (식당→광장 21분)
+festival,,,,07:50,stay,,,,tk017_chat,,,,,,crowd,,,"마못 행사 구경 — 남편과의 약속 목록 ""그이가 봤으면 좋아했을 거라우."""
+,,,,,move,,lodg_dining,,,,,,,,,,,08:11 도착
+,,,,09:00,stay,,,,tk017_chat,,,,,,,,,숙소 식당 아침 — 마사와 수다 (마사 ~08:50)
+,,,,,move,,general_store,,,,,,,,,,,09:18 도착 (잡화점 09:00 올리브)
+,,,,10:30,stay,,,,tk017_chat,,,,,,,,,"기념품 구경 — ""이 동네 사람들은 다들 부지런하구려."""
+,,,,,move,,town_square,,,,,,,,,,,10:35 도착 — 광장 구경
+,,,,11:54,stay,,,,tk017_chat,,,,,,,,,"광장 산책 — 여행 이야기 ""내가 지난달엔 바닷가 마을에 있었는데 말이우……"""
+,,,,,move,,restaurant,,,,,,,,,,,12:00 도착
+,,,,12:40,stay,,,,tk017_chat,,,,,,seat_counter,,,점심
+,,,,,move,,lodg_front,,,,,,,,,,,12:57 도착
+car,,,,14:30,stay,,,,tk017_chat,mo017_car,,,,,,crouch,,"""도로가 뚫리면 바로 떠나려고"" 차 손보기 (차 = 숙소앞 배경 모델 · 떠나지 않음 plan 3.2)"
+tire,,,,17:45,wait_until,,,tire_fixed,tk017_tire,ov017_tire,fixed,,late,,,crouch,,"14:30 펑크 ""에구머니, 바퀴가 주저앉았네. 이걸 어쩐다우."" — 필이 fix_tire 30분 (nora.node == tire) · ov 마지막 줄 mem.nora_tire_seen (learn_car · plan 8.3)"
+fixed,,,,,bark,,,bk017_fixed,,,,,,,,,,"""청년, 손재주가 좋구려! 덕분에 퀴즈에 늦지 않겠다우."""
+,,,,,move,,lodg_lobby,,,,quiz,,,,,,,고친 시각 + 1분
+late,,,,,bark,,,bk017_late,,,,,,,,,,"""에구, 이 녀석이 또 말썽이구려. 퀴즈 늦겠다우!"" — 혼자 겨우 끼움"
+,,,,,move,,lodg_lobby,,,,,,,,,,,17:46 도착 — 퀴즈에 늦음 (마사 17:30 시작)
+quiz,,,,18:20,stay,,,,tk017_quiz,ov005_quiz,,,,,seat_sofa,,,"퀴즈 TV 17:30~18:20 마사와 (plan 8.5 quiz_tv) — 필이 정답을 맞히면 ""에구머니, 청년이 다 맞히네! 방송국 사람이라 미리 아는 거유?"" / 고친 날은 처음부터"
+,,,,,move,,restaurant,,,,,,,,,,,18:38 도착
+,,,,19:12,stay,,,,tk017_chat,,,,,,seat_counter,,,저녁 — 19:00 아서 질식을 봄 (반응은 대사)
+,,,,,move,,church_hall,,,,,,,,,,,19:22 도착 (리타 19:09 뒤)
+party,,,,,join,,party,,tk017_party,,,,home,,,,,"파티 (event_002 gather nora?) — tire_fixed면 칭찬 tke002_thanks_nora · 20:30 경매 아무도 안 사면 ""3달러!"" (경매 대화 안의 노라 줄 · plan 9.7) → 22:00 해산"
+home,,,,,tpl,,go_home,,,,,,,,,,,숙소2 22:30 → 잠 → end
