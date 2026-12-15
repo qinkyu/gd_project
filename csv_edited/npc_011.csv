@@ -1,0 +1,50 @@
+label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next,else,fail,interruptible,spot,anim,journal,_note
+string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
+라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
+,,,,06:17,stay,,,,,,,,,,bed_1,,,피아노학원 부부방에서 준비
+,,,,,move,,piano_acad_front,,,,,,,,,,,06:20 도착
+check,,,,06:40,stay,,,,tk011_chat,,,,,,truck_side,,,수송차 점검·세차 — 단계 1~4 필이 06:22쯤 지나가며 인사 (트리거 greet · 네드 06:14 + 웅덩이 + 7분) / 단계 5 필은 06:2x 낸시집앞 가는 길
+,,,,,move,,piano_acad,,,,,,,,,,,06:41 도착
+,,,,07:48,stay,,,,,,,,,,,,,집 거실
+breakfast,,,,,move,,restaurant,,,,,,,,,,,07:59 도착 (식당은 루시가 06:24에 엶)
+,,,,08:50,stay,,,,tk011_chat,,,,,,seat_counter,,,"아침 카운터 — 단계 3 리타 tk003_breakfast 갈래 안의 ""필은 마못 이름이야""를 말하는 사람 (따로 노드 없음 · plan 7장)"
+,,,,,move,,piano_acad,,,,,,,,,,,09:01 도착
+,,,,11:27,stay,,,,,,,,,,,,,집 거실
+load,,,,,move,,piano_acad_front,,,,,,,,,,,11:28 도착
+,,,,,unlock,,cash_truck,,,,,,,,,,,
+,,,,11:39,stay,,,,tk011_truck,,,,,,truck_side,,,11:30 프랭크 입회 — 출발 전 점검 (npc_007 truck)
+inspect,,,,,take,,box_cash_truck_cargo,cash_bag,,,,,lost,,,,,수송차 돈가방 칸의 돈가방을 꺼냄 (돈가방은 처음부터 수송차 안 · item_init) — 그 전에 털렸으면 실패
+,,,,,drop,,,cash_bag,,,,,,,,,,수송차 옆 바닥에 놓고 프랭크와 같이 검사
+,,,,11:44,stay,,,,tk011_truck,,,,,,truck_side,,,돈가방 검사 — 봉인·액수 확인 (프랭크 입회)
+change,,11:45,1,,talk,,tommy,,tk011_change,,,,,,,,,"토미 ""잔돈 바꿔 주세요"" → 브루스가 돌아섬 = 돈가방이 1분 동안 바닥에 (plan 8.3 유일한 틈 · 토미가 없으면 실패 → 다음 행)"
+,,,,,take,,,cash_bag,,,,,lost,,,,,바닥의 돈가방을 집음 — 그사이 필이 훔쳤으면 실패 (12:00에 알아챔)
+,,,,,drop,,box_cash_truck_cargo,cash_bag,,,,,,,,,,돈가방 칸에 다시 넣음
+,,,,12:00,stay,,,,,,,,,,truck_side,,,
+depart,,!12:00,,,move,,cash_truck,,,,,,,,,,,출발
+,,,,18:00,seal,,cash_truck,,,,,,,,,,,봉인 = 마을 밖 수금 (VH · 막힌 길을 돌아 귀환)
+,,,,18:00,stay,,,,,,,,,,,,,마을 밖
+,,,,,move,,piano_acad_front,,,,,,,,,,,봉인 자동 해제(18:00) 뒤
+,,,,,take,,box_cash_truck_cargo,cash_bag,,,,,,,,,,귀환 검사 — 수금해 온 돈으로 무거워진 돈가방을 꺼냄
+unload,,,,18:15,stay,,,,tk011_truck,,,,,,truck_side,,,무거운 돈가방 검사 — 필이 carry_bag (bruce.node == unload · 힘 문턱 · 10분)으로 대신 들어 주면 bruce_helped (plan 8.5)
+,,,,,drop,,box_cash_truck_cargo,cash_bag,,,,,,,,,,돈가방 칸에 다시 넣음 (밤에는 잠긴 수송차 안)
+,,,,,lock,,cash_truck,,,,,,,,,,,
+,bruce_helped,,,,goto,,,,,,helped,,,,,,,
+hurt,,,,,bark,,,bk011_back,,,,,,,,back_pain,,"""아이고, 허리야……"" 18:15 돈가방을 들다 허리 다침 (plan 8.5 bruce_back) — 그래도 술집으로"
+to_bar,,,,,move,,bar,,,,,,,,,,,18:35 도착 — 거스 17:00 개점
+bar,,,,22:00,stay,,,,tk011_no_tomorrow,ov011_bar,,,,,seat_bar,,,"거스와 술자리 — 단계 3 19:00 트리거 no_tomorrow / 자유: 필이 말 걸면 같은 대화 (다시 들으면 끝에 ""마누라 연주회 맨 앞줄"" · 뒷줄 mem.bruce_dream)"
+home,,,,,tpl,,go_home,,,,,,,,,,,부부방 22:22 도착 → 잠 → end
+helped,,,,,bark,,,bk011_thanks,,,,,,,,,,"""허허, 고맙네. 허리가 멀쩡하네."" → 술집 대신 파티 (plan 8.5)"
+,,,,,move,,piano_acad_bedroom,,,,,,,,,,,18:18 도착 — 씻고 옷 갈아입음
+,,,,19:08,stay,,,,,,,,,,,,,
+,,,,,move,,church_hall,,,,,,,,,,,19:29 도착
+party,,,,19:40,join,,party,,tk011_party,,home,,home,,,,,파티 (event_002 gather bruce?) — 인사 tke002_thanks_bruce · 마리아 연주를 맨 앞에서 (plan 8.5)
+lost,,12:00,,,set,,truck_robbed,TRUE,,,,,,,,,,12:00 돈가방이 없는 걸 알아챔 → 출발 취소 (프랭크는 12:02에 읽고 수사 probe · TR13-2)
+,,,,,bark,,,bk011_robbed,,,,,,,,,,"""돈가방이…… 없어! 프랭크!"""
+,,,,13:30,stay,,,,tk011_robbed,,,,,,truck_side,,,프랭크 수사에 협조 (npc_007 probe 13:30까지)
+,,,,,lock,,cash_truck,,,,,,,,,,,
+,,,,,move,,piano_acad,,,,,,,,,,,13:31 도착
+,,,,16:43,stay,,,,,,,,,,,,,넋을 놓음 — 출발 취소라 18:15 귀환 검사·허리 사건 없음
+,,,,,move,,bar,,,,,,,,,,,17:03 도착 — 거스 17:00 개점
+,,,,,goto,,,,,,bar,,,,,,,술집에서 절망 (plan 8.3) — 같은 술자리
+on_no_tomorrow,,,,,interrupt,,phil,,tk011_no_tomorrow,,,,,,,,,"트리거 no_tomorrow — 레일 단계 3 bar_talk gate (RL12) · ""내일이 없다면? ……진짜 없다면 오히려 좋겠네."" → 힌트 여섯 줄 → mem.no_tomorrow (레일 효과) · 거스가 맞장구 (대화 안 거스 줄)"
+,,,,,return,,,,,,,,,,,,,

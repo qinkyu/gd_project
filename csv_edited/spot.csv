@@ -26,7 +26,7 @@ lodg_rm4,bed_1,,,리타
 lodg_owner,bed_1,,,아서
 lodg_owner,bed_2,,,마사
 #────────── 300 피아노학원 (piano_acad) ──────────,,,,
-piano_acad_front,truck_side,2,,수송차 옆 — 브루스 점검 06:25 · 돈가방 싣기 11:30 (프랭크·토미)
+piano_acad_front,truck_side,2,,수송차 옆 — 브루스 점검 06:20 · 돈가방 검사 11:30 (프랭크 입회·토미) · 귀환 검사 18:01 (npc_011)
 piano_acad,bed_sofa,,,예비 침대 (거실 소파)
 piano_acad_lesson,i_shelf,,,box_piano_acad_lesson_shelf (마리아 책장)
 piano_acad_lesson,seat_piano,2,,피아노 의자 — 16:00 클레어 레슨 · 연탄 (npc_014 · plan 9.5)

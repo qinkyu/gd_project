@@ -52,7 +52,7 @@ stage3,,,13,to_van,11:50,phil.place == van_front,12:05,psych_clinic*|van_front,v
 stage3,,,14,depart,,phil.place == van,12:28,van_front|van,,,,rita:dp_force,none,,,none,,,,,또 막힘 — 탈출 실패를 한 번 더
 stage3,,,15,return,18:00,talked(tk003_return),18:15,van_front,van_front,auto,van_front:bk001_stuck_again,rita:return,none,,,none,,,,,귀환 → 리타의 저녁 초대 (tk003_return 단계 3 갈래) → 뿌리침 / 또 막힘 혼잣말 / 18:00 봉인이 풀리면 필이 중계차에서 자동으로 내림 (go auto)
 stage3,,,16,to_bar,,phil.place == bar,18:40,bar|bar_bath,bar,auto,,,none,,,none,,,,,술집으로 자동 이동 (리타의 저녁 초대는 뿌리친 뒤)
-stage3,,,17,bar_talk,,talked(tk011_no_tomorrow),19:40,bar|bar_bath,,,,bruce:no_tomorrow,none,,19:00,none,,,,mem.no_tomorrow = TRUE,"브루스·거스 ""내일이 없다면?"" → 생각의 전환"
+stage3,,,17,bar_talk,,talked(tk011_no_tomorrow),19:40,bar|bar_bath,,,,bruce:on_no_tomorrow,none,,19:00,none,,,,mem.no_tomorrow = TRUE,"브루스·거스 ""내일이 없다면?"" → 생각의 전환"
 stage3,,,18,rampage,,phil.place == police_station_cell,20:30,bar|bar_front|bar_storage|bar_bath,,,,,execute,bar_rampage,,none,gus|bruce|frank,,,,무전취식·폭행 → 거스 신고 → 프랭크 → 경찰에게도 주문 → 제압 → arrest / 안 하면 20:30에 필이 스스로
 stage3,,,19,cell,,phil.sleeping,29:00,police_station_cell,police_station_cell,,police_station_cell:bk001_all_gone,,hurry,,,auto,,,,mem.rail_stage = 4,어차피 다 없어질 거야 → bed_cell
 #────────── 단계 4 — 즐기기 · 네드 타격 · 낸시 정보 · 잠 튜토리얼 (4일째) ──────────,,,,,,,,,,,,,,,,,,,,,

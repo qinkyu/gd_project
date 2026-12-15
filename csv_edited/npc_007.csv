@@ -7,7 +7,7 @@ guard,,,,07:50,stay,,,,tk007_guard,,,,,,guard,stand,광장에서 행사 경비�
 ,,,,,move,,police_station,,,,,,,,,,,08:04 도착
 office,,,,11:10,stay,,,,tk007_office,mo007_album,,,,,seat_desk,write,경찰서에서 서류를 보는 프랭크를 봤다,"책상 위 카드 앨범 (examine_album → mem.frank_card) / 혼잣말 ""앨범 빈칸…… 언젠가는."""
 ,,,,,move,,piano_acad_front,,,,,,,,,,,11:29 도착
-truck,,,,12:00,stay,,,,tk007_truck,,,,,,truck_side,guard,수송차 옆을 지키는 프랭크를 봤다,11:30 돈가방 싣기 호위 · 11:45 토미 틈 (plan 8.3) / 야구 카드를 떨어뜨리면 트리거 card
+truck,,,,12:00,stay,,,,tk007_truck,,,,,,truck_side,guard,수송차 옆을 지키는 프랭크를 봤다,11:30 돈가방 검사 입회 (수송차 안 돈가방을 브루스와 같이 확인 · npc_011) · 11:45 토미 틈 (plan 8.3) / 야구 카드를 떨어뜨리면 트리거 card
 ,,,,12:02,stay,,,,tk007_truck,,,,,,truck_side,salute,,출발 배웅 — 브루스가 12:00에 켠 truck_robbed가 다음 분에 보임 (TR13-2)
 ,truck_robbed,,,,goto,,,,,,probe,,,,,,,털린 날 = 수사 (점심·로비에 안 옴 · plan 9.4)
 lunch,,,,,move,,restaurant,,,,,,,,,,,12:12 도착

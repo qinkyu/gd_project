@@ -1,0 +1,5 @@
+id,cond,mode,label,param,actor,priority,repeat,cooldown,force,_note
+string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|always,int,bool,string
+아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
+greet,"bruce.place == piano_acad_front && near(bruce, phil) && time < 06:40",bark,,bk011_morning,,10,once,,,"""어이, 좋은 아침! 오늘도 춥구먼."" — 단계 1~4 필이 06:22쯤 지나감 (레일 to_square ""브루스와 인사"")"
+no_tomorrow,"mem.rail_stage == 3 && bruce.place == bar && near(bruce, phil) && time >= 19:00 && !talked(tk011_no_tomorrow)",call,on_no_tomorrow,,,20,once,,,단계 3 — 레일 bar_talk(19:00~19:40 · places 술집·화장실 두 곳 → 트리거 패턴) · 필은 18:19쯤 먼저 와서 19:00까지 기다림
