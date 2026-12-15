@@ -1988,7 +1988,7 @@ label | cond                    | action | target   | spot     | _note
 |---|---|
 | SL1 | `action.csv` **`sleep`** (stay 계열): 상태 `.sleeping`, 기본 동작 `sleep`, 시간 = `duration`/`end`, **비우면 `day_end`까지**. 자는 NPC에게는 말 걸기 불가 (`player_talk` = `block`) |
 | SL2 | **필**: 어디서나 `sleep` 상호작용 (`player_action`, 전투·대화 중 제외). 근처(`interact_range`)에 빈 `bed_` spot이 있으면 그 침대에, 없으면 그 자리에서. NPC가 자는 침대는 회색 "누가 자고 있음" |
-| SL3 | **시간 선택 창**: `sleep_step_minutes` 단위, 최대 `sleep_max_minutes`. 깰 시각을 미리 보여 줌 (예: 20:00에 10시간 → 06:00 = 그대로 마감) |
+| SL3 | **시간 선택 창**: `sleep_step_minutes` 단위, 최대 `sleep_max_minutes`. 깰 시각을 미리 보여 줌 (예: 20:00에 10시간 → 06:00 = 그대로 마감). **`day_end`를 넘는 칸은 마지막 한 칸 "06:00 = 그대로 마감"으로 묶어 보여 줌** (예: 18:28에 깨면 … 05:58 · 06:00 마감 — 단계 4 잠 튜토리얼) |
 | SL4 | 진행: 시계 × `fast_forward_mul` (TS3), NPC 로직은 평소대로 |
 | SL5 | **[일어나기]** 버튼으로 언제든 깸 (기절과의 차이). 예외: 레일 집중 모드 (6.6 FO6) |
 | SL6 | **회복**: 1시간마다 `fatigue −sleep_fatigue_per_h`, `drunk −sleep_drunk_per_h`. 침대가 아니면 × `sleep_rough_pct` |
@@ -2911,7 +2911,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | 같은 분 강제 노드 겹침 | 규칙 없음 | **시트 번호 순**, 뒤쪽은 대화가 끝난 뒤 재판정 (RL12-6, 2026-12-15) |
 | 같은 분 강제 노드 — 앞 노드를 수락함 | 정하지 않음 (데려가는 사람이 둘이 될 수 있음) | 앞 `escort`·`command`를 수락했으면 뒤쪽은 FA3 실패, 거절했을 때만 이어짐 (RL12-6, 2026-12-15) |
 | 필의 문 잠그기 | 행동 없음 (지나가기만 하면 문 상태 유지) | `lock_door`·`unlock_door` + 조건 함수 `key()` (KY7, 2026-12-15) |
-| 잠 상한 | `sleep_max_minutes` 600 | 720 — 단계 4 잠 튜토리얼에서 19:30 → 30:00(630분)을 한 번에 (2026-12-06) |
+| 잠 상한 | `sleep_max_minutes` 600 | 720 — 단계 4 잠 튜토리얼에서 깬 시각(18:28쯤) → 30:00(약 692분)을 한 번에 (2026-12-06 · 2026-12-15 깨는 시각 바로잡음) |
 | 자살 방법 | 절벽·권총·약 | + 종탑 `jump_tower` · 욕조 토스터 `toaster_bath` (차에 뛰어들기 대신), 라디오 부수기 `radio_smash` (`loop >= 10`) (2026-12-05) |
 | spot 목록 | Godot 장면의 Marker3D가 원본 | `csv_edited/spot.csv`가 원본, 위치만 배치·장면 (SP2·SP16, 2026-12-03). `character.csv`의 `bed` 채움 |
 | 공통 실패 | `move`의 `locked`, `talk`의 `dlg_*`를 `action.csv`에 적음 | FT·FD·FA1(이동)은 공통 → CSV에 적지 않음 (4.11) |

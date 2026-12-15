@@ -67,8 +67,8 @@ stage4,,,7,to_breakfast,07:58,phil.place == restaurant,08:05,,restaurant,auto,,,
 stage4,,,8,feast,,talked(tk003_breakfast),08:30,restaurant|restaurant_bath,,,,rita:bf_force,none,,,none,,,,,필이 마구 먹으며 헛소리 → 리타 질려서 먼저 감
 stage4,,,9,nancy,,talked(tk015_breakfast),08:40,restaurant|restaurant_bath,nancy,auto,,,none,,,none,,,,,"""매력적인 아가씨네요?"" → 고교·은사 정보 (대화가 mem.nancy_info) / 필이 낸시에게 자동으로 걸어가 말을 검 (go auto · 인물) · 낸시는 08:45 병원으로 (RL11)"
 stage4,,,10,to_bed,,phil.place == lodg_rm1,09:40,lodg_*,lodg_rm1,auto,restaurant_front:bk001_enough,,none,,,none,,,,,오늘은 이걸로 충분해
-stage4,,,11,sleep1,,talked(mo001_day_end),,lodg_rm1,,,,,none,,,window,,sleep:600,mo001_tut_sleep,,"10시간 고정 · [일어나기] 숨김 → 19:30에 깨면 자동 혼잣말 ""하루는 정해진 때에만 끝나"""
-stage4,,,12,sleep2,,time >= 29:59 && phil.sleeping,,lodg_rm1,,,,,none,,,window,,sleep,mo001_tut_day_end,mem.rail_stage = 5,"시간 창에 ""06:00 = 그대로 마감"" → 30:00 slept"
+stage4,,,11,sleep1,,time >= 18:00 && !phil.sleeping,,lodg_rm1,,,,,none,,,window,,sleep:600,mo001_tut_sleep,,10시간 고정 · [일어나기] 숨김 — 08:28쯤 누움 → 18:28쯤 깨면 goal (깨어남 · 08:28 전에는 못 자므로 18:00 전에 깨는 일 없음) → 잠 2 안내 혼잣말로
+stage4,,,12,sleep2,,time >= 29:59 && phil.sleeping,,lodg_rm1,,,,,none,,,window,,sleep,mo001_tut_day_end,mem.rail_stage = 5,"깬 직후 집중 모드 시작 = hint mo001_tut_day_end 첫 줄 ""하루는 정해진 때에만 끝나"" + 하루 마감 안내 (FO5) → 시간 창 마지막 칸 ""06:00 = 그대로 마감"" (SL3) → 30:00 slept"
 #────────── 단계 5 — 책갈피 저장 (5일째) ──────────,,,,,,,,,,,,,,,,,,,,,
 stage5,mem.rail_stage == 5,,1,wake,,mem.bookmark_unlocked,,lodg_rm1,,,,,none,,,none,,,,,"흥얼거림 + ""이번엔 그 순간을 붙잡아 둬야지"" (mo001_wake rail_stage 5 줄) → 해금"
 stage5,,,2,lobby,,phil.place == lodg_front,06:15,lodg_*,lodg_front,auto,,,none,,,none,,,,,즐겁게 인사하며 지나감
