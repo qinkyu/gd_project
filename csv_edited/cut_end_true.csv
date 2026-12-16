@@ -1,0 +1,18 @@
+pic,ctl,cond,speaker,text,sound,voice,_note
+string,string,expr,ref:character,string,string,string,string
+그림 id(채우면 페이드로 바뀜),흐름 표시,조건,말하는 사람(비우면 위와 같음 · 서술 narr),대사,소리(비우면 계속 · stop 끔),목소리,메모
+end_true_01,,,rita,……아직 있네요?,song_end_true,,숙소1 아침 햇살 · 리타가 옆에서 눈을 뜸
+,,,phil,응. 그리고 오늘은 3일이야.,,,
+,,,rita,"(웃으며) 무슨 소리예요, 그게.",,,
+,,,phil,"설명하자면 길어. 아주, 아주 길어.",,,
+end_true_02,,,rita,눈이 다 그쳤어요. 무대도 녹기 시작했네요.,,,눈 그친 광장 · 두 사람의 뒷모습
+,?,mem.nancy_night || mem.lucy_nights >= 1 || mem.debbie_night,phil,이번엔 진짜로 다르게 살게.,,,하룻밤 기억 (plan 10.2) — 리타는 기억이 아니라 필의 말에 답함 (CH9)
+,,,rita,"필 씨, 오늘따라 좀 이상해요. ……좋은 쪽으로요.",,,
+,?,,,,,,
+,--,,,,,,
+,?,mem.lucy_blessed || mem.frank_lucy || mem.claire_stays,phil,"이 마을, 좀 더 있다 갈까?",,,도운 기억 (plan 10.2)
+,,,rita,정말요? ……좋아요.,,,
+,?,,phil,가자. 커피 사 줄게.,,,
+,,,rita,좋아요.,,,
+,--,,,,,,
+,,,rita,"가요, 필 씨. 봄이 오기 전에.",stop,,→ 크레디트

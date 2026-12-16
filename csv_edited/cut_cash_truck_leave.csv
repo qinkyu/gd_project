@@ -1,0 +1,7 @@
+pic,ctl,cond,speaker,text,sound,voice,_note
+string,string,expr,ref:character,string,string,string,string
+그림 id(채우면 페이드로 바뀜),흐름 표시,조건,말하는 사람(비우면 위와 같음 · 서술 narr),대사,소리(비우면 계속 · stop 끔),목소리,메모
+cash_truck_leave_01,,,narr,"(엔진이 걸리고, 짐칸이 덜컹 흔들린다)",engine_hum,,수송차 짐칸 어둠 · 문틈으로 새는 빛 · 바닥의 돈가방 (VH4 — 필이 열쇠를 훔쳐 탔을 때)
+,,,bruce,"(운전석 너머로 흥얼거린다) 흠, 흠흠……",,,
+,,,phil,(속으로) ……숨소리도 내면 안 돼.,,,
+,,,bruce,허허…… 막혔군.,engine_stop,,끝나면 18:00까지 봉인

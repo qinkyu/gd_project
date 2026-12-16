@@ -1,0 +1,5 @@
+pic,ctl,cond,speaker,text,sound,voice,_note
+string,string,expr,ref:character,string,string,string,string
+그림 id(채우면 페이드로 바뀜),흐름 표시,조건,말하는 사람(비우면 위와 같음 · 서술 narr),대사,소리(비우면 계속 · stop 끔),목소리,메모
+cash_truck_return_01,,,narr,(엔진이 꺼진다. 문 너머로 발소리가 다가온다),engine_stop,,같은 짐칸 · 문틈 빛이 주황 / 들켰는지는 18:01 브루스 unload 검사 (npc_011)
+,,,phil,(속으로) ……돌아왔어.,stop,,

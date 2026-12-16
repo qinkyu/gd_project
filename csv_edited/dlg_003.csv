@@ -176,6 +176,12 @@ tk003_work,,,,,rita,"자, 장비 정리 중이에요! 12시 반엔 출발해야 
 ,,?,loop_proven_today,,rita,……오늘은 안 떠나니까 천천히 해도 되는데. 습관이라서요.,,,,,,,,,,
 ,,?,,,rita,필 씨도 짐 챙겨요. 늦으면 두고 가요!,,,,,,,,,,
 ,,--,,,,,,,,,,,,,,
+,,*watch,"has(phil, stopped_watch) && !chose(tk003_work, watch)",,,이거 좀 봐. 금고에서 나온 시계야.,,,,,,,,,,금고 물건 (plan 10.4) — 아이템 보여 주기 대신 선택지
+,,,,,rita,"6시에 멈췄네요. 아침일까요, 저녁일까요?",,,confused,,,,,,,
+,,*ticket,"has(phil, old_ticket) && !chose(tk003_work, ticket)",,,이건 금고에 있던 버스표.,,,,,,,,,,
+,,,,,rita,날짜가 지워졌네요. 이 사람은 언제 떠나려 했을까요?,,,sad,,,,,,,
+,,*,,,,이따 봐.,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
 bk003_van_broken,,,,,rita,"아, 진짜……! 오늘은 못 가요.",,,angry,,,,,,,11:40 중계차 고장 (van_broken · rita_stay)
 bk003_ruined,,,,,rita,어…… 마못이 어디 갔어요?,,,surprised,,,,,,,ceremony_ruined
 bk003_helped,,,,,rita,……저 사람이 저런 것도 하는구나.,,,,,,,,,,필이 남을 돕는 걸 봄 (on_helped)
