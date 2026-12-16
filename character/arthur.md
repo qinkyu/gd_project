@@ -88,4 +88,5 @@
 - `dlg_e001` 행사 진행 4줄 (`ove001_prep`·`ove001_speech`·그림자·`ove001_close`)
 - `dlg_e002` 파티 여는 말·감사 인사·축복·경매·맺는 말 (71행 "리타 양가" 오타 → "리타 양이")
 - `dlg_004` `tk004_spring`(06:05 "봄은 언제 오나요?" 단계 1~5 갈래) · `mo004_morning`(연설 연습) — 2026-12-16
+- `dlg_004` 묶음 3e — 마못 `mo004_burrow`·bark 5(`no_marmot`·`thief`·`cynical` 하오체·`done`·`ruined`) · 질식 복선 `ov004_breakfast`·`ov004_lunch`·`mo004_hungry`·`tk004_chat` · `mo004_speech` · `tk004_saved` · `tk004_hospital`("누가 등이라도 쳐 줬으면") · `tk004_party` — 2026-12-16
 - 만들 대화: 06:05 로비 "봄은 언제 오나" (단계별 반응) · 질식 bark · 냉소 방송 뒤 냉담 bark · 마못굴 혼잣말

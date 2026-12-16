@@ -1,0 +1,14 @@
+dlg,opt,ctl,cond,locked,speaker,text,sound,voice,face,anim,pct,time,mem,effect,journal,_note
+string,string,string,expr,expr,ref:character,string,string,string,string,string,int,int,string,expr,string,string
+대화 id(채우면 시작),대화 설정,흐름 표시,조건,회색 조건(선택지만·조건 ? 필 bark),말하는 사람(비우면 위와 같음),대사(비우면 침묵),배경음·효과음(비우면 앞 소리 계속·stop = 끔),목소리 id(비우면 글자만),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
+mo020_open,,,,,samuel,오늘은 결혼식이 있으니 깨끗이.,,,,,,,,,,예배당 정리·헌금 장부
+,,,,,samuel,(헌금 장부를 넘긴다) ……올해도 적군.,,,,,,,,,,
+tk020_chat,,?,samuel.place == church_hall,,samuel,마못의 날에 오셨군요. 평안하십시오.,,,smile,,,,,,,파티 준비·손님 맞이
+,,?,time < 14:30,,samuel,필 씨. 오늘 오후에 결혼식이 있습니다. 예배당은 짧게 둘러보시길 바랍니다.,,,smile,,,,,,,예배당 정리
+,,?,,,samuel,결혼식 준비 중입니다. 축복이 함께하길 바랍니다.,,,smile,,,,,,,결혼식 준비
+,,--,,,,,,,,,,,,,,
+mo020_rectory,,,,,samuel,"형제자매 여러분…… 아니, ""여러분""이 낫겠군.",,,,,,,,,,사택 설교 준비
+,,,,,samuel,짧게 하겠습니다. 짧게.,,,,,,,,,,
+tk020_party,,?,arthur.place != church_hall,,samuel,회장님이 편찮으셔서 제가 사회를 맡았습니다. 짧게 하겠습니다.,,,,,,,,,,파티 — 아서가 없으면 대리 사회
+,,?,,,samuel,참으로 기쁜 날입니다. 평안하십시오.,,,smile,,,,,,,
+,,--,,,,,,,,,,,,,,

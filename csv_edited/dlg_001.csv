@@ -44,3 +44,4 @@ bk001_no_poem,,,,,phil,"……뭔가 멋진 말을 하고 싶은데, 떠오르�
 bk001_speech_low,,,,,phil,"……하고 싶은 말은 있는데, 입에서 나오질 않네.",,,,,,,,,,멋진 연설 회색 — 화술 미달 (dlg_e001)
 bk001_tire_how,,,,,phil,……어떻게 가는 건지 모르겠어.,,,,,,,,,,fix_tire 회색 — mem.car_repair 없음
 bk001_tire_nut,,,,,phil,……너트가 꿈쩍도 안 해.,,,,,,,,,,fix_tire 회색 — 힘 모자람
+bk001_safe_why,,,,,phil,……내 방에 왜 금고가……,,,confused,,,,,,,숙소1 금고 살펴보기 examine_safe (plan 10.4 ①)
