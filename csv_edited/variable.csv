@@ -32,6 +32,7 @@ loop_proven_today,bool,,,FALSE,loop,오늘 리타에게 루프 증명 성공 →
 maria_student,bool,,,FALSE,mem,마리아의 제자가 됨 → piano 상한 열림 (plan 8.4)
 debbie_student,bool,,,FALSE,mem,데비의 제자가 됨 → sculpt 상한 열림 (plan 8.4)
 frank_card,bool,,,FALSE,mem,프랭크가 야구 카드에 넋을 놓는 것을 앎 → 수송차 털기 (plan 8.4)
+rookie_offered,bool,,,FALSE,loop,오늘 올리브가 창고에서 루키 카드를 꺼내 옴 → 잡화점 진열 (tk022_shop *card · plan 8.4 · CH11)
 quiz_answers,bool,,,FALSE,mem,퀴즈 방송을 끝까지 봐서 정답을 앎 (plan 8.5)
 heimlich_known,bool,,,FALSE,mem,낸시에게 하임리히법을 배움 → arthur_choke (plan 8.5·9.3)
 bruce_helped,bool,,,FALSE,loop,브루스 대신 짐을 들어 줌 → party_praise (plan 8.5)
