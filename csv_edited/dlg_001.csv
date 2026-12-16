@@ -9,14 +9,14 @@ mo001_wake,,?,mem.rail_stage == 1,,phil,또 이 동네군. 하루만 버티자.,
 ,,?,mem.rail_stage == 3,,phil,연필이…… 붙어 있어?,,,shock,wake_gasp,,,,,,단계 3 — 단계 2에 부러뜨린 연필이 멀쩡함
 ,,?,mem.rail_stage == 4,,phil,좋은 아침! 오늘은 뭘 해 볼까?,,,happy,wake_normal,,,,,,단계 4 — 생각의 전환 뒤 (mem.no_tomorrow)
 ,,?,end.reason == rewound,,phil,"……다시, 그 순간으로.",,,blank,wake_still,,,,,,책갈피 불러오기 (6.4 BM6)
-,,?,mem.rita_fail > mem.rita_fail_seen && mem.rita_fail == 1,,phil,뭐가 틀렸지?,,,confused,,,,mem.rita_fail_seen = mem.rita_fail,,,리타 문 앞 거절 다음 아침 한 번 (plan 9.7)
-,,?,mem.rita_fail > mem.rita_fail_seen && mem.rita_fail == 2,,phil,대사를 더 다듬으면……,,,,,,,mem.rita_fail_seen = mem.rita_fail,,,
-,,?,mem.rita_fail > mem.rita_fail_seen && mem.rita_fail >= 3,,phil,……대사 문제가 아닌가.,,,blank,,,,mem.rita_fail_seen = mem.rita_fail,,,→ 진심 선택지가 열림
-,,?,mem.lucy_nights > mem.lucy_nights_seen && mem.lucy_nights == 1,,phil,……그 애한테 거짓말을 했어. 항공사라니.,,,sad,,,,mem.lucy_nights_seen = mem.lucy_nights,,,루시와 새 밤을 보낸 다음 아침 한 번 (plan 9.4)
-,,?,mem.lucy_nights > mem.lucy_nights_seen && mem.lucy_nights == 2,,phil,또 그 방에 갔어. 그 애는 또 처음이었고.,,,sad,,,,mem.lucy_nights_seen = mem.lucy_nights,,,
-,,?,mem.lucy_nights > mem.lucy_nights_seen && mem.lucy_nights >= 3,,phil,몇 번째야. ……세는 것도 그만둬야 하나.,,,blank,,,,mem.lucy_nights_seen = mem.lucy_nights,,,
-,,?,mem.nancy_nights > mem.nancy_nights_seen && mem.nancy_nights == 1,,phil,……아무도 기억 못 하는데.,,,blank,,,,mem.nancy_nights_seen = mem.nancy_nights,,,낸시와 새 밤을 보낸 다음 아침 (plan 9.3)
-,,?,mem.nancy_nights > mem.nancy_nights_seen && mem.nancy_nights >= 2,,phil,또……,,,blank,,,,mem.nancy_nights_seen = mem.nancy_nights,,,
+,,?,mem.rita_fail > mem.rita_fail_seen && mem.rita_fail == 1,,phil,뭐가 틀렸지?,,,confused,,,,,mem.rita_fail_seen = mem.rita_fail,,리타 문 앞 거절 다음 아침 한 번 (plan 9.7)
+,,?,mem.rita_fail > mem.rita_fail_seen && mem.rita_fail == 2,,phil,대사를 더 다듬으면……,,,,,,,,mem.rita_fail_seen = mem.rita_fail,,
+,,?,mem.rita_fail > mem.rita_fail_seen && mem.rita_fail >= 3,,phil,……대사 문제가 아닌가.,,,blank,,,,,mem.rita_fail_seen = mem.rita_fail,,→ 진심 선택지가 열림
+,,?,mem.lucy_nights > mem.lucy_nights_seen && mem.lucy_nights == 1,,phil,……그 애한테 거짓말을 했어. 항공사라니.,,,sad,,,,,mem.lucy_nights_seen = mem.lucy_nights,,루시와 새 밤을 보낸 다음 아침 한 번 (plan 9.4)
+,,?,mem.lucy_nights > mem.lucy_nights_seen && mem.lucy_nights == 2,,phil,또 그 방에 갔어. 그 애는 또 처음이었고.,,,sad,,,,,mem.lucy_nights_seen = mem.lucy_nights,,
+,,?,mem.lucy_nights > mem.lucy_nights_seen && mem.lucy_nights >= 3,,phil,몇 번째야. ……세는 것도 그만둬야 하나.,,,blank,,,,,mem.lucy_nights_seen = mem.lucy_nights,,
+,,?,mem.nancy_nights > mem.nancy_nights_seen && mem.nancy_nights == 1,,phil,……아무도 기억 못 하는데.,,,blank,,,,,mem.nancy_nights_seen = mem.nancy_nights,,낸시와 새 밤을 보낸 다음 아침 (plan 9.3)
+,,?,mem.nancy_nights > mem.nancy_nights_seen && mem.nancy_nights >= 2,,phil,또……,,,blank,,,,,mem.nancy_nights_seen = mem.nancy_nights,,
 ,,?,end.drunk >= 70,,phil,머리가…… 안 아프네?,,,confused,wake_normal,,,,,,
 ,,?,,,phil,,,,,wake_normal,,,,,,그 외 = 혼잣말 없이 일어남
 ,,--,,,,,,,,,,,,,,

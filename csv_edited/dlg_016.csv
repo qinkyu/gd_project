@@ -13,7 +13,7 @@ tk016_lesson,,?,"claire_yield || (chose(tk014_lesson, together) && claire.place 
 ,,?,,,maria,지금은 클레어 씨 레슨 시간이에요~ 끝나고 오세요!,,,,,,,,,,
 ,,->end,,,,,,,,,,,,,,
 ,,--,,,,,,,,,,,,,,
-,,*lesson,,phil.money < cfg.maria_lesson_fee,,(레슨비를 낸다) 잘 부탁드려요.,,,,,,,mem.maria_student = TRUE,phil.money -cfg.maria_lesson_fee,,레슨비는 매번 · 처음 받으면 제자
+,,*lesson,,phil.money < cfg.maria_lesson_fee,,(레슨비를 낸다) 잘 부탁드려요.,,,,,,,maria_student,phil.money -cfg.maria_lesson_fee,,레슨비는 매번 · 처음 받으면 제자
 ,,?,phil.dexterity >= cfg.dex_piano_min,,maria,손목에 힘 빼고요~ 건반을 누르는 게 아니라 떨어뜨리는 거예요.,,,,,,,,,,
 ,,,,,phil,(레슨을 받는다),,,,,,60,,phil.piano +cfg.lesson_piano_gain,마리아에게 피아노 레슨을 받았다,60분 (DT2)
 ,,,,,maria,"어쩜, 오늘 소리가 달라요!",,,happy,,,,,,,

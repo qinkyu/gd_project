@@ -165,7 +165,7 @@ tk003_dinner,,,,,rita,필 씨는 오늘 파티 갈 거예요? 교회 홀에서 �
 ,,=dfree,,,rita,뭐 물어볼 거 있어요?,,,,,,,,,,
 ,,*why,"!chose(tk003_dinner, why)",,,리타는 왜 기상 PD를 해?,,,,,,,,,,
 ,,,,,rita,"어릴 때 첫눈 온 날, 아빠랑 눈사람을 만들었어요.",,,smile,,,,,,,
-,,,,,rita,그날 하늘이 너무 예뻐서…… 그래서 날씨를 찍어요.,,,smile,,,,mem.rita_snow = TRUE,,리타가 날씨를 찍는 이유를 들었다 — 첫눈 온 날의 눈사람,
+,,,,,rita,그날 하늘이 너무 예뻐서…… 그래서 날씨를 찍어요.,,,smile,,,,rita_snow,,리타가 날씨를 찍는 이유를 들었다 — 첫눈 온 날의 눈사람,
 ,,*toast,"mem.rita_toast && !chose(tk003_dinner, toast)",,,사과주 한 잔 시킬까? 따뜻한 걸로.,,,,,,,,,,
 ,,,,,rita,"와, 어떻게 알았어요? ……그럼, 내일 날씨를 위하여!",,,happy,,,,,"rel(rita, phil, love) +cfg.rita_love_memory",,
 ,,*honest,(mem.claire_insight || mem.rita_fail >= 3) && !rita_honest,,,사실 오늘 다 꾸민 거야. 너한테 잘 보이고 싶어서.,,,,,,,,,,붙잡지 않은 날의 진심 (plan 9.7)
@@ -180,7 +180,7 @@ bk003_van_broken,,,,,rita,"아, 진짜……! 오늘은 못 가요.",,,angry,,,,
 bk003_ruined,,,,,rita,어…… 마못이 어디 갔어요?,,,surprised,,,,,,,ceremony_ruined
 bk003_helped,,,,,rita,……저 사람이 저런 것도 하는구나.,,,,,,,,,,필이 남을 돕는 걸 봄 (on_helped)
 bk003_jealous,,,,,rita,……즐거워 보이네요.,,,,,,,,,,파티에서 낸시와 붙어 있는 필을 봄 (plan 9.2)
-mo003_toast,,,,,rita,(잔을 들며) 따뜻한 사과주엔 역시 이거죠. 내일 날씨를 위하여!,,,smile,,,,mem.rita_toast = TRUE,,,저녁 식당 엿듣기 — 좋아하는 술·건배사 확정
+mo003_toast,,,,,rita,(잔을 들며) 따뜻한 사과주엔 역시 이거죠. 내일 날씨를 위하여!,,,smile,,,,rita_toast,,,저녁 식당 엿듣기 — 좋아하는 술·건배사 확정
 tk003_date,,?,mem.nancy_night && !ever_talked(tk003_date),,phil,(속으로) ……낸시 말이 맞았어.,,,,,,,,,,남는 날 오후 조작 데이트 (공원·광장) / 첫 데이트 전 낸시 동기 줄 (plan 9.7)
 ,,?,,,,,,,,,,,,,,
 ,,--,,,,,,,,,,,,,,
@@ -229,7 +229,7 @@ tk003_night,,?,"auction_won && rita_ice_done && rel(rita, phil, love) >= cfg.rit
 ,,*invite,,,,……들어올래?,,,,,,,,,,
 ,,?,"auction_won && rita_ice_done && rel(rita, phil, love) >= cfg.rita_sleep_love_min",,rita,(잠시 망설인다),,,shy,,,,,,,
 ,,->sleep,,,,,,,,,,,,,,
-,,?,talked(tk003_date) && !rita_honest,,rita,"오늘 당신, 내 대답을 미리 다 알고 있는 사람 같아요. ……무서워요.",,,sad,,,,mem.rita_fail +1,,,조작 데이트 실패 → 숙소4
+,,?,talked(tk003_date) && !rita_honest,,rita,"오늘 당신, 내 대답을 미리 다 알고 있는 사람 같아요. ……무서워요.",,,sad,,,,,mem.rita_fail +1,,조작 데이트 실패 → 숙소4
 ,,?,rita_honest,,rita,……오늘은 여기까지요. 좋은 하루였어요.,,,smile,,,,,,,
 ,,?,,,rita,"필 씨, 취했어요? 잘 자요.",,,,,,,,,,
 ,,--,,,,,,,,,,,,,,

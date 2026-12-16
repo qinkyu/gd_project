@@ -6,7 +6,7 @@ tk013_work,,?,"saw(debbie, carry_ice) || chose(tk013_work, craft) || chose(tk013
 ,,?,,,debbie,오늘은 안 돼요. 결혼식 백조를 깎아야 하거든요.,,,,,,,,,,
 ,,--,,,,,,,,,,,,,,
 ,,*craft,,,,백조 목선이 예쁘네요. 결을 따라 깎은 거죠?,,,,,,,,,,늘 보임 — 작업 이야기 (plan 8.4)
-,,,,,debbie,음…… 보는 눈은 있네요. 거기 앉아요. 손 좀 보죠.,,,,,,,mem.debbie_student = TRUE,,데비의 제자가 되었다,
+,,,,,debbie,음…… 보는 눈은 있네요. 거기 앉아요. 손 좀 보죠.,,,,,,,debbie_student,,데비의 제자가 되었다,
 ,,->lesson,,,,,,,,,,,,,,
 ,,*skill,mem.debbie_student,,,(칼을 받아 결을 따라 깎아 보인다),,,,,,,,,,제자였던 기억이면 더해짐 (CH6·CH9)
 ,,,,,debbie,……어디서 배웠어요? 손목을 쓰네요. 앉아요.,,,surprised,,,,,,,
@@ -22,7 +22,7 @@ tk013_work,,?,"saw(debbie, carry_ice) || chose(tk013_work, craft) || chose(tk013
 ,,*doubt,"!chose(tk013_work, doubt)",phil.speech < cfg.speech_doubt_min ? bk001_debbie_low / phil.sculpt < cfg.sculpt_doubt_min ? bk001_debbie_low,,"결혼, 고민돼요?",,,,,,,,,,회색 = 화술·조각 문턱 (plan 9.6 마음을 여는 문)
 ,,,,,debbie,(손을 멈춘다) ……,,,,,,,,,,
 ,,,,,debbie,프레드는 내가 남자 손님만 받아도 얼굴이 굳어요. 결혼하면 작업실 문도 잠글걸요.,,,sad,,,,,,,
-,,,,,debbie,사람도 얼음 같아요. 너무 꽉 쥐면 녹아요.,,,,,,,mem.debbie_doubt = TRUE,,데비는 결혼하면 갇힐까 봐 두렵다,
+,,,,,debbie,사람도 얼음 같아요. 너무 꽉 쥐면 녹아요.,,,,,,,debbie_doubt,,데비는 결혼하면 갇힐까 봐 두렵다,
 ,,->lm,,,,,,,,,,,,,,
 ,,*,,,,이만 가 볼게요.,,,,,,,,,,
 ,,--,,,,,,,,,,,,,,
@@ -66,5 +66,5 @@ tk013_hide,,,,,debbie,숙소요? ……프레드가 찾으러 올 거예요. 그
 ,,,,,phil,(문을 본다) ……잠가 두면 되겠지.,,,,,,,,,,
 tk013_night,,,,,debbie,나는 도망칠 핑계가 필요했을 뿐이에요. 당신도 그렇죠?,,,,,,,,,,숙소1 밤 (plan 9.6)
 ,,,,,phil,(속으로) ……맞아. 나도 그래.,,,,,,,,,,
-,,,,,debbie,(불을 끈다),,,,,,,mem.debbie_night = TRUE,,,
+,,,,,debbie,(불을 끈다),,,,,,,debbie_night,,,
 bk013_nowhere,,,,,debbie,……결국 아무 데도 못 가네.,,,sad,,,,,,,f_alone — 프레드에게 들킴
