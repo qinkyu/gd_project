@@ -454,7 +454,7 @@ chose(tk003_lunch, b) || mem.rita_likes_poem
 - 시각은 `HH:MM`, 장소·캐릭터는 `id` 그대로 (따옴표 없음)
 - 파이썬 검사: 정의되지 않은 변수, 없는 `id`, 괄호 짝 → 오류 시 저장 안 함
 - 식이 너무 길면 앞 노드에서 변수로 계산해 두고 그 변수만 적는다
-- **예약어**: enum 값(문 상태 `open`·`locked`·`sealed`, 실패 코드, `end.reason` 값, `tie` 종류, `mode` 값 등)·상태값·함수·**행동 이름**(`action.csv` 행동 · `player_action.csv` id · 내장 행동 `trade`·`steal` 등)·`true`/`false`는 **id·변수 이름으로 쓸 수 없음** → `==` 오른쪽이 enum 값인지 id인지 항상 구분됨 (파이썬 오류)
+- **예약어**: enum 값(문 상태 `open`·`locked`·`sealed`, 실패 코드, `end.reason` 값, `tie` 종류, `mode` 값 등)·상태값·함수·**행동 이름**(`action.csv` 행동 · `player_action.csv` id · 내장 행동 `trade`·`steal` 등)·`true`/`false`는 **id·변수 이름과 루틴 `label`·트리거 `id`로 쓸 수 없음** (`label`은 `x.node == 라벨`로 조건 오른쪽에 오므로, 2026-12-17) → `==` 오른쪽이 enum 값인지 id인지 항상 구분됨 (파이썬 오류)
 
 **`target`과 id 비교** ✅
 - `target` = 플레이어 행동·대사 효과의 **대상 id** (`player_action`의 `cond`·`effect`·`journal`, 대사 `effect`)

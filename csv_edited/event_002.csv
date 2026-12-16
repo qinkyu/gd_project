@@ -22,9 +22,9 @@ blessing,"lucy_cheered && near(lucy, party) && near(arthur, party)",,5,,stay,art
 ,"claire_stays_today && near(claire, party) && near(phil, party)",,,20:28,interrupt,claire,phil,,tke002_thanks_claire,,,,,,,,,party_praise claire (claire_stays_today) / 실패·조건 거짓 → 다음 사람
 dance,"frank_lucy_today && near(frank, party) && near(lucy, party)",,5,,stay,frank,,,,ove002_dance,,,,,,dance,,프랭크·루시 춤 (plan 9.4)
 auction,"near(phil, party) && near(arthur, party)",!20:30,,20:35,interrupt,arthur,phil,,tke002_auction_arthur,,,auction_s,,,,,,구간 auction · 늦게 온 아서 = 긴 경매 (plan 9.7)
-,,,,,goto,,,,,,late,,,,,,,
+,,,,,goto,,,,,,p_late,,,,,,,
 auction_s,"near(phil, party) && near(samuel, party)",,,20:35,interrupt,samuel,phil,,tke002_auction_samuel,,,,,,,,,사무엘 대리 = 짧고 썰렁한 경매
-late,,,,21:55,stay,,,,,,,,,,,idle,,파티 계속 (자유 시간)
+p_late,,,,21:55,stay,,,,,,,,,,,idle,,파티 계속 (자유 시간)
 close,"near(arthur, party)",,5,,stay,arthur,,,,ove002_close_arthur,,close_s,,,,speech,,맺는 말
 ,,,,,goto,,,,,,bye,,,,,,,
 close_s,"near(samuel, party)",,5,,stay,samuel,,,,ove002_close_samuel,,,,,,speech,,

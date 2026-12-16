@@ -13,7 +13,7 @@ ret2,time < 21:40,,,,goto,,eve,,,,,night,,,,,,
 on_follow,,,,30:00,follow,,phil,,tk008_follow,,ret,,,,,,,트리거 follow — 필을 따라감 (업어 옮기는 기능 없음 · plan 8.6) / 23:00 뒤에는 비틀거리며 / 마사 로비·사무엘 교회·식당·낸시 병원에서 끝남
 on_warm,,,,,set,,barney_follow,FALSE,,,,,,,,,,트리거 warm — 마사가 들임 (npc_005 on_barney tk005_barney)
 ,,,,30:00,stay,,,,tk008_warm,,,,,,seat_sofa,,,숙소 로비 소파 — 따뜻한 곳 (23:00 그 자리에서 쓰러짐)
-on_refused,,,,,set,,barney_follow,FALSE,,,,,,,,,,트리거 refused — 사무엘이 거절 (npc_020 on_barney tk020_barney · 고정)
+on_church_refused,,,,,set,,barney_follow,FALSE,,,,,,,,,,트리거 church_refused — 사무엘이 거절 (npc_020 on_barney tk020_barney · 고정)
 ,,,,,bark,,,bk008_refused,,,ret,,,,,,,"""……괜찮구먼. 늘 그랬지."" → 교회앞·거지구역으로"
 on_dinner,,,,,set,,barney_follow,FALSE,,,,,,,,,,트리거 dinner — 필을 따라 술집 (17:00~22:30 · 필이 거스에게 수프를 사 줌)
 ,,,30,,stay,,,,tk008_soup,,ret,,,,,eat,,"수프 한 그릇 ""……따뜻하구먼."" (술집 · 거스 영업 · 값은 필이 냄 = 대화 효과 phil.money)"

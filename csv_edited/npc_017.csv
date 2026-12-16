@@ -16,10 +16,10 @@ festival,,,,07:50,stay,,,,tk017_chat,,,,,,crowd,,,"마못 행사 구경 — 남�
 ,,,,12:40,stay,,,,tk017_chat,,,,,,seat_counter,,,점심
 ,,,,,move,,lodg_front,,,,,,,,,,,12:57 도착
 car,,,,14:30,stay,,,,tk017_chat,mo017_car,,,,,,crouch,,"""도로가 뚫리면 바로 떠나려고"" 차 손보기 (차 = 숙소앞 배경 모델 · 떠나지 않음 plan 3.2)"
-tire,,,,17:45,wait_until,,,tire_fixed,tk017_tire,ov017_tire,fixed,,late,,,crouch,,"14:30 펑크 ""에구머니, 바퀴가 주저앉았네. 이걸 어쩐다우."" — 필이 fix_tire 30분 (nora.node == tire) · ov 마지막 줄 mem.nora_tire_seen (learn_car · plan 8.3)"
+tire,,,,17:45,wait_until,,,tire_fixed,tk017_tire,ov017_tire,fixed,,n_late,,,crouch,,"14:30 펑크 ""에구머니, 바퀴가 주저앉았네. 이걸 어쩐다우."" — 필이 fix_tire 30분 (nora.node == tire) · ov 마지막 줄 mem.nora_tire_seen (learn_car · plan 8.3)"
 fixed,,,,,bark,,,bk017_fixed,,,,,,,,,,"""청년, 손재주가 좋구려! 덕분에 퀴즈에 늦지 않겠다우."""
 ,,,,,move,,lodg_lobby,,,,quiz,,,,,,,고친 시각 + 1분
-late,,,,,bark,,,bk017_late,,,,,,,,,,"""에구, 이 녀석이 또 말썽이구려. 퀴즈 늦겠다우!"" — 혼자 겨우 끼움"
+n_late,,,,,bark,,,bk017_late,,,,,,,,,,"""에구, 이 녀석이 또 말썽이구려. 퀴즈 늦겠다우!"" — 혼자 겨우 끼움"
 ,,,,,move,,lodg_lobby,,,,,,,,,,,17:46 도착 — 퀴즈에 늦음 (마사 17:30 시작)
 quiz,,,,18:20,stay,,,,tk017_quiz,ov005_quiz,,,,,seat_sofa,,,"퀴즈 TV 17:30~18:20 마사와 (plan 8.5 quiz_tv) — 필이 정답을 맞히면 ""에구머니, 청년이 다 맞히네! 방송국 사람이라 미리 아는 거유?"" / 고친 날은 처음부터"
 ,,,,,move,,restaurant,,,,,,,,,,,18:38 도착

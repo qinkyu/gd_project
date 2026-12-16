@@ -13,11 +13,11 @@ breakfast,,,,,move,,restaurant,,,,,,,,,,,07:59 도착 (식당은 루시가 06:24
 load,,,,,move,,piano_acad_front,,,,,,,,,,,11:28 도착
 ,,,,,unlock,,cash_truck,,,,,,,,,,,
 ,,,,11:39,stay,,,,tk011_truck,,,,,,truck_side,,,11:30 프랭크 입회 — 출발 전 점검 (npc_007 truck)
-inspect,,,,,take,,box_cash_truck_cargo,cash_bag,,,,,lost,,,,,수송차 돈가방 칸의 돈가방을 꺼냄 (돈가방은 처음부터 수송차 안 · item_init) — 그 전에 털렸으면 실패
+inspect,,,,,take,,box_cash_truck_cargo,cash_bag,,,,,b_lost,,,,,수송차 돈가방 칸의 돈가방을 꺼냄 (돈가방은 처음부터 수송차 안 · item_init) — 그 전에 털렸으면 실패
 ,,,,,drop,,,cash_bag,,,,,,,,,,수송차 옆 바닥에 놓고 프랭크와 같이 검사
 ,,,,11:44,stay,,,,tk011_truck,,,,,,truck_side,,,돈가방 검사 — 봉인·액수 확인 (프랭크 입회)
 change,,11:45,1,,talk,,tommy,,tk011_change,,,,,,,,,"토미 ""잔돈 바꿔 주세요"" → 브루스가 돌아섬 = 돈가방이 1분 동안 바닥에 (plan 8.3 유일한 틈 · 토미가 없으면 실패 → 다음 행)"
-,,,,,take,,,cash_bag,,,,,lost,,,,,바닥의 돈가방을 집음 — 그사이 필이 훔쳤으면 실패 (12:00에 알아챔)
+,,,,,take,,,cash_bag,,,,,b_lost,,,,,바닥의 돈가방을 집음 — 그사이 필이 훔쳤으면 실패 (12:00에 알아챔)
 ,,,,,drop,,box_cash_truck_cargo,cash_bag,,,,,,,,,,돈가방 칸에 다시 넣음
 ,,,,12:00,stay,,,,,,,,,,truck_side,,,
 depart,,!12:00,,,move,,cash_truck,,,,,,,,,,,출발
@@ -38,7 +38,7 @@ helped,,,,,bark,,,bk011_thanks,,,,,,,,,,"""허허, 고맙네. 허리가 멀쩡�
 ,,,,19:08,stay,,,,,,,,,,,,,
 ,,,,,move,,church_hall,,,,,,,,,,,19:29 도착
 party,,,,19:40,join,,party,,tk011_party,,home,,home,,,,,파티 (event_002 gather bruce?) — 인사 tke002_thanks_bruce · 마리아 연주를 맨 앞에서 (plan 8.5)
-lost,,12:00,,,set,,truck_robbed,TRUE,,,,,,,,,,12:00 돈가방이 없는 걸 알아챔 → 출발 취소 (프랭크는 12:02에 읽고 수사 probe · TR13-2)
+b_lost,,12:00,,,set,,truck_robbed,TRUE,,,,,,,,,,12:00 돈가방이 없는 걸 알아챔 → 출발 취소 (프랭크는 12:02에 읽고 수사 probe · TR13-2)
 ,,,,,bark,,,bk011_robbed,,,,,,,,,,"""돈가방이…… 없어! 프랭크!"""
 ,,,,13:30,stay,,,,tk011_robbed,,,,,,truck_side,,,프랭크 수사에 협조 (npc_007 probe 13:30까지)
 ,,,,,lock,,cash_truck,,,,,,,,,,,
