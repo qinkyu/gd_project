@@ -84,6 +84,7 @@
 | 2026-12-16 | **⑥ 묶음 1b** — 아침 마을 사람 `dlg_004` 아서 `tk004_spring`·`mo004_morning` · `dlg_005` 마사 `tk005_morning` · `dlg_006` 네드 `tk006_insurance`(단계 갈래 · `*punch`·`*dodge`) · `dlg_009` 루시 `tk009_prep`·쟁반 bark(말줄임 없이) · 브루스·낸시 아침 bark |
 | 2026-12-16 | **⑥ 묶음 1c** — 단계 3의 하루 `tk012_exam`(프레드) · `tk014_counsel`(클레어 소득 없는 상담) · `tk011_no_tomorrow`(브루스 힌트 여섯 줄)·`ov011_bar` · 거스 `mo019_open`·`tk019_bar`·`bk019_report` · 프랭크 `bk007_report`·`tk007_arrest`(사유별) · 필 `bk001_stuck_again`·`bk001_all_gone` |
 | 2026-12-16 | **⑥ 묶음 1d** — 낸시 줄기 바꿈: 단계 4 `tk015_breakfast` 필이 다짜고짜 캐물음(학교·과목 영어·선생님 하퍼) → 단계 5 `tk015_promise` 동창인 척을 들이대다 거절 → "친근하고 부담 없게" (`mem.nancy_wrong`은 대화가 켬 · 레일 `stage5 wrong` 효과에서 뺌) → 단계 6 부담 없는 동창인 척 → 점심 약속·`nancy_classmate` (기상캐스터 어필 뺌 · 점심은 늘 반말) · `tk015_hello` · 튜토리얼 혼잣말 6 · 필 bark 5 |
+| 2026-12-16 | **⑥ 묶음 2** — 리타 엔딩 줄기 `dlg_003` `tk003_work`·`tk003_date`·`tk003_party`·`tk003_ice`·`tk003_night`·`mo003_toast`·bark 4 · `tk003_return`·`tk003_dinner` 자유 갈래 · `mo001_wake` 거절 다음 아침 3단계 / `config` 리타 연애감정 4개(기억 10·진심 20·조각 30·눈사람 10 → 완벽한 하루 60~70) · `variable` `mem.rita_fail_seen` · 9.7 연애감정·문 앞 거절 규칙 |
 | 2026-12-16 | **일치 점검 2차** — plan 8.2 멋진 연설 회색 조건·냉소 단계 4부터 / system 부록 D11에 레일 검사 2줄 (`goal`의 `talked(mo…)`·마감 빈 구간의 목표 길 없음 = 오류 RL5-2 · 집중 모드 `talk:` 구간의 목표 대화가 그 NPC의 지금 노드 대화와 다름 / `from`이 그 NPC 도착 분과 같음 = FO3) |
 | 2026-12-15 | **레일 단계 6 필 시점 검토** — `nancy` 구간도 말 걸면 첫인사가 나와 막히던 문제 → `hello`(불러왔으면 통과 · 새 날이면 06:36 첫인사) · `promise`(레일이 `tk015_promise` 직접 시작) · `again`(수락이면 통과 · 틀리면 불러오기만)으로 나눔 (4 → 6구간) · 낸시 `greet` bark에 `!talked(tk015_hello)`(집앞에서 인사한 날 광장 첫인사 반복 없음) |
 | 2026-12-15 | **레일 단계 3 필 시점 검토** — `lobby`에 `from=06:06`(아서·마사 06:05 난입을 필이 끊음 · 전에는 06:04에 나가 장면이 없었음) · `fred`에 `wait_until=09:00`(병원 36분 대기 빨리 감기) · 10:20 클레어 전화는 빨리 감기 중이면 지나칠 수 있음(메모) · 술자리는 필이 18:35에 먼저 말을 걸면 일찍 시작(그대로) |
@@ -1188,7 +1189,9 @@
   - `mem.lucy_blessed`·`mem.frank_lucy`·`mem.claire_stays` 중 하나라도 있으면: "요즘은 남을 돕는 게 좋아."
 - **엔딩**: 탈출 여부는 10.1 `true_end` / `good_end` (`rita_together` + `helped_today` + `mem.barney_accepted`)
 
-- **남는 것**: `mem.rita_snow` · `mem.rita_toast` · `mem.rita_fail`(횟수) — 리타의 마음은 매일 0부터
+- **연애감정** (`config.csv`, 임시값): 기억 사용(사과주 건배·눈사람, 각각 하루 한 번) +10 · 진심 +20 · 얼음 조각 +30 · 눈사람 옆의 리타 +10 → 진심+조각+눈사람 = 60 = 같이 잠 문턱 `rita_sleep_love_min` (저녁 사과주까지 70). 조작 데이트만으로는 20이라 닿지 않음
+- **문 앞 거절**은 그날 데이트를 했고(`talked(tk003_date)`) 진심 전일 때만 `mem.rita_fail` +1. 기상 혼잣말은 새로 거절당한 다음 아침에만 (`mem.rita_fail_seen`)
+- **남는 것**: `mem.rita_snow` · `mem.rita_toast` · `mem.rita_fail`(횟수) · `mem.rita_fail_seen` — 리타의 마음은 매일 0부터
 - **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_003`(리타) 출발 취소·고장 반응·저녁 기억 대화·데이트·문 앞 거절·진심 선택지·경매 입찰·조각 반응·같이 잠 · `dlg_001` `mo001_wake` 조작 실패 3단계·낸시 동기 줄 · `player_action.csv`에 `break_van` (반영함) · 리타 루틴(붙잡은 날 오후 마을에 남음) · `party` 이벤트 `auction` 구간(리타·노라 입찰, 반영함) · 리타 루틴 22:00 노드 분기(약속 → 공원·작업실) · `variable.csv`에 `loop_proven_today`·`auction_won`·`rita_honest`·`rita_ice_done`·`rita_together`·`van_broken` (반영함) · `config.csv`에 경매 리타 호감 문턱·`rita_ice` `sculpt` 문턱·같이 잠 연애감정 문턱
 
 ---

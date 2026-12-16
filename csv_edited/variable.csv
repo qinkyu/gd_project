@@ -73,6 +73,7 @@ debbie_fled,bool,,,FALSE,loop,오늘 데비가 필을 따라 도망침 → 프�
 rita_snow,bool,,,FALSE,mem,리타의 첫눈 눈사람 이야기를 들음 → 데이트·루프 증명 필수 (plan 9.7)
 rita_toast,bool,,,FALSE,mem,리타가 좋아하는 술과 건배사를 앎 (plan 9.7)
 rita_fail,int,0,,0,mem,리타가 문 앞에서 돌아선 횟수 → 기상 혼잣말 단계 (plan 9.7)
+rita_fail_seen,int,0,,0,mem,기상 혼잣말이 짚은 rita_fail 횟수 → 새로 거절당한 다음 아침에만 혼잣말 (dlg_001 mo001_wake)
 van_broken,bool,,,FALSE,loop,오늘 필이 중계차를 고장 냄 → rita_stay (plan 9.7)
 rita_honest,bool,,,FALSE,loop,오늘 리타에게 진심 선택지를 고름 → 경매 (plan 9.7)
 auction_won,bool,,,FALSE,loop,오늘 리타가 경매에서 필을 낙찰 (plan 9.7)

@@ -9,6 +9,9 @@ mo001_wake,,?,mem.rail_stage == 1,,phil,또 이 동네군. 하루만 버티자.,
 ,,?,mem.rail_stage == 3,,phil,연필이…… 붙어 있어?,,,shock,wake_gasp,,,,,,단계 3 — 단계 2에 부러뜨린 연필이 멀쩡함
 ,,?,mem.rail_stage == 4,,phil,좋은 아침! 오늘은 뭘 해 볼까?,,,happy,wake_normal,,,,,,단계 4 — 생각의 전환 뒤 (mem.no_tomorrow)
 ,,?,end.reason == rewound,,phil,"……다시, 그 순간으로.",,,blank,wake_still,,,,,,책갈피 불러오기 (6.4 BM6)
+,,?,mem.rita_fail > mem.rita_fail_seen && mem.rita_fail == 1,,phil,뭐가 틀렸지?,,,confused,,,,mem.rita_fail_seen = mem.rita_fail,,,리타 문 앞 거절 다음 아침 한 번 (plan 9.7)
+,,?,mem.rita_fail > mem.rita_fail_seen && mem.rita_fail == 2,,phil,대사를 더 다듬으면……,,,,,,,mem.rita_fail_seen = mem.rita_fail,,,
+,,?,mem.rita_fail > mem.rita_fail_seen && mem.rita_fail >= 3,,phil,……대사 문제가 아닌가.,,,blank,,,,mem.rita_fail_seen = mem.rita_fail,,,→ 진심 선택지가 열림
 ,,?,end.drunk >= 70,,phil,머리가…… 안 아프네?,,,confused,wake_normal,,,,,,
 ,,?,,,phil,,,,,wake_normal,,,,,,그 외 = 혼잣말 없이 일어남
 bk001_hurry1,,,,,phil,……추워. 어서 광장으로 가야지.,,,,,,,,,,단계 1 피아노학원앞 (rail to_square)

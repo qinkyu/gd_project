@@ -94,6 +94,10 @@ van_broken_rita_affinity,story,int,10,,plan 9.7 rita_stay 중계차 고장 날 �
 ruined_rita_affinity,story,int,10,,plan 9.7 행사를 망친 날 내려가는 리타 호감 (임시값)
 help_seen_rita_affinity,story,int,10,,plan 9.7 필이 남을 돕는 걸 리타가 볼 때마다 오르는 호감 (임시값)
 flirt_seen_rita_affinity,story,int,10,,plan 9.2 파티에서 다른 플러팅 상대와 붙어 있는 필을 보면 내려가는 리타 호감 (임시값)
+rita_love_memory,story,int,10,,plan 9.7 리타 기억을 써서 사과주 건배·눈사람 (각각 하루 한 번) 연애감정 (임시값)
+rita_love_honest,story,int,20,,plan 9.7 진심 선택지 연애감정 (임시값)
+rita_love_ice,story,int,30,,plan 9.7 얼음 조각을 건넴 연애감정 (임시값)
+rita_love_ice_snow,story,int,10,,plan 9.7 조각이 눈사람 옆의 리타 (mem.rita_snow) 연애감정 더함 (임시값 · 진심+조각+눈사람 = rita_sleep_love_min)
 rail_stuck_min,time,int,30,분,6.6 RL13 레일 구간이 마감 뒤 이만큼 지나도 안 넘어가면 막힘 처리 (임시값)
 perfect_day,story,int,7,명,plan 10.1 엔딩 helped_today 문턱
 alms_money,story,int,5,,plan 8.6 바니에게 주는 돈 (적선 금액 · 임시값)
