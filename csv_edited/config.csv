@@ -77,6 +77,8 @@ dex_piano_min,story,int,40,,plan 8.4 피아노 진도 손재주 문턱
 dex_sculpt_min,story,int,35,,plan 8.4 얼음 조각 진도 손재주 문턱
 darts_dex_cap,story,int,60,,plan 8.4 다트로 오르는 손재주 상한 (> dex_piano_min·dex_sculpt_min)
 piano_play_min,story,int,50,,plan 8.5·9.5 파티 연주·클레어 연탄 piano 문턱 (임시값)
+maria_lesson_fee,story,int,5,,plan 8.4 마리아 피아노 레슨비 (매번 · 임시값)
+lesson_piano_gain,story,int,5,,plan 8.4 레슨 60분 piano 상승 (혼자 연습 +1의 다섯 배 · 임시값)
 barney_tries_min,story,int,3,회,plan 8.6 바니 시도 횟수 → 받아들임 장면 (임시값)
 suicide_streak_min,story,int,3,회,plan 8.7·9.5 / 6.3 ends(suicide) 문턱 — 치료 모드·기상 혼잣말·진단
 nancy_party_love_min,story,int,30,,plan 9.3 낸시 파티 약속 연애감정 문턱 (임시값)

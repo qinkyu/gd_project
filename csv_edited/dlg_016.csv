@@ -1,0 +1,43 @@
+dlg,opt,ctl,cond,locked,speaker,text,sound,voice,face,anim,pct,time,mem,effect,journal,_note
+string,string,string,expr,expr,ref:character,string,string,string,string,string,int,int,string,expr,string,string
+대화 id(채우면 시작),대화 설정,흐름 표시,조건,회색 조건(선택지만·조건 ? 필 bark),말하는 사람(비우면 위와 같음),대사(비우면 침묵),배경음·효과음(비우면 앞 소리 계속·stop = 끔),목소리 id(비우면 글자만),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
+tk016_chat,,?,maria.place == piano_acad_lesson && time < 12:00,,maria,"어쩜, 피아노 배우러 오셨어요? 레슨은 4시예요~ 지금은 파티 연주곡 연습 중이라서요.",,,smile,,,,,,,장소별 — 오전 연습 (레슨 시각 안내)
+,,?,maria.place == piano_acad_lesson && time < 16:00,,maria,오늘 저녁 파티 연주곡이에요~ 여기서 크레셴도!,,,happy,,,,,,,오후 연습·레슨 전
+,,?,maria.place == piano_acad_lesson,,maria,클레어 씨 배웅하는 중이에요~ 레슨은 매일 4시!,,,smile,,,,,,,레슨 뒤
+,,?,maria.place == church_hall,,maria,"자, 손 풀고. 박자, 박자. ……어쩜, 필 씨도 오셨네요!",,,happy,,,,,,,파티 준비
+,,?,time < 09:00,,maria,"토미! 연습은 이따가가 아니라 지금! ……아, 필 씨, 커피 드실래요~?",,,,,,,,,,가족 아침
+,,?,time < 14:00,,maria,토미가 또 공원에 간대요. 나무는 안 된다고 했는데~,,,,,,,,,,점심 — 14:00 복선
+,,?,,,maria,저녁 드시고 파티 오세요~ 제가 연주해요!,,,smile,,,,,,,저녁 준비
+,,--,,,,,,,,,,,,,,
+tk016_lesson,,?,claire_yield || (mem.claire_recital && claire.place == piano_acad_lesson),,maria,"어쩜, 클레어 씨가 순서를 양보했어요? 그럼 필 씨 차례예요~",,,happy,,,,,,,16:00~17:00 레슨 (plan 8.4 learn_piano) — 클레어 양보(tk014_lesson · 묶음 5) 또는 같이 배워요
+,,?,,,maria,지금은 클레어 씨 레슨 시간이에요~ 끝나고 오세요!,,,,,,,,,,
+,,->end,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+,,*lesson,,phil.money < cfg.maria_lesson_fee,,(레슨비를 낸다) 잘 부탁드려요.,,,,,,,mem.maria_student = TRUE,phil.money -cfg.maria_lesson_fee,,레슨비는 매번 · 처음 받으면 제자
+,,?,phil.dexterity >= cfg.dex_piano_min,,maria,손목에 힘 빼고요~ 건반을 누르는 게 아니라 떨어뜨리는 거예요.,,,,,,,,,,
+,,,,,phil,(레슨을 받는다),,,,,,60,,phil.piano +cfg.lesson_piano_gain,마리아에게 피아노 레슨을 받았다,60분 (DT2)
+,,,,,maria,"어쩜, 오늘 소리가 달라요!",,,happy,,,,,,,
+,,?,,,maria,틀려도 멈추지 마요! 음악은 계속 흘러가야 해요.,,,,,,,,,,손재주 미달 — 시간만 씀
+,,,,,phil,(레슨을 받는다),,,,,,60,,,피아노 레슨을 받았지만 손가락이 따라 주지 않았다,
+,,,,,maria,……손가락이 아직 좀 굳었네요~ 다음엔 더 좋아질 거예요.,,,smile,,,,,,,
+,,--,,,,,,,,,,,,,,
+,,*,,,,다음에 할게요.,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+mo016_practice,,,,,maria,오늘 저녁 연주곡…… 한 번만 더.,,,,,,,,,,오전 연습
+,,,,,maria,여기서 크레셴도!,,,happy,,,,,,,
+bk016_tommy,,,,,maria,"어쩜, 이를 어째……!",,,shock,,,,,,,14:00 토미가 떨어짐 (에이미가 알림)
+tk016_hurt,,,,,maria,"어쩜, 필 씨…… 토미가 나무에서 떨어졌어요. 팔이요.",,,sad,,,,,,,병원 대기
+,,,,,maria,괜찮아요~ 금방 낫는대요. ……괜찮아요.,,,smile,,,,,,,
+mo016_before,,,,,maria,클레어 씨 오늘은 끝까지 갈 수 있으려나~,,,,,,,,,,15:50 레슨 전
+mo016_nurse,,,,,maria,토미! 그러니까 나무는 안 된댔지.,,,,,,,,,,다친 날 토미 곁
+,,,,,maria,……오늘 연주는 못 하겠네.,,,sad,,,,,,,
+tk016_nurse,,,,,maria,필 씨…… 오늘은 토미 곁에 있어야 해서요. 파티 연주는 못 하겠어요.,,,sad,,,,,,,다친 날 — 필이 대신 연주할 수 있다는 힌트 (party_piano)
+,,,,,maria,누가 대신 쳐 주면 좋을 텐데~,,,smile,,,,,,,
+mo016_evening,,?,bruce.place == bar,,maria,"……오늘도 술집이구나. 괜찮아, 연주는 해야지.",,,sad,,,,,,,저녁 준비
+,,?,,,maria,"자, 저녁 먹고 파티 가자, 토미!",,,smile,,,,,,,
+,,--,,,,,,,,,,,,,,
+mo016_party,,,,,maria,"자, 손 풀고. 박자, 박자.",,,,,,,,,,파티 전 홀
+tk016_party,,?,party_played,,maria,"어쩜, 필 씨! 제 학생이 이렇게 잘 칠 줄이야~",,,happy,,,,,,,파티 — 칭찬 인사는 tke002_thanks_maria
+,,?,bruce.place == church_hall,,maria,"어쩜, 남편이 맨 앞줄에 앉았어요. 몇 년 만인지 몰라요~",,,shy,,,,,,,bruce_helped 날
+,,?,,,maria,파티 재밌죠~? 다음 곡도 들어 줘요!,,,happy,,,,,,,
+,,--,,,,,,,,,,,,,,

@@ -1,0 +1,23 @@
+dlg,opt,ctl,cond,locked,speaker,text,sound,voice,face,anim,pct,time,mem,effect,journal,_note
+string,string,string,expr,expr,ref:character,string,string,string,string,string,int,int,string,expr,string,string
+대화 id(채우면 시작),대화 설정,흐름 표시,조건,회색 조건(선택지만·조건 ? 필 bark),말하는 사람(비우면 위와 같음),대사(비우면 침묵),배경음·효과음(비우면 앞 소리 계속·stop = 끔),목소리 id(비우면 글자만),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
+tk010_chat,,?,tommy.place == town_square,,tommy,아저씨! 눈 맞을래요? 슝!,,,happy,,,,,,,장소별 한 마디 — 광장 눈싸움
+,,?,tommy.place == general_store,,tommy,"사탕 기계…… 오늘은 빨간 거! ……아저씨, 동전 있어요? 에이~ 없구나.",,,,,,,,,,잡화점 사탕 기계
+,,?,tommy.place == park,,tommy,"아저씨, 저 나무 보여요? 저 꼭대기까지 갈 거예요!",,,happy,,,,,,,공원 — 14:00 복선
+,,?,time < 12:00,,tommy,"에이~ 엄마, 연습 이따 할게! ……아, 아저씨 안녕하세요!",,,,,,,,,,가족 아침
+,,?,time >= 17:00,,tommy,"아저씨, 오늘 파티에서 엄마가 피아노 쳐요! 진짜 잘 쳐요!",,,happy,,,,,,,저녁
+,,?,,,tommy,점심 먹고 공원 갈 거예요! 슝!,,,happy,,,,,,,점심
+,,--,,,,,,,,,,,,,,
+ov010_snow,,,,,tommy,눈 진짜 많다! 슝!,,,happy,,,,,,,눈싸움 엿듣기 — 에이미와 (광장·공원 · npc_021도 씀)
+,,,,,amy,토미 잡았다!,,,happy,,,,,,,
+,,,,,tommy,에이~ 반칙이잖아!,,,,,,,,,,
+mo010_tree,,,,,tommy,조금만 더…… 저 가지까지!,,,,,,,,,,14:00 나무 오르기
+,,,,,tommy,저 너머엔 뭐가 있을까.,,,,,,,,,,
+mo010_fall,,,,,tommy,"어, 어어……!",,,shock,,,,,,,떨어지는 1분 — 이때 catch_child
+bk010_saved,,,,,tommy,"으악! ……아, 아저씨 힘 세다!",,,surprised,,,,,,,받았을 때 — 고맙다는 말 없이 뛰어감 (토미는 고맙다고 하지 않음)
+tk010_saved,,,,,tommy,……뭐요. 안 아파요. (뛰어간다),,,,,,,,,,받은 날 다시 말을 걸면
+tk010_hurt,,,,,tommy,……팔 아파요.,,,sad,,,,,,,다친 날 침대 (깁스)
+,,,,,tommy,"엄마, 오늘 피아노 못 친대요. ……나 때문에.",,,sad,,,,,,,
+tk010_party,,?,party_played,,tommy,"아저씨도 피아노 쳐요? 우와, 슝! 엄청 빨라!",,,surprised,,,,,,,파티
+,,?,,,tommy,아저씨! 우리 엄마 진짜 잘 치죠?,,,happy,,,,,,,
+,,--,,,,,,,,,,,,,,
