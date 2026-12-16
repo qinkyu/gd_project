@@ -46,7 +46,7 @@ party,,,,19:40,join,,party,,tk003_party,,,,night,,,,,"경매(event_002 auction) 
 ,,,,,move,,park,,,,,,,,,,,
 ice,rita_ice_done,,,23:30,wait_until,,,,tk003_ice,,,,night,,camera,cold,,rita_ice 얼음 조각을 기다림 / 조각칼 불필요 — sculpt만 봄 (보험으로 돈을 다 쓴 날에도 · 2026-12-16)
 night,,,,,move,,lodg_hall,,,,,,,,,,,
-,,,5,,stay,,,,tk003_night,,,,,,door_rm4,key,,문 앞 거절 (rita_date) · 같이 잠 (rita_sleep) 대화
+,,,5,,stay,,,,tk003_night,,,,,,door_lodg_rm4,key,,문 앞 거절 (rita_date) · 같이 잠 (rita_sleep) 대화
 ,,,,,tpl,,go_home,,,,,,,,,,,숙소4 → 잠 → end
 broken,,,,,bark,,,bk003_van_broken,,,,,,,,,,"""아, 진짜……! 오늘은 못 가요."""
 ,,,,,set,,"rel(self, phil, affinity)",-cfg.van_broken_rita_affinity,,,,,,,,,,고장 날의 시작값 (plan 9.7)

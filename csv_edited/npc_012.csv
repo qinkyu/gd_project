@@ -23,7 +23,7 @@ drink,,,,22:00,stay,,,,tk012_bar,,,,,,seat_bar,drink,술집에서 혼자 술을 
 ,!debbie_fled,,,,goto,,,,,,home,,,,,,,
 chase,,,,,move,,lodg_hall,,,,,,,,,,,22:23 도착 — 데비가 도망친 날 추적 (plan 9.6 debbie_escape)
 ,debbie.node == f_alone || debbie.node == home,,,,goto,,,,,,home,,,,,,,데비가 숙소에 못 들어가 집으로 감 (데비 f_alone · 22:22까지 정해짐 → 22:23에 보임 TR13-2) → 두드리지 않고 귀가
-knock,lodg_rm1.state == open && debbie.place == lodg_rm1,,,23:00,wait_until,,,,,ov012_knock,burst,,give_up,,door_rm1,knock,숙소 복도에서 문을 두드리는 프레드를 봤다,"문이 열려 있고 데비가 안에 있으면 들이닥침 (도착 즉시 · 두드리는 중에 필이 문을 열어도) / 잠겨 있으면 23:00까지 두드리다 돌아감 ""데비, 안에 있는 거 알아."" → 하룻밤은 데비 루틴 (mem.debbie_night)"
+knock,lodg_rm1.state == open && debbie.place == lodg_rm1,,,23:00,wait_until,,,,,ov012_knock,burst,,give_up,,door_lodg_rm1,knock,숙소 복도에서 문을 두드리는 프레드를 봤다,"문이 열려 있고 데비가 안에 있으면 들이닥침 (도착 즉시 · 두드리는 중에 필이 문을 열어도) / 잠겨 있으면 23:00까지 두드리다 돌아감 ""데비, 안에 있는 거 알아."" → 하룻밤은 데비 루틴 (mem.debbie_night)"
 give_up,,,,,bark,,,bk012_give_up,,,,,,,,,,"""……됐어."""
 ,,,,,goto,,,,,,home,,,,,,,23:22 귀가
 burst,,,,,move,,lodg_rm1,,,,,,,,,,,

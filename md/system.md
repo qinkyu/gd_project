@@ -1299,8 +1299,14 @@ stay   |            | 30       | kitchen | cook    ← 주방으로 옮겨 요�
 | SP12 | 예약 이름·접두어 — 아래 표 |
 | SP13 | **하위 slot**: 자식 노드 이름 `1`, `2`, `3` … (SP6·SP8-3) |
 | SP14 | 예약 접두어가 아닌 이름(`counter`, `window`)은 자유. 기본 동작은 `spot.csv`의 `anim` (SP16) |
-| SP15 | 파이썬 검사: 루틴·`container.csv`·`item_init.csv`·`character.csv`(`bed`)의 spot이 `spot.csv`에 없음(`entry`·`i_entry` 제외) → 오류 / `spot.csv`에 같은 장소·같은 이름 둘 · 없는 장소 → 오류 / `spot.csv`에 있는데 아무도 참조하지 않음 → 참고 / (Godot 단계) Marker3D 목록과 `spot.csv`가 다름(남거나 빠짐) · `Spots`에 `i_`, `ItemSpots`에 `i_` 아닌 이름 → 오류 |
-| SP16 | **`spot.csv`** 열 = `place, name, slots, anim, _note`. 좌표는 넣지 않음 (SP2). 종류는 이름 접두어로 (`i_` 아이템 · `bed_` 침대 · `seat_` 의자 · 그 밖 캐릭터). `place.csv`와 같은 묶음 순서·`#──` 구분 줄. 1인 침대도 `bed_1` (늘려도 이름 그대로). 예비 침대(필이 다른 곳에서 잘 때) = 거실 소파 `bed_sofa` · 병실 `bed_1`·`bed_2` · 유치장 `bed_cell` |
+| SP15 | 파이썬 검사: 루틴·`container.csv`·`item_init.csv`·`character.csv`(`bed`)의 spot이 `spot.csv`에 없음(`entry`·`i_entry`·`door_…` 제외 — `door_…`는 SP17-5) → 오류 / `spot.csv`에 같은 장소·같은 이름 둘 · 없는 장소 → 오류 / `spot.csv`에 있는데 아무도 참조하지 않음 → 참고 / (Godot 단계) Marker3D 목록과 `spot.csv`가 다름(남거나 빠짐) · `Spots`에 `i_`, `ItemSpots`에 `i_` 아닌 이름 → 오류 |
+| SP16 | **`spot.csv`** 열 = `place, name, slots, anim, _note` (`entry`·`i_entry`·`door_…`는 행 없음). 좌표는 넣지 않음 (SP2). 종류는 이름 접두어로 (`i_` 아이템 · `bed_` 침대 · `seat_` 의자 · 그 밖 캐릭터). `place.csv`와 같은 묶음 순서·`#──` 구분 줄. 1인 침대도 `bed_1` (늘려도 이름 그대로). 예비 침대(필이 다른 곳에서 잘 때) = 거실 소파 `bed_sofa` · 병실 `bed_1`·`bed_2` · 유치장 `bed_cell` |
+| SP17 | **문 앞 spot `door_{이름}`** (예약 접두어) = 지금 장소에 있는 문의 앞, 지금 장소 쪽. 이름 = **문 너머 장소 id** (기본), 문에 `name`이 있으면 그 이름. **문 목록**(지금은 `map/layout.json` `doors`, 나중엔 Godot 문 노드)에서 **자동으로 생김** → `spot.csv`에 행을 두지 않음 (`entry`와 같음). 야외끼리 길로 이어진 연결(`place_link`)은 문이 아니라 `door_` spot이 없음 |
+| SP17-1 | **안팎** = spot이 속한 장소로 정함. 예: 숙소4 **바깥** 문 앞 = `lodg_hall`의 `door_lodg_rm4` · **안쪽** 문 앞 = `lodg_rm4`의 `door_lodg_hall` |
+| SP17-2 | **문이 여럿**: 너머가 다르면 이름이 저절로 갈림. 같은 장소에서 너머가 같은 문이 둘 이상이거나, 울타리 입구처럼 너머가 길이면 → 문에 `name` 필수 (예: 공원 입구 `north`·`east` → `park`의 `door_north`·`door_east`) |
+| SP17-3 | 열린 통로(RM8 `opening`)도 문과 같이 `door_` spot이 생김 |
+| SP17-4 | 묶음(`tpl`)에서 예약 이름 대입 가능 — 예: `door_{self.home}` (TP3) |
+| SP17-5 | 파이썬 검사: 그 장소에 없는 문 이름 → 오류 / 너머가 같은 문이 둘인데 장소 id로 부름(어느 문인지 모름) → 오류 / 문 이름이 그 장소의 다른 spot 이름과 겹침 → 오류 |
 
 | 이름 | 노드 | 의미 | 근거 |
 |---|---|---|---|
@@ -1309,6 +1315,7 @@ stay   |            | 30       | kitchen | cook    ← 주방으로 옮겨 요�
 | `i_…` | `ItemSpots` | 아이템·보관함 spot | SP8-1 |
 | `bed_…` | `Spots` | 잘 수 있는 곳, 한 명 | SP9 |
 | `seat_…` | `Spots` | 앉을 수 있는 곳 → 필의 [기다리기] (TS4), NPC 앉는 동작 기본값 | TS4 |
+| `door_…` | `Spots` | 문 앞 — 문 목록에서 **자동으로 생김**, `spot.csv`에 없음 | SP17 |
 
 ### 4.15 루틴 시트 노드 컬럼 ✅
 - 시트 이름: `npc_{nnn}` / `event_{nnn}` (4.10 ET1). 행 번호는 파이썬이 자동 부여 (4.6)

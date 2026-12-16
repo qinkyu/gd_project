@@ -10,9 +10,6 @@ lodg_lobby,seat_sofa,3,,퀴즈 TV 17:30 마사·노라 / 로비에서 기다리�
 lodg_lobby,i_counter,,,로비 카운터 숙박 장부 (examine_ledger · plan 10.4)
 lodg_lobby,counter,,,카운터 — 마사 (아침 인사·장부·밤 손님맞이 · npc_005)
 lodg_dining,i_counter,,,토스터 자리 (toaster_bath)
-lodg_hall,door_rm3,,,숙소3 문 앞 — 루시가 약속한 밤 필을 기다림 (npc_009 · plan 9.4)
-lodg_hall,door_rm4,,,숙소4 문 앞 — 리타 밤 대화 (npc_003 · plan 9.7 문 앞 거절·같이 잠)
-lodg_hall,door_rm1,,,숙소1 문 앞 — 데비가 도망친 밤 프레드가 두드림 (npc_012 · plan 9.6)
 lodg_rm1,nightstand,,,협탁 위 라디오 시계 (npc_002 · 오프닝 그림 6)
 lodg_rm1,bed_1,,,필
 lodg_rm1,bed_2,,,2인용 침대의 빈자리 — 리타·데비와의 밤 (plan.md 9.6·9.7)

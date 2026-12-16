@@ -26,7 +26,7 @@ no_wed,,,,,lock,,house_fred,,,,,,,,,,,
 ,,,,,goto,,,,,,home,,,,,,,
 on_flee,,,,22:00,follow,,phil,,tk013_flee,,,,,,,,데비가 나를 따라다녔다,"트리거 flee — 도망 (plan 9.6 debbie_escape) · 필을 따라다님: 마을 출구(트리거 no_exit ""……도망칠 데도 없네"") → 공원 얼음 덩어리에서 함께 조각 / 15:00 결혼식에 안 감 → 취소"
 ,,,,22:12,escort,,phil,lodg_hall,tk013_hide,,,,f_alone,,,,,"일반 강제 노드 (RL12-5 · 자유에만 생기는 약속) — ""어디 숨을 데 없어요?"" 숙소로 (공원에서 9분)"
-,lodg_rm1.state == open,,,22:22,wait_until,,,,tk013_hide,,,,f_alone,,door_rm1,wait,,필이 숙소1 문을 열어 주기를 기다림 (unlock_door · KY7) — 프레드 22:23 도착 전
+,lodg_rm1.state == open,,,22:22,wait_until,,,,tk013_hide,,,,f_alone,,door_lodg_rm1,wait,,필이 숙소1 문을 열어 주기를 기다림 (unlock_door · KY7) — 프레드 22:23 도착 전
 ,,,,,move,,lodg_rm1,,,,,,,,,,,
 hide,fred.node == home,,,23:30,wait_until,,,,,,,,f_alone,FALSE,bed_2,nervous,,"프레드가 돌아갈 때까지 — 필이 문을 잠갔으면(lock_door) 23:00까지 두드리다 감 / 열려 있으면 난입 → 트리거 caught"
 ,,,,,interrupt,,phil,,tk013_night,,,,f_alone,,,,숙소1에서 데비와 밤을 보냈다,"밤 대화 ""나는 도망칠 핑계가 필요했을 뿐이에요. 당신도 그렇죠?"" → mem.debbie_night (암전 · plan 9.6)"

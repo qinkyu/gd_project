@@ -6,7 +6,7 @@
  * @typedef {{x:number, y:number, w:number, h:number}} Rect
  * @typedef {Rect & {id:string}} PlaceRect           장소 사각형 (id = place.csv id)
  * @typedef {Rect & {id:string}} Road                길 사각형 (id = road_n)
- * @typedef {{id:string, place:string, side:'N'|'E'|'S'|'W', offset:number, width:number, opening?:boolean}} Door
+ * @typedef {{id:string, place:string, side:'N'|'E'|'S'|'W', offset:number, width:number, opening?:boolean, name?:string}} Door   name = 문 앞 spot 이름 door_{name} (비우면 너머 장소 id, SP17)
  * @typedef {{id:string, place:string, name:string, x:number, y:number}} Spot   위치만 (이름 목록은 spot.csv, SP2)
  * @typedef {{place:string, name:string, slots:string, anim:string, _note:string}} SpotDef   spot.csv 한 행 (SP16)
  * @typedef {{image:string, x:number, y:number, scale:number, opacity:number, visible:boolean}} Background
@@ -477,6 +477,8 @@ function renderProps() {
     html = `<p><b>${gate ? '입구 (울타리)' : '문'}</b> <span class="kv">${d.id} · ${esc(S.places[d.place]?.name || d.place)} · ${side} 면</span></p>
       <div class="row4">${num('offset', d.offset, DOOR_SNAP)}${num('width', d.width, DOOR_SNAP)}</div>
       <label><span>문짝 없음</span><input type="checkbox" data-f="opening" ${d.opening ? 'checked' : ''}></label>
+      <label><span>이름</span><input type="text" data-f="door_name" value="${esc(d.name || '')}" placeholder="비우면 너머 장소 id"></label>
+      <p class="kv">문 앞 spot = <code>door_{이름}</code> — 너머가 같은 문이 둘 이상이거나 울타리 입구일 때만 (SP17)</p>
       <p class="kv">문짝 없음 = 열린 통로 (벽 없이 공간만 나눔, 이 장소는 잠글 수 없음 RM8)</p>
       <div class="buttons"><button id="btn-fullside" title="parent와 맞닿은 길이만큼 (parent가 야외·안 그림이면 면 전체)">면 전체</button></div>`;
   } else {
@@ -965,6 +967,11 @@ $('#props').addEventListener('change', (ev) => {
   if (!o) return;
   snapshot();
   if (f === 'opening') o.opening = inp.checked;
+  else if (f === 'door_name') {
+    const v = inp.value.trim();
+    if (v && !/^[a-z][a-z0-9_]*$/.test(v)) { alert('영어 소문자 snake_case'); renderProps(); return; }
+    if (v) o.name = v; else delete o.name;
+  }
   else if (f === 'name') {
     let v = inp.value;
     if (v === '__new') {

@@ -22,7 +22,7 @@ party,,,,19:40,join,,party,,tk009_party,,after,,after,,,,,파티 (event_002 gath
 after,"(chose(tk009_lobby, promise) || chose(tke002_lucy, lie)) && near(lucy, phil)",,,22:15,escort,,phil,lodg_rm3,tk009_invite,,night,home,home,,,,,일반 강제 노드 (RL12-5 · 자유에만 생기는 약속) — 거짓 약속한 날 필과 숙소3으로 / 거절하면 ->fail / 낸시 night와 같은 분이면 루시가 먼저 (RL12-6 · 시트 번호 순)
 home,,,,,move,,lodg_hall,,,,,,,,,,,파티 뒤 22:28 · 병원에서 21:54
 ,"!chose(tk009_lobby, promise) && !chose(tke002_lucy, lie)",,,,goto,,,,,,alone,,,,,,,약속 없는 날
-,"near(lucy, phil)",,,23:00,wait_until,,,,tk009_invite,,,,alone,,door_rm3,wait,,약속한 날 문 앞에서 필을 기다림 (필이 파티에 안 온 날 · 병원에 간 날)
+,"near(lucy, phil)",,,23:00,wait_until,,,,tk009_invite,,,,alone,,door_lodg_rm3,wait,,약속한 날 문 앞에서 필을 기다림 (필이 파티에 안 온 날 · 병원에 간 날)
 ,,,,,escort,,phil,lodg_rm3,tk009_invite,,night,,alone,,,,,
 night,,,,,interrupt,,phil,,tk009_night,,,,n_sleep,,,,숙소3에서 루시와 밤을 보냈다,"밤 대화 — 루시는 매번 처음 · 필의 횟수 mem.lucy_nights가 질문 선택지를 더함 (면접 · 편지 · 네 편 — CH6·CH7) · 효과 mem.lucy_nights +1 (plan 9.4)"
 n_sleep,,,,,sleep,,,,,,,,,,bed_1,,,day_end까지 / 필은 bed_2

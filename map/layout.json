@@ -1041,6 +1041,7 @@
    "id": "door_58",
    "place": "park",
    "side": "N",
+   "name": "north",
    "offset": 12.5,
    "width": 8.25,
    "opening": true
@@ -1049,6 +1050,7 @@
    "id": "door_59",
    "place": "park",
    "side": "E",
+   "name": "east",
    "offset": 6.25,
    "width": 4,
    "opening": true
