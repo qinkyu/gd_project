@@ -41,3 +41,9 @@ tk016_party,,?,party_played,,maria,"어쩜, 필 씨! 제 학생이 이렇게 잘
 ,,?,bruce.place == church_hall,,maria,"어쩜, 남편이 맨 앞줄에 앉았어요. 몇 년 만인지 몰라요~",,,shy,,,,,,,bruce_helped 날
 ,,?,,,maria,파티 재밌죠~? 다음 곡도 들어 줘요!,,,happy,,,,,,,
 ,,--,,,,,,,,,,,,,,
+bk016_busy,,,,,maria,"어쩜, 지금은 레슨 중이에요~",,,,,,,,,,거절 bark 기본 (PT1 · ID5)
+bk016_hit,,,,,maria,아야! 어쩜 이래요!,,,shock,,,,,,,내장 반응 — 맞음 (PA8)
+bk016_caught,,,,,maria,"어쩜, 그건 제 거예요~",,,angry,,,,,,,내장 반응 — 필이 훔치다 들킴 (ST8)
+bk016_saw,,,,,maria,어쩜…… 방금 그거 봤어요.,,,surprised,,,,,,,내장 반응 — 필의 범행을 봄 (WT7)
+bk016_woken,,,,,maria,"으음…… 어쩜, 누구세요?",,,tired,,,,,,,내장 반응 — 깨워짐 (WT11)
+bk016_sleeper,,,,,maria,어쩜! 여긴 제 침대예요!,,,surprised,,,,,,,내장 반응 — 내 침대에 누운 필 (SL7)

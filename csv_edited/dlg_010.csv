@@ -21,3 +21,9 @@ tk010_hurt,,,,,tommy,……팔 아파요.,,,sad,,,,,,,다친 날 침대 (깁스)
 tk010_party,,?,party_played,,tommy,"아저씨도 피아노 쳐요? 우와, 슝! 엄청 빨라!",,,surprised,,,,,,,파티
 ,,?,,,tommy,아저씨! 우리 엄마 진짜 잘 치죠?,,,happy,,,,,,,
 ,,--,,,,,,,,,,,,,,
+bk010_busy,,,,,tommy,지금 바빠! 슝!,,,,,,,,,,거절 bark 기본 (PT1 · ID5)
+bk010_hit,,,,,tommy,아야! 엄마한테 이를 거야!,,,shock,,,,,,,내장 반응 — 맞음 (PA8)
+bk010_caught,,,,,tommy,그거 내 거야! 돌려줘!,,,angry,,,,,,,내장 반응 — 필이 훔치다 들킴 (ST8)
+bk010_saw,,,,,tommy,어! 아저씨 훔쳤다!,,,surprised,,,,,,,내장 반응 — 필의 범행을 봄 (WT7)
+bk010_woken,,,,,tommy,으응…… 엄마?,,,tired,,,,,,,내장 반응 — 깨워짐 (WT11)
+bk010_sleeper,,,,,tommy,"아저씨, 거기 내 침대야!",,,surprised,,,,,,,내장 반응 — 내 침대에 누운 필 (SL7)

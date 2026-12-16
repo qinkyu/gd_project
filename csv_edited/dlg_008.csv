@@ -34,3 +34,9 @@ tk008_last,,?,"chose(tk008_alms, story)",,barney,"……괜찮아, 필. 오늘�
 ,,?,,,barney,"……괜찮아, 젊은이. 오늘은 따뜻하네.",,,smile,,,,,,,
 ,,--,,,,,,,,,,,,,,
 ,,,,,phil,……,,,,,,,,mem.barney_tries +1,,
+bk008_busy,,,,,barney,……지금은 좀 쉬게 해 주게.,,,,,,,,,,거절 bark 기본 (PT1 · ID5)
+bk008_hit,,,,,barney,윽…… 이 늙은이를 왜.,,,shock,,,,,,,내장 반응 — 맞음 (PA8)
+bk008_caught,,,,,barney,"……그거, 내 전부라네.",,,angry,,,,,,,내장 반응 — 필이 훔치다 들킴 (ST8)
+bk008_saw,,,,,barney,"……젊은이, 그러면 못쓰네.",,,surprised,,,,,,,내장 반응 — 필의 범행을 봄 (WT7)
+bk008_woken,,,,,barney,……응? 벌써 아침인가.,,,tired,,,,,,,내장 반응 — 깨워짐 (WT11)
+bk008_sleeper,,,,,barney,……자네도 갈 데가 없나.,,,surprised,,,,,,,내장 반응 — 내 침대에 누운 필 (SL7)

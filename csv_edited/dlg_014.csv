@@ -128,3 +128,9 @@ tk014_party,,?,claire_stays_today,,claire,메모를 버렸더니 손이 가벼�
 ,,?,claire_believes,,claire,파티에서도 다 알아요? 다음에 누가 뭘 할지?,,,curious,,,,,,,
 ,,?,,,claire,파티는 관찰하기 좋은 곳이에요. 다들 조금씩 솔직해지거든요.,,,,,,,,,,
 ,,--,,,,,,,,,,,,,,
+bk014_busy,,,,,claire,지금은 상담 중이에요. 이따 와요.,,,,,,,,,,거절 bark 기본 (PT1 · ID5)
+bk014_hit,,,,,claire,……폭력으로는 아무것도 안 바뀌어요.,,,shock,,,,,,,내장 반응 — 맞음 (PA8)
+bk014_caught,,,,,claire,지금 손을 제 가방에 넣었네요.,,,angry,,,,,,,내장 반응 — 필이 훔치다 들킴 (ST8)
+bk014_saw,,,,,claire,"방금 그 행동, 동기가 궁금하네요.",,,surprised,,,,,,,내장 반응 — 필의 범행을 봄 (WT7)
+bk014_woken,,,,,claire,……지금 몇 시죠?,,,tired,,,,,,,내장 반응 — 깨워짐 (WT11)
+bk014_sleeper,,,,,claire,흥미롭네요. 왜 제 침대에 누워 있어요?,,,surprised,,,,,,,내장 반응 — 내 침대에 누운 필 (SL7)

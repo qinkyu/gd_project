@@ -47,3 +47,9 @@ tk004_hospital,,,,,arthur,에헴…… 콜록. 파티에 가야 하는데.,,,tir
 tk004_party,,?,party_played,,arthur,에헴! 기상캐스터 양반이 피아노까지! 오늘 파티는 역대 최고예요!,,,happy,,,,,,,파티
 ,,?,,,arthur,"에헴, 자, 즐기세요! 이따 경매도 있어요!",,,proud,,,,,,,
 ,,--,,,,,,,,,,,,,,
+bk004_busy,,,,,arthur,"에헴, 지금은 바쁘오.",,,,,,,,,,거절 bark 기본 (PT1 · ID5)
+bk004_hit,,,,,arthur,무슨 짓이오!,,,shock,,,,,,,내장 반응 — 맞음 (PA8)
+bk004_caught,,,,,arthur,"이보시오, 그건 내 물건이오!",,,angry,,,,,,,내장 반응 — 필이 훔치다 들킴 (ST8)
+bk004_saw,,,,,arthur,에헴! 방금 그게 무슨 짓이오?,,,surprised,,,,,,,내장 반응 — 필의 범행을 봄 (WT7)
+bk004_woken,,,,,arthur,에헴…… 누가 날 깨우는 게요?,,,tired,,,,,,,내장 반응 — 깨워짐 (WT11)
+bk004_sleeper,,,,,arthur,"아니, 손님이 왜 내 침대에 있소!",,,surprised,,,,,,,내장 반응 — 내 침대에 누운 필 (SL7)

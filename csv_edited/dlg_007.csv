@@ -78,3 +78,9 @@ bk007_chase,,,,,frank,거기 서십시오! 마못을 내려놓으세요!,,,angry
 bk007_stop,,,,,frank,정지! 경찰입니다. 그 자리에 서십시오.,,,angry,,,,,,,폭행·훔치기를 직접 봄 (CB9)
 bk007_lost,,,,,frank,……놓쳤군.,,,,,,,,,,ar_lost
 bk007_card,,,,,frank,"이건…… 설마, 그 카드인가?",,,surprised,,,,,,,rookie_card 발견 (plan 8.4) — 넋을 놓음
+bk007_busy,,,,,frank,근무 중입니다. 다음에 오십시오.,,,,,,,,,,거절 bark 기본 (PT1 · ID5)
+bk007_hit,,,,,frank,경찰 폭행입니다. 그 자리에 서십시오!,,,shock,,,,,,,내장 반응 — 맞음 (PA8)
+bk007_caught,,,,,frank,절도 현행범입니다. 손 보이는 데 두십시오.,,,angry,,,,,,,내장 반응 — 필이 훔치다 들킴 (ST8)
+bk007_saw,,,,,frank,"방금 그 행동, 확인했습니다.",,,surprised,,,,,,,내장 반응 — 필의 범행을 봄 (WT7)
+bk007_woken,,,,,frank,(헛기침) ……무슨 일인가?,,,tired,,,,,,,내장 반응 — 깨워짐 (WT11)
+bk007_sleeper,,,,,frank,"자네, 거기서 뭘 하는 건가? 그건 내 침대네.",,,surprised,,,,,,,내장 반응 — 내 침대에 누운 필 (SL7)

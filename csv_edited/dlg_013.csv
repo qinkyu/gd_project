@@ -68,3 +68,9 @@ tk013_night,,,,,debbie,나는 도망칠 핑계가 필요했을 뿐이에요. 당
 ,,,,,phil,(속으로) ……맞아. 나도 그래.,,,,,,,,,,
 ,,,,,debbie,(불을 끈다),,,,,,,debbie_night,,,
 bk013_nowhere,,,,,debbie,……결국 아무 데도 못 가네.,,,sad,,,,,,,f_alone — 프레드에게 들킴
+bk013_busy,,,,,debbie,음…… 지금은 손이 바빠요.,,,,,,,,,,거절 bark 기본 (PT1 · ID5)
+bk013_hit,,,,,debbie,아! 왜 그래요!,,,shock,,,,,,,내장 반응 — 맞음 (PA8)
+bk013_caught,,,,,debbie,음…… 그건 제 거예요.,,,angry,,,,,,,내장 반응 — 필이 훔치다 들킴 (ST8)
+bk013_saw,,,,,debbie,음…… 방금 그건 좀 아니네요.,,,surprised,,,,,,,내장 반응 — 필의 범행을 봄 (WT7)
+bk013_woken,,,,,debbie,음…… 누구예요?,,,tired,,,,,,,내장 반응 — 깨워짐 (WT11)
+bk013_sleeper,,,,,debbie,음…… 거긴 제 자리예요.,,,surprised,,,,,,,내장 반응 — 내 침대에 누운 필 (SL7)
