@@ -72,6 +72,7 @@ sync_speed_pct,move,int,10,%,2장 3D 표현 작은 지연을 흡수하는 걷기
 speech_broadcast_min,story,int,50,,plan 8.2 멋진 연설 화술 문턱 (임시값)
 strength_help_min,story,int,50,,plan 8.3·8.5 타이어 교체·브루스 가방 힘 문턱 (임시값)
 quiz_affinity,story,int,10,,plan 8.5 quiz_tv 정답을 먼저 맞히면 마사·노라 호감 (임시값)
+lucy_promise_love,story,int,30,,plan 9.4 lucy_promise 거짓 약속 루시 → 필 연애감정 (임시값 · 지금은 밤 조건에 쓰지 않음)
 ned_insurance_cost,story,int,18,,plan 8.2 네드 보험 몽땅 들기 보험료 — 필 소지금 거의 전부 (임시값)
 loop_proof_min,story,int,3,명,plan 8.3 루프 증명 — 네 사람 중 맞혀야 하는 비밀 수 (리타 비밀은 따로 필수 · ≤ 4 · 임시값)
 dex_piano_min,story,int,40,,plan 8.4 피아노 진도 손재주 문턱

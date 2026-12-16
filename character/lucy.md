@@ -93,4 +93,5 @@
 - `plan.md` 9.4 로비·밤·축복 대사 · 8.3 `loop_proof` "……어떻게 알았어요?"
 - `dlg_003` `tk003_breakfast` 루프 증명 반응 "……네?!" (정식·짧은 설득) — 2026-12-16
 - `dlg_009` `tk009_prep`("아직 준비 중이에요. 8시부터예요.") · `bk009_tray_try` · `bk009_tray` (말줄임 없이) — 2026-12-16
+- `dlg_009` 묶음 4a — `tk009_lobby`("비웃으려면 비웃든가" → `mem.lucy_dream` · `*why` → `mem.lucy_parents` · `*promise` 거짓 약속 · `*cheer` → `lucy_cheered`) · `mo009_lobby` · `tk009_serve` · `ov009_claire_gossip` · `bk009_choke` · `tk009_hospital` · `bk009_blessed` · `tk009_party` · `tk009_invite`(`*go`/`*no`) · `tk009_night`(축복 뒤·면접·편지·"처음으로 누가 내 편이" → `mem.lucy_nights` +1) — 말줄임은 무너지는 순간만 — 2026-12-16
 - 만들 대화: `dlg_009` (로비 대화 2개 · 거짓 약속 · 밤 대화 횟수 분기 · 축복 선택지) · 쟁반 bark · 축복 길 아침 bark
