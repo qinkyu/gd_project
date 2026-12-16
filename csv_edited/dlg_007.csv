@@ -1,0 +1,14 @@
+dlg,opt,ctl,cond,locked,speaker,text,sound,voice,face,anim,pct,time,mem,effect,journal,_note
+string,string,string,expr,expr,ref:character,string,string,string,string,string,int,int,string,expr,string,string
+대화 id(채우면 시작),대화 설정,흐름 표시,조건,회색 조건(선택지만·조건 ? 필 bark),말하는 사람(비우면 위와 같음),대사(비우면 침묵),배경음·효과음(비우면 앞 소리 계속·stop = 끔),목소리 id(비우면 글자만),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
+bk007_report,,,,,frank,또 술집입니까. 출동합니다.,,,,,,,,,,거스 신고 police_called
+tk007_arrest,,?,police_called,,frank,"손님, 진정하십시오. 절차대로 연행하겠습니다.",,,,,,,,,,연행 — 사유별 (신고·마못·절도·폭행) · 근무 중 합쇼체
+,,?,marmot_held,,frank,정지! 마못을 내려놓으십시오. 축제 기물 탈취입니다.,,,,,,,,,,
+,,?,"saw(frank, steal)",,frank,그 자리에 서십시오. 절도 현행범입니다.,,,,,,,,,,
+,,?,,,frank,폭행 현장을 확인했습니다. 손을 보이는 곳에 두십시오.,,,,,,,,,,그 외 = 폭행 (stop_fight)
+,,--,,,,,,,,,,,,,,
+,,?,police_called && mem.rail_stage == 3,,phil,"프랭크! 마침 잘 왔어. 한잔해, 내가 살게.",,,happy,,,,,,,단계 3 — 브루스 힌트를 따라 함 (? 중첩 대신 차례 묶음)
+,,,,,frank,……근무 중입니다.,,,,,,,,,,
+,,?,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+,,,,,frank,규정상 하룻밤 유치장입니다.,,,,,,,,,,→ execute arrest

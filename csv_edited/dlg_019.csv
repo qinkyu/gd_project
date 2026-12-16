@@ -1,0 +1,11 @@
+dlg,opt,ctl,cond,locked,speaker,text,sound,voice,face,anim,pct,time,mem,effect,journal,_note
+string,string,string,expr,expr,ref:character,string,string,string,string,string,int,int,string,expr,string,string
+대화 id(채우면 시작),대화 설정,흐름 표시,조건,회색 조건(선택지만·조건 ? 필 bark),말하는 사람(비우면 위와 같음),대사(비우면 침묵),배경음·효과음(비우면 앞 소리 계속·stop = 끔),목소리 id(비우면 글자만),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
+mo019_open,,,,,gus,"쳇, 또 문 열 시간이네.",,,,,,,,,,술집 영업 시작 혼잣말
+,,,,,gus,이 동네는 눈 말고 뭐가 있냐.,,,,,,,,,,
+tk019_bar,,,,,gus,"이봐, 뭐 마실 거냐? 외상은 안 돼.",,,,,,,,,,술집에서 말을 걸면 / 자유 갈래는 묶음 7
+,,?,mem.rail_stage == 3,,phil,……아무거나. 제일 센 걸로.,,,,,,,,,,
+,,,,,gus,"쳇, 처음 보는 얼굴이 주문은 거창하네.",,,,,,,,,,
+,,?,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+bk019_report,,,,,gus,"야, 돈 내! ……프랭크! 여기 또 미친놈이야!",,,angry,,,,,,,난동·폭행을 봄 → police_called (단계 3 rampage · 자유 prank_rampage)
