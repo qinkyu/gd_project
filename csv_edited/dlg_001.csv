@@ -12,8 +12,12 @@ mo001_wake,,?,mem.rail_stage == 1,,phil,또 이 동네군. 하루만 버티자.,
 ,,?,mem.rita_fail > mem.rita_fail_seen && mem.rita_fail == 1,,phil,뭐가 틀렸지?,,,confused,,,,mem.rita_fail_seen = mem.rita_fail,,,리타 문 앞 거절 다음 아침 한 번 (plan 9.7)
 ,,?,mem.rita_fail > mem.rita_fail_seen && mem.rita_fail == 2,,phil,대사를 더 다듬으면……,,,,,,,mem.rita_fail_seen = mem.rita_fail,,,
 ,,?,mem.rita_fail > mem.rita_fail_seen && mem.rita_fail >= 3,,phil,……대사 문제가 아닌가.,,,blank,,,,mem.rita_fail_seen = mem.rita_fail,,,→ 진심 선택지가 열림
+,,?,mem.lucy_nights > mem.lucy_nights_seen && mem.lucy_nights == 1,,phil,……그 애한테 거짓말을 했어. 항공사라니.,,,sad,,,,mem.lucy_nights_seen = mem.lucy_nights,,,루시와 새 밤을 보낸 다음 아침 한 번 (plan 9.4)
+,,?,mem.lucy_nights > mem.lucy_nights_seen && mem.lucy_nights == 2,,phil,또 그 방에 갔어. 그 애는 또 처음이었고.,,,sad,,,,mem.lucy_nights_seen = mem.lucy_nights,,,
+,,?,mem.lucy_nights > mem.lucy_nights_seen && mem.lucy_nights >= 3,,phil,몇 번째야. ……세는 것도 그만둬야 하나.,,,blank,,,,mem.lucy_nights_seen = mem.lucy_nights,,,
 ,,?,end.drunk >= 70,,phil,머리가…… 안 아프네?,,,confused,wake_normal,,,,,,
 ,,?,,,phil,,,,,wake_normal,,,,,,그 외 = 혼잣말 없이 일어남
+,,--,,,,,,,,,,,,,,
 bk001_hurry1,,,,,phil,……추워. 어서 광장으로 가야지.,,,,,,,,,,단계 1 피아노학원앞 (rail to_square)
 bk001_hurry2,,,,,phil,……마못 하나 보러 이 고생이라니.,,,,,,,,,,단계 1 낸시집앞
 bk001_strange1,,,,,phil,……여기도 어제랑 똑같잖아.,,,,,,,,,,단계 2 피아노학원앞 — 브루스 인사 앞뒤 어느 쪽이어도
@@ -46,3 +50,10 @@ bk001_tire_how,,,,,phil,……어떻게 가는 건지 모르겠어.,,,,,,,,,,fix
 bk001_tire_nut,,,,,phil,……너트가 꿈쩍도 안 해.,,,,,,,,,,fix_tire 회색 — 힘 모자람
 bk001_safe_why,,,,,phil,……내 방에 왜 금고가……,,,confused,,,,,,,숙소1 금고 살펴보기 examine_safe (plan 10.4 ①)
 bk001_blessed_lucy,,,,,phil,(속으로) 어젯밤엔 부모님 앞에서 웃었는데. ……오늘은 아무것도 몰라.,,,,,,,,,,루시 트리거 blessed (npc_009_trg · mem.lucy_blessed 이후 아침) — 루시는 매번 처음이라 필의 속마음으로 (CH7·CH11)
+bk001_guilt_lucy1,,,,,phil,……그 애는 지금도 짐을 싸고 있겠지.,,,sad,,,,,,,루시 곁 mem.lucy_nights == 1 (npc_009_trg guilt1 · plan 9.4 죄책감)
+bk001_guilt_lucy2,,,,,phil,편지까지 썼었는데.,,,sad,,,,,,,== 2
+bk001_guilt_lucy3,,,,,phil,난 또 그 애를 속이러 가는 거야?,,,sad,,,,,,,>= 3
+bk001_guilt_frank0,,,,,phil,이어 준 게 나였는데.,,,sad,,,,,,,프랭크 곁 mem.frank_lucy && mem.lucy_nights >= 1 (npc_007_trg guilt0 우선)
+bk001_guilt_frank1,,,,,phil,……저 친구 눈을 못 보겠네.,,,sad,,,,,,,프랭크 곁 == 1
+bk001_guilt_frank2,,,,,phil,"저 사람이 좋아하는 애를, 나는.",,,sad,,,,,,,== 2
+bk001_guilt_frank3,,,,,phil,무슨 낯으로 저 친구를 도와.,,,sad,,,,,,,>= 3

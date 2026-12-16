@@ -3,3 +3,6 @@ string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|a
 아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
 choke,"arthur.node == choke && near(lucy, arthur)",jump,on_choke,,,40,once,,TRUE,아서가 목이 막힘 (plan 8.5) — 서빙 중에도 끊음
 blessed,"mem.lucy_blessed && near(lucy, phil) && time < 08:50",bark,,bk001_blessed_lucy,,10,once,,,"필의 속마음 ""어젯밤엔 부모님 앞에서 웃었는데."" 축복 길 이후 아침 — 루시는 기억이 없음 (CH7·CH11 · plan 9.4)"
+guilt1,"mem.lucy_nights == 1 && near(lucy, phil)",bark,,bk001_guilt_lucy1,,5,once,,,필의 죄책감 bark (CH11 예외 · plan 9.4) — 하루 한 번
+guilt2,"mem.lucy_nights == 2 && near(lucy, phil)",bark,,bk001_guilt_lucy2,,5,once,,,
+guilt3,"mem.lucy_nights >= 3 && near(lucy, phil)",bark,,bk001_guilt_lucy3,,5,once,,,
