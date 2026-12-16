@@ -9,7 +9,7 @@ tk016_chat,,?,maria.place == piano_acad_lesson && time < 12:00,,maria,"어쩜, �
 ,,?,time < 14:00,,maria,토미가 또 공원에 간대요. 나무는 안 된다고 했는데~,,,,,,,,,,점심 — 14:00 복선
 ,,?,,,maria,저녁 드시고 파티 오세요~ 제가 연주해요!,,,smile,,,,,,,저녁 준비
 ,,--,,,,,,,,,,,,,,
-tk016_lesson,,?,claire_yield || (mem.claire_recital && claire.place == piano_acad_lesson),,maria,"어쩜, 클레어 씨가 순서를 양보했어요? 그럼 필 씨 차례예요~",,,happy,,,,,,,16:00~17:00 레슨 (plan 8.4 learn_piano) — 클레어 양보(tk014_lesson · 묶음 5) 또는 같이 배워요
+tk016_lesson,,?,"claire_yield || (chose(tk014_lesson, together) && claire.place == piano_acad_lesson)",,maria,"어쩜, 클레어 씨가 순서를 양보했어요? 그럼 필 씨 차례예요~",,,happy,,,,,,,16:00~17:00 레슨 (plan 8.4 learn_piano) — 클레어 양보(tk014_lesson · 묶음 5) 또는 같이 배워요
 ,,?,,,maria,지금은 클레어 씨 레슨 시간이에요~ 끝나고 오세요!,,,,,,,,,,
 ,,->end,,,,,,,,,,,,,,
 ,,--,,,,,,,,,,,,,,

@@ -12,7 +12,7 @@ lunch,,,,,move,,restaurant,,,,,,,,,,,11:58 도착 — 아서와 함께
 chores,,,,,move,,lodg_dining,,,,,,,,,,,13:20 도착
 ,,,,17:28,stay,,,,tk005_chat,,,,,,,,,숙소 식당 — 저녁 장·보일러 손보기 / 14:00~16:00 루시 로비 대화·15:00 프랭크와 안 겹침 (옆방)
 ,,,,,move,,lodg_lobby,,,,,,,,,,,17:30 도착
-quiz,,,,18:20,stay,,,,tk005_quiz,ov005_quiz,,,,,seat_sofa,,,"퀴즈 TV (plan 8.5 quiz_tv) — 노라와 함께 · 끝까지 보면 mem.quiz_answers (ov 마지막 줄) → 다음부터 필이 먼저 정답 ""아이고, 세상에! 필 씨 천재 아니에요?"" (대화 갈래)"
+quiz,,,,18:20,stay,,,,tk005_quiz,ov005_quiz,,,,,seat_sofa,,,"퀴즈 TV (plan 8.5 quiz_tv) — 노라와 함께 · 끝까지 보면 mem.quiz_answers (ov 마지막 줄) → 다음부터 선택지 *answer가 더해짐 (CH8) ""아이고, 세상에! 필 씨 천재 아니에요?"" (대화 갈래)"
 dinner,,,,,move,,restaurant,,,,,,,,,,,18:38 도착 — 아서가 18:20쯤 로비를 지나 함께 감
 ,,,,19:20,stay,,,,tk005_chat,ov005_dinner,,,,,seat_table_2,,,"저녁 — ""여보, 천천히 좀 드세요! 누가 쫓아와요?"" / 19:00쯤 아서 질식 → 트리거 choke"
 to_party,,,,,move,,church_hall,,,,,,,,,,,19:30 도착 (질식이 없던 날) · 구한 날 19:1x

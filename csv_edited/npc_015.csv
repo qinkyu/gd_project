@@ -5,7 +5,7 @@ string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,re
 ,,,,,move,,house_nancy_front,,,,,,,,,,,06:35 집을 나섬 (단계 5 레일 hello from 06:36 = 도착 다음 분 · 단계 6 불러오면 06:36)
 ,,,,,lock,,house_nancy,,,,,,,,,,,
 front,talked(tk015_hello),,,06:40,wait_until,,,,tk015_hello,mo015_hum,,,walk,,,scarf,,첫인사를 기다림 — 단계 5·6 집중 모드 talk:nancy (시간이 멈춰 낸시가 기다림) / 자유: 필이 말 걸면 첫인사
-promise,,,,06:43,stay,,,,tk015_promise,,,,walk,,,scarf,,첫인사 뒤 이어지는 대화 — 단계 5 = 동창인 척을 들이대다 거절 → ->fail로 떠남 (mem.nancy_wrong) / 단계 6·자유 = 같은 정보로 부담 없이 동창인 척 → 12:00 점심 약속 · nancy_classmate (선택지 cond mem.nancy_info·mem.nancy_wrong)
+promise,,,,06:43,stay,,,,tk015_promise,,,,walk,,,scarf,,첫인사 뒤 이어지는 대화 — 단계 5 = 동창인 척을 들이대다 거절 → ->fail로 떠남 (mem.nancy_wrong) / 단계 6·자유 = 같은 정보로 부담 없이 동창인 척 → 12:00 점심 약속 · nancy_classmate (선택지 *classmate = mem.nancy_info · *yes = mem.nancy_wrong이면 더해짐 · CH6)
 walk,,,,,move,,town_square,,,,,,,,,,,06:52 도착 / 단계 1~4 필은 06:24~06:34에 집앞을 먼저 지나감 → 광장에서 인사 (트리거 greet)
 ,,,,07:50,stay,,,,tk015_square,,,,,,crowd,watch,광장에서 마못 행사를 구경하는 낸시를 봤다,행사 구경 (구경꾼 · 4.3 EX1)
 ,,,,,move,,restaurant,,,,,,,,,,,07:56 도착 (식당은 루시가 06:24에 엶)

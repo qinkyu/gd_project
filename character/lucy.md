@@ -57,7 +57,7 @@
 | 밤 (횟수) | `mem.lucy_nights` 1 / 2 / 3+ | 면접 연습 → 편지 → 고백 | "안녕하십니까, 승객 여러분." / "엄마한테 남길 편지예요." / "처음으로 누가 내 편이 돼 줬어요." |
 | 응원 | `lucy_cheered` (거짓말 대신 "부모님께 먼저 말해 봐") | 망설이다 결심 | "……말해 볼게요. 오늘." |
 | 축복 뒤 | 파티 | 단 한 번의 솔직함 | "……고마워요. 딱 한 번만 말할게요." |
-| 축복 길 이후 | `mem.lucy_blessed` | 기억은 없지만 아침 서빙이 조금 부드러움 (필에게만 보이는 bark) | "커피요. ……오늘은 뜨겁게 드릴게요." |
+| 축복 길 이후 | `mem.lucy_blessed` | 루시는 기억이 없음 — 아침에 루시를 보면 **필의 속마음** bark (system.md CH7·CH11) | 필 "(속으로) 어젯밤엔 부모님 앞에서 웃었는데. ……오늘은 아무것도 몰라." |
 
 ## 7. 인물별 관계와 말투
 | 상대 | 관계 | 속마음 | 예시 대사 |
@@ -93,5 +93,5 @@
 - `plan.md` 9.4 로비·밤·축복 대사 · 8.3 `loop_proof` "……어떻게 알았어요?"
 - `dlg_003` `tk003_breakfast` 루프 증명 반응 "……네?!" (정식·짧은 설득) — 2026-12-16
 - `dlg_009` `tk009_prep`("아직 준비 중이에요. 8시부터예요.") · `bk009_tray_try` · `bk009_tray` (말줄임 없이) — 2026-12-16
-- `dlg_009` 묶음 4a — `tk009_lobby`("비웃으려면 비웃든가" → `mem.lucy_dream` · `*why` → `mem.lucy_parents` · `*promise` 거짓 약속 · `*cheer` → `lucy_cheered`) · `mo009_lobby` · `tk009_serve` · `ov009_claire_gossip` · `bk009_choke` · `tk009_hospital` · `bk009_blessed` · `tk009_party` · `tk009_invite`(`*go`/`*no`) · `tk009_night`(축복 뒤·면접·편지·"처음으로 누가 내 편이" → `mem.lucy_nights` +1) — 말줄임은 무너지는 순간만 — 2026-12-16
+- `dlg_009` 묶음 4a — `tk009_lobby`("비웃으려면 비웃든가" → `mem.lucy_dream` · `*why` → `mem.lucy_parents` · `*promise` 거짓 약속 · `*cheer` → `lucy_cheered`) · `mo009_lobby` · `tk009_serve` · `ov009_claire_gossip` · `bk009_choke` · `tk009_hospital` · `tk009_party` · `tk009_invite`(`*go`/`*no`) · `tk009_night`(축복 뒤·면접·편지·"처음으로 누가 내 편이" → `mem.lucy_nights` +1) — 말줄임은 무너지는 순간만 — 2026-12-16
 - 만들 대화: `dlg_009` (로비 대화 2개 · 거짓 약속 · 밤 대화 횟수 분기 · 축복 선택지) · 쟁반 bark · 축복 길 아침 bark

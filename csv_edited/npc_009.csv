@@ -24,7 +24,7 @@ home,,,,,move,,lodg_hall,,,,,,,,,,,파티 뒤 22:28 · 병원에서 21:54
 ,"!chose(tk009_lobby, promise) && !chose(tke002_lucy, lie)",,,,goto,,,,,,alone,,,,,,,약속 없는 날
 ,"near(lucy, phil)",,,23:00,wait_until,,,,tk009_invite,,,,alone,,door_rm3,wait,,약속한 날 문 앞에서 필을 기다림 (필이 파티에 안 온 날 · 병원에 간 날)
 ,,,,,escort,,phil,lodg_rm3,tk009_invite,,night,,alone,,,,,
-night,,,,,interrupt,,phil,,tk009_night,,,,n_sleep,,,,숙소3에서 루시와 밤을 보냈다,"밤 대화 — 횟수 분기 mem.lucy_nights (면접 연습 · 편지 · ""처음으로 누가 내 편이"") · 효과 mem.lucy_nights +1 (plan 9.4)"
+night,,,,,interrupt,,phil,,tk009_night,,,,n_sleep,,,,숙소3에서 루시와 밤을 보냈다,"밤 대화 — 루시는 매번 처음 · 필의 횟수 mem.lucy_nights가 질문 선택지를 더함 (면접 · 편지 · 네 편 — CH6·CH7) · 효과 mem.lucy_nights +1 (plan 9.4)"
 n_sleep,,,,,sleep,,,,,,,,,,bed_1,,,day_end까지 / 필은 bed_2
 ,,,,,end,,,,,,,,,,,,,
 alone,,,,,tpl,,go_home,,,,,,,,,,,숙소3 → 잠 → end

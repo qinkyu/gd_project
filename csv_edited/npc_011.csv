@@ -31,7 +31,7 @@ unload,,,,18:15,stay,,,,tk011_truck,,,,,,truck_side,,,무거운 돈가방 검사
 ,bruce_helped,,,,goto,,,,,,helped,,,,,,,
 hurt,,,,,bark,,,bk011_back,,,,,,,,back_pain,,"""아이고, 허리야……"" 18:15 돈가방을 들다 허리 다침 (plan 8.5 bruce_back) — 그래도 술집으로"
 to_bar,,,,,move,,bar,,,,,,,,,,,18:35 도착 — 거스 17:00 개점
-bar,,,,22:00,stay,,,,tk011_no_tomorrow,ov011_bar,,,,,seat_bar,,,"거스와 술자리 — 단계 3 19:00 트리거 no_tomorrow / 자유: 필이 말 걸면 같은 대화 (다시 들으면 끝에 ""마누라 연주회 맨 앞줄"" · 뒷줄 mem.bruce_dream)"
+bar,,,,22:00,stay,,,,tk011_no_tomorrow,ov011_bar,,,,,seat_bar,,,"거스와 술자리 — 단계 3 19:00 트리거 no_tomorrow / 자유: 필이 말 걸면 같은 대화 (다시 들을 때 선택지 *dream ""진짜 하고 싶은 건 뭐야?"" → 연주회·볼링장 mem.bruce_dream · CH6)"
 home,,,,,tpl,,go_home,,,,,,,,,,,부부방 22:22 도착 → 잠 → end
 helped,,,,,bark,,,bk011_thanks,,,,,,,,,,"""허허, 고맙네. 허리가 멀쩡하네."" → 술집 대신 파티 (plan 8.5)"
 ,,,,,move,,piano_acad_bedroom,,,,,,,,,,,18:18 도착 — 씻고 옷 갈아입음

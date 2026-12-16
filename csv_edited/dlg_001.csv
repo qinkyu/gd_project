@@ -45,3 +45,4 @@ bk001_speech_low,,,,,phil,"……하고 싶은 말은 있는데, 입에서 나�
 bk001_tire_how,,,,,phil,……어떻게 가는 건지 모르겠어.,,,,,,,,,,fix_tire 회색 — mem.car_repair 없음
 bk001_tire_nut,,,,,phil,……너트가 꿈쩍도 안 해.,,,,,,,,,,fix_tire 회색 — 힘 모자람
 bk001_safe_why,,,,,phil,……내 방에 왜 금고가……,,,confused,,,,,,,숙소1 금고 살펴보기 examine_safe (plan 10.4 ①)
+bk001_blessed_lucy,,,,,phil,(속으로) 어젯밤엔 부모님 앞에서 웃었는데. ……오늘은 아무것도 몰라.,,,,,,,,,,루시 트리거 blessed (npc_009_trg · mem.lucy_blessed 이후 아침) — 루시는 매번 처음이라 필의 속마음으로 (CH7·CH11)

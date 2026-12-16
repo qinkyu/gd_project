@@ -2,4 +2,4 @@ id,cond,mode,label,param,actor,priority,repeat,cooldown,force,_note
 string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|always,int,bool,string
 아이디,조건,방식,처리 구간,대사,화자(이벤트),우선순위,반복,재발동 대기(분),강제,메모
 choke,"arthur.node == choke && near(lucy, arthur)",jump,on_choke,,,40,once,,TRUE,아서가 목이 막힘 (plan 8.5) — 서빙 중에도 끊음
-blessed,"mem.lucy_blessed && near(lucy, phil) && time < 08:50",bark,,bk009_blessed,,10,once,,,"""커피요. ……오늘은 뜨겁게 드릴게요."" 축복 길 이후 아침 (plan 9.4)"
+blessed,"mem.lucy_blessed && near(lucy, phil) && time < 08:50",bark,,bk001_blessed_lucy,,10,once,,,"필의 속마음 ""어젯밤엔 부모님 앞에서 웃었는데."" 축복 길 이후 아침 — 루시는 기억이 없음 (CH7·CH11 · plan 9.4)"
