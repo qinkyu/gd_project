@@ -38,32 +38,34 @@ tk003_breakfast,,?,loop_proven_today,,rita,출발은 취소했어요. 오늘은 
 ,,?,,,phil,"나, 같은 하루를 계속 살고 있어.",,,,,,,,,,
 ,,,,,rita,"……그 표정, 장난은 아니네요.",,,normal,,,,,,,
 ,,--,,,,,,,,,,,,,,
-,,?,mem.loop_proven,,phil,"길게는 안 할게. 첫눈 온 날, 아빠랑 눈사람 만들었지. 아무한테도 말 안 한 얘기.",,,,,,,,,,짧은 설득 — 한 번 증명한 뒤 (네 사람 차례 생략 · =quick에서 이어짐)
+,,->proof,,,,,,,,,,,,,,
+,,*,,,,……알았어.,,,,,,,,,,
+,,->end,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+,,=proof,,,rita,좋아요. 그럼 증명해 봐요.,,,,,,,,,,증명 — 짚을 사람을 필이 고름 (기억이 있고 곁에 있으면 선택지가 더해짐 · CH6) · 고른 수는 chose()로 셈 (CH10)
+,,=pick,,,phil,(식당 안을 둘러본다),,,,,,,,,,
+,,*quick,"mem.loop_proven && mem.rita_snow && !chose(tk003_breakfast, secret)",,,"길게는 안 할게. 첫눈 온 날, 아빠랑 눈사람 만들었지. 아무한테도 말 안 한 얘기.",,,,,,,,,,짧은 설득 — 한 번 증명한 뒤 더해짐 (이후 반응은 선택지 없이 · 2026-12-16 결정)
 ,,->quick,,,,,,,,,,,,,,
-,,?,,,,,,,,,,,,,,
-,,--,,,,,,,,,,,,,,
-,,,,,rita,좋아요. 그럼 증명해 봐요.,,,,,,,,,,
-,,?,"mem.nancy_crown && near(nancy, phil)",,phil,저기 낸시. 고등학교 때 마못 축제 여왕 후보였어. 아깝게 떨어졌고.,,,,,,,,,,자리에 없으면 가리킬 수 없음 (near)
+,,*nancy,"mem.nancy_crown && near(nancy, phil) && !chose(tk003_breakfast, nancy)",,,저기 낸시. 고등학교 때 마못 축제 여왕 후보였어. 아깝게 떨어졌고.,,,,,,,,,,자리에 없으면 가리킬 수 없음 (near)
 ,,,,,nancy,"어머, 그걸 어떻게……?",,,surprised,,,,,,,
-,,?,,,phil,"저 간호사는…… 아니, 넘어가자.",,,,,,,,,,
-,,--,,,,,,,,,,,,,,
-,,?,"mem.ned_fired && near(ned, phil)",,phil,네드. 이번 달 실적 꼴찌. 잘리기 직전이지.,,,,,,,,,,자리에 없으면 가리킬 수 없음 (near)
+,,->pick,,,,,,,,,,,,,,
+,,*ned,"mem.ned_fired && near(ned, phil) && !chose(tk003_breakfast, ned)",,,네드. 이번 달 실적 꼴찌. 잘리기 직전이지.,,,,,,,,,,
 ,,,,,ned,"야, 그, 그걸 왜 여기서!",,,surprised,,,,,,,
-,,?,,,phil,네드는…… 보험 판다는 것 말고는 모르겠군.,,,,,,,,,,
-,,--,,,,,,,,,,,,,,
-,,?,"mem.bruce_dream && near(bruce, phil)",,phil,카운터의 브루스. 수송 일 그만두고 볼링장을 차리고 싶어 해.,,,,,,,,,,자리에 없으면 가리킬 수 없음 (near)
+,,->pick,,,,,,,,,,,,,,
+,,*bruce,"mem.bruce_dream && near(bruce, phil) && !chose(tk003_breakfast, bruce)",,,카운터의 브루스. 수송 일 그만두고 볼링장을 차리고 싶어 해.,,,,,,,,,,
 ,,,,,bruce,허허…… 누가 그래?,,,surprised,,,,,,,
-,,?,,,phil,저 아저씨는…… 술 좋아한다는 것밖에.,,,,,,,,,,
-,,--,,,,,,,,,,,,,,
-,,?,"mem.lucy_dream && near(lucy, phil)",,phil,루시. 승무원이 꿈이야. 잡지를 몰래 보지.,,,,,,,,,,자리에 없으면 가리킬 수 없음 (near)
+,,->pick,,,,,,,,,,,,,,
+,,*lucy,"mem.lucy_dream && near(lucy, phil) && !chose(tk003_breakfast, lucy)",,,루시. 승무원이 꿈이야. 잡지를 몰래 보지.,,,,,,,,,,
 ,,,,,lucy,……네?!,,,surprised,,,,,,,
-,,?,,,phil,웨이트리스는…… 패스.,,,,,,,,,,
-,,--,,,,,,,,,,,,,,
-,,?,mem.rita_snow,,phil,"그리고 너. 첫눈 오던 날, 아빠랑 눈사람 만들었지. 아무한테도 말 안 한 얘기.",,,,,,,,,,리타의 비밀 = 필수
+,,->pick,,,,,,,,,,,,,,
+,,*secret,mem.rita_snow,,,"그리고 너. 첫눈 오던 날, 아빠랑 눈사람 만들었지. 아무한테도 말 안 한 얘기.",,,,,,,,,,리타의 비밀 = 필수 · 고르면 판정
 ,,,,,rita,"……그건, 진짜 아무도 몰라요.",,,surprised,,,,,,,
-,,?,,,phil,그리고 너는…… (말이 막힌다),,,,,,,,,,
+,,->judge,,,,,,,,,,,,,,
+,,*stuck,,,,(말이 막힌다),,,,,,,,,,늘 보임 — 더 짚을 것이 없을 때 · 판정으로
+,,->judge,,,,,,,,,,,,,,
 ,,--,,,,,,,,,,,,,,
-,,?,"count(mem.nancy_crown && near(nancy, phil), mem.ned_fired && near(ned, phil), mem.bruce_dream && near(bruce, phil), mem.lucy_dream && near(lucy, phil)) >= cfg.loop_proof_min && mem.rita_snow",,rita,"……좋아요. 믿을게요. 아니, 믿고 싶어요.",,,,,,,,,,네 사람 중 cfg.loop_proof_min 이상 + 리타 비밀 (count = system 4.5)
+,,=judge,,,rita,(잠시 말이 없다),,,,,,,,,,
+,,?,"count(chose(tk003_breakfast, nancy), chose(tk003_breakfast, ned), chose(tk003_breakfast, bruce), chose(tk003_breakfast, lucy)) >= cfg.loop_proof_min && chose(tk003_breakfast, secret)",,rita,"……좋아요. 믿을게요. 아니, 믿고 싶어요.",,,,,,,,,,짚은 사람 cfg.loop_proof_min 이상 + 리타 비밀 (count = system 4.5 · chose = CH10)
 ,,->ok,,,,,,,,,,,,,,
 ,,?,,,rita,"……우연이겠죠. 네, 우연이에요. 12시에 봐요.",,,uneasy,,,,,,,모자람 → 평소 하루
 ,,->end,,,,,,,,,,,,,,
@@ -90,9 +92,6 @@ tk003_breakfast,,?,loop_proven_today,,rita,출발은 취소했어요. 오늘은 
 ,,,,,phil,더 할까?,,,,,,,,,,
 ,,,,,rita,……아뇨. 됐어요. 이상하게 믿어져요.,,,,,,,,,,
 ,,->ok,,,,,,,,,,,,,,
-,,*,,,,……알았어.,,,,,,,,,,
-,,->end,,,,,,,,,,,,,,
-,,--,,,,,,,,,,,,,,
 bk003_seven,,,,,rita,"필 씨, 7시 광장이에요!",,,smile,,,,,,,"06:11 숙소앞 (오프닝 ""내일 7시, 광장에서요!""와 이어짐)"
 tk003_square,,?,mem.rail_stage == 1,,rita,필 씨! 왔네요. 7시 딱 맞췄어요!,,,smile,,,,,,,07:00 광장 · 단계 갈래 (plan 7장) / 단계 3은 대화 뒤 노드 command → 식당
 ,,,,,phil,……마못 보러 7시에. 직업을 다시 생각해 볼 시간이군.,,,,,,,,,,
@@ -209,12 +208,17 @@ tk003_party,,?,auction_won,,rita,……지갑 다 털렸어요. 책임져요.,,,
 ,,,,,rita,……좋아요. 궁금하네.,,,smile,,,,,,,
 ,,*,,,,재밌게 놀아.,,,,,,,,,,
 ,,--,,,,,,,,,,,,,,
-tk003_ice,,,,,rita,(손을 비비며) 보여 줄 게 뭐예요? 춥단 말이에요.,,,,,,,,,,22:00 얼음 덩어리 (공원 · wedding_vow면 데비 작업실) — 조각칼 불필요 sculpt만
-,,,,,phil,잠깐만. 조금만 기다려. (얼음을 깎는다),,,,,,,,,,
-,,?,phil.sculpt >= cfg.sculpt_ice_min && mem.rita_snow,,rita,"……이거, 저예요? 옆에 이건…… 눈사람?",,,surprised,,,,,,,눈사람 옆의 리타
-,,,,,rita,첫눈 오던 날이랑 똑같아요. ……어떻게 알았어요?,,,shy,,,,,"rita_ice_done = TRUE / rel(rita, phil, love) +cfg.rita_love_ice / rel(rita, phil, love) +cfg.rita_love_ice_snow",리타에게 눈사람 옆의 리타를 깎아 주었다,
+tk003_ice,,,,,rita,(손을 비비며) 보여 줄 게 뭐예요? 춥단 말이에요.,,,,,,,,,,22:00 얼음 덩어리 (공원 · wedding_vow면 데비 작업실) — 조각칼 불필요 sculpt만 / 무엇을 깎을지는 필이 고름 (CH8)
+,,,,,phil,잠깐만. 조금만 기다려.,,,,,,,,,,
+,,*face,,,,(리타의 얼굴을 깎는다),,,,,,,,,,늘 보임
 ,,?,phil.sculpt >= cfg.sculpt_ice_min,,rita,"……이거, 저예요? 와. 카메라 안 가져온 게 한이네요.",,,happy,,,,,"rita_ice_done = TRUE / rel(rita, phil, love) +cfg.rita_love_ice",리타의 얼굴을 얼음으로 깎아 주었다,
 ,,?,,,rita,"……이건, 감자예요? (웃음) 마음은 받을게요.",,,smile,,,,,,,sculpt 미달 — rita_ice_done 없음
+,,--,,,,,,,,,,,,,,
+,,*snow,mem.rita_snow,,,(눈사람 옆에 선 리타를 깎는다),,,,,,,,,,mem.rita_snow이면 더해짐
+,,?,phil.sculpt >= cfg.sculpt_ice_min,,rita,"……이거, 저예요? 옆에 이건…… 눈사람?",,,surprised,,,,,,,
+,,,,,rita,첫눈 오던 날이랑 똑같아요. ……어떻게 알았어요?,,,shy,,,,,"rita_ice_done = TRUE / rel(rita, phil, love) +cfg.rita_love_ice / rel(rita, phil, love) +cfg.rita_love_ice_snow",리타에게 눈사람 옆의 리타를 깎아 주었다,
+,,?,,,rita,"……눈사람이랑, 감자? (웃음) 마음은 받을게요.",,,smile,,,,,,,sculpt 미달
+,,--,,,,,,,,,,,,,,
 ,,--,,,,,,,,,,,,,,
 tk003_night,,?,"auction_won && rita_ice_done && rel(rita, phil, love) >= cfg.rita_sleep_love_min",,rita,"……오늘, 고마웠어요.",,,shy,,,,,,,숙소 4호 문 앞 — 문 앞 거절(rita_date) · 같이 잠(rita_sleep)
 ,,?,rita_honest,,rita,"오늘 즐거웠어요, 필 씨.",,,smile,,,,,,,
@@ -246,11 +250,12 @@ tk003_night,,?,"auction_won && rita_ice_done && rel(rita, phil, love) >= cfg.rit
 ,,*,,,,(조용히 눈을 감는다),,,,,,,,,,
 ,,->end,,,,,,,,,,,,,,
 ,,--,,,,,,,,,,,,,,
-,,=conf,,,phil,……리타.,,,,,,,,,,
-,,?,mem.nancy_night || mem.lucy_nights > 0 || mem.debbie_night,,phil,나 좋은 사람이 아니었어. 남들 마음으로 장난쳤어.,,,,,,,,,,고백 대사 — 기억은 수치가 아니라 대사만 (plan 9.2)
-,,?,,,,,,,,,,,,,,
+,,=conf,,,phil,……리타.,,,,,,,,,,고백 — 하고 싶은 말을 고름 (기억이 있으면 선택지가 더해짐 · CH6·CH8)
+,,=cm,,,rita,(잠든 채 숨을 고른다),,,,,,,,,,
+,,*sorry,"(mem.nancy_night || mem.lucy_nights > 0 || mem.debbie_night) && !chose(tk003_night, sorry)",,,나 좋은 사람이 아니었어. 남들 마음으로 장난쳤어.,,,,,,,,,,하룻밤 기억이 있으면 더해짐 (plan 9.7)
+,,->cm,,,,,,,,,,,,,,
+,,*help,"(mem.lucy_blessed || mem.frank_lucy || mem.claire_stays) && !chose(tk003_night, help)",,,요즘은 남을 돕는 게 좋아.,,,,,,,,,,도운 기억이 있으면 더해짐
+,,->cm,,,,,,,,,,,,,,
+,,*love,,,,"……좋아해, 리타. 아마 처음부터.",,,,,,,,,,늘 보임
+,,->end,,,,,,,,,,,,,,
 ,,--,,,,,,,,,,,,,,
-,,?,mem.lucy_blessed || mem.frank_lucy || mem.claire_stays,,phil,요즘은 남을 돕는 게 좋아.,,,,,,,,,,
-,,?,,,,,,,,,,,,,,
-,,--,,,,,,,,,,,,,,
-,,,,,phil,"……좋아해, 리타. 아마 처음부터.",,,,,,,,,,

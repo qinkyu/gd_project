@@ -26,12 +26,13 @@ ov005_quiz,,,,,radio,(TV) 겨울잠을 자는 마못의 심장은 1분에 몇 �
 ,,,,,radio,(TV) 눈 결정의 가지는 대부분 몇 개일까요?,,,,,,,,,,
 ,,,,,martha,여덟 개!,,,,,,,,,,
 ,,,,,radio,"(TV) 정답, 여섯 개! 오늘도 시청해 주셔서 감사합니다.",,,,,,,mem.quiz_answers = TRUE,,퀴즈 방송을 끝까지 봤다 — 정답은 다섯 번·남극·여섯 개,마지막 줄 (plan 8.5)
-tk005_quiz,,?,mem.quiz_answers,,phil,다섯 번. 남극. 여섯 개.,,,,,,,,,,퀴즈 중 — 정답을 먼저 말함 (plan 8.5 quiz_tv)
+tk005_quiz,,,,,martha,"아이고, 필 씨도 같이 봐요. 매일 하는 퀴즈인데 매일 틀려요.",,,smile,,,,,,,퀴즈 TV 중 (plan 8.5 quiz_tv) — 정답 말하기는 선택지 (CH8)
+,,*answer,"mem.quiz_answers && !chose(tk005_quiz, answer)",,,(문제가 나오기 전에) 다섯 번. 남극. 여섯 개.,,,,,,,,,,mem.quiz_answers이면 더해짐
 ,,,,,radio,"(TV) ……겨울잠을 자는 마못의 심장은 1분에 몇 번? 정답, 다섯 번!",,,,,,,,,,
 ,,,,,martha,"아이고, 세상에! 필 씨 천재 아니에요?",,,surprised,,,,,,,
 ,,,,,nora,"에구머니, 청년이 다 맞히네! 방송국 사람이라 미리 아는 거유?",,,surprised,,,,,,,
 ,,,,,phil,"……뭐, 비슷해요.",,,,,,,,"rel(martha, phil, affinity) +cfg.quiz_affinity / rel(nora, phil, affinity) +cfg.quiz_affinity",,
-,,?,,,martha,"아이고, 필 씨도 같이 봐요. 매일 하는 퀴즈인데 매일 틀려요.",,,smile,,,,,,,
+,,*,,,,(같이 본다),,,,,,,,,,
 ,,--,,,,,,,,,,,,,,
 ov005_coffee,,,,,martha,커피 한 잔 더 드릴까요?,,,smile,,,,,,,숙소 식당 아침 커피
 ,,,,,nora,고맙구려.,,,,,,,,,,
