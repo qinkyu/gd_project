@@ -101,6 +101,7 @@
 | 2026-12-16 | **⑥ 묶음 8a 마무리 검사** — 누락 0 · `chose()` 선택지·`cfg`·`mem` 정의·노드 이름 모두 맞음 · 완벽한 하루 동선 막힘 없음 / 대사 `mem` 칸을 규칙(system.md 7.8 — bool 키 이름만)대로 맞춤: `mem.x = TRUE` 32줄 → `x` · `_seen` 대입·`rita_fail +1` 8줄 → `effect` 칸 · plan 8.4 `learn_ice` 회색 |
 | 2026-12-16 | **⑥ 묶음 8b 내장 반응 bark** — 20명 `bk{nnn}_busy`·`_hit`·`_woken` · 사람 19명 `_caught`·`_saw`·`_sleeper` (새 115줄 · 시트 `dlg_{번호}`) · 프레드·낸시 기존 `busy`에 말하는 사람 채움 · `_noticed`는 그래픽 노블 엿듣기 대화가 없어 만들지 않음 → **⑥ 대사 끝** |
 | 2026-12-16 | **⑦ 컷신** — 컷신 8개를 시트 `cutscene.csv` 하나에 (98줄 · `cut` 칸 = 컷신 id): `opening`(plan 6.3 그대로 35줄) · `van_leave`·`van_return`(필 줄만 레일 단계 갈래) · `cash_truck_leave`·`cash_truck_return`(새 — VH4) · `end_radio` · `end_true`(기억 갈래 = 필의 말, 리타는 답만) · `end_good` / `mo001_wake` 엔딩 뒤 2줄(10.3) · 리타 `tk003_work` 금고 물건 선택지 `*watch`·`*ticket`(10.4) · system.md CS2 한 시트·컷신 경계 · CS6 검사 · CS7 서술 줄 `narr` → **⑦ 컷신 끝** |
+| 2026-12-16 | **⑧ 마무리** — 전체 참조 검사 (시트 88개 열 수 · `ref` 칸 · 대화·bark·라벨 참조) → 토미 `npc_010`·마리아 `npc_016` 귀가 줄의 `next = end`(없는 라벨)를 `end` 행동 줄로 고침 · system CS7 `narr` 예약어 · 8장 닫음(교회 잠금·가칭·루틴·대사·컷신) / "데이터에 넣을 것" 블록 모두 반영함 표시 · 11장 · 7장 가칭 문구 · 부록 인계 메모 새로 씀 / `CLAUDE.md` 기준을 CSV로 → **CSV 제작 ①~⑧ 끝** |
 | 2026-12-16 | **일치 점검 2차** — plan 8.2 멋진 연설 회색 조건·냉소 단계 4부터 / system 부록 D11에 레일 검사 2줄 (`goal`의 `talked(mo…)`·마감 빈 구간의 목표 길 없음 = 오류 RL5-2 · 집중 모드 `talk:` 구간의 목표 대화가 그 NPC의 지금 노드 대화와 다름 / `from`이 그 NPC 도착 분과 같음 = FO3) |
 | 2026-12-15 | **레일 단계 6 필 시점 검토** — `nancy` 구간도 말 걸면 첫인사가 나와 막히던 문제 → `hello`(불러왔으면 통과 · 새 날이면 06:36 첫인사) · `promise`(레일이 `tk015_promise` 직접 시작) · `again`(수락이면 통과 · 틀리면 불러오기만)으로 나눔 (4 → 6구간) · 낸시 `greet` bark에 `!talked(tk015_hello)`(집앞에서 인사한 날 광장 첫인사 반복 없음) |
 | 2026-12-15 | **레일 단계 3 필 시점 검토** — `lobby`에 `from=06:06`(아서·마사 06:05 난입을 필이 끊음 · 전에는 06:04에 나가 장면이 없었음) · `fred`에 `wait_until=09:00`(병원 36분 대기 빨리 감기) · 10:20 클레어 전화는 빨리 감기 중이면 지나칠 수 있음(메모) · 술자리는 필이 18:35에 먼저 말을 걸면 일찍 시작(그대로) |
@@ -430,7 +431,7 @@
 | "하룻밤만 참자" | 단계 1 기상 혼잣말 "또 이 동네군. 하루만 버티자." (`mo001_wake`, 그대로) |
 | 그림 3·4 중계차 — 해 질 녘에 들어옴, 필은 눈을 감음 | `end_good` 중계차 — 아침에 떠남, 필은 창밖을 봄 (10.2) |
 
-- **데이터에 넣을 것** (컷신·대사 시트를 만들 때): 컷신 `opening` (새 프로필에서 한 번, WK0) · 컷신 시트 `cutscene.csv` `opening`에 위 대본 (반영함) · 그림 6장 (`opening_01`~`opening_06`, 그림 3·4 밑그림 공유) · 효과음(문 종·'딸깍')·방송 시그널·여행 곡
+- **데이터에 넣을 것** ✅ **데이터 모두 반영함 · 그림 6장은 제작 남음** (⑧ 2026-12-16) (컷신·대사 시트를 만들 때): 컷신 `opening` (새 프로필에서 한 번, WK0) · 컷신 시트 `cutscene.csv` `opening`에 위 대본 (반영함) · 그림 6장 (`opening_01`~`opening_06`, 그림 3·4 밑그림 공유) · 효과음(문 종·'딸깍')·방송 시그널·여행 곡
 
 ---
 
@@ -445,7 +446,7 @@
 > **레일 단계 = 이동 자유 없음** (system.md 6.6 · RL4-1, 2026-12-14): 단계 1~6은 스토리·튜토리얼 전달이 목적 — 장소를 옮기는 구간은 **필이 자동으로 걸어감** (`go` = `auto`, 지나가는 길의 혼잣말·인사는 그대로). 필은 늘 NPC 장면보다 먼저 도착해 기다리므로 **NPC 루틴은 필이 늦는 경우를 처리하지 않는다**. 필이 하는 것 = 대화 선택(네드 "한 방"도 선택지)·튜토리얼 버튼·정해진 행동(연필·난동)
 > 공통 제한: 레일 밖 장소로 가면 필이 돌아섬 (`turn_back`) · 그 자리의 NPC가 단계 노드로 필을 이끎 · 훔치기·자물쇠 따기·스스로 죽음은 안 보임 · 읽은 대사는 빨리 넘기기 · 오래 막히면 안전장치로 다음 구간 (RL13)
 > **집중 모드** = 그 행동 하나만 보이고 시간이 멈추는 튜토리얼 구간 (system.md 6.6 FO). 아래에 🎯로 표시
-> 대화·bark id는 가칭 (대사 시트 작성 때 확정)
+> 대화·bark id는 `rail.csv`·대사 시트에서 확정됨 (⑥)
 
 ### 단계 1 — 평범한 하루 (원작 1일째) · 17구간
 
@@ -527,7 +528,7 @@
 
 **단계 1~6 전체**
 - **남는 것**: `mem.rail_stage`(int 1~7, 단계 6을 마치면 7) · `mem.free_play` · `mem.bookmark_unlocked`(단계 5 해금, system.md BM12) · `mem.pencil_broken` · `mem.no_tomorrow` · `mem.nancy_info` · `mem.nancy_wrong`
-- **데이터에 넣을 것**: `variable.csv`에 위 `mem` 전부 · 그날 변수 `bookmark_saved` (책갈피를 저장하면 엔진이 켬, system.md BM15) (반영함) · `player_action.csv`에 `break_pencil` (반영함)
+- **데이터에 넣을 것** ✅ **모두 반영함** (⑧ 2026-12-16): `variable.csv`에 위 `mem` 전부 · 그날 변수 `bookmark_saved` (책갈피를 저장하면 엔진이 켬, system.md BM15) (반영함) · `player_action.csv`에 `break_pencil` (반영함)
 
 ### 단계 노드 목록 — 루틴 작업 때 만들 것 (2026-12-14)
 
@@ -646,7 +647,7 @@
   - 필이 체포되면(어떤 이유든) 프랭크가 `marmot_held`를 끄고 마못은 **혼자 굴로** 돌아감 (`npc_018` `freed`)
 - **동반 자살** `jump_cliff_marmot`: 절벽에서 `cond: marmot_held`일 때 보임, `ends_loop = suicide` (system.md 6.1 SD)
 - **남는 것**: 없음 (일지 한 줄)
-- **데이터에 넣을 것**: `item.csv` `poem_book`의 `use_effect` = `mem.read_poems = TRUE` · `player_action.csv`에 `grab_marmot`·`jump_cliff_marmot` (반영함), `variable.csv`에 `marmot_held`·`ceremony_ruined`·`ned_insured` (반영함) (루틴·트리거 시트를 만들 때)
+- **데이터에 넣을 것** ✅ **모두 반영함** (⑧ 2026-12-16): `item.csv` `poem_book`의 `use_effect` = `mem.read_poems = TRUE` · `player_action.csv`에 `grab_marmot`·`jump_cliff_marmot` (반영함), `variable.csv`에 `marmot_held`·`ceremony_ruined`·`ned_insured` (반영함) (루틴·트리거 시트를 만들 때)
 
 ### 8.3 묶음 2 — 낮
 
@@ -699,7 +700,7 @@
 - 모자라면 리타 "……우연이겠지." → 하루는 평소대로 (다음 루프에 다시 가능)
 - **결과**: 리타가 믿고 **그날 출발을 취소한 채 필과 하루를 보냄** (9.7 `rita_stay`)
 - **남는 것**: 그날 변수 `loop_proven_today` (9.7 `rita_stay`) · `mem.loop_proven` → 다음부터 **짧은 설득** — 증명 메뉴에 선택지로 더해짐 — 고르면 리타의 비밀 + 필이 짚은 사람의 반응 한 마디씩 → 바로 성공 (그 뒤는 선택지 없음) · 비밀 기억 `mem.ned_fired` · `mem.bruce_dream` (나머지 셋은 각 절)
-- **데이터에 넣을 것**: `item.csv`에 `cash_bag` (반영함) · `player_action.csv`에 `catch_child`·`fix_tire` (반영함) · `exercise`(반영함) · `variable.csv`에 `tommy_saved`·`tire_fixed`·`wedding_done` (반영함) (루틴·트리거 시트를 만들 때) · 대사 `dlg_003` `tk003_breakfast` (반영함 · ⑥ 묶음 0)
+- **데이터에 넣을 것** ✅ **모두 반영함** (⑧ 2026-12-16): `item.csv`에 `cash_bag` (반영함) · `player_action.csv`에 `catch_child`·`fix_tire` (반영함) · `exercise`(반영함) · `variable.csv`에 `tommy_saved`·`tire_fixed`·`wedding_done` (반영함) (루틴·트리거 시트를 만들 때) · 대사 `dlg_003` `tk003_breakfast` (반영함 · ⑥ 묶음 0)
 
 ### 8.4 묶음 3 — 배우기·가게
 
@@ -747,7 +748,7 @@
 
 - 화폐와 헷갈리지 않게 **동전 아이템은 두지 않음** (토미의 잔돈은 대사로만)
 - **값과 돈**: 처음 돈 20 → 조각칼(15)은 바로 살 수 있지만 **결혼 선물(30)·정장(150)은 돈가방이 있어야** 삼 — 훔친 날 바로, 또는 필 방 금고에 넣어 둔 돈가방을 다음 루프에 열어서 (8.3 · 10.4). 결혼 선물은 설득을 쉽게 할 뿐이라 없어도 결혼식은 열 수 있음
-- **데이터에 넣을 것**: `item.csv`에 `wedding_gift`·`chisel`·`rookie_card` · `shop_item.csv`에 `shop_general_store` 3행 (반영함) · `player_action.csv`에 `practice_speech` · `shop_item.csv`에 `suit` (반영함) · `player_action.csv`에 `play_darts`·`practice_sculpt`·`carry_ice`·`examine_album` (반영함) · `practice_piano`(반영함) · `item.csv`에 `frank_album` · `npc_stat.csv`에 마리아 `piano`·데비 `sculpt` (반영함) (루틴·트리거 시트를 만들 때). `stat.csv`의 `piano`·`sculpt`는 반영함
+- **데이터에 넣을 것** ✅ **모두 반영함** (⑧ 2026-12-16): `item.csv`에 `wedding_gift`·`chisel`·`rookie_card` · `shop_item.csv`에 `shop_general_store` 3행 (반영함) · `player_action.csv`에 `practice_speech` · `shop_item.csv`에 `suit` (반영함) · `player_action.csv`에 `play_darts`·`practice_sculpt`·`carry_ice`·`examine_album` (반영함) · `practice_piano`(반영함) · `item.csv`에 `frank_album` · `npc_stat.csv`에 마리아 `piano`·데비 `sculpt` (반영함) (루틴·트리거 시트를 만들 때). `stat.csv`의 `piano`·`sculpt`는 반영함
 
 ### 8.5 묶음 4 — 저녁
 
@@ -797,7 +798,7 @@
   - `party_played`는 셈에 넣지 않음 (도운 사람이 없음, 리타 호감 ↑는 `party_piano` 결과에 이미 있음)
 - 총각 경매(9.7 `bachelor_auction`)·엔딩 판정이 이 결과를 읽음. 인사마다 `helped_today` +1 → 엔딩 문턱 (10.1)
 - 인사 = 그 사람이 필에게 다가와 짧은 대화 (`interrupt`, 표 순서대로 한 사람씩 · 마감 20:28). 인사 대화 중에는 시간이 멈추므로 다음 사람은 차례를 기다림 (필이 다른 사람과 대화 중이어도 같음). 그 차례에 필이 홀에 없으면 그 사람의 인사는 건너뛰고 다시 오지 않음. 리타가 곁에 있으면 인사마다 호감 `+praise_rita_affinity` — `event_002` 반영함
-- **데이터에 넣을 것**: `player_action.csv`에 `heimlich`·`carry_bag`·`play_piano` (반영함) · `variable.csv`에 `bruce_helped`·`arthur_saved`·`party_played` (반영함) (루틴·트리거 시트를 만들 때)
+- **데이터에 넣을 것** ✅ **모두 반영함** (⑧ 2026-12-16): `player_action.csv`에 `heimlich`·`carry_bag`·`play_piano` (반영함) · `variable.csv`에 `bruce_helped`·`arthur_saved`·`party_played` (반영함) (루틴·트리거 시트를 만들 때)
 
 ### 8.6 묶음 5 — 밤 (바니)
 
@@ -821,7 +822,7 @@
   - 23:00 이후 병원으로 업고 가기 → 당직 낸시 "이미 늦었어요" (낸시가 당직을 빼먹은 날 `nancy_night`은 빈 로비, 9.3)
 - **누적**: 필이 곁에 있는 마지막 장면(대화)의 효과로 `mem.barney_tries +1` — **루프당 한 번** (한 루프에 여러 가지를 시도해도 1) → 문턱 횟수(값은 CSV)가 되면 병원 대화에 필의 선택지 **"……그냥 보내 드려야 할 때도 있는 건가요?"**가 더해짐 → 낸시 "가끔은 그냥 가시는 분도 있어요" → `mem.barney_accepted` (낸시는 필의 횟수를 모르므로 먼저 말하지 않음 · system.md CH7)
 - **남는 것**: `mem.barney_tries`(횟수), `mem.barney_accepted` (두 엔딩의 필수 조건, 10.1)
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `variable.csv`에 `barney_story`·`barney_tries`(int)·`barney_accepted` (`mem`, 반영함) · `config.csv` 시도 횟수 문턱·적선 금액 `alms_money` (부록 4) · 바니 대사 (돈 주기·저녁·데려가기 선택지) · 바니 루틴 `npc_008`·`npc_008_trg` + `variable.csv` `barney_follow`·`barney_alms` (loop, 반영함)
+- **데이터에 넣을 것** ✅ **모두 반영함** (⑧ 2026-12-16) (루틴·트리거 시트를 만들 때): `variable.csv`에 `barney_story`·`barney_tries`(int)·`barney_accepted` (`mem`, 반영함) · `config.csv` 시도 횟수 문턱·적선 금액 `alms_money` (부록 4) · 바니 대사 (돈 주기·저녁·데려가기 선택지) · 바니 루틴 `npc_008`·`npc_008_trg` + `variable.csv` `barney_follow`·`barney_alms` (loop, 반영함)
 
 ### 8.7 묶음 6 — 자살·장난
 
@@ -848,14 +849,14 @@
 | `prank_ned_puddle` | **네드를 웅덩이에** | 06:15 기존 `shove`로 네드를 웅덩이로 밀면 네드 전용 반응 → 흠뻑 젖어 집으로 돌아감, 그날 아침 식사에 안 옴 |
 | `prank_rampage` | **난동** | 자유 이후에도 무전취식·폭행 → 프랭크 체포 → 유치장. 기존 `bar_rampage`·`arrest`를 다시 씀 |
 
-- **데이터에 넣을 것**: 루시의 08:30 쟁반 사건(루시 루틴), 네드의 웅덩이 반응 트리거, 예언 대사 (루틴·트리거·대사 시트를 만들 때)
+- **데이터에 넣을 것** ✅ **모두 반영함** (⑧ 2026-12-16): 루시의 08:30 쟁반 사건(루시 루틴), 네드의 웅덩이 반응 트리거, 예언 대사 (루틴·트리거·대사 시트를 만들 때)
 
 ---
 
 ## 9. 플러팅 미션
 
 > 플러팅 대상 다섯 명(낸시·루시·클레어·데비·리타)의 사건을 8장과 같은 방식으로 정한다 — 요약 표(9.1) + 공통 규칙(9.2) + 인물별 블록.
-> **id**·**종류**(`B`/`P`)·**옛 #**의 뜻은 8장과 같다. 블록 끝의 "데이터에 넣을 것"은 루틴·트리거 시트를 만들 때 옮긴다.
+> **id**·**종류**(`B`/`P`)·**옛 #**의 뜻은 8장과 같다. 블록 끝의 "데이터에 넣을 것"은 ⑧(2026-12-16)까지 모두 반영함.
 > 논의 순서: 낸시 → 루시 → 클레어 → 데비 → **리타**(다른 네 명의 결과와 엔딩 조건을 읽으므로 마지막).
 
 ### 9.1 사건 요약 표
@@ -920,7 +921,7 @@
 - **결과**: 낸시가 **23:00 병원 당직을 빼먹음** → 그날 바니를 병원으로 데려가도 낸시가 없음 (받아들임 장면 8.6은 그날 불가). 다음 아침 기상 혼잣말이 공허함 쪽 "……아무도 기억 못 하는데." (밤 대화 효과 `mem.nancy_nights +1` · `mem.nancy_nights_seen`)
 - **반복**: `mem.nancy_night` 뒤에도 같은 흐름 가능. 새 보상 없이 기상 혼잣말만 짧게 "또……"
 - **남는 것**: `mem.nancy_crown`, `mem.nancy_night`, (선택) `mem.heimlich_known`. 리타 블록(9.7)이 `mem.nancy_night`을 **리타 공략 동기**로 읽음
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_015` `tk015_lunch_talk`(왕관·칭찬·간호사 선택지, 파티 약속 — 동창인 척은 아침 `tk015_promise`에서 이미 함 → 점심은 반말) · 밤 대화 `tk015_night` · 낸시 루틴(23:00 병원 당직, `nancy_night` 날은 집에서 잠, 반영함 `npc_015`) · `dlg_001` `mo001_wake` 낸시 다음 날 줄 2개(처음·반복) · `config.csv` 낸시 파티 약속 연애감정 문턱 · `variable.csv`에 `nancy_party_date` (반영함) · `rail.csv` `nancy_lunch`의 끝 효과 `mem.nancy_lunch_done`는 그대로 (위 기억은 대화가 줌)
+- **데이터에 넣을 것** ✅ **모두 반영함** (⑧ 2026-12-16) (루틴·트리거 시트를 만들 때): `dlg_015` `tk015_lunch_talk`(왕관·칭찬·간호사 선택지, 파티 약속 — 동창인 척은 아침 `tk015_promise`에서 이미 함 → 점심은 반말) · 밤 대화 `tk015_night` · 낸시 루틴(23:00 병원 당직, `nancy_night` 날은 집에서 잠, 반영함 `npc_015`) · `dlg_001` `mo001_wake` 낸시 다음 날 줄 2개(처음·반복) · `config.csv` 낸시 파티 약속 연애감정 문턱 · `variable.csv`에 `nancy_party_date` (반영함) · `rail.csv` `nancy_lunch`의 끝 효과 `mem.nancy_lunch_done`는 그대로 (위 기억은 대화가 줌)
 
 ### 9.4 루시
 
@@ -1006,7 +1007,7 @@
 - 리타(9.7)가 `mem.lucy_blessed`·`mem.frank_lucy`·`mem.lucy_nights`를 어떻게 읽을지는 9.7에서
 
 - **남는 것**: `mem.lucy_dream` · `mem.lucy_parents` · `mem.frank_crush` · `mem.lucy_nights`(횟수) · `mem.frank_lucy` · `mem.lucy_blessed`
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_009`(루시) 로비 대화 2개·거짓 약속·밤 대화(횟수 분기)·파티 고백·선택지 · `dlg_007`(프랭크) 점심 코칭(맞는/틀린 방향, 죄책감 속마음 줄)·로비 고백 · 죄책감 bark (루시·프랭크 근처, 하루 한 번, 횟수 3단계) · `mo001_wake` 루시 줄 · 루틴(루시 로비 휴식·22:00 귀가 / 프랭크 12:10 식당 점심·`frank_lucy` 날 15:00 로비) · `variable.csv`에 `lucy_cheered`·`frank_lucy_today` (반영함). `character.csv`(루시·프랭크 메모)·`relation.csv`(프랭크 ⇄ 루시 2행)는 반영함
+- **데이터에 넣을 것** ✅ **모두 반영함** (⑧ 2026-12-16) (루틴·트리거 시트를 만들 때): `dlg_009`(루시) 로비 대화 2개·거짓 약속·밤 대화(횟수 분기)·파티 고백·선택지 · `dlg_007`(프랭크) 점심 코칭(맞는/틀린 방향, 죄책감 속마음 줄)·로비 고백 · 죄책감 bark (루시·프랭크 근처, 하루 한 번, 횟수 3단계) · `mo001_wake` 루시 줄 · 루틴(루시 로비 휴식·22:00 귀가 / 프랭크 12:10 식당 점심·`frank_lucy` 날 15:00 로비) · `variable.csv`에 `lucy_cheered`·`frank_lucy_today` (반영함). `character.csv`(루시·프랭크 메모)·`relation.csv`(프랭크 ⇄ 루시 2행)는 반영함
 
 ### 9.5 클레어
 
@@ -1067,7 +1068,7 @@
 - 파티에서 리타가 보면 9.2 규칙
 
 - **남는 것**: `mem.claire_call` · `mem.claire_recital` · `mem.claire_letters` · `mem.claire_study`(횟수) · `mem.claire_stays` · `mem.claire_night` · `mem.claire_insight`
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_014`(클레어) 증거 시험 ①~③·쏟아내기·진단 분기·특이한 상담 선택지·"봄이 와도"·데이트·두 갈래·하룻밤 뒤 대화 · 클레어 루틴 10:20 전화 노드(받지 않음) · `learn_piano` 양보 세 번째 선택지 · `variable.csv`에 `claire_believes`·`claire_stays_today` (반영함) · `config.csv`에 데이트 연애감정 문턱·하룻밤 화술 문턱·`claire_stays` 상담 횟수 문턱. `character.csv` 메모는 반영함
+- **데이터에 넣을 것** ✅ **모두 반영함** (⑧ 2026-12-16) (루틴·트리거 시트를 만들 때): `dlg_014`(클레어) 증거 시험 ①~③·쏟아내기·진단 분기·특이한 상담 선택지·"봄이 와도"·데이트·두 갈래·하룻밤 뒤 대화 · 클레어 루틴 10:20 전화 노드(받지 않음) · `learn_piano` 양보 세 번째 선택지 · `variable.csv`에 `claire_believes`·`claire_stays_today` (반영함) · `config.csv`에 데이트 연애감정 문턱·하룻밤 화술 문턱·`claire_stays` 상담 횟수 문턱. `character.csv` 메모는 반영함
 
 ### 9.6 데비
 
@@ -1126,7 +1127,7 @@
 | + `mem.fred_vow` | "서약문까지 연습하던 사람인데." |
 
 - **남는 것**: `mem.debbie_doubt` · `mem.fred_vow` · `mem.debbie_night` (제자 관계 `mem.debbie_student`·`sculpt`는 그대로)
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_013`(데비) 작업실 문 판정(미달 bark·털어놓기)·서약 전하기·도망 제안·출구·공원 대화·밤 대화·파티 "작업실은 언제든" · `dlg_012`(프레드) 진료실 서약 연습·결혼식 서약·열쇠·추적 중 문 두드리기·난입·죄책감 속마음 줄 · 루틴(프레드 12:30 진료실 서약 연습, `debbie_escape` 날 추적 술집 → 숙소) · 죄책감 bark (프레드 근처, 하루 한 번) · `variable.csv`에 `wedding_vow`·`debbie_fled` (반영함) · `config.csv`에 데비 털어놓기 화술 문턱·`sculpt` 문턱·도망 호감 문턱
+- **데이터에 넣을 것** ✅ **모두 반영함** (⑧ 2026-12-16) (루틴·트리거 시트를 만들 때): `dlg_013`(데비) 작업실 문 판정(미달 bark·털어놓기)·서약 전하기·도망 제안·출구·공원 대화·밤 대화·파티 "작업실은 언제든" · `dlg_012`(프레드) 진료실 서약 연습·결혼식 서약·열쇠·추적 중 문 두드리기·난입·죄책감 속마음 줄 · 루틴(프레드 12:30 진료실 서약 연습, `debbie_escape` 날 추적 술집 → 숙소) · 죄책감 bark (프레드 근처, 하루 한 번) · `variable.csv`에 `wedding_vow`·`debbie_fled` (반영함) · `config.csv`에 데비 털어놓기 화술 문턱·`sculpt` 문턱·도망 호감 문턱
 
 ### 9.7 리타
 
@@ -1208,7 +1209,7 @@
 - **연애감정** (`config.csv`, 임시값): 기억 사용(사과주 건배·눈사람, 각각 하루 한 번) +10 · 진심 +20 · 얼음 조각 +30 · 눈사람 옆의 리타 +10 → 진심+조각+눈사람 = 60 = 같이 잠 문턱 `rita_sleep_love_min` (저녁 사과주까지 70). 조작 데이트만으로는 20이라 닿지 않음
 - **문 앞 거절**은 그날 데이트를 했고(`talked(tk003_date)`) 진심 전일 때만 `mem.rita_fail` +1. 기상 혼잣말은 새로 거절당한 다음 아침에만 (`mem.rita_fail_seen`)
 - **남는 것**: `mem.rita_snow` · `mem.rita_toast` · `mem.rita_fail`(횟수) · `mem.rita_fail_seen` — 리타의 마음은 매일 0부터
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `dlg_003`(리타) 출발 취소·고장 반응·저녁 기억 대화·데이트·문 앞 거절·진심 선택지·경매 입찰·조각 반응·같이 잠 · `dlg_001` `mo001_wake` 조작 실패 3단계·낸시 동기 줄 · `player_action.csv`에 `break_van` (반영함) · 리타 루틴(붙잡은 날 오후 마을에 남음) · `party` 이벤트 `auction` 구간(리타·노라 입찰, 반영함) · 리타 루틴 22:00 노드 분기(약속 → 공원·작업실) · `variable.csv`에 `loop_proven_today`·`auction_won`·`rita_honest`·`rita_ice_done`·`rita_together`·`van_broken` (반영함) · `config.csv`에 경매 리타 호감 문턱·`rita_ice` `sculpt` 문턱·같이 잠 연애감정 문턱
+- **데이터에 넣을 것** ✅ **모두 반영함** (⑧ 2026-12-16) (루틴·트리거 시트를 만들 때): `dlg_003`(리타) 출발 취소·고장 반응·저녁 기억 대화·데이트·문 앞 거절·진심 선택지·경매 입찰·조각 반응·같이 잠 · `dlg_001` `mo001_wake` 조작 실패 3단계·낸시 동기 줄 · `player_action.csv`에 `break_van` (반영함) · 리타 루틴(붙잡은 날 오후 마을에 남음) · `party` 이벤트 `auction` 구간(리타·노라 입찰, 반영함) · 리타 루틴 22:00 노드 분기(약속 → 공원·작업실) · `variable.csv`에 `loop_proven_today`·`auction_won`·`rita_honest`·`rita_ice_done`·`rita_together`·`van_broken` (반영함) · `config.csv`에 경매 리타 호감 문턱·`rita_ice` `sculpt` 문턱·같이 잠 연애감정 문턱
 
 ---
 
@@ -1297,7 +1298,7 @@
 - 리타에게 보여 주면 한 줄씩: 시계 "6시에 멈췄네요. 아침일까요, 저녁일까요?" / 버스표 "날짜가 지워졌네요. 이 사람은 언제 떠나려 했을까요?"
 
 - **남는 것**: `mem.safe_seen` · `mem.safe_story` · `mem.safe_code`
-- **데이터에 넣을 것** (루틴·트리거 시트를 만들 때): `variable.csv`에 `helped_today`(그날)·`rita_together`(그날)·`safe_seen`·`safe_story`·`safe_code`(`mem`) (반영함) · `config.csv`에 `perfect_day` · `player_action.csv`에 `examine_safe`·`examine_ledger` (반영함) · `item.csv`에 `guest_ledger` (반영함) · `party_praise` 인사 노드마다 `helped_today +1` (반영함) · 컷신 `end_true`·`end_good` · 엔딩 전용 라디오 방송 · `mo001_wake` 엔딩 뒤 줄 2개 · 금고 혼잣말(`ov002_morning`, 반영함) · 마사 대화 금고 선택지 · 숙박 장부 살펴보기 (로비 카운터) · `dlg_003` 금고 물건 반응 2줄 · 라디오 `npc_002` 루틴·멘트 (반영함)
+- **데이터에 넣을 것** ✅ **모두 반영함** (⑧ 2026-12-16) (루틴·트리거 시트를 만들 때): `variable.csv`에 `helped_today`(그날)·`rita_together`(그날)·`safe_seen`·`safe_story`·`safe_code`(`mem`) (반영함) · `config.csv`에 `perfect_day` · `player_action.csv`에 `examine_safe`·`examine_ledger` (반영함) · `item.csv`에 `guest_ledger` (반영함) · `party_praise` 인사 노드마다 `helped_today +1` (반영함) · 컷신 `end_true`·`end_good` · 엔딩 전용 라디오 방송 · `mo001_wake` 엔딩 뒤 줄 2개 · 금고 혼잣말(`ov002_morning`, 반영함) · 마사 대화 금고 선택지 · 숙박 장부 살펴보기 (로비 카운터) · `dlg_003` 금고 물건 반응 2줄 · 라디오 `npc_002` 루틴·멘트 (반영함)
 
 ---
 
@@ -1306,9 +1307,9 @@
 > 열린 일의 기준 목록은 **system.md 8장**. 여기는 이야기 쪽에서 남은 것만.
 
 - [x] **기억 원칙(system.md CH6~CH11)에 맞춰 쓸 대화** — 묶음 5·7에서 모두 반영 (클레어 `*together`·증명 선택지 · 낸시 `*accept` · 바니 호칭 · 올리브 `*card` → `rookie_offered`)
-- [ ] 대사 문장 — 모든 대화·bark id는 가칭 (초반 레일 대사 · 각 블록의 "데이터에 넣을 것"). 대사 시트를 만들 때
-- [ ] NPC 루틴·트리거 시트 — 부록 3번 색인
-- [ ] 컷신 그림 제작 — 오프닝 6장 (6.2) · 엔딩 5장 (10.2)
+- [x] 대사 문장 — ⑥ 대사 (2026-12-16) · 컷신 대본 ⑦ `cutscene.csv`
+- [x] NPC 루틴·트리거 시트 — ⑤ (2026-12-16)
+- [ ] 컷신 그림 제작 — 오프닝 6장 (6.2) · 엔딩 5장 (10.2) · 중계차 3장·수송차 2장 (`cutscene.csv` `van_*`·`cash_truck_*`) = 16장
 - [ ] `place_link.csv` 이동 시간 — 지금 값은 임시 (Godot 도구로)
 - [ ] 사무엘이 바뀌는 이야기 — 12장 아이디어 (지금은 바니 거절 고정)
 - [ ] `combat` 상한을 여는 스승 이야기 — 지금 상한이 열리는 것은 `piano`(마리아)·`sculpt`(데비)뿐 (system.md GR3)
@@ -1326,33 +1327,33 @@
 
 ---
 
-## 부록. 작업 인계 메모 (2026-12-08)
+## 부록. 작업 인계 메모 (2026-12-16 ⑧ 마무리에서 새로 씀)
 
 > 새 세션이 다음 작업을 이어 가기 위한 요약. **작업 규칙·파일 지도·git 흐름은 저장소 `CLAUDE.md`**, 시스템 규칙은 `md/system.md` (규칙 번호는 모두 새 번호, 옛 번호는 system.md 부록 E2), 작성 요약은 `md/cheatsheet.md`.
+> **CSV 제작 ①~⑧이 끝나 이제 `csv_edited/`가 최신 설정**이다. plan·system과 다르면 CSV를 따른다.
 
-### 1. 장별 상태 — plan.md 1차 정리 끝
+### 1. 장별 상태
 | 장 | 상태 | 데이터 |
 |---|---|---|
 | 1 개요 · 5 시스템 요약 | ✅ | — |
-| 2 인물 | ✅ | `character.csv` · `relation.csv` |
+| 2 인물 | ✅ | `character.csv` · `relation.csv` · 인물 문서 `character/` |
 | 3 장소 | ✅ (연결 시간 값은 임시) | `place.csv` · `place_link.csv` · `spot.csv` · `map/layout.json` |
-| 4 하루 타임라인 | ✅ | NPC 루틴에서 만듦 (아직 없음) |
-| 6 오프닝 | ✅ 그림 6장·대본 | 컷신·대사 시트 (아직 없음) |
-| 7 초반 단계 1~6 | ✅ | `rail.csv` |
-| 8 원작 사건 · 9 플러팅 | ✅ 블록마다 "데이터에 넣을 것" | 아래 3번 색인 |
-| 10 엔딩 | ✅ 그림 5장 | `ending.csv` |
+| 4 하루 타임라인 | ✅ | 루틴 `npc_{nnn}` · 트리거 `npc_{nnn}_trg` · 이벤트 `event_001~003` |
+| 6 오프닝 | ✅ 대본 (그림 제작 남음) | `cutscene.csv` `opening` |
+| 7 초반 단계 1~6 | ✅ | `rail.csv` · 대사 `dlg_001` 등 |
+| 8 원작 사건 · 9 플러팅 | ✅ "데이터에 넣을 것" 모두 반영함 | 아래 3번 색인 |
+| 10 엔딩 | ✅ 대본 (그림 제작 남음) | `ending.csv` · `cutscene.csv` `end_*` |
 | 11 남은 일 · 12 메모장 | 계속 | — |
 
-### 2. 다음 작업 (순서 제안)
-1. **NPC 루틴·트리거 시트** (`npc_{nnn}`·`npc_{nnn}_trg`) — 인물 한 명씩. 아래 색인의 "루틴·트리거" 줄과 4장 시각표를 같이 본다
-2. **대사 시트** (`dlg_{nnn}`) — 가칭 id 확정. 초반 레일 대사(7장, `rail.csv`)부터
-3. **변수·상수·행동·아이템 행 추가** — 색인의 CSV 줄을 한 번에
-4. **컷신 그림 목록** — 오프닝 6장(6.2) · 엔딩 5장(10.2)
-5. (지시가 있을 때만) 파이썬 변환·검사 스크립트(system.md 부록 D) · 구글 시트
+### 2. 다음 작업 (열린 일 — 모두 사용자 지시 대기)
+1. **컷신 그림 16장** — 11장
+2. **`place_link.csv` 이동 시간** — 맵 제작 뒤 Godot 도구로 (지금 값은 임시)
+3. **규칙 쪽 열린 일** — system.md 8장 (`gather`/`join` 실패 규칙 · 돈가방 금고 쌓임 · 밸런스)
+4. (지시가 있을 때만) 파이썬 변환·검사 스크립트(system.md 부록 D) · 레일 점검 도구(RL14) · 구글 시트
 - 보류: 로컬라이징
 
 ### 3. "데이터에 넣을 것" 색인
-> 내용은 각 절 블록 끝에만 있다 (두 곳에 쓰지 않음). 시트를 만들 때 해당 절을 차례로 연다. 반영한 뒤에는 블록의 항목 뒤에 "반영함"을 붙인다.
+> ✅ **아래 모두 반영함** (⑧ 2026-12-16 · 컷신 그림만 제작 남음). 내용은 각 절 블록 끝에만 있다 — 지난 기록으로 남김.
 
 | 시트 | 절 |
 |---|---|

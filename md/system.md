@@ -2116,7 +2116,7 @@ ctl | cond                                         | speaker | text             
 | CS4 | 대사 분기는 7.7 `ctl`·`cond` 그대로 (예: 기억에 따라 한 줄이 바뀜). **선택지 없음** |
 | CS5 | `sound` = 효과음·곡 이름 (비우면 앞 소리 계속, `stop` = 끔) / `voice` = 목소리 id — 대사 시트와 같은 규칙 (7.8) |
 | CS6 | 파이썬 검사: 쓰는 곳(CS1)의 컷신 id가 `cutscene.csv`에 없음 · 없는 그림 · 컷신 첫 줄 `speaker` 빔 · `?` 묶음이 컷신 안에서 닫히지 않음 → 오류 / 컷신 목록·그림 목록 → 보고서 |
-| CS7 | **서술 줄** = `speaker`에 `narr` (이름 없는 대사창, 예: "(필이 알람을 06:00에 맞춘다)"). 비우면 위와 같은 사람(DE1)이라 서술은 반드시 `narr` |
+| CS7 | **서술 줄** = `speaker`에 `narr` (이름 없는 대사창, 예: "(필이 알람을 06:00에 맞춘다)"). 비우면 위와 같은 사람(DE1)이라 서술은 반드시 `narr`. `narr`는 **예약어** — `character.csv`에 없고 인물 참조(`ref:character`) 검사에서 제외 |
 
 - 상수: `wake_skip_from` · `wake_short_from`
 
@@ -2661,18 +2661,20 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 - [x] `character.csv`의 `bed` — `spot.csv`의 `bed_` spot으로 채움 (2026-12-03, SP16)
 - [x] 라디오 루틴·트리거 (`npc_002`, `npc_002_trg`, 대사 `dlg_002`) — 6.3 WK4·WK13·WK14 (2026-12-11, 첫 루틴 시트)
 - [x] 큰 이벤트 `event_001`(행사)·`event_002`(파티, 트리거 `event_002_trg`)·`event_003`(결혼식) + 대사 `dlg_e001`~`dlg_e003` (2026-12-12)
-- [ ] 예배당 `church`는 처음 `locked` — 사무엘 루틴이 아침에 열고 밤에 잠가야 결혼식·파티(교회 홀)에 들어갈 수 있음 (`event_003` 때 발견)
+- [x] 예배당 `church`는 처음 `locked` — 사무엘 루틴이 아침에 열고 밤에 잠가야 결혼식·파티(교회 홀)에 들어갈 수 있음 (`event_003` 때 발견) → 사무엘 `npc_020`이 아침에 열고 밤에 잠금 (⑤)
 - [ ] `gather`가 실패할 때 먼저 와서 `join`한 참여자가 참여자로 남는지, `join`이 어떤 실패 코드로 끝나는지 규칙에 없음 — 지금은 실패 처리에서 배우를 쓰지 않고 각자 `join`의 `fail`로 넘김 (`event_001`·`event_003`)
 - [ ] 돈가방 `cash_bag`이 금고(4칸)에 여러 개 쌓일 수 있음 — 막을지 사용자 결정 대기 (plan 8.3)
-- [ ] 남은 가칭 — 루틴 label `tree_fall`·`tire`·`ice_work`·`choke`·`unload` / bark `bk001_clumsy`·`bk001_darts_drunk`·`bk001_tire_how`·`bk001_tire_nut`·`bk001_safe_why`·`bk001_speech_low` / 대화 `tk013_doubt` — 루틴·대사 단계에서 확정
+- [x] 남은 가칭 — 루틴 label `tree_fall`·`tire`·`ice_work`·`choke`·`unload` / bark `bk001_clumsy`·`bk001_darts_drunk`·`bk001_tire_how`·`bk001_tire_nut`·`bk001_safe_why`·`bk001_speech_low` / 대화 `tk013_doubt` — 루틴·대사 단계에서 모두 확정 (⑤·⑥)
 - [x] 리타 루틴·트리거 (`npc_003`, `npc_003_trg`) — 레일과 맞물림 RL11, 레일 대화 id를 시간대별로 합침 (2026-12-13)
 - [x] 레일 역할 재정리 (2026-12-14) — 레일은 필 쪽만, 필을 이끄는 NPC 행동은 루틴의 단계 노드(RL12) · `gate` 칸 · `late` = `approach`(같은 날 `go` = `auto`로 대체) · 묶음 `stage_force` · 막힘 안전장치 RL13 · 레일 점검 RL14. 리타 단계 노드 반영 / **다른 인물의 단계 노드는 plan.md 7장 "단계 노드 목록"대로 각 루틴 때**
 - [x] 레일 단계 = 이동 자유 없음 (2026-12-14) — 이동 구간 `go` = `auto`(RL4-1), `late`의 `approach` 제거, 집중 모드 `act:`(연필), 단계 2·3 귀환 대화 구간에서 중계차 자동 하차, 단계 3 저녁 `return` 구간 추가
 - [x] 낸시 루틴·트리거 (`npc_015`, `npc_015_trg`) — 단계 4~6 레일과 맞물림, 자유 레일 `nancy_lunch` 사용 시작 (2026-12-14)
 - [ ] 레일 점검 도구 — 정적 검사·기준표 생성(RL14-1·2)·봇 시험 `rail_test.csv`(RL14-3·4)·디버그 메뉴(RL14-5). 파이썬은 지시 뒤
-- [ ] 마못(`npc_018`)과 나머지 NPC의 루틴·트리거·대사 시트
+- [x] 마못(`npc_018`)과 나머지 NPC의 루틴·트리거·대사 시트 (⑤ 루틴 · ⑥ 대사, 2026-12-16)
 - [x] 인물 문서 `character/` (공통 2개 + 인물 21개) · 기존 대사 말높이 점검 A~D (2026-12-13)
-- [ ] 대사 시트 — 초반 레일 대사(`rail.csv`의 가칭 id, 대화 안 `mem.rail_stage` 분기)부터. 이야기 쪽 목록은 plan.md 부록 3번 색인
+- [x] 대사 시트 — ⑥ 대사 묶음 0~8 (참조 대사 누락 0 · 내장 반응 bark, 2026-12-16)
+- [x] 컷신 시트 — ⑦ `cutscene.csv` 한 시트에 8개 (CS2, 2026-12-16)
+- [x] ⑧ 마무리 — 전체 참조 검사(시트 88개) · 반영함 표시 · 기준을 CSV로 (`CLAUDE.md`), 2026-12-16
 - [ ] 밸런스 확인 (플레이 때): `speed`·`agility` 기본값 50인데 `phil_cap` 60 → 성장 여유 10 / `speed_fast`(70)가 상한보다 높아 필은 장비 없이는 빠른 단계에 못 감 — 의도인지 확인
 
 ---
