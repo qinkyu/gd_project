@@ -11,5 +11,120 @@ tk014_counsel,,?,mem.rail_stage == 3,,claire,필 씨죠? 프레드 선생님한�
 ,,,,,phil,……미칠 것 같아요.,,,,,,,,,,
 ,,,,,claire,"그 말, 중요하네요. 일주일 뒤에 다시 이야기해 봐요. 같은 시간 어때요?",,,,,,,,,,
 ,,,,,phil,……일주일 뒤는 안 와요.,,,,,,,,,,
-,,?,,,claire,어떤 이야기를 하고 싶으세요?,,,,,,,,,,자유 기본
+,,->end,,,,,,,,,,,,,,
+,,?,claire_believes,,claire,"(펜을 내려놓은 채) 이어서 해요. 오늘 하루, 더 들려줘요.",,,,,,,,,,믿은 날 다시 말 걸면 (그날 일)
+,,->study,,,,,,,,,,,,,,
+,,?,,,claire,어떤 이야기를 하고 싶으세요?,,,,,,,,,,자유 기본 — 증거·연구 선택지는 기억이 있으면 더해짐 (CH6 · plan 9.5)
+,,--,,,,,,,,,,,,,,
+,,*predict,"mem.claire_call && time < 10:20 && !chose(tk014_counsel, predict)",,,"곧 전화가 울릴 거예요. 어머니고, 당신은 안 받죠.",,,,,,,,,,증거 ② 시험 → 루틴 10:20 tk014_recital
+,,,,,claire,(펜을 멈춘다) ……그걸 어떻게 아세요?,,,surprised,,,,,,,
+,,,,,claire,좋아요. 기다려 보죠.,,,,,,,,,,
+,,*drawer,"mem.claire_call && mem.claire_recital && !chose(tk014_counsel, drawer)",,,10시 20분 어머니 전화. 일곱 살 발표회에서 도망친 일. 둘 다 당신이 말해 줬어요.,,,,,,,,,,증거 ③ — ①②를 함께 말함
+,,,,,claire,"……발표회 얘기는, 아무에게도 안 했어요.",,,surprised,,,,,,,
+,,,,,claire,(한참 보다가 서랍을 연다) ……이건 아무도 못 봤어요.,,,,,,,,,,
+,,,,,claire,부치지 않은 전원 의뢰서예요. 맨 위 메모는…… '봄이 오면.',,,sad,,,,mem.claire_letters = TRUE,,클레어는 '봄이 오면' 병원을 접으려 한다,
+,,*proof,mem.claire_call && mem.claire_recital && mem.claire_letters,,,증명할 게 있어요.,,,,,,,,,,증거 셋이면 더해짐 — 트리거 대신 선택지 (CH11 · plan 9.5)
+,,,,,phil,"10시 20분 어머니 전화. 일곱 살 발표회. 서랍 속 의뢰서, '봄이 오면.'",,,,,,,,,,
+,,,,,claire,(펜을 내려놓는다) ……좋아요. 앉으세요. 처음부터 다시 들어 볼게요.,,,,,,,,claire_believes = TRUE,클레어가 같은 하루를 믿었다,
+,,->study,,,,,,,,,,,,,,
+,,*us,"mem.claire_night && !chose(tk014_counsel, us)",,,"우리, 하룻밤 보낸 적 있어요.",,,,,,,,,,하룻밤 뒤 (plan 9.5)
+,,,,,claire,……(몸을 기울인다) 그때의 나는 어땠어요? 자세히.,,,curious,,,,,,,
+,,,,,phil,호기심이 많았어요. 지금처럼.,,,,,,,,,,
+,,,,,claire,그날 밤 당신은 누구를 생각했어요?,,,,,,,,,,
+,,,,,phil,……,,,,,,,,,,
+,,,,,claire,대답 안 해도 돼요. 얼굴에 써 있네요.,,,,,,,mem.claire_insight = TRUE,"rel(claire, phil, love) +cfg.claire_night_love",클레어가 내 진심을 짚었다,
+,,*,,,,그냥 상담 받을게요.,,,,,,,,,,
+,,,,,claire,좋아요. 오늘 하루는 어땠어요? 천천히요.,,,,,,,,,,끝까지 받으면 10:20 전화를 봄 → mem.claire_call (루틴)
+,,--,,,,,,,,,,,,,,
+,,->end,,,,,,,,,,,,,,
+,,=study,,,claire,"자, 연구를 시작하죠.",,,,,,,,,,claire_study 연구 상담 — 필이 털어놓을 것을 고름 (CH7·CH8) · 각각 한 번 (CH10)
+,,=sm,,,claire,(메모장을 넘긴다),,,,,,,,,,
+,,*d_death,"ends(suicide) >= cfg.suicide_streak_min && !chose(tk014_counsel, d_death)",,,몇 번이나 죽어 봤어요. 그래도 아침이 와요.,,,,,,,,,,suicide_streak 치료 (plan 8.7)
+,,,,,claire,죽으려는 게 아니라 끝내고 싶은 거예요. ……오늘은 치료부터 해요.,,,serious,,,,,,,
+,,->sm,,,,,,,,,,,,,,
+,,*d_help,"(mem.lucy_blessed || mem.frank_lucy || mem.claire_stays) && !chose(tk014_counsel, d_help)",,,요즘은 사람들을 도와요. 하루를 고쳐 가면서.,,,,,,,,,,엔딩 힌트 (10.1 바니)
+,,,,,claire,"당신, 변하고 있어요. 그런데 다 고치려고 하네요. 고칠 수 없는 하나가 남아 있죠?",,,,,,,,,,
+,,->sm,,,,,,,,,,,,,,
+,,*d_barney,"mem.barney_accepted && !chose(tk014_counsel, d_barney)",,,구할 수 없는 사람이 있었어요. 그냥 곁에 있었어요.,,,,,,,,,,
+,,,,,claire,모든 걸 고칠 수 없다는 걸 안 거죠.,,,smile,,,,,,,
+,,->sm,,,,,,,,,,,,,,
+,,*d_nights,"(mem.nancy_night || mem.lucy_nights >= 1 || mem.debbie_night) && !chose(tk014_counsel, d_nights)",,,하룻밤으로 사람 마음을 열어 봤어요.,,,,,,,,,,
+,,,,,claire,사람을 열쇠처럼 쓰고 있네요.,,,serious,,,,,,,
+,,->sm,,,,,,,,,,,,,,
+,,*d_us,"mem.claire_night && !chose(tk014_counsel, d_us)",,,당신하고도…… 그런 밤이 있었어요.,,,,,,,,,,
+,,,,,claire,"당신은 저를 실험했고, 저도 당신을 실험했어요.",,,,,,,,,,
+,,->sm,,,,,,,,,,,,,,
+,,*d_watch,"!chose(tk014_counsel, d_watch)",,,아직은 잘 모르겠어요.,,,,,,,,,,
+,,,,,claire,다음엔 아무것도 바꾸지 말고 하루를 지켜보세요.,,,,,,,,,,
+,,->sm,,,,,,,,,,,,,,
+,,*c_third,"!chose(tk014_counsel, c_third)",,,"이 상담, 당신은 처음이지만 저는 세 번째로 들어요.",,,,,,,,,,호기심 — 연애감정
+,,,,,claire,……그럼 제가 다음에 뭐라고 할지도 알아요? (펜을 문다) 흥미롭네요.,,,curious,,,,,"rel(claire, phil, love) +cfg.claire_curious_love",,
+,,->sm,,,,,,,,,,,,,,
+,,*c_town,"!chose(tk014_counsel, c_town)",,,지금 이 시각 마을 사람들이 뭘 하는지 말해 볼까요?,,,,,,,,,,호기심 — 연애감정
+,,,,,claire,"(받아 적는다) ……확인해 볼게요. 맞으면, 무서운 일이네요.",,,curious,,,,,"rel(claire, phil, love) +cfg.claire_curious_love",,
+,,->sm,,,,,,,,,,,,,,
+,,*assist,,,,"또 올게요. 연구, 계속해요.",,,,,,,,,,조력자
+,,,,,claire,다음의 나한테도 잘 설명해 줘요. 저는 까다로우니까.,,,smile,,,,,mem.claire_study +1,,
+,,->end,,,,,,,,,,,,,,
+,,*spring,(mem.claire_study >= cfg.claire_study_min || mem.claire_stays) && !claire_stays_today,,,봄이 와도 계속해요. 세상엔 아직 이상한 일이 많잖아요.,,,,,,,,,,claire_stays — 필의 선택지 (CH7)
+,,,,,claire,사실 그만두려 했어요. 남의 머릿속은 다 비슷비슷해서. 그런데…… 당신 같은 사람이 나타날 줄은.,,,,,,,,,,
+,,,,,claire,(메모를 떼어 구긴다) 세상엔 아직 이상한 일이 많네요. 조금 더 해 볼래요.,,,smile,,,,,claire_stays_today = TRUE / mem.claire_stays = TRUE / mem.claire_study +1,클레어가 '봄이 오면' 메모를 버렸다,
+,,->end,,,,,,,,,,,,,,
+,,*date,"!chose(tk014_counsel, date)","rel(claire, phil, love) < cfg.claire_date_love_min ? bk001_claire_early",,레슨 끝나고 같이 걸을래요?,,,,,,,,,,claire_date → 루틴 walk
+,,,,,claire,"……좋아요. 17시, 학원 앞에서요.",,,shy,,,,,,,
+,,->end,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+tk014_recital,,,,,claire,(전화벨이 울린다),,,,,,,,,,10:20 필이 전화를 맞힌 날 (루틴 interrupt) — 증거 ②
+,,,,,claire,(받지 않는다) ……엄마예요. 매일 이 시간에 걸어요.,,,sad,,,,,,,
+,,,,,claire,"우연이거나 조사했겠죠. 정말 반복된다면, 아무에게도 안 한 이야기를 줄게요.",,,,,,,,,,
+,,,,,claire,일곱 살 피아노 발표회요. 무대에 올라가서…… 첫 음도 못 치고 도망쳤어요.,,,sad,,,,,,,
+,,,,,claire,그래서 서른셋에 다시 배워요. 아직도 손이 차가워져요.,,,,,,,mem.claire_recital = TRUE,,클레어는 일곱 살 발표회에서 도망쳤다,
+,,,,,phil,……기억할게요. 내일의 당신한테 말해 줄게요.,,,,,,,,,,
+bk014_mom,,,,,claire,엄마예요. 매일 이 시간에 걸어요.,,,sad,,,,,,,10:20 전화 — 필이 곁에 있으면
+mo014_call,,,,,claire,……오늘도 정확하네.,,,,,,,,,,10:20 전화 혼잣말
+mo014_spring,,,,,claire,봄이 오면…… 정말 봄이 오면.,,,,,,,,,,상담 사이 혼잣말
+mo014_lesson,,,,,claire,손이 또 차갑네. ……일곱 살 때도 이랬지.,,,,,,,,,,레슨 전 혼잣말
+tk014_lunch,,,,,claire,"점심이요? 앉으세요. 여기, 마을 사람 관찰하기 좋은 자리예요.",,,,,,,,,,12:00~13:00 식당
+,,?,claire_believes,,claire,"오전 얘기, 계속 생각나요. 저 사람들 하루도 다 알아요?",,,curious,,,,,,,
+,,?,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+tk014_lesson,,?,claire.node == lesson,,claire,(건반에서 손을 뗀다) 보고 있으면 더 떨리는데요.,,,shy,,,,,,,16:00~17:00 레슨 중
+,,->duet,,,,,,,,,,,,,,
+,,?,,,claire,필 씨? 이 시간은 제 레슨 차례인데요.,,,,,,,,,,15:50~16:00 기다림 — learn_piano 순서 양보 (plan 8.4)
+,,--,,,,,,,,,,,,,,
+,,*pay,,phil.money < cfg.claire_yield_money ? bk001_money_low,,오늘 한 번만 순서 바꿔 줄래요? 대신 커피값은 제가.,,,,,,,,,,
+,,,,,claire,"……거래네요. 좋아요, 오늘은 양보할게요.",,,,,,,,claire_yield = TRUE / phil.money -cfg.claire_yield_money,클레어에게 레슨 순서를 양보받았다,
+,,*ask,,phil.speech < cfg.speech_yield_min ? bk001_speech_low,,꼭 오늘 배워야 할 이유가 있어서요. 파티에서 칠 곡이 있거든요.,,,,,,,,,,
+,,,,,claire,"……그 눈, 거짓말은 아니네요. 오늘은 양보할게요.",,,,,,,,claire_yield = TRUE,클레어에게 레슨 순서를 양보받았다,
+,,*together,mem.claire_recital,,,"발표회 준비, 같이 해 볼래요? 둘이면 덜 떨릴 거예요.",,,,,,,,,,mem.claire_recital이면 더해짐 → 마리아 tk016_lesson이 chose로 읽음
+,,,,,claire,……같이요? (손을 비빈다) 좋아요. 손이 덜 차가울지도 모르겠네요.,,,smile,,,,,,클레어와 피아노를 같이 배우기로 했다,
+,,*,,,,"아니에요, 구경만 할게요.",,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+,,->end,,,,,,,,,,,,,,
+,,=duet,,,,,,,,,,,,,,
+,,*duet,"chose(tk014_lesson, together) || chose(tk014_counsel, date)",phil.piano < cfg.piano_play_min,,(옆자리에 앉는다) 같이 쳐 볼래요?,,,,,,,,,,연탄 (plan 9.5)
+,,,,,claire,연탄은 처음이에요. ……틀려도 웃지 마세요.,,,shy,,,,,"rel(claire, phil, love) +cfg.claire_duet_love",,
+,,*,,,,(조용히 듣는다),,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+tk014_date,,,,,claire,"눈 밟는 소리, 좋네요. 상담실에선 안 들려요.",,,,,,,,,,17:10 공원 산책
+,,*same,,,,매일 이 길을 걸었어요. 오늘은 처음 같아요.,,,,,,,,,,
+,,,,,claire,"……그 말, 몇 번째 하는 거예요? (웃는다) 거짓말이어도 좋네요.",,,smile,,,,,,,
+,,*,,,,(말없이 걷는다),,,,,,,,,,
+,,,,,claire,조용한 것도 괜찮네요.,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+tk014_farewell,,,,,claire,"여기가 우리 집이에요. ……오늘, 이상한 하루였어요.",,,,,,,,,,18:05 클레어집 앞 — 마지막 선택
+,,*honest,,,,오늘 고마웠어요. 여기까지 할게요.,,,,,,,,,,
+,,,,,claire,"당신, 지금 저를 몇 번째 만나는 거예요?",,,,,,,,,,
+,,,,,claire,……그리고 당신이 원하는 건 제가 아니잖아요.,,,,,,,mem.claire_insight = TRUE,,클레어가 내가 원하는 건 자신이 아니라고 했다,
+,,,,,phil,……맞아요.,,,,,,,,,,
+,,*night,,phil.speech < cfg.speech_claire_night_min ? bk001_claire_tangle,,어차피 내일이면 다 사라져요. 궁금하지 않아요?,,,,,,,,,,
+,,,,,claire,(한참 본다) ……실험이네요. 좋아요. 들어와요.,,,curious,,,,,,,
+,,--,,,,,,,,,,,,,,
+tk014_night,,,,,claire,(코트를 건다) 관찰자가 관찰당하는 기분이네요.,,,,,,,,,,클레어집 밤 — 죄책감 줄 없음 (plan 9.5)
+,,,,,claire,내일 아침의 나는 이걸 모르겠죠. ……당신만 알겠네요.,,,,,,,,,,
+,,,,,phil,"(속으로) 그래서 더 쉬운 걸까, 더 어려운 걸까.",,,,,,,,,,
+,,,,,claire,(불을 끈다),,,,,,,mem.claire_night = TRUE,,,
+tk014_party,,?,claire_stays_today,,claire,메모를 버렸더니 손이 가벼워요. 이상하죠?,,,smile,,,,,,,파티
+,,?,claire_believes,,claire,파티에서도 다 알아요? 다음에 누가 뭘 할지?,,,curious,,,,,,,
+,,?,,,claire,파티는 관찰하기 좋은 곳이에요. 다들 조금씩 솔직해지거든요.,,,,,,,,,,
 ,,--,,,,,,,,,,,,,,
