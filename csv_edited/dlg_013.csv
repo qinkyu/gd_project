@@ -1,0 +1,70 @@
+dlg,opt,ctl,cond,locked,speaker,text,sound,voice,face,anim,pct,time,mem,effect,journal,_note
+string,string,string,expr,expr,ref:character,string,string,string,string,string,int,int,string,expr,string,string
+대화 id(채우면 시작),대화 설정,흐름 표시,조건,회색 조건(선택지만·조건 ? 필 bark),말하는 사람(비우면 위와 같음),대사(비우면 침묵),배경음·효과음(비우면 앞 소리 계속·stop = 끔),목소리 id(비우면 글자만),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
+tk013_work,,?,"saw(debbie, carry_ice) || chose(tk013_work, craft) || chose(tk013_work, skill)",,debbie,(고개를 든다) 왔어요? 앉아요.,,,,,,,,,,10:00~12:00 작업실 — 데비는 매 루프 처음 (CH7) · 그날 이미 받아 줬으면 바로 레슨
+,,->lesson,,,,,,,,,,,,,,
+,,?,,,debbie,오늘은 안 돼요. 결혼식 백조를 깎아야 하거든요.,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+,,*craft,,,,백조 목선이 예쁘네요. 결을 따라 깎은 거죠?,,,,,,,,,,늘 보임 — 작업 이야기 (plan 8.4)
+,,,,,debbie,음…… 보는 눈은 있네요. 거기 앉아요. 손 좀 보죠.,,,,,,,mem.debbie_student = TRUE,,데비의 제자가 되었다,
+,,->lesson,,,,,,,,,,,,,,
+,,*skill,mem.debbie_student,,,(칼을 받아 결을 따라 깎아 보인다),,,,,,,,,,제자였던 기억이면 더해짐 (CH6·CH9)
+,,,,,debbie,……어디서 배웠어요? 손목을 쓰네요. 앉아요.,,,surprised,,,,,,,
+,,->lesson,,,,,,,,,,,,,,
+,,*,,,,실례했어요.,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+,,->end,,,,,,,,,,,,,,
+,,=lesson,,,debbie,칼끝 말고 손목으로요. 얼음은 힘으로 깎는 게 아니에요.,,,,,,,,,,
+,,=lm,,,debbie,(얼음을 돌려 세운다),,,,,,,,,,
+,,*work,"!chose(tk013_work, work)",,,(같이 깎는다),,,,,,,,,,함께 깎기 60분 (DT2)
+,,,,,debbie,음…… 손은 괜찮네요. 결은 거스르면 깨져요.,,,smile,,,60,,"phil.sculpt +cfg.lesson_sculpt_gain / rel(debbie, phil, affinity) +cfg.debbie_work_affinity",데비와 얼음 백조를 같이 깎았다,
+,,->lm,,,,,,,,,,,,,,
+,,*doubt,"!chose(tk013_work, doubt)",phil.speech < cfg.speech_doubt_min ? bk001_debbie_low / phil.sculpt < cfg.sculpt_doubt_min ? bk001_debbie_low,,"결혼, 고민돼요?",,,,,,,,,,회색 = 화술·조각 문턱 (plan 9.6 마음을 여는 문)
+,,,,,debbie,(손을 멈춘다) ……,,,,,,,,,,
+,,,,,debbie,프레드는 내가 남자 손님만 받아도 얼굴이 굳어요. 결혼하면 작업실 문도 잠글걸요.,,,sad,,,,,,,
+,,,,,debbie,사람도 얼음 같아요. 너무 꽉 쥐면 녹아요.,,,,,,,mem.debbie_doubt = TRUE,,데비는 결혼하면 갇힐까 봐 두렵다,
+,,->lm,,,,,,,,,,,,,,
+,,*,,,,이만 가 볼게요.,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+mo013_work,,,,,debbie,(얼음을 깎으며) 음…… 목선이 또 굵어졌네.,,,,,,,,,,작업 중 혼잣말
+,,,,,debbie,……결혼이 좋은 걸까요?,,,,,,,,,,
+mo013_doubt,,,,,debbie,드레스는 걸어 뒀는데.,,,,,,,,,,13:30 프레드집 혼잣말
+tk013_doubt,,,,,debbie,(드레스를 보다가) 음…… 필 씨? 여긴 어떻게.,,,,,,,,,,13:30~14:30 프레드집 — 결혼식으로 갈지 정함 (데비 루틴·event_003이 chose로 읽음)
+,,*persuade,mem.debbie_doubt,"!has(phil, wedding_gift) && phil.speech < cfg.speech_persuade_min ? bk001_speech_low / has(phil, wedding_gift) && phil.speech < cfg.speech_persuade_gift_min ? bk001_speech_low",,"프레드 선생님, 고치려고 애쓰는 사람이에요. 한 번만 가 봐요.",,,,,,,,,,설득 (plan 8.3) — 결혼 선물이 있으면 문턱이 낮음
+,,?,"has(phil, wedding_gift)",,phil,"(선물을 내민다) 이거, 두 사람 찻잔이에요.",,,,,,,,,,
+,,,,,debbie,……찻잔이 두 개네요.,,,smile,,,,,,,
+,,?,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+,,,,,debbie,……가 볼게요. 가 보기는.,,,stiff,,,,,,데비를 설득해 결혼식에 보냈다,
+,,*vow,mem.debbie_doubt && mem.fred_vow,,,프레드 선생님이 서약문을 쓰고 있어요. '작업실 열쇠는 당신이 가져. 나는 문 두드리는 법부터 배울게.',,,,,,,,,,서약 전하기 (plan 9.6 fred_vow)
+,,,,,debbie,……그 사람이 그런 말을 썼어요? (웃는다) 하하. 바보.,,,happy,,,,,,,
+,,,,,debbie,"드레스, 입어 볼까요.",,,smile,,,,,,데비에게 프레드의 서약을 전했다,
+,,*flee,mem.debbie_doubt,"rel(debbie, phil, affinity) < cfg.debbie_escape_affinity_min ? bk001_debbie_far",,그럼 도망가요. 나랑.,,,,,,,,,,debbie_escape — 그날 호감 문턱 회색
+,,,,,debbie,"(드레스를 내려놓는다) ……그래요, 가요!",,,happy,,,,,debbie_fled = TRUE,데비와 도망쳤다,
+,,*,,,,결혼 축하해요.,,,,,,,,,,
+,,,,,debbie,음…… 고마워요.,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+tk013_wedding,,?,"chose(tk013_doubt, vow)",,debbie,(열쇠를 쥔다) ……바보.,,,happy,,,,,,,결혼식
+,,?,,,debbie,……왔어요. 와 보기는.,,,stiff,,,,,,,
+,,--,,,,,,,,,,,,,,
+tk013_home,,?,wedding_vow,,debbie,작업실은 언제든 써요.,,,smile,,,,,,,19:09 결혼 뒤 프레드집
+,,?,,,debbie,"음…… 결혼했네요, 우리.",,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+tk013_party,,?,wedding_vow,,debbie,작업실은 언제든 써요. 열쇠는 이제 제 거니까.,,,happy,,,,,,,파티 — 서약 길이면 그날 밤 작업실 사용 (plan 9.6·9.7)
+,,?,,,debbie,파티는…… 사람이 너무 많네요.,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+tk013_park,,,,,debbie,음…… 얼음은 녹아도 다시 얼죠. 사람은 어떨까요.,,,,,,,,,,결혼식에 안 간 날 18:00 공원
+mo013_park,,,,,debbie,(얼음을 깎는다) 백조는 결국 혼자 놓였네.,,,sad,,,,,,,공원 혼잣말
+tk013_flee,,,,,debbie,"그래서, 어디로 가요?",,,,,,,,,,도망한 날 필을 따라다님 (on_flee)
+,,*ice,,,,공원에서 얼음이나 깎을까요.,,,,,,,,,,
+,,,,,debbie,"하하, 그거 좋네요.",,,happy,,,,,,,
+,,*,,,,그냥 걸어요.,,,,,,,,,,
+,,,,,debbie,음…… 그것도 좋네요.,,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+bk013_no_escape,,,,,debbie,……도망칠 데도 없네.,,,sad,,,,,,,막힌 마을 출구
+tk013_hide,,,,,debbie,숙소요? ……프레드가 찾으러 올 거예요. 그 사람은 꼭 와요.,,,worried,,,,,,,22:12 숙소 — 문 잠그기 lock_door 힌트 (system KY7)
+,,,,,phil,(문을 본다) ……잠가 두면 되겠지.,,,,,,,,,,
+tk013_night,,,,,debbie,나는 도망칠 핑계가 필요했을 뿐이에요. 당신도 그렇죠?,,,,,,,,,,숙소1 밤 (plan 9.6)
+,,,,,phil,(속으로) ……맞아. 나도 그래.,,,,,,,,,,
+,,,,,debbie,(불을 끈다),,,,,,,mem.debbie_night = TRUE,,,
+bk013_nowhere,,,,,debbie,……결국 아무 데도 못 가네.,,,sad,,,,,,,f_alone — 프레드에게 들킴

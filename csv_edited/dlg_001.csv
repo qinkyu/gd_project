@@ -60,3 +60,7 @@ bk001_guilt_frank3,,,,,phil,무슨 낯으로 저 친구를 도와.,,,sad,,,,,,,>
 bk001_money_low,,,,,phil,……돈이 모자라.,,,,,,,,,,회색 선택지 — 소지금 부족
 bk001_claire_early,,,,,phil,……아직은 이른 것 같아.,,,,,,,,,,클레어 데이트 제안 회색 — 연애감정 미달
 bk001_claire_tangle,,,,,phil,……말이 꼬일 것 같아.,,,,,,,,,,클레어 하룻밤 선택지 회색 — 화술 미달
+bk001_guilt_fred1,,,,,phil,……저 사람 결혼식을 내가 날려 버렸지.,,,sad,,,,,,,프레드 곁 mem.debbie_night (npc_012_trg guilt1 · plan 9.6)
+bk001_guilt_fred2,,,,,phil,서약문까지 연습하던 사람인데.,,,sad,,,,,,,+ mem.fred_vow (guilt2 우선)
+bk001_debbie_low,,,,,phil,……아직 속을 털어놓을 사이가 아닌 것 같아.,,,,,,,,,,데비 털어놓기 회색 — 화술·조각 미달
+bk001_debbie_far,,,,,phil,……아직 그런 말을 할 사이가 아니야.,,,,,,,,,,데비 도망 제안 회색 — 그날 호감 미달
