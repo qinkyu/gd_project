@@ -117,6 +117,7 @@ no_bat | move   | bar          |            ← 맨손으로 술집에
 | 필의 행동 | `acted(punch, ned)` (다음 1분만) · `saw(frank, punch)` · `gifted(poem_book, rita)` |
 | 아이템 | `has(ned, wallet)` · `has(phil, medicine, 3)` · `equipped(frank, police_vest)` |
 | 잠·전투·끝 | `asleep(ned)` · `fighting(phil)` · `end.reason == died` · `ends(suicide) >= 3` |
+| 개수 | `count(mem.a, mem.b && near(b, phil)) >= cfg.loop_proof_min` |
 | 상수 | `cfg.fight_min` (읽기만) |
 
 - 바꾸기는 `set`: `target` = `self.anger`, `param` = `+10` (`+`·`-`면 변화량, 같은 분 합산). NPC는 **자기 스탯·자기에게서 나가는 관계만** (RS2), `mem` 금지
@@ -139,7 +140,7 @@ no_bat | move   | bar          |            ← 맨손으로 술집에
 | (비움) | 대사 한 줄 |
 | `*` / `*이름` | 선택지 (연달아 = 메뉴 하나). 이름은 `chose()`로 바깥에서 읽을 때만 |
 | `**` | 선택지 안의 선택지 (최대 2단계) |
-| `?` | 조건 묶음 — 위에서부터 처음 참인 것. 빈 `?` = 그 외 (없으면 경고, 맞는 게 없으면 건너뜀) |
+| `?` | 조건 묶음 — 위에서부터 처음 참인 것. 빈 `?` = 그 외 (없으면 경고, 맞는 게 없으면 건너뜀) · 모든 칸이 빈 `?` = 아무것도 안 함 (대사 아님) · `?` 안에 `?` 중첩 불가 |
 | `--` | 가장 안쪽 묶음 닫기. **묶음 뒤에 공통 대사가 있으면 필수** |
 | `=이름` / `->이름` | 점프 도착점 / 점프 |
 | `->end` / `->back` / `->fail:코드` | 정상 끝 / 교환 화면으로 / 실패 끝 (노드 `fail`) |
