@@ -85,6 +85,8 @@ lesson_piano_gain,story,int,5,,plan 8.4 레슨 60분 piano 상승 (혼자 연습
 barney_tries_min,story,int,3,회,plan 8.6 바니 시도 횟수 → 받아들임 장면 (임시값)
 suicide_streak_min,story,int,3,회,plan 8.7·9.5 / 6.3 ends(suicide) 문턱 — 치료 모드·기상 혼잣말·진단
 nancy_party_love_min,story,int,30,,plan 9.3 낸시 파티 약속 연애감정 문턱 (임시값)
+nancy_crown_love,story,int,20,,plan 9.3 점심 결정타 *crown 연애감정 (임시값)
+nancy_praise_love,story,int,10,,plan 9.3 점심 칭찬 연애감정 (임시값 · 둘을 합쳐야 파티 문턱 30)
 claire_study_min,story,int,3,회,plan 9.5 "봄이 와도" 상담 횟수 문턱 (임시값)
 claire_date_love_min,story,int,30,,plan 9.5 클레어 데이트 제안 연애감정 문턱 (임시값)
 speech_claire_night_min,story,int,50,,plan 9.5 클레어 하룻밤 선택지 화술 문턱 (임시값)
@@ -116,3 +118,4 @@ rita_love_ice_snow,story,int,10,,plan 9.7 조각이 눈사람 옆의 리타 (mem
 rail_stuck_min,time,int,30,분,6.6 RL13 레일 구간이 마감 뒤 이만큼 지나도 안 넘어가면 막힘 처리 (임시값)
 perfect_day,story,int,7,명,plan 10.1 엔딩 helped_today 문턱
 alms_money,story,int,5,,plan 8.6 바니에게 주는 돈 (적선 금액 · 임시값)
+soup_price,story,int,3,,plan 8.6 술집에서 바니에게 사 주는 수프값 (임시값)

@@ -1,0 +1,36 @@
+dlg,opt,ctl,cond,locked,speaker,text,sound,voice,face,anim,pct,time,mem,effect,journal,_note
+string,string,string,expr,expr,ref:character,string,string,string,string,string,int,int,string,expr,string,string
+대화 id(채우면 시작),대화 설정,흐름 표시,조건,회색 조건(선택지만·조건 ? 필 bark),말하는 사람(비우면 위와 같음),대사(비우면 침묵),배경음·효과음(비우면 앞 소리 계속·stop = 끔),목소리 id(비우면 글자만),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
+tk008_alms,,,,,barney,"……젊은이, 잔돈 있으면.",,,,,,,,,,구걸 (거지구역·교회 앞) — plan 8.6
+,,*money,"!chose(tk008_alms, money)",phil.money < cfg.alms_money ? bk001_money_low,,(돈을 건넨다),,,,,,,,,,
+,,,,,barney,나한테? ……고맙구먼. 수프 한 그릇 하겠네.,,,surprised,,,,,barney_alms = TRUE / phil.money -cfg.alms_money,바니에게 돈을 주었다,
+,,*story,"!chose(tk008_alms, story)",,,곁에 앉아도 돼요?,,,,,,,,,,30분
+,,,,,barney,앉게. 땅바닥이라 미안하구먼.,,,,,,,,,,
+,,,,,barney,옛날엔 이 마을 기차역에서 짐을 날랐지. 기차는 제시간에 와. 사람은 안 그렇지만.,,,,,,30,,,,
+,,,,,barney,……자네 이름이 뭔가?,,,,,,,,,,
+,,,,,phil,필이요.,,,,,,,,,,
+,,,,,barney,필. ……옛날 얘기를 누가 들어 준 게 몇 년 만인지.,,,smile,,,,mem.barney_story = TRUE,,바니는 옛날 기차역 짐꾼이었다,
+,,*food,!barney_follow,,,저녁 먹으러 가요. 제가 살게요.,,,,,,,,,,→ 술집 수프 (트리거 dinner)
+,,,,,barney,"……허, 이 늙은이를?",,,surprised,,,,,barney_follow = TRUE,,
+,,*warm,!barney_follow,,,따뜻한 데로 가요.,,,,,,,,,,→ 숙소 로비(마사) / 교회 홀(사무엘 거절)
+,,,,,barney,이 늙은이 때문에 고생이구먼.,,,,,,,,barney_follow = TRUE,,
+,,*,,,,(지나간다),,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+mo008_cold,,,,,barney,해가 짧구먼.,,,,,,,,,,거지구역 혼잣말
+mo008_church,,,,,barney,안은 따뜻하겠지.,,,,,,,,,,교회 앞 혼잣말 (파티 소리)
+,,,,,barney,……오늘 밤은 유난히 춥구먼.,,,,,,,,,,
+tk008_follow,,,,,barney,……천천히 가세. 다리가 예전 같지 않구먼.,,,tired,,,,,,,필을 따라가는 중
+tk008_soup,,?,"chose(tk008_alms, food)",,barney,자네가 사 주는 수프라…… 따뜻하구먼.,,,smile,,,,,phil.money -cfg.soup_price,,술집 수프 — 필이 사 줌
+,,?,,,barney,자네 돈으로 먹는 수프구먼. ……따뜻하네.,,,smile,,,,,,,돈을 받은 날
+,,--,,,,,,,,,,,,,,
+tk008_warm,,,,,barney,……따뜻하구먼. 이런 데 앉아 본 게 언젠지.,,,smile,,,,,,,숙소 로비 소파
+bk008_refused,,,,,barney,……괜찮구먼. 늘 그랬지.,,,,,,,,,,사무엘이 거절
+tk008_fallen,,,,,barney,(눈을 반쯤 뜬다) ……젊은이? 다리가…… 말을 안 듣네.,,,tired,,,,,,,23:00 쓰러짐
+,,*hospital,,,,병원으로 가요.,,,,,,,,,,→ follow 트리거 → 병원 낸시
+,,,,,barney,……그러세.,,,,,,,,barney_follow = TRUE,,
+,,*,,,,(곁에 앉는다),,,,,,,,,,
+,,--,,,,,,,,,,,,,,
+tk008_last,,?,"chose(tk008_alms, story)",,barney,"……괜찮아, 필. 오늘은 따뜻하네.",,,smile,,,,,,,23:40 필이 곁에 있는 마지막 — 이름은 그날 들었을 때만 (CH7)
+,,?,,,barney,"……괜찮아, 젊은이. 오늘은 따뜻하네.",,,smile,,,,,,,
+,,--,,,,,,,,,,,,,,
+,,,,,phil,……,,,,,,,,mem.barney_tries +1,,

@@ -21,5 +21,5 @@ on_alms,,,,,move,,bar,,,,,,ret,,,,,트리거 alms 17:00~22:30 — 술집이 열�
 ,,,30,,stay,,,,tk008_soup,,ret,,,,,eat,,수프 (술집 · 바니가 받은 돈으로)
 on_collapse,,,,,set,,barney_follow,FALSE,,,,,,,,,,트리거 collapse 23:00 — 그 자리에서 쓰러짐 (노환과 추위)
 ,,,,23:40,stay,,,,tk008_fallen,,,,,,,collapse,,"쓰러진 바니와 대화 — 선택지 ""병원으로 가요""(barney_follow → follow 트리거 → 병원 · 낸시 on_barney ""이미 늦었어요"")"
-on_die,"near(barney, phil)",,,,interrupt,,phil,,tk008_last,,,dead,dead,,,,,"트리거 die 23:40 — 필이 곁에 있는 마지막 장면 (효과 mem.barney_tries +1 · 루프당 한 번 = 죽음은 한 번 · mem.barney_story면 ""필"" 호칭 갈래)"
+on_die,"near(barney, phil)",,,,interrupt,,phil,,tk008_last,,,dead,dead,,,,,"트리거 die 23:40 — 필이 곁에 있는 마지막 장면 (효과 mem.barney_tries +1 · 루프당 한 번 = 죽음은 한 번 · 그날 이야기를 들었으면 chose(tk008_alms, story) ""필"" 호칭 · CH7)"
 dead,,,,30:00,stay,,,,,,,,,,,dead,,사망 — 어디서든 같은 시각 (병원으로 옮겨도 · plan 8.6) / 필이 없으면 혼자 길바닥에서
