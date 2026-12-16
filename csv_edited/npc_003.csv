@@ -44,7 +44,7 @@ party,,,,19:40,join,,party,,tk003_party,,,,night,,,,,"경매(event_002 auction) 
 ,"!chose(tk003_party, show)",,,,goto,,,,,,night,,,,,,,약속 안 함 → 숙소로
 ,wedding_vow,,,,move,,house_fred_studio,,,,ice,,,,,,,서약 날은 데비 작업실 (plan 9.6·9.7)
 ,,,,,move,,park,,,,,,,,,,,
-ice,rita_ice_done,,,23:30,wait_until,,,,tk003_ice,,,,night,,camera,cold,,rita_ice 얼음 조각을 기다림
+ice,rita_ice_done,,,23:30,wait_until,,,,tk003_ice,,,,night,,camera,cold,,rita_ice 얼음 조각을 기다림 / 조각칼 불필요 — sculpt만 봄 (보험으로 돈을 다 쓴 날에도 · 2026-12-16)
 night,,,,,move,,lodg_hall,,,,,,,,,,,
 ,,,5,,stay,,,,tk003_night,,,,,,door_rm4,key,,문 앞 거절 (rita_date) · 같이 잠 (rita_sleep) 대화
 ,,,,,tpl,,go_home,,,,,,,,,,,숙소4 → 잠 → end

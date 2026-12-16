@@ -8,3 +8,4 @@ shop_bar,whiskey,,,,
 shop_general_store,wedding_gift,,1,,진열대 (plan 8.4)
 shop_general_store,chisel,,1,,진열대 (plan 8.4)
 shop_general_store,rookie_card,,1,mem.frank_card,창고 유품 상자 — 진열대에 없고 앨범 사연을 알면 올리브가 꺼내 팖 (plan 8.4)
+shop_general_store,suit,,1,,진열대 — 기준 가격 150 > 처음 소지금 20 → 돈가방(cash_bag) 돈으로만 (plan 8.4)

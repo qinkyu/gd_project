@@ -15,7 +15,7 @@ defense,stat,combat,방어력,0,100,10,,60,Defense,
 agility,stat,combat,민첩,0,100,50,,60,Agility,AI 공격 간격·방어 반응
 dexterity,stat,skill,손재주,0,100,30,,60,Dexterity,자물쇠·소매치기 / 피아노·얼음 조각 진도의 문턱 (다트로 성장)
 speed,stat,skill,이동속도,0,100,50,,60,Speed,70↑ 이동 ×0.75 · 30↓ ×1.5
-speech,stat,skill,화술,0,100,30,,60,Speech,대화 선택지 문턱
+speech,stat,skill,화술,0,100,30,,60,Speech,대화 선택지 문턱 / 기르기 = 말하기 연습 practice_speech (숙소 욕실 · 30분 +1) · 정장 suit +10 (plan 8.4)
 perception,stat,skill,관찰력,0,100,30,,60,Perception,숨은 단서·아이템 / 엿듣기 거리
 stealth,stat,skill,은신,0,100,30,,60,Stealth,훔치기·엿듣기 들키지 않음
 charm,stat,skill,매력,0,100,30,,60,Charm,호감도 상승량·첫인상
