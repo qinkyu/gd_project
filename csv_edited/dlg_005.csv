@@ -1,0 +1,18 @@
+dlg,opt,ctl,cond,locked,speaker,text,sound,voice,face,anim,pct,time,mem,effect,journal,_note
+string,string,string,expr,expr,ref:character,string,string,string,string,string,int,int,string,expr,string,string
+대화 id(채우면 시작),대화 설정,흐름 표시,조건,회색 조건(선택지만·조건 ? 필 bark),말하는 사람(비우면 위와 같음),대사(비우면 침묵),배경음·효과음(비우면 앞 소리 계속·stop = 끔),목소리 id(비우면 글자만),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
+tk005_morning,,,,,martha,"좋은 아침이에요, 필 씨! 오늘은 좋은 날이 될 거예요.",,,smile,,,,,,,06:05 로비 (아서 다음 · 트리거 lobby) · 매일 같은 말 = 루프의 상징 / 단계 갈래
+,,?,mem.rail_stage == 1,,phil,……그렇겠죠. 날씨는 제가 좀 아는데요.,,,,,,,,,,
+,,,,,martha,"아이고, 기상캐스터시니까! 커피 한 잔 하고 가세요.",,,,,,,,,,
+,,,,,phil,……됐어요.,,,,,,,,,,
+,,?,mem.rail_stage == 2,,phil,……어제도 그 말 하셨어요.,,,confused,,,,,,,
+,,,,,martha,"어머, 제가요? 아이고, 매일 하는 말이라 그런가 봐요.",,,,,,,,,,
+,,?,mem.rail_stage == 3,,phil,……좋은 날 같은 소리.,,,,,,,,,,
+,,,,,martha,"아이고, 바쁘신가 보네.",,,,,,,,,,
+,,?,mem.rail_stage == 4,,phil,"그럼요! 오늘은 아주 좋은 날이에요, 마사 씨.",,,happy,,,,,,,
+,,,,,martha,"아이고, 오늘따라 밝으시네! 커피 한 잔 드릴까요?",,,,,,,,,,
+,,,,,phil,다녀와서 두 잔 마실게요.,,,,,,,,,,
+,,?,mem.rail_stage == 5,,phil,좋은 아침이에요! 오늘 정말 좋은 날 될 거예요!,,,happy,,,,,,,
+,,,,,martha,"아이고, 제 말을 먼저 하시네!",,,,,,,,,,
+,,?,,,,,,,,,,,,,,
+,,--,,,,,,,,,,,,,,

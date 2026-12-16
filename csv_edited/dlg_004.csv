@@ -1,0 +1,20 @@
+dlg,opt,ctl,cond,locked,speaker,text,sound,voice,face,anim,pct,time,mem,effect,journal,_note
+string,string,string,expr,expr,ref:character,string,string,string,string,string,int,int,string,expr,string,string
+대화 id(채우면 시작),대화 설정,흐름 표시,조건,회색 조건(선택지만·조건 ? 필 bark),말하는 사람(비우면 위와 같음),대사(비우면 침묵),배경음·효과음(비우면 앞 소리 계속·stop = 끔),목소리 id(비우면 글자만),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
+tk004_spring,,,,,arthur,"에헴, 기상캐스터 양반. 봄은 언제 오나요?",,,proud,,,,,,,06:05 로비 트리거 lobby (레일 단계 1·2·4 gate) · 단계 갈래 (plan 7장)
+,,?,mem.rail_stage == 1,,phil,……마못한테 물어보시죠. 오늘 아침에 대답해 준다던데요.,,,,,,,,,,
+,,,,,arthur,하하! 맞아요. 우리 마못은 한 번도 틀린 적이 없어요!,,,,,,,,,,
+,,?,mem.rail_stage == 2,,phil,……어제도 물어보셨잖아요.,,,confused,,,,,,,단계 2 실랑이
+,,,,,arthur,"어제요? 에헴, 어제는 축제 준비로 하루 종일 바빴는데요.",,,,,,,,,,
+,,,,,phil,"아니, 그러니까……",,,,,,,,,,
+,,,,,arthur,"자, 늦겠어요! 7시예요, 7시!",,,,,,,,,,
+,,?,mem.rail_stage == 3,,phil,지금 그럴 시간 없어요!,,,,,,,,,,단계 3 말을 끊고 06:06 뛰쳐나감
+,,,,,arthur,"어, 어? 기상캐스터 양반?",,,surprised,,,,,,,
+,,?,mem.rail_stage == 4,,phil,"봄이요? 6주 뒤예요, 회장님. 마못이 그렇게 말할 거예요.",,,happy,,,,,,,단계 4 즐겁게 응대
+,,,,,arthur,에헴! 마못보다 먼저 아시는군요. 역시 전문가!,,,,,,,,,,
+,,?,mem.rail_stage == 5,,phil,"좋은 아침이에요, 회장님! 봄은 곧 와요!",,,happy,,,,,,,단계 5 즐겁게 지나감
+,,,,,arthur,"에헴, 그래야지요!",,,,,,,,,,
+,,?,,,arthur,"……아, 마못한테 물어봐야 알겠군요. 하하!",,,,,,,,,,단계 6·자유 기본
+,,--,,,,,,,,,,,,,,
+mo004_morning,,,,,arthur,"에헴. 주민 여러분, 오늘은…… 아니지.",,,,,,,,,,06:26까지 로비 — 연설 연습 혼잣말
+,,,,,arthur,"자, 여러분! 오늘은 마못의 날입니다! ……그래, 이거야.",,,proud,,,,,,,
