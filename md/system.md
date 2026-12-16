@@ -434,6 +434,7 @@ lodg_hall,lodg_lobby,1,,FALSE,TRUE,복도 ↔ 로비 = 열린 통로
 | `ever_talked(대화 id)` | **지금까지 어느 루프에서든** 그 대화를 했는가 (6.2 LP3) |
 | `ever_chose(대화 id, 선택지)` | 지금까지 어느 루프에서든 그 선택지를 골랐는가 (6.2 LP3) |
 | `ends(reason)` | 지금까지 그 방식으로 끝난 루프 수 (예: `ends(suicide) >= 3`, 6.2 LP4) |
+| `count(조건, 조건, …)` | 참인 조건의 개수 (예: `count(mem.ned_fired && near(ned, phil), mem.lucy_dream && near(lucy, phil)) >= cfg.loop_proof_min` — plan 8.3 루프 증명) |
 
 **행동 이름** (`acted()`·`saw()`의 행동 칸, 예약어 — 변수 이름으로 못 씀)
 - `player_action.csv`의 id 전부 (`punch`·`radio_off`·`examine_safe` …)

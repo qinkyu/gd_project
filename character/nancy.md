@@ -99,5 +99,6 @@
 ## 10. 이미 쓴 대사
 - `dlg_015` — `bk015_busy` "지금은 바빠요!" · `mo015_hum` · `tk015_work` (해요체, 기준과 맞음)
 - `plan.md` 9.3 점심·밤 대사 · 8.5 하임리히 "목에 걸리면 이렇게 해요" · 8.6 "이미 늦었어요" · "가끔은 그냥 가시는 분도 있어요"
+- `dlg_003` `tk003_breakfast` 루프 증명 반응 "어머, 그걸 어떻게……?" — 2026-12-16
 - 만들 대화 (루틴 `npc_015`의 가칭 id): `tk015_hello`(집 앞 첫인사 한 줄) · `tk015_promise`(첫인사 뒤 — 단계 5 맞는 선택지 없음 / 단계 6·자유 점심 약속) · `tk015_square` · `tk015_breakfast`(단계 4 정보) · `tk015_lunch_talk` (동창인 척 선택지 → `nancy_classmate` 켬, 반말 갈래) · `tk015_party` · `tk015_invite` · `tk015_night` · `tk015_duty` · `tk015_barney` · bark `bk015_morning`·`bk015_stood_up`·`bk015_rita`
 - `tk015_work`(병원)에 하임리히 선택지 "간호사 일은 힘들지 않아요?" → `mem.heimlich_known` 추가 예정
