@@ -497,7 +497,7 @@ function renderProps() {
       <p class="kv">${def ? `spot.csv: 하위 slot ${def.slots || 0} · 기본 동작 ${esc(def.anim || '-')}${def._note ? ` · ${esc(def._note)}` : ''}` : SPOT_IMPLICIT.includes(s.name) ? '모든 장소에 있는 spot (spot.csv에 안 적음)' : 'spot.csv에 아직 없음'}</p>
       <div class="row4">${num('x', s.x)}${num('y', s.y)}</div>
       ${err.map((e) => `<p class="msg">${esc(e)}</p>`).join('')}
-      <p class="kv">예약: entry · i_entry · i_… (아이템) · bed_… (침대) · seat_… (의자)</p>`;
+      <p class="kv">예약: entry · i_entry · i_… (아이템) · bed_… (침대) · seat_… (의자) · door_… (문 앞 — 문에서 자동, 찍지 않음 SP17)</p>`;
   }
   html += '<div class="buttons"><button id="btn-del">지우기 (Del)</button></div>';
   box.innerHTML = html;
@@ -522,6 +522,7 @@ function spotProblems(s) {
   const out = [];
   if (!SPOT_NAME.test(s.name)) out.push('이름은 영어 소문자 snake_case (SP10)');
   if (s.name.startsWith(`${s.place}_`)) out.push('장소 이름을 붙이지 않음 (SP10)');
+  if (s.name.startsWith('door_')) out.push('door_는 문에서 자동으로 생김 — spot으로 찍지 않음 (SP17)');
   if (S.layout.spots.some((o) => o !== s && o.place === s.place && o.name === s.name)) out.push('같은 장소에 같은 이름이 있음 (SP11)');
   if (!spotKnown(s)) out.push('spot.csv에 없음 — 저장할 때 추가할지 물음 (SP2)');
   const r = rectOf(s.place);
@@ -970,6 +971,8 @@ $('#props').addEventListener('change', (ev) => {
   else if (f === 'door_name') {
     const v = inp.value.trim();
     if (v && !/^[a-z][a-z0-9_]*$/.test(v)) { alert('영어 소문자 snake_case'); renderProps(); return; }
+    if (v && S.layout.doors.some((x) => x !== o && x.place === o.place && x.name === v)) { alert('같은 장소에 같은 이름의 문이 있음 (SP17-5)'); renderProps(); return; }
+    if (v && (spotNamesOf(o.place).includes(`door_${v}`) || S.layout.spots.some((x) => x.place === o.place && x.name === `door_${v}`))) { alert(`door_${v}가 이 장소의 spot 이름과 겹침 (SP17-5)`); renderProps(); return; }
     if (v) o.name = v; else delete o.name;
   }
   else if (f === 'name') {
@@ -977,6 +980,7 @@ $('#props').addEventListener('change', (ev) => {
     if (v === '__new') {
       v = (prompt('새 spot 이름 (영어 소문자 snake_case, 장소 이름 붙이지 않음) — 저장할 때 spot.csv에 추가', '') || '').trim();
       if (!v) { renderProps(); return; }
+      if (v.startsWith('door_')) { alert('door_는 문 앞 spot — 문에서 자동으로 생김 (SP17). 문 속성의 이름 칸을 쓰세요'); renderProps(); return; }
     }
     if (S.layout.spots.some((x) => x !== o && x.place === o.place && x.name === v)) { alert('같은 장소에 이미 찍은 이름입니다'); renderProps(); return; }
     o.name = v;

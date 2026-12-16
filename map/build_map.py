@@ -63,6 +63,7 @@ def read_places():
 
 SPOT_CSV = os.path.join(DATA, 'spot.csv')
 SPOT_IMPLICIT = ('entry', 'i_entry')  # 모든 장소에 있다고 봄 — spot.csv에 적지 않음 (SP2)
+DOOR_PREFIX = 'door_'  # 문 앞 spot — 문에서 자동으로 생김, spot.csv에 적지 않음 (SP17)
 
 
 def read_spots():
@@ -101,7 +102,7 @@ def add_spots(new, places=None):
     added = 0
     for sp in new:
         pid, name = sp['place'], sp['name']
-        if pid not in places or (pid, name) in have or name in SPOT_IMPLICIT or not SPOT_NAME.match(name):
+        if pid not in places or (pid, name) in have or name in SPOT_IMPLICIT or name.startswith(DOOR_PREFIX) or not SPOT_NAME.match(name):
             continue
         block = _block_of(pid, places)
         row = ','.join([pid, name] + [''] * (ncol - 2))
@@ -420,6 +421,7 @@ def compute(layout, places=None):
                 issues.append(('warn', f'{pid}: parent({par}) 사각형 밖으로 나감 (W5)', [pid]))
 
     issues.extend(check_spots(layout, places))
+    issues.extend(check_door_spots(g, layout))
 
     # 연결 후보: 부모 연결 + 야외 이웃 (W6)
     pairs = set()
@@ -485,6 +487,39 @@ def compute(layout, places=None):
             'issues': [{'level': a, 'msg': b, 'ids': c} for a, b, c in issues], 'mpm': mpm}
 
 
+def check_door_spots(g, layout):
+    """문 앞 spot door_{이름} (system.md SP17): 장소마다 문 앞 이름을 계산해 겹침·이름 빠짐 검사"""
+    out = []
+    def at(c):
+        return g.inner[c] or g.outer[c] or None
+    names = {}  # 장소 → [(문 앞 이름, 문 id)]
+    for d, pairs in g.door_info:
+        if not pairs:
+            continue
+        own = d['place']
+        beyond = {at(co) for _, co in pairs}
+        nm = d.get('name')
+        if not nm:
+            if len(beyond) != 1 or None in beyond:
+                out.append(('error', f'{own}/{d["id"]}: 문 너머가 장소 하나가 아님(길 등) — 문에 이름을 적어야 함 (SP17-2)', [own]))
+                continue
+            nm = next(iter(beyond))
+        names.setdefault(own, []).append((DOOR_PREFIX + nm, d['id']))
+        for b in beyond:
+            if b and b != own:
+                names.setdefault(b, []).append((DOOR_PREFIX + own, d['id']))
+    spot_names = {(s['place'], s['name']) for s in layout.get('spots', [])} | {(d['place'], d['name']) for d in read_spots()}
+    for pid, lst in names.items():
+        seen = {}
+        for n, did in lst:
+            if n in seen and seen[n] != did:
+                out.append(('error', f'{pid}/{n}: 문 앞 이름이 겹침 ({seen[n]} · {did}) — 문에 이름을 적어 구분 (SP17-2·SP17-5)', [pid]))
+            seen.setdefault(n, did)
+            if (pid, n) in spot_names:
+                out.append(('error', f'{pid}/{n}: 문 앞 이름이 spot 이름과 겹침 (SP17-5)', [pid]))
+    return out
+
+
 def check_spots(layout, places):
     """spot 이름 규칙 SP10~SP16 · entry/i_entry · spot.csv 대조 · 침대 (BD)"""
     out = []
@@ -500,6 +535,8 @@ def check_spots(layout, places):
         seen.add(key)
         if d['name'] in SPOT_IMPLICIT:
             out.append(('warn', f'spot.csv {d["place"]}/{d["name"]}: entry·i_entry는 적지 않음 (SP2)', [d['place']]))
+        if d['name'].startswith(DOOR_PREFIX):
+            out.append(('error', f'spot.csv {d["place"]}/{d["name"]}: door_는 문에서 자동으로 생김 — 적지 않음 (SP17)', [d['place']]))
         if d['name'].startswith('bed_') and d.get('slots') not in ('', '0', None):
             out.append(('warn', f'spot.csv {d["place"]}/{d["name"]}: 침대 spot은 하위 slot 없음 (SP9)', [d['place']]))
     by_place = {}
@@ -508,6 +545,9 @@ def check_spots(layout, places):
         name, pid = s['name'], s['place']
         if not SPOT_NAME.match(name):
             out.append(('error', f'{pid}/{name}: spot 이름은 영어 소문자 snake_case (SP10)', [pid]))
+        if name.startswith(DOOR_PREFIX):
+            out.append(('error', f'{pid}/{name}: door_는 문에서 자동으로 생김 — spot으로 찍지 않음 (SP17)', [pid]))
+            continue
         if name.startswith(pid + '_'):
             out.append(('warn', f'{pid}/{name}: 장소 이름을 붙이지 않음 (SP10)', [pid]))
         if name not in SPOT_IMPLICIT and (pid, name) not in known:

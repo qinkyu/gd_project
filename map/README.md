@@ -47,6 +47,7 @@ python3 map/build_map.py --write     # 위 + csv_edited/place_link.csv에 씀
 ## spot
 - spot **이름 목록의 원본은 `csv_edited/spot.csv`** (system.md SP2·SP16). 여기 `layout.json`에는 **위치만** 찍음
 - `entry`·`i_entry`는 모든 장소에 있다고 보고 `spot.csv`에 적지 않음 — 위치는 장소마다 찍기
+- **문 앞 spot `door_…`**는 문에서 자동으로 생김 (이름 = 너머 장소 id, 문에 이름을 적었으면 그 이름 · system.md SP17) → spot으로 찍지 않고 `spot.csv`에도 적지 않음. 검사: 직접 찍은 `door_` spot · 같은 장소에서 겹치는 문 앞 이름 · 너머가 길인데 이름 없는 문 → 오류
 - 장소를 고르면 속성에 그 장소의 spot 목록(`entry`·`i_entry` + `spot.csv`)이 ✓(찍음)/○(안 찍음)로 나옴 → ○를 누르고 장소 안을 클릭하면 그 이름으로 찍힘
 - spot 도구로 그냥 클릭하면 안 찍은 이름이 순서대로 붙음. 다 찍었으면 `spot_n` → 속성에서 이름 고르기·[새 이름 입력…]
 - `spot.csv`에 없는 이름은 빨간 테두리. **[저장]·[place_link에 쓰기] 때 확인을 받고 `spot.csv`의 장소 묶음 자리에 추가** (하위 slot·기본 동작·메모는 비움 → CSV에서 채움, 이전 파일은 `backup/`)
