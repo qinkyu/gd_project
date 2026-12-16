@@ -2106,16 +2106,16 @@ ctl | cond                                         | speaker | text             
 |---|---|
 | WK15 | **컷신 = 정지 그림 + 대사창** (비주얼 노벨식): 확대·이동·파티클 효과 없음, 그림 전환은 페이드·암전만, 스탠딩 없음(인물은 그림 안에만). 소리는 씀. **전체 건너뛰기 없음**, 대사는 한 줄씩 넘김. 적용: 오프닝(WK0) · 엔딩 컷신(ED5) · 차 컷신(VH4). 그림 목록·대본은 plan.md (오프닝 6장, 엔딩 10.2) |
 
-**컷신 시트**
+**컷신 시트** (`cutscene.csv` 하나)
 
 | # | 규칙 |
 |---|---|
 | CS1 | **컷신 id** = `opening`(WK0) · `end_radio`(엔딩 아침 라디오, ED5) · 엔딩 컷신(`ending.csv`의 `cutscene` 칸, 예: `end_true`·`end_good`) · 차 컷신 `{차 id}_leave`·`{차 id}_return` (VH4, 예: `van_leave`). 전역 중복 금지 (1.3) |
-| CS2 | **시트** = `cut_{컷신 id}` (예: `cut_end_true`). 컬럼 `pic, ctl, cond, speaker, text, sound, voice, _note` |
+| CS2 | **시트** = 모든 컷신을 **`cutscene.csv` 한 시트**에. 컬럼 `cut, pic, ctl, cond, speaker, text, sound, voice, _note` — `cut`(컷신 id)을 채운 줄에서 새 컷신이 시작되고, 비우면 위 컷신이 이어짐 (대사 시트의 `dlg`와 같은 방식). **컷신 경계**: 그림·`?` 묶음·`speaker`는 넘어가지 않음 → 새 컷신 첫 줄은 `speaker` 필수(서술이면 `narr`), `pic`이 비면 그림 없이 시작 / 소리는 지금 나오는 소리가 그대로 이어짐 (예: `end_radio`의 곡이 `end_good`까지) |
 | CS3 | `pic` = 그림 id **`{컷신 id}_{nn}`** (예: `end_true_01`). 채워진 줄에서 그림이 바뀜(페이드), 비우면 앞 그림 그대로. 그림이 없는 컷신(`end_radio`)은 지금 게임 화면 위에서 소리·대사만 재생 |
 | CS4 | 대사 분기는 7.7 `ctl`·`cond` 그대로 (예: 기억에 따라 한 줄이 바뀜). **선택지 없음** |
 | CS5 | `sound` = 효과음·곡 이름 (비우면 앞 소리 계속, `stop` = 끔) / `voice` = 목소리 id — 대사 시트와 같은 규칙 (7.8) |
-| CS6 | 파이썬 검사: 없는 컷신 시트·그림 → 오류 / 컷신 목록·그림 목록 → 보고서 |
+| CS6 | 파이썬 검사: 쓰는 곳(CS1)의 컷신 id가 `cutscene.csv`에 없음 · 없는 그림 · 컷신 첫 줄 `speaker` 빔 · `?` 묶음이 컷신 안에서 닫히지 않음 → 오류 / 컷신 목록·그림 목록 → 보고서 |
 | CS7 | **서술 줄** = `speaker`에 `narr` (이름 없는 대사창, 예: "(필이 알람을 06:00에 맞춘다)"). 비우면 위와 같은 사람(DE1)이라 서술은 반드시 `narr` |
 
 - 상수: `wake_skip_from` · `wake_short_from`
@@ -2825,7 +2825,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | 경로별 1초당 글자 수 / 경로 시간 변화 / 대화를 나무 모양으로 펼친 미리보기 / 전체 대화 목록 | 보고 | DC4 · DT4 · DE4 · 7.8 |
 | `locked`가 선택지(`*`·`**`)가 아닌 줄에 있음 | 오류 | CH3 |
 | 회색만 남을 수 있는 메뉴 (빈 `*`도 `cond` 없는 선택지도 없음) | 경고 | CH4 |
-| `voice` id 중복 (대사·컷신 시트 전체) | 오류 | 7.8 |
+| `voice` id 중복 (대사 시트·`cutscene.csv` 전체) | 오류 | 7.8 |
 | `voice`가 빈 줄 목록 = 녹음 대본 / `voice` id는 있는데 파일 없음 | 보고 | 7.8 |
 
 **D11. 레일 (`rail.csv`)**
@@ -2878,7 +2878,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | NC | 노드 컬럼 규칙 | 4.15 | | LE · BD · SL · SD | 루프 끝 · 침대 · 잠 · 스스로 죽음 | 6.1 |
 | | | | | RL · FO | 이탈 방지 레일 · 집중 모드 | 6.6 |
 | TP | 묶음 `tpl` | 4.16 | | LP | 루프를 넘어 남는 것 | 6.2 |
-| TI | 관계 종류 `tie` | 4.17 | | WK · CS | 루프 시작 연출 · 컷신 시트 | 6.3 |
+| TI | 관계 종류 `tie` | 4.17 | | WK · CS | 루프 시작 연출 · 컷신 시트(`cutscene.csv`) | 6.3 |
 | RS | 스탯·관계 규칙 | 4.17 | | SV · BM | 자동 저장 · 책갈피 | 6.4 |
 | GR | 성장 밸런스 | 4.17 | | ED | 게임 엔딩 | 6.5 |
 | OH | 엿듣기 들키기 | 7.2 | | DC | 대화 시간 주의 사항 | 7.3 |

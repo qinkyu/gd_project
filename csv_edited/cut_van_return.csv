@@ -1,8 +1,0 @@
-pic,ctl,cond,speaker,text,sound,voice,_note
-string,string,expr,ref:character,string,string,string,string
-그림 id(채우면 페이드로 바뀜),흐름 표시,조건,말하는 사람(비우면 위와 같음 · 서술 narr),대사,소리(비우면 계속 · stop 끔),목소리,메모
-van_return_01,,,rita,결국 하루 종일 눈길만 달렸네요.,engine_hum,,해 질 녘 마을 입구 표지판 (오프닝 그림 4 밑그림 · 주황 하늘)
-,?,mem.rail_stage == 1,phil,펑서토니. ……하룻밤 더 참자.,,,
-,?,,phil,(속으로) 또 여기. 결국 또 여기야.,,,
-,--,,,,,,
-,,,rita,그래도 마못 표지판은 반갑네요.,stop,,→ 18:05 tk003_return (저녁 이야기는 거기서)

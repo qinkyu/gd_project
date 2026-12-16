@@ -103,4 +103,4 @@
 - `dlg_011` `bk011_morning` "어이, 좋은 아침! 오늘도 춥구먼." — 2026-12-16
 - `dlg_011` `tk011_no_tomorrow`("내일이 없다면?" 힌트 여섯 줄 · 3장 그대로) · `ov011_bar`("그 내일이 안 오더라") — 다시 들을 때 줄은 묶음 3 — 2026-12-16
 - `dlg_011` 묶음 3d — `tk011_no_tomorrow` 다시 들을 때 끝 두 줄("마누라 연주회 맨 앞줄" · "볼링장이나 차리고. 레인 네 개짜리." → `mem.bruce_dream`) · `tk011_chat` · `tk011_truck`(18:15 "매일 무거워지는 것 같아") · `tk011_change` · `bk011_back`·`thanks`·`robbed` · `tk011_robbed`(체념) · `tk011_party` — 2026-12-16
-- ⑦ 컷신 — `cut_cash_truck_leave` 허밍·"허허…… 막혔군." — 2026-12-16
+- ⑦ 컷신 — `cutscene.csv` `cash_truck_leave` 허밍·"허허…… 막혔군." — 2026-12-16

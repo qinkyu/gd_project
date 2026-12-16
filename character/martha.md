@@ -90,4 +90,4 @@
 - `dlg_005` 퀴즈 TV `ov005_quiz`(마못 심장 다섯 번·남극·눈 결정 여섯 개 → `mem.quiz_answers`) · `tk005_quiz`("아이고, 세상에! 필 씨 천재 아니에요?" · 호감 `cfg.quiz_affinity`) — 2026-12-16
 - `dlg_005` 묶음 3e — `ov005_coffee` · `tk005_chat`(장소별 · 오전 카운터 `*safe` 금고 사연 → `mem.safe_story`) · `bk005_choke` · `ov005_dinner` · `tk005_hospital` · `tk005_party` / 아서 엿듣기 `ov004_breakfast`·`lunch`의 "천천히 좀 드세요" — 2026-12-16
 - `dlg_005` 묶음 7b — `tk005_barney` "아이고, 얼마나 추우셨어요. 들어와요, 들어와." — 2026-12-16
-- ⑦ 컷신 — `cut_opening` 체크인 · `cut_end_good` "아이고, 손님. 3일이죠." — 2026-12-16
+- ⑦ 컷신 — `cutscene.csv` `opening` 체크인 · `end_good` "아이고, 손님. 3일이죠." — 2026-12-16

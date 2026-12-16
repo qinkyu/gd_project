@@ -1,8 +1,0 @@
-pic,ctl,cond,speaker,text,sound,voice,_note
-string,string,expr,ref:character,string,string,string,string
-그림 id(채우면 페이드로 바뀜),흐름 표시,조건,말하는 사람(비우면 위와 같음 · 서술 narr),대사,소리(비우면 계속 · stop 끔),목소리,메모
-,,,radio,"좋은 아침입니다. 2월 3일, 아침 6시입니다.",song_spring,,그림 없음 — 숙소1 기상 화면 위 (CS3 · ED5) / 평소 멘트 ov002_morning과 같은 틀
-,,,radio,밤새 눈이 그쳐 마을 밖으로 나가는 도로가 다시 열렸습니다.,,,
-,,,radio,오늘은 하루 종일 맑겠습니다. 창문을 열어 보세요.,,,
-,,,radio,봄이 오고 있습니다.,,,
-,,,phil,……3일이야.,,,

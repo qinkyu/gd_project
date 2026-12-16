@@ -95,4 +95,4 @@
 - `dlg_003` `tk003_breakfast` 아침 — 단계 1·2 "12시에 중계차 앞이에요" · 단계 3 "병원에 가 봐요" · 단계 4 질려서 먼저 감 · 자유 루프 증명 (정식·짧은 설득 · "……우연이겠죠" · "오늘 출발은 취소할게요") — 2026-12-16
 - `dlg_003` 레일 대화 — `bk003_seven` · `tk003_square`(단계 1~6 · 단계 3 "제가 어떻게든 해 볼게요") · `tk003_review`(방송별) · `tk003_depart` · `tk003_return` · `tk003_dinner` (단계 갈래 · 자유 갈래는 묶음 2) — 2026-12-16
 - `dlg_003` 묶음 2 리타 엔딩 줄기 — `tk003_work` · `tk003_date`(사과주 건배·눈사람·진심) · `tk003_dinner` 자유 갈래("왜 기상 PD를 해?" → `mem.rita_snow`) · `mo003_toast`(따뜻한 사과주 · "내일 날씨를 위하여!" 확정) · `tk003_party`(`*show`) · `tk003_ice` · `tk003_night`("……무서워요." · "……근데 아무것도 안 해요." · "……역시 그거였네요.") · bark `van_broken`·`ruined`·`helped`·`jealous` — 같이 잠에서도 해요체 — 2026-12-16
-- ⑦ 컷신 — `cut_opening`·`cut_van_leave`·`cut_van_return`(리타 줄 고정)·`cut_end_true`·`cut_end_good` · `tk003_work` 금고 물건 `*watch`·`*ticket` — 2026-12-16
+- ⑦ 컷신 — `cutscene.csv` `opening`·`van_leave`·`van_return`(리타 줄 고정)·`end_true`·`end_good` · `tk003_work` 금고 물건 `*watch`·`*ticket` — 2026-12-16
