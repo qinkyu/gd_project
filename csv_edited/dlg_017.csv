@@ -1,0 +1,31 @@
+dlg,opt,ctl,cond,locked,speaker,text,sound,voice,face,anim,pct,time,mem,effect,journal,_note
+string,string,string,expr,expr,ref:character,string,string,string,string,string,int,int,string,expr,string,string
+대화 id(채우면 시작),대화 설정,흐름 표시,조건,회색 조건(선택지만·조건 ? 필 bark),말하는 사람(비우면 위와 같음),대사(비우면 침묵),배경음·효과음(비우면 앞 소리 계속·stop = 끔),목소리 id(비우면 글자만),표정,동작,시간 위치(ov),분 직접 지정,얻는 기억,효과,일지,메모
+mo017_morning,,,,,nora,오늘은 마못의 날이구려. 목록에서 하나 지우는 날이우.,,,smile,,,,,,,06:37 숙소 식당
+,,,,,nora,(수첩에 줄을 긋는다) ……그이랑 약속한 것 중에 하나.,,,,,,,,,,
+tk017_chat,,?,nora.place == lodg_dining && time < 07:00,,nora,청년도 일찍 일어났구려! 마사 씨 커피가 일품이라우.,,,happy,,,,,,,장소별 — 이른 아침 식당
+,,?,nora.place == town_square && time < 08:00,,nora,그이가 봤으면 좋아했을 거라우. 마못 보러 같이 오자고 약속했었거든.,,,smile,,,,,,,행사 구경
+,,?,nora.place == lodg_dining,,nora,마사 씨랑 수다 떠는 중이라우. 청년도 앉으시구려.,,,happy,,,,,,,아침 식사
+,,?,nora.place == general_store,,nora,이 동네 사람들은 다들 부지런하구려. 기념품 하나 사 갈까 하우.,,,,,,,,,,잡화점 기념품
+,,?,nora.place == town_square,,nora,내가 지난달엔 바닷가 마을에 있었는데 말이우…… 거기 갈매기는 사람 모자를 훔쳐 간다우! 하하.,,,happy,,,,,,,광장 산책 — 여행 이야기
+,,?,nora.place == lodg_front,,nora,도로가 뚫리면 바로 떠나려고 차를 손보는 중이라우.,,,,,,,,,,차 손보기 (펑크 전)
+,,?,nora.place == restaurant && time < 15:00,,nora,여기 수프가 따뜻하구려. 청년도 드시구려.,,,smile,,,,,,,점심
+,,?,arthur_saved,,nora,"청년, 아까 회장님을 살렸다며? 대단하구려!",,,surprised,,,,,,,저녁 — 하임리히 날
+,,?,time >= 19:00,,nora,"에구머니, 아까 회장님이…… 괜찮으시려나.",,,sad,,,,,,,저녁 — 질식을 봄
+,,?,,,nora,"에구, 회장님은 왜 저렇게 급하게 드신다우?",,,,,,,,,,저녁 19:00 전 — 질식 복선
+,,--,,,,,,,,,,,,,,
+mo017_car,,,,,nora,도로가 뚫리면 바로 떠나려고.,,,,,,,,,,숙소앞 차 손보기 (떠나지 않음 plan 3.2)
+,,,,,nora,다음은 어디로 가 볼까…… 목록에 아직 많이 남았다우.,,,smile,,,,,,,
+ov017_tire,,,,,nora,"에구머니, 바퀴가 주저앉았네. 이걸 어쩐다우.",,,surprised,,,,,,,14:30 펑크 엿듣기
+,,,,,nora,잭이…… 트렁크 어디에 있더라.,,,,,,,mem.nora_tire_seen = TRUE,,노라의 차 타이어가 펑크 난 걸 봤다,마지막 줄 → learn_car (plan 8.3)
+tk017_tire,,,,,nora,"청년, 혹시 타이어 갈 줄 아시우? 스페어는 트렁크에 있다우.",,,,,,,,,,펑크 난 차 앞 (14:30~17:45)
+,,?,mem.car_repair,,phil,……한번 해 볼게요.,,,,,,,,,,→ [타이어 갈기] fix_tire
+,,?,,,phil,……어떻게 가는 건지 모르겠네요.,,,,,,,,,,
+,,,,,nora,"에구, 괜찮다우. 잡화점 아가씨네 아버지가 옛날에 정비공이었다던데…… 혼자 어떻게든 해 보지.",,,smile,,,,,,,learn_car 힌트 (올리브)
+,,--,,,,,,,,,,,,,,
+bk017_fixed,,,,,nora,"청년, 손재주가 좋구려! 덕분에 퀴즈에 늦지 않겠다우.",,,happy,,,,,,,tire_fixed
+bk017_late,,,,,nora,"에구, 이 녀석이 또 말썽이구려. 퀴즈 늦겠다우!",,,,,,,,,,17:45 혼자 겨우 끼움
+tk017_quiz,,?,tire_fixed,,nora,청년 덕에 처음부터 본다우. 오늘은 하나는 맞힐 거라우!,,,happy,,,,,,,퀴즈 TV 중 (정답 맞히기는 마사 tk005_quiz)
+,,?,,,nora,청년도 앉으시구려. 매일 보는데 매일 틀린다우. 하하.,,,smile,,,,,,,
+,,--,,,,,,,,,,,,,,
+tk017_party,,,,,nora,이따 경매 때 아무도 청년을 안 사면 내가 사 주리다. 하하!,,,happy,,,,,,,파티 — 칭찬 인사 tke002_thanks_nora · 경매 3달러는 dlg_e002
