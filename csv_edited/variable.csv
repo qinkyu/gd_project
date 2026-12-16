@@ -11,8 +11,8 @@ rail_stage,int,1,7,1,mem,초반 진행 단계 1~6 (rail.csv 6.6 RL3) / 7 = 단�
 free_play,bool,,,FALSE,mem,초반 레일이 끝나 자유 진행 (단계 6 끝 · 6.6 RL3)
 pencil_broken,bool,,,FALSE,mem,단계 2에서 연필을 부러뜨림 (break_pencil) → 단계 3 기상 때 멀쩡한 연필에 놀람
 no_tomorrow,bool,,,FALSE,mem,단계 3 술집 "내일이 없다면?" → 생각의 전환
-nancy_info,bool,,,FALSE,mem,단계 4 식당에서 낸시의 고교·은사 정보를 들음
-nancy_wrong,bool,,,FALSE,mem,단계 5 낸시에게 틀린 선택 → 다음에 새 선택지 (단계 6)
+nancy_info,bool,,,FALSE,mem,단계 4 식당에서 낸시에게 캐물은 학교·좋아한 과목(영어)·영어 선생님(하퍼) → 동창인 척 선택지 (tk015_promise)
+nancy_wrong,bool,,,FALSE,mem,단계 5 동창인 척을 들이대다 거절당함 → 친근하고 부담 없게 다가가는 새 선택지 (단계 6 · 대화가 켬)
 bookmark_saved,bool,,,FALSE,loop,오늘 책갈피를 저장함 — 시스템이 저장할 때 켬 (6.4 BM15 · rail.csv 단계 5)
 nancy_lunch_done,bool,,,FALSE,mem,낸시와 점심 약속을 지켜 식사 대화를 마침 (rail.csv nancy_lunch 레일 effect · plan 9.3)
 great_broadcast,bool,,,FALSE,mem,마못 행사에서 멋진 연설을 방송함 → 리타 호감 재료 (plan 8.2)

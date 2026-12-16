@@ -76,12 +76,12 @@ stage5,,,3,ned,,talked(tk006_insurance),06:25,lodg_lobby|lodg_front,lodg_front,a
 stage5,,,4,to_nancy,,phil.place == house_nancy_front,06:34,,house_nancy_front,auto,,,none,,,none,,,,,어서 낸시를 만나러 가 보자~ (네드 마감 06:25 + 9분 = 06:34)
 stage5,,,5,hello,06:36,talked(tk015_hello),,house_nancy_front,,,,,none,,,none,,talk:nancy,mo001_tut_nancy,,낸시가 06:35에 집앞에 나옴 → 06:36 집중 모드 (같은 분 도착은 다음 분에 보임 TR13-2 · 낸시는 06:40까지 기다림) → 첫인사 한 줄
 stage5,,,6,save,,bookmark_saved,,house_nancy_front,,,,,none,,,none,,bookmark_save,mo001_tut_save,,첫인사 직후를 저장 (시간이 멈춰 낸시가 기다림)
-stage5,,,7,wrong,,talked(tk015_promise),,house_nancy_front,nancy,auto,,,none,,,none,,,,mem.nancy_wrong = TRUE / mem.rail_stage = 6,첫인사 뒤 대화 tk015_promise — 레일이 직접 시작 (go auto + 인물 route_to + talked() = execute approach RL4-1 · 시간이 멈춰 낸시가 아직 front 노드(대화 = 첫인사)라 말 걸기로는 promise가 안 나옴 GC4·FO3) — 이 단계엔 맞는 선택지가 없음 (? 분기) → 낸시가 떠나는 연출 → 후회
+stage5,,,7,wrong,,talked(tk015_promise),,house_nancy_front,nancy,auto,,,none,,,none,,,,mem.rail_stage = 6,첫인사 뒤 대화 tk015_promise — 레일이 직접 시작 (go auto + 인물 route_to + talked() = execute approach RL4-1 · 시간이 멈춰 낸시가 아직 front 노드(대화 = 첫인사)라 말 걸기로는 promise가 안 나옴 GC4·FO3) — 이 단계엔 맞는 선택지가 없음 (*yes는 mem.nancy_wrong이 있어야 보임) → 동창인 척을 들이대다 거절당함 → 후회 (mem.nancy_wrong은 대화가 켬 · 밀어붙이기·냉소로 떠나면 안 켜짐 → 단계 6에서 동창인 척으로 다시 실패·불러오기)
 stage5,,,8,load,,,,house_nancy_front,,,,,none,,,none,,bookmark_load,mo001_tut_load,,불러오기만 보임 (goal 비움 = 루프가 끝날 때까지 · 불러오면 rewound로 끝남)
 #────────── 단계 6 — 다른 선택 → 자유 (6일째) ──────────,,,,,,,,,,,,,,,,,,,,,
 stage6,mem.rail_stage == 6,,1,to_nancy,,phil.place == house_nancy_front,06:33,,house_nancy_front,auto,,,none,,,none,,,,,불러왔으면 이미 06:36 그 자리 (바로 통과) / 새 날이면 걸어감 (06:13 도착)
 stage6,,,2,hello,06:36,talked(tk015_hello),,house_nancy_front,,,,,none,,,none,,talk:nancy,mo001_tut_nancy,,불러왔으면 이미 첫인사 뒤 (바로 통과) / 새 날이면 06:35 낸시가 나옴 → 06:36 첫인사 (단계 5 hello와 같음)
-stage6,,,3,promise,,talked(tk015_promise),,house_nancy_front,nancy,auto,,,none,,,none,,,,,레일이 tk015_promise를 직접 시작 (go auto + 인물 route_to + talked() = execute approach RL4-1 · 불러온 세상의 낸시는 front 노드(대화 = 첫인사)라 말 걸기로는 promise가 안 나옴 GC4·FO3) — 이번엔 다르게 → mem.nancy_wrong로 새 선택지 (일기예보 리포터 어필) → 12:00 점심 약속
+stage6,,,3,promise,,talked(tk015_promise),,house_nancy_front,nancy,auto,,,none,,,none,,,,,레일이 tk015_promise를 직접 시작 (go auto + 인물 route_to + talked() = execute approach RL4-1 · 불러온 세상의 낸시는 front 노드(대화 = 첫인사)라 말 걸기로는 promise가 안 나옴 GC4·FO3) — 이번엔 다르게 → mem.nancy_wrong로 새 선택지 (같은 정보로 친근하고 부담 없게 동창인 척 → nancy_classmate) → 12:00 점심 약속
 stage6,,,4,again,,"chose(tk015_promise, yes)",,house_nancy_front,,,,,none,,,none,,bookmark_load,mo001_tut_again,,수락했으면 바로 통과 / 또 틀리면 불러오기만 보임 (hint mo001_tut_again) → 다시 06:36 첫인사 직후로
 stage6,,,5,to_square,,phil.place == town_square,06:58,,town_square,auto,,,none,,,none,,,,,
 stage6,,,6,meet_rita,,talked(tk003_square),07:15,town_square,,,,rita:square,none,,,none,,,,mem.free_play = TRUE / mem.rail_stage = 7,오늘 기분 최고야 → 07:20 행사부터 자유

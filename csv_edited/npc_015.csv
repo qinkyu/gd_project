@@ -5,18 +5,18 @@ string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,re
 ,,,,,move,,house_nancy_front,,,,,,,,,,,06:35 집을 나섬 (단계 5 레일 hello from 06:36 = 도착 다음 분 · 단계 6 불러오면 06:36)
 ,,,,,lock,,house_nancy,,,,,,,,,,,
 front,talked(tk015_hello),,,06:40,wait_until,,,,tk015_hello,mo015_hum,,,walk,,,scarf,,첫인사를 기다림 — 단계 5·6 집중 모드 talk:nancy (시간이 멈춰 낸시가 기다림) / 자유: 필이 말 걸면 첫인사
-promise,,,,06:43,stay,,,,tk015_promise,,,,walk,,,scarf,,첫인사 뒤 이어지는 대화 — 단계 5 = 맞는 선택지 없음 → ->fail로 떠남 (mem.nancy_wrong) / 단계 6·자유 = 일기예보 리포터 어필 → 12:00 점심 약속 (? 분기 mem.rail_stage·mem.nancy_wrong)
+promise,,,,06:43,stay,,,,tk015_promise,,,,walk,,,scarf,,첫인사 뒤 이어지는 대화 — 단계 5 = 동창인 척을 들이대다 거절 → ->fail로 떠남 (mem.nancy_wrong) / 단계 6·자유 = 같은 정보로 부담 없이 동창인 척 → 12:00 점심 약속 · nancy_classmate (선택지 cond mem.nancy_info·mem.nancy_wrong)
 walk,,,,,move,,town_square,,,,,,,,,,,06:52 도착 / 단계 1~4 필은 06:24~06:34에 집앞을 먼저 지나감 → 광장에서 인사 (트리거 greet)
 ,,,,07:50,stay,,,,tk015_square,,,,,,crowd,watch,광장에서 마못 행사를 구경하는 낸시를 봤다,행사 구경 (구경꾼 · 4.3 EX1)
 ,,,,,move,,restaurant,,,,,,,,,,,07:56 도착 (식당은 루시가 06:24에 엶)
-breakfast,,,,08:45,stay,,,,tk015_breakfast,,,,,,seat_table_2,eat,식당에서 아침을 먹는 낸시를 봤다,"""매력적인 아가씨네요?"" → 고교·은사 정보 (mem.nancy_info) / 레일 단계 4 nancy (필이 자동으로 걸어와 말을 검 · 마감 08:40 · RL11) / 대사 갈래: 단계 1~3은 짧은 인사만 ""안녕하세요~ 맛있게 드세요"" · 단계 4~ 필 ""매력적인 아가씨네요?"" + mem.nancy_info (단계 1·2 아침 08:04~08:40에 필이 먼저 말 걸 수 있음)"
+breakfast,,,,08:45,stay,,,,tk015_breakfast,,,,,,seat_table_2,eat,식당에서 아침을 먹는 낸시를 봤다,"""매력적인 아가씨네요?"" → 다짜고짜 캐물음: 학교·좋아한 과목·영어 선생님 (mem.nancy_info) / 레일 단계 4 nancy (필이 자동으로 걸어와 말을 검 · 마감 08:40 · RL11) / 대사 갈래: 단계 1~3은 짧은 인사만 ""안녕하세요~ 맛있게 드세요"" · 단계 4~ 필 ""매력적인 아가씨네요?"" + mem.nancy_info (단계 1·2 아침 08:04~08:40에 필이 먼저 말 걸 수 있음)"
 ,,,,,move,,hospital_front,,,,,,,,,,,09:00 도착
 ,,,,,unlock,,hospital,,,,,,,,,,,프레드가 이미 열었으면 그대로 (낸시도 key_hospital)
 ,,,,,move,,hospital,,,,,,,,,,,
 work,,,,11:44,stay,,,,tk015_work,mo015_hum,,,,,desk,write,병원 접수대에서 일하는 낸시를 봤다,간호사 일 — 하임리히 선택지 → mem.heimlich_known (plan 8.5)
 lunch,"chose(tk015_promise, yes)",,,,move,,restaurant,,,,,afternoon,,,,,,점심 약속한 날만 (plan 9.3) · 12:00 도착
 ,phil.place == restaurant,,,12:30,wait_until,,,,,,,,stood_up,,seat_table_1,wait,,필을 기다림 — 레일 nancy_lunch와 같은 12:30 (안 오면 약속 깨짐)
-l_talk,,,,,interrupt,,phil,,tk015_lunch_talk,,,,l_back,,,,,일반 강제 노드 (RL12-5 · 자유에만 생기는 약속) — 필이 오면 먼저 말을 걺 / 동창인 척 → nancy_classmate · 파티 약속 → nancy_party_date
+l_talk,,,,,interrupt,,phil,,tk015_lunch_talk,,,,l_back,,,,,일반 강제 노드 (RL12-5 · 자유에만 생기는 약속) — 필이 오면 먼저 말을 걺 / 아침 약속 대화에서 동창인 척함 (nancy_classmate) → 점심은 반말 · 파티 약속 → nancy_party_date
 ,,,,13:00,stay,,,,tk015_lunch_talk,,l_back,,,,seat_table_1,eat,낸시와 점심을 먹었다,
 stood_up,,,,,bark,,,bk015_stood_up,,,,,,,,,,"""……바람맞았네."""
 l_back,,,,,move,,hospital,,,,,,,,,,,
