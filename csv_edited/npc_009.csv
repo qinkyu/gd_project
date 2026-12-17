@@ -9,7 +9,7 @@ prep,,,,08:00,stay,,,,tk009_prep,,,,,,counter,prep,,"""아직 준비 중이에�
 serve_am,,,,08:29,stay,,,,tk009_serve,,,,,,counter,serve,식당에서 아침을 나르는 루시를 봤다,아침 서빙 — 리타·필·낸시·네드·브루스 (단계 1~4 식당 장면) / mem.lucy_blessed면 트리거 blessed
 ,,,,,bark,,,bk009_tray_try,,,,,,,,,,"""한 손으로…… 균형만 잡으면……"""
 tray,,08:30,,08:31,stay,,,,tk009_serve,,,,,FALSE,counter,drop_tray,식당에서 루시가 쟁반을 떨어뜨렸다,08:30 쟁반 — 한 손 연습 (plan 8.7 prank_prophecy · 시각 고정)
-,,,,,bark,,,bk009_tray,,,,,,,,,,"""아, 진짜……!"""
+,,,,,bark,,,bk009_tray,,,,,,,,,,"""아, 진짜!"""
 ,,,,11:50,stay,,,,tk009_serve,,,,,,counter,wipe,,아침 정리·점심 준비
 lunch,,,,13:00,stay,,,,tk009_serve,ov009_claire_gossip,,,,,counter,serve,식당에서 점심을 나르는 루시를 봤다,점심 서빙 — 아서·마사·네드·클레어 · 프랭크 12:12~12:40 (npc_007) / 클레어와 수다 (plan 9.5)
 ,,,,13:40,stay,,,,tk009_serve,,,,,,counter,wipe,,점심 정리

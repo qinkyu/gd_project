@@ -61,7 +61,7 @@ stage4,mem.rail_stage == 4,,1,wake,,phil.place == lodg_lobby,06:10,lodg_*,lodg_l
 stage4,,,2,lobby,,talked(tk004_spring) && talked(tk005_morning),06:15,lodg_*,,,,arthur:on_lobby|martha:on_lobby,none,,,none,,,,,아서·마사에게 즐겁게 응대
 stage4,,,3,ned,,talked(tk006_insurance),06:30,lodg_lobby|lodg_front,lodg_front,auto,,ned:on_insurance,none,,,none,,,,,"네드의 보험 권유 — 선택지 ""한 방 먹인다"" (mem.no_tomorrow · 대사가 ned_knocked_out) → 웅덩이도 피함 / 안 고르면 웅덩이"
 stage4,,,4,to_square,,phil.place == town_square,06:58,,town_square,auto,piano_acad_front:bk001_cheer1|house_nancy_front:bk001_cheer2,,none,,,none,,,,,브루스와 즐겁게 인사 (낸시는 06:52 광장에서)
-stage4,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,,rita:square,none,,,none,,,,,"""좋은 아침! 오늘 방송 끝내주게 해 볼게요"" → 어제와 딴사람 같은 필에 리타가 어리둥절 (리타가 먼저 말을 걺)"
+stage4,,,5,meet_rita,,talked(tk003_square),07:15,town_square,,,,rita:square,none,,,none,,,,,"""좋은 아침! 오늘 방송 끝내주게 해 볼게"" → 어제와 딴사람 같은 필에 리타가 어리둥절 (리타가 먼저 말을 걺)"
 stage4,,,6,ceremony,,talked(tk003_review),07:55,town_square,,,,rita:review,none,,,none,,,,,07:20 행사(event_001) → 07:35 방송 → 07:50 해산 직후 리타의 평가 — 단계 4는 필이 방송 (선택지를 처음 마주함 · 멋진 연설은 회색)
 stage4,,,7,to_breakfast,07:58,phil.place == restaurant,08:05,,restaurant,auto,,,none,,,none,,,,,"리타 ""아침 먹으러 가요"" → 07:58 리타와 같이 식당으로"
 stage4,,,8,feast,,talked(tk003_breakfast),08:30,restaurant|restaurant_bath,,,,rita:bf_force,none,,,none,,,,,필이 마구 먹으며 헛소리 → 리타 질려서 먼저 감
@@ -73,7 +73,7 @@ stage4,,,12,sleep2,,time >= 29:59 && phil.sleeping,,lodg_rm1,,,,,none,,,window,,
 stage5,mem.rail_stage == 5,,1,wake,,mem.bookmark_unlocked && phil.place == lodg_lobby,06:08,lodg_*,lodg_lobby,auto,,,none,,,none,,,,,"흥얼거림 + ""이번엔 그 순간을 붙잡아 둬야지"" (mo001_wake rail_stage 5 줄) → 해금 → 06:03 로비 (단계 3과 같은 모양)"
 stage5,,,2,lobby,06:06,phil.place == lodg_front,06:15,lodg_*,lodg_front,auto,,,none,,,none,,,,,즐겁게 인사하며 지나감 — 06:06까지 로비에 머묾 (아서·마사 06:04 도착 → 06:05 말을 걺 · 단계 5 갈래) → 06:07 숙소앞
 stage5,,,3,ned,,talked(tk006_insurance),06:25,lodg_lobby|lodg_front,lodg_front,auto,,ned:on_insurance,none,,,none,,,,,즐겁게 지나감 (한 방 선택지도 있음)
-stage5,,,4,to_nancy,,phil.place == house_nancy_front,06:34,,house_nancy_front,auto,,,none,,,none,,,,,어서 낸시를 만나러 가 보자~ (네드 마감 06:25 + 9분 = 06:34)
+stage5,,,4,to_nancy,,phil.place == house_nancy_front,06:34,,house_nancy_front,auto,piano_acad_front:bk001_to_nancy,,none,,,none,,,,,"""어서 낸시를 만나러 가 보자~"" 혼잣말 (네드 마감 06:25 + 9분 = 06:34)"
 stage5,,,5,hello,06:36,talked(tk015_hello),,house_nancy_front,,,,,none,,,none,,talk:nancy,mo001_tut_nancy,,낸시가 06:35에 집앞에 나옴 → 06:36 집중 모드 (같은 분 도착은 다음 분에 보임 TR13-2 · 낸시는 06:40까지 기다림) → 첫인사 한 줄
 stage5,,,6,save,,bookmark_saved,,house_nancy_front,,,,,none,,,none,,bookmark_save,mo001_tut_save,,첫인사 직후를 저장 (시간이 멈춰 낸시가 기다림)
 stage5,,,7,wrong,,talked(tk015_promise),,house_nancy_front,nancy,auto,,,none,,,none,,,,mem.rail_stage = 6,첫인사 뒤 대화 tk015_promise — 레일이 직접 시작 (go auto + 인물 route_to + talked() = execute approach RL4-1 · 시간이 멈춰 낸시가 아직 front 노드(대화 = 첫인사)라 말 걸기로는 promise가 안 나옴 GC4·FO3) — 이 단계엔 맞는 선택지가 없음 (*yes는 mem.nancy_wrong이 있어야 보임) → 동창인 척을 들이대다 거절당함 → 후회 (mem.nancy_wrong은 대화가 켬 · 밀어붙이기·냉소로 떠나면 안 켜짐 → 단계 6에서 동창인 척으로 다시 실패·불러오기)
