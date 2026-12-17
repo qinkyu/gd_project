@@ -14,6 +14,7 @@
 | 대사 시트 (조각은 뒤에 이름) | NPC `dlg_{nnn}` / 이벤트 `dlg_e{nnn}` | `dlg_015`, `dlg_015_work` |
 | 대화 id | `{종류}{nnn}_{이름}` — `tk` 필과 대화 · `ov` NPC끼리 · `mo` 혼잣말 · `bk` 한두 마디 (이벤트는 `tke001_…`) | `tk015_work`, `bk015_busy` |
 | 처리 구간 label | `on_` 으로 시작, 본 루틴의 마지막 `end` 아래 (TR2) | `on_help_ned` |
+| 예약어 금지 | 루틴 `label`·트리거 `id`·변수·id에 실패 코드·enum 값·행동 이름을 쓰지 않음 (`late`·`lost`·`refused`·`cancelled` 등 → `p_late`·`b_lost`, 4.5) | `called_off` |
 | spot | 장소 이름 없이 snake_case. 예약: `entry` · `i_entry` · `i_…`(아이템) · `bed_…` · `seat_…` · `door_…`(문 앞, SP17) (SP10~SP17). 새 spot은 `csv_edited/spot.csv`에 먼저 (`entry`·`i_entry`·`door_…`는 안 적음 — `door_{너머 장소 id 또는 문 name}`은 문 목록에서 자동, 안팎은 spot이 속한 장소) | `counter`, `bed_1` |
 | 보관함 / 상점 | `box_{장소}_{spot에서 i_ 뺀 이름}` / `shop_{장소}` | `box_police_station_desk` |
 | 묶음 | `tpl` 시트에 묶음 이름, 루틴에서 `tpl` 행으로 부름 (4.16). 묶음 안 `_after` = 묶음 바로 다음 행 (TP9) | `tpl breakfast work=restaurant` |
@@ -73,6 +74,7 @@ release |                                 (다음 행 = 해산 뒤 할 일)
 ```
 - `?` = 없어도 시작하는 선택 참여자. 필수 참여자가 없으면 주관자 `absent`
 - 참여자는 **자기 `move`로 먼저 와서** `join` (자동 이동 없음, GB1)
+- **모이기 실패**: `gather`가 실패하면(`absent` 등) 기다리던 참여자는 바로 `join`의 `fail` = `cancelled` (GD3) → 참여자 시트에 실패 갈래를 둠 · 그 갈래의 `release`는 아무 일도 안 함(GD4, 쓰지 않음) · 모이기 전 자리를 뜨면 "그 자리에 없음" (GB7)
 
 **NPC끼리 짧은 대화** — 공동 구간 밖 `talk` = 상대 시트에 `join` **필수** (GT3·GT5)
 ```
@@ -115,7 +117,7 @@ no_bat | move   | bar          |            ← 맨손으로 술집에
 | 만남·거리 | `near(bruce, tommy)` · `met(a, b)` |
 | 대화 | `talked(tk015_work)` · `chose(tk015_work, praise)` · `ever_talked(…)` |
 | 필의 행동 | `acted(punch, ned)` (다음 1분만) · `saw(frank, punch)` · `gifted(poem_book, rita)` |
-| 아이템 | `has(ned, wallet)` · `has(phil, medicine, 3)` · `equipped(frank, police_vest)` |
+| 아이템·열쇠 | `has(ned, wallet)` · `has(phil, medicine, 3)` · `equipped(frank, police_vest)` · `key(phil, lodg_rm1)` (KY7) |
 | 잠·전투·끝 | `asleep(ned)` · `fighting(phil)` · `end.reason == died` · `ends(suicide) >= 3` |
 | 개수 | `count(mem.a, mem.b && near(b, phil)) >= cfg.loop_proof_min` |
 | 상수 | `cfg.fight_min` (읽기만) |
@@ -146,6 +148,10 @@ no_bat | move   | bar          |            ← 맨손으로 술집에
 | `=이름` / `->이름` | 점프 도착점 / 점프 |
 | `->end` / `->back` / `->fail:코드` | 정상 끝 / 교환 화면으로 / 실패 끝 (노드 `fail`) |
 
+**내장 반응 bark** (ID5): 인물마다 `bk{nnn}_busy`(거절) · `_hit` · `_woken` · `_caught` · `_saw` · `_sleeper` · `_noticed`(그래픽 노블 엿듣기를 만들 때) — 번호 = 반응한 사람
+
+**컷신** (6.3 CS1~CS7): 모든 컷신은 `cutscene.csv` 한 시트 (`cut, pic, ctl, cond, speaker, text, sound, voice, _note`) · 첫 줄 `speaker` 필수 · 서술 줄은 `narr` · 그림 id `{컷신 id}_{nn}` · 선택지 없음 (`?` 분기만)
+
 **`opt`** (시작 줄만, ` / `로 나열): `minutes=5` (`tk` 고정 시간) · `min=3` (`ov` 최소 시간) · `loop` (`mo` 반복) · `novel` (그래픽 노블 엿듣기 가능) · `secret=30` (엿듣기 들키기 난도)
 
 ---
@@ -162,6 +168,8 @@ no_bat | move   | bar          |            ← 맨손으로 술집에
 - [ ] 쓴 spot이 `spot.csv`에 있는가 (SP15) · `door_…`는 그 장소에 그 문이 있는가 (SP17)
 - [ ] 대사의 `?`·`*` 묶음 뒤 공통 대사 앞에 `--`가 있는가
 - [ ] 대화 id 번호 = 시트 번호인가 (`dlg_015`에는 `…015_…`만, ID3)
-- [ ] 거절 bark `bk{nnn}_busy`가 있는가 (PT1)
+- [ ] 거절 bark `bk{nnn}_busy`와 내장 반응 bark(`_hit`·`_woken`·`_caught`·`_saw`·`_sleeper`)가 있는가 (PT1 · ID5)
+- [ ] 루틴 `label`·트리거 `id`가 예약어(실패 코드 등)와 겹치지 않는가 (4.5)
+- [ ] 주관자 `gather`가 실패할 때 참여자 `join`의 `fail` 갈래가 있는가 (GD3)
 - [ ] 조정할 숫자를 직접 쓰지 않고 `cfg.`로 썼는가
 - [ ] `rail.csv` 구간의 시각·장소가 그 NPC 루틴과 맞는가 (예: 리타 07:00 광장, 낸시 06:35 낸시집앞 · 6.6)

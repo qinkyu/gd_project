@@ -32,3 +32,7 @@ burst,,,,,move,,lodg_rm1,,,,,,,,,,,
 ,,,,,goto,,,,,,home,,,,,,,
 on_exam,,,,,interrupt,,phil,,tk012_exam,,,,,,,,,"트리거 exam — 레일 단계 3 fred gate (RL12) · ""아무 이상 없어요. 정신과에 가 보세요."""
 ,,,,,return,,,,,,,,,,,,,
+on_open_hospital,,,,,move,,hospital,,,,,,,,,,,트리거 late_open — 병원은 종일 열려 있어 unlock 없음 (프레드 열쇠 소지)
+,phil.place == hospital,,60,,wait_until,,,,,,,,on_open_back,,,,,필이 올 때까지 최대 60분 (오지 않으면 timeout → 바로 복귀)
+,,,20,,stay,,,,,,,,,,,wait,,판매자로 병원에 머묾 → 상점 칸이 열림 (SH10 · 약값 hospital_late_open ? 150)
+on_open_back,,,,,return,,,,,,,,,,,,,끊긴 노드로 복귀 (TR9-6 자동 복귀 이동)

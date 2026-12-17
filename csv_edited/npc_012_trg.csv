@@ -4,3 +4,4 @@ string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|a
 exam,"mem.rail_stage == 3 && time >= 09:00 && fred.place == hospital_exam && near(fred, phil) && !talked(tk012_exam)",call,on_exam,,,20,once,,,단계 3 — 레일 fred 구간(09:00~09:40) · 필은 08:25쯤 먼저 와 있음 → 09:00에 먼저 말을 걺 / 필이 늦게 오면 다음 분
 guilt2,"mem.debbie_night && mem.fred_vow && near(fred, phil)",bark,,bk001_guilt_fred2,,6,once,,,필의 죄책감 bark — 서약을 안 뒤 (CH11 예외 · plan 9.6) · 하루 한 번
 guilt1,"mem.debbie_night && !mem.fred_vow && near(fred, phil)",bark,,bk001_guilt_fred1,,5,once,,,필의 죄책감 bark (CH11 예외)
+late_open,hospital_late_open,call,on_open_hospital,,,30,once,,,영업 외 협상 성공(tk012_after_hours ok) → 병원으로 가서 필을 기다림 (system 5.4 SH 예시 3번 · 2026-12-17)

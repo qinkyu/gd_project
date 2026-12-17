@@ -5,7 +5,7 @@
 
 ## 0. 기본 원칙 ✅
 
-- **CSV 본격 제작이 끝날 때까지는 이 문서와 `plan.md`가 기준**이다. `csv_edited/`가 다르면 CSV를 문서에 맞춘다. 단 문서가 값을 CSV에 맡긴 `rail.csv`(6.6)·`action.csv`(4.11)·`stat.csv`(4.17)는 지금도 CSV가 기준. 제작이 끝난 뒤부터는 **CSV 데이터가 최신 설정**. (`plan.md` = 이야기 기준 문서, 1차 정리 끝 2026-12-08)
+- **CSV 제작 ①~⑧이 끝나(2026-12-16) 이제 `csv_edited/`가 최신 설정**이다. 이 문서·`plan.md`와 CSV가 다르면 CSV를 따르고 문서를 고친다 (CSV가 틀려 보이면 따로 검토). (`plan.md` = 이야기 기준 문서)
 - 데이터의 실제 값은 CSV에만 둔다. 이 문서에는 **규칙과 구조**만 적는다.
   - 값(기본값·보정치·행동 목록 등)을 문서에 다시 적지 않고 **어느 CSV의 어느 컬럼인지**만 가리킨다 → 두 곳이 어긋나지 않음. 숫자는 `config.csv` 상수 이름으로 (CF4)
 - **규칙 번호**: 규칙 묶음마다 **문서 전체에서 고유한 접두어** (`TR4-3` = 트리거 규칙 TR4의 3번째 항목). 접두어 목록·옛 번호 대응은 [부록 E](#부록-e-결정-이력번호-대응표)
@@ -328,7 +328,7 @@ lodg_hall,lodg_lobby,1,,FALSE,TRUE,복도 ↔ 로비 = 열린 통로
 - **일괄 확정**: 명령 하나로 비어 있는 `fixed`에 현재 `auto`를 복사 (출시 전 고정용)
 - 연결이 `place.csv`의 `parent` 구조와 맞지 않음 / 연결 없는 장소·고립된 장소 → 오류
 - 방 ↔ 출구 이동도 모든 연결을 측정하므로 함께 들어감
-- **임시 데이터**: `csv_edited/place_link.csv` 82행 (구역 주석 제외) — 값은 `auto`에만 (`fixed` 비움 → Godot 도구 첫 실행 때 덮어씀), `_note`에 `임시`. 방·건물 연결은 `parent` 그대로, 야외 연결은 `map/map.png` 배치를 보고 추측 (윗길·아랫길·왼쪽 길·오른쪽 길)
+- **임시 데이터**: `csv_edited/place_link.csv` 96행 (구역 주석 제외) — 값은 `auto`에만 (`fixed` 비움 → Godot 도구 첫 실행 때 덮어씀), `_note`에 `임시`. 방·건물 연결은 `parent` 그대로, 야외 연결은 `map/map.png` 배치를 보고 추측 (윗길·아랫길·왼쪽 길·오른쪽 길)
 - **임시 계산 도구 (2026-12-01)**: 맵이 생기기 전까지는 `map/` 배치 편집기가 Godot 도구 대신 연결·`auto`를 계산 (길·(건물)앞·야외만 걸을 수 있고 건물·방·차는 문으로만 드나듦 — 동선 규칙 W1~W7은 `map/README.md`). `fixed`·`oneway` 행은 건드리지 않음
 
 ---
@@ -1608,7 +1608,7 @@ arrest  | situation | none      |                     | 10      | phil.place = p
 | `asset` 재산 | `money` 소지금 (5.4 MO3) |
 
 - 능력 쓰임: 손재주 = 자물쇠 따기·소매치기 + 피아노·얼음 조각 진도의 문턱 / 피아노·얼음 조각 = 스승의 제자가 되면 상한이 열리는 기술 (plan.md 8.4) / 화술 = 대화 선택지 (기르기: 말하기 연습 `practice_speech` · 정장 `suit` +10, plan.md 8.4) / 관찰력 = 숨은 단서·아이템, 엿듣기 거리 / 은신 = 훔치기·엿듣기 들키지 않음 / 매력 = 호감도 상승량·첫인상 / 힘 = 밀치기·문 부수기·옮기기
-- **기르는 법** (2026-12-17): 지금 기르는 법이 있는 스탯 = 힘(운동)·화술(말하기 연습)·손재주(다트)·피아노·얼음 조각(연습). 나머지(이동속도·민첩·공격력·방어력·관찰력·은신·매력)는 **장비·상태로만** 바뀜 — **스탯 성장은 추후 추가될 수 있음** (`phil_cap` 60은 그때를 위해 둠). 기를 수 없는 스탯을 이야기 문턱에 쓰면 장비로 닿는지 확인 (예: 낸시 칭찬 매력 40 = 정장 +15로만, plan.md 9.3)
+- **기르는 법** (2026-12-17): 지금 기르는 법이 있는 스탯 = 힘(운동)·화술(말하기 연습)·손재주(다트)·피아노·얼음 조각(연습). 나머지(이동속도·민첩·공격력·방어력·관찰력·은신·매력)는 **장비·상태로만** 바뀜 — **스탯 성장은 추후 추가될 수 있음** (`phil_cap` 60은 그때를 위해 둠). 기를 수 없는 스탯을 이야기 문턱에 쓰면 장비로 닿는지 확인 (예: 낸시 병원 대화 `tk015_work` 칭찬 매력 40 = 정장 +15로만, plan.md 9.3)
 - **빠른 걸음은 운동화로만** (의도): 이동속도 처음 50 · 상한 60 < 빠름 `speed_fast` 70 → 운동화 +25(75)로만 빠름 (돈가방 보상). 피곤함(−20)이면 30 = 느림. 완벽한 하루는 처음 속도로 가능 (plan.md 10.1)
 - **판정은 주사위가 아닌 문턱**(`cond`) → 결정적. `locked`로 "손재주 부족" 회색 표시 (5.1)
 
@@ -1739,14 +1739,14 @@ shop_item.csv  shop, item, price, stock, cond, _note                            
 | SH13 | 상점 `price_pct` (식, 비우면 100) → 상품 가격에 곱함 (영업 외 할증) |
 | SH14 | 협상 실패 → `acted(trade_closed, 대상)` → 트리거로 짜증 bark·관계 변화 가능 |
 
-**예시: 밤 10시에 약이 급하게 필요함** (`csv_edited/shop.csv`·`shop_item.csv`·`variable.csv`에 반영)
+**예시: 밤 10시에 약이 급하게 필요함** (`csv_edited/shop.csv`·`shop_item.csv`·`variable.csv`·`dlg_012.csv`·`npc_012.csv`·`npc_012_trg.csv`에 반영)
 ```
 id            | place    | seller     | cond                                                  | closed_talk      | price_pct
 shop_hospital | hospital | fred|nancy | (time >= 09:00 && time < 18:00) || hospital_late_open | tk012_after_hours | hospital_late_open ? 150 : 100
 ```
 1. 22:00 필이 프레드 집에서 프레드에게 거래 → 교환 화면 (프레드 개인 소지품 + "병원 (영업 종료) [협상하기]")
 2. [협상하기] → `tk012_after_hours` 대화. 선택지: "급해요" (화술 60 이상 → 성공) / "돈을 더 드릴게요" (소지금 조건) / "그냥 갈게요" (교환 화면으로 돌아감) — 성공 효과 `hospital_late_open = TRUE`
-3. 프레드 트리거 `hospital_late_open` (협상 성공 — "급해요"·"돈을 더 드릴게요" 어느 쪽이든) → `on_open_hospital`: `move hospital` → `unlock hospital` (프레드가 열쇠 소지, 3.1) → `wait_until phil.place == hospital` (제한 60분) → `return`
+3. 프레드 트리거 `late_open` = `hospital_late_open` (협상 성공 — "급해요"·"돈을 더 드릴게요" 어느 쪽이든) → `on_open_hospital`: `move hospital` (병원은 종일 잠그지 않음 — 잠긴 곳이면 앞에 `unlock`) → `wait_until phil.place == hospital` (제한 60분, 안 오면 바로 `return`) → `stay` 20분 (판매자로 머묾) → `return`
 4. 병원에서 프레드에게 거래 → 상점 칸이 열림, 약값 1.5배
 
 **처음 소지품·배치 — `item_init.csv`** ✅
@@ -2044,7 +2044,7 @@ label | cond                    | action | target   | spot     | _note
 | **필의 기억** | `mem` 변수 · 일지 | **남음** | 4.18 · JN7 |
 | **필의 몸** | 스탯 기본값 | **남음** + `phil_wake` 조정 | RS1 |
 | | `health`·`drunk`·`fatigue`·`money`·`alert` | 초기화 | 4.17 |
-| | 소지품·장착품 | 초기화 (빈손) | IN2 |
+| | 소지품·장착품 | 초기화 (빈손 · 자기 방 열쇠만, IN6) | IN2 |
 | | 위치 | 06:00 `lodg_rm1`의 `bed_` | LE2 |
 | **루프를 넘는 보관함** | `persist` 보관함 내용물 (필의 방 금고) | **남음** (잠금은 초기화) | PB1 |
 | **NPC** | 스탯·관계(NPC → 필 포함)·루틴·노드·실패 정보·상태값·소지품 | 초기화 (루틴 처음부터, `item_init.csv`대로) | RS1 · IN2 |
@@ -2083,7 +2083,7 @@ label | cond                    | action | target   | spot     | _note
 | WK6 | `ctl`의 `?` 조건 묶음 → 위에서부터 처음 참인 것 하나 (7.7, 새 테이블 없음). 깨어나는 동작 = `anim` 칸 |
 | WK7 | 조건: `loop` · `ends()` · `mem.…` · `ever_…` · 지난 루프의 `end.…` (4.17) |
 | WK8 | **단계 1**(`mem.rail_stage == 1`): 평범한 아침 (기시감 없음). 조작 안내를 여기에 붙임. 초반 줄은 `loop`가 아니라 단계로 고름 (6.6 RL3) — 단계 1을 다시 해도 같은 줄 |
-| WK9 | 첫 루프의 `end.reason` = `none` → `end.`를 쓰는 줄은 단계 1 줄보다 아래에 |
+| WK9 | 첫 루프의 `end.reason` = `none` → `end.reason`·`end.스탯`을 쓰는 줄은 단계 1 줄보다 아래에. `end.ending`(엔딩 뒤 첫 아침)은 첫 루프·레일 단계에 빈 값이라 맨 위에 둬도 됨 |
 
 ```
 ctl | cond                                         | speaker | text                         | anim
@@ -2521,7 +2521,7 @@ move   | house_nancy_front | mo015_hum | tk015_walk   ← 혼잣말 / 말 걸기
 7  | *school  |                                  |         | 어느 학교 나오셨어요?
 8  |          |                                  | nancy   | 그건 왜 물어요?
 9  | **close  | rel(nancy, phil, affinity) >= 30 |         | 친해지고 싶어서요.
-10 |          |                                  | nancy   | 그러니까…… 링컨 간호학교요.     | mem nancy_info
+10 |          |                                  | nancy   | 그러니까…… 링컨 간호학교요.
 11 | **       |                                  |         | 아, 아니에요. 다른 얘기 할게요.
 12 | ->ask    |
 13 | --       |                                              ← 2단계 메뉴 닫힘
@@ -2529,10 +2529,14 @@ move   | house_nancy_front | mo015_hum | tk015_walk   ← 혼잣말 / 말 걸기
 15 | *rude    |                                  |         | 간호사가 왜 이렇게 불친절해요?
 16 |          |                                  | nancy   | 뭐라고요?!                     | rel(nancy, phil, affinity) -20
 17 | ->fail:dlg_rejected
-18 | *        |                                  |         | 그만 가볼게요.
-19 | ->end
-20 | --       |                                              ← 1단계 메뉴 닫힘 (5·7행 갈래 합류)
-21 |          |                                  | nancy   | 그럼 이만.
+18 | *duty    | !chose(tk015_work, duty)         |         | 간호사 일은 힘들지 않아요?      ← 한 번만 (CH10)
+19 |          |                                  | nancy   | 힘들죠. 지난주엔 할아버지가 사탕이 목에 걸렸거든요.
+20 |          |                                  | nancy   | 뒤에서 안고, 주먹을 명치에 대고, 위로 확 밀어 올려요. | mem heimlich_known
+21 | ->ask
+22 | *        |                                  |         | 그만 가볼게요.
+23 | ->end
+24 | --       |                                              ← 1단계 메뉴 닫힘 (5·7행 갈래 합류)
+25 |          |                                  | nancy   | 그럼 이만.
 ```
 
 **선택지 이름과 `chose()`**
@@ -2707,7 +2711,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 
 ## 부록 C. 나중에 이야기에서 채울 것
 
-> ✅ 끝 (2026-12-08) — 기록은 [부록 E3](#부록-e-결정-이력번호-대응표). 남은 초반 레일 대사는 system.md 8장(남은 일)
+> ✅ 끝 (2026-12-08) — 기록은 [부록 E3](#부록-e-결정-이력번호-대응표). 남은 초반 레일 대사도 ⑥ 대사에서 끝 (2026-12-16)
 
 ---
 
@@ -2730,7 +2734,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | 검사 | 결과 | 근거 |
 |---|---|---|
 | 식 문법·괄호 짝 / 정의 안 된 변수·`mem` / 없는 `id` | 오류 | 4.5 · 4.18 |
-| 예약어(enum 값·상태값·함수·행동 이름)를 id·변수 이름으로 씀 / 변수 이름에 `.` | 오류 | 4.5 |
+| 예약어(enum 값·상태값·함수·행동 이름)를 id·변수 이름·루틴 `label`·트리거 `id`로 씀 / 변수 이름에 `.` | 오류 | 4.5 |
 | 상태값을 쓸 수 없는 대상에 씀 (필의 `.node`, NPC의 `.active`, 이벤트의 `.talking`) | 오류 | 4.5 · ET5-2 · ET5-3 |
 | id와 같은 이름의 변수 | 오류 | 4.5 |
 | `target ==` 비교 id 종류가 `target` 칸 종류와 다름 | 경고 | 4.5 |
@@ -2757,6 +2761,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | 캐릭터만 받는 대상에 이벤트 id (`talk ceremony`) / `join` 대상이 캐릭터·이벤트 표에 없음 | 오류 | ET2-2 · ET2-3 |
 | 이벤트 시트의 `actor` 없는 `lock`·`unlock`·`seal` (세계 차원 잠금) | 경고 | ET6-3 |
 | 공동 구간 밖 `talk`의 상대 시트에 짝 `join`이 없음 | 오류 | GT5 |
+| 열리지 않은 구간(`gather` 실패 갈래)의 `release` | 경고 | GD4 |
 | `seal`된 장소를 여는 `unlock`·`end`·열쇠 소지자가 없음 / `locked`로 시작하는 가게에 여는 루틴이 없음 | 경고 | DL2 · 3.1 |
 | `sleep`의 `spot`이 비었거나 `bed_`가 아님 / `{self.bed}`인데 `bed`가 빔 | 오류 | BD6 |
 | 같은 `home`·같은 `bed`를 쓰는 사람이 둘 | 경고 | BD6 |
@@ -2789,6 +2794,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | Godot 도구 목록에 장소 노드가 없음 | 오류 | SC3 |
 | 루틴·`container.csv`·`item_init.csv`·`bed`의 spot이 `spot.csv`에 없음 / `spot.csv` 중복·없는 장소 / 캐릭터 행동에 `i_` spot·아이템 행동에 캐릭터 spot | 오류 | SP15 · SP8-7 |
 | (Godot 단계) Marker3D 목록 ≠ `spot.csv` / `Spots`에 `i_`·`ItemSpots`에 `i_` 아닌 이름 | 오류 | SP15 |
+| `door_…`: 그 장소에 없는 문 이름 / 너머가 같은 문이 둘인데 장소 id로 부름 / 문 이름이 그 장소의 다른 spot과 겹침 | 오류 | SP17-5 |
 | `spot.csv`에 있는데 아무도 참조하지 않음 | 참고 | SP15 |
 | 연결이 `parent` 구조와 맞지 않음 / 연결 없는·고립된 장소 | 오류 | 3.2 |
 | `fixed`와 `auto` 차이가 `link_warn_pct`%·`link_warn_minutes`분 이상 | 경고 | 3.2 |
@@ -2869,11 +2875,18 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | 레일별 구간 목록·시각표 / 단계별로 쓰는 대화·bark id / **단계별 기준표** (구간·시각·갈 곳·늦음·`gate`·각 NPC 위치) / 아직 없는 `gate` label 목록 | 보고 | 6.6 · RL14-2 |
 | 봇 시험 `rail_test.csv` (`ideal`·`idle`·`wander`·`chaos`) — `idle`로 끝까지 못 감 / RL13 막힘 / `expect` 거짓 | 오류 | RL14-3 · RL14-4 |
 
+**D12. 컷신 (`cutscene.csv`)**
+| 검사 | 결과 | 근거 |
+|---|---|---|
+| 쓰는 곳(`ending.csv` `cutscene`·`opening`·`end_radio`·차 컷신)의 컷신 id가 `cutscene.csv`에 없음 / 없는 그림 / 컷신 첫 줄 `speaker` 빔 / `?` 묶음이 컷신 안에서 닫히지 않음 / 선택지(`*`) 줄 | 오류 | CS1 · CS2 · CS4 · CS6 |
+| `speaker`의 `narr` 외 인물이 `character.csv`에 없음 | 오류 | CS7 |
+| 컷신 목록·그림 목록 | 보고 | CS6 |
+
 ---
 
 ## 부록 E. 결정 이력·번호 대응표
 
-**E1. 규칙 접두어 목록** — 부록 항목 번호 D1~D11·E1~E3은 **부록의 항목 번호이고 규칙 번호가 아니다**. 접두어는 문서 전체에서 하나의 묶음에만 쓴다. 묶음 안 항목은 `TR4-3`처럼 `-n`
+**E1. 규칙 접두어 목록** — 부록 항목 번호 D1~D12·E1~E3은 **부록의 항목 번호이고 규칙 번호가 아니다**. 접두어는 문서 전체에서 하나의 묶음에만 쓴다. 묶음 안 항목은 `TR4-3`처럼 `-n`
 
 | 접두어 | 내용 | 절 | | 접두어 | 내용 | 절 |
 |---|---|---|---|---|---|---|
@@ -2899,6 +2912,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | GR | 성장 밸런스 | 4.17 | | ED | 게임 엔딩 | 6.5 |
 | OH | 엿듣기 들키기 | 7.2 | | DC | 대화 시간 주의 사항 | 7.3 |
 | PT | 진행 중 말 걸기 | 7.6 | | ID · DS · DT · DE | 대화 id · 시트 나누기 · 시간 · 편의 기능 | 7.8 |
+| CH | 선택지 숨김·회색 · 기억은 선택지를 더한다 | 7.7 | | | | |
 
 **E2. 옛 번호 → 새 번호** (2026-12-01 정리. 예전 메모·대화의 번호를 읽을 때)
 
@@ -2941,7 +2955,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | 4루프 자동 하루 종료 | 튜토리얼로 하루를 자동으로 끝냄 | 없음 (LE1) → 4루프 튜토리얼 = **잠 + 30:00 마감** (2026-12-05) |
 | 세이브/로드 튜토리얼 | 5·6루프 세이브·로드 | **책갈피** 저장(5루프)·불러오기(6루프), 해금 = 5루프 필의 혼잣말 (BM12, 2026-12-05) → 단계 5 저장·불러오기 / 단계 6 다른 선택 (2026-12-06) |
 | 초반 진행 | 루프 번호(1~6루프)로 셈, 자유도 제한 방식 미정 | **단계** `mem.rail_stage` 1~6 + `rail.csv` 레일 (6.6, 2026-12-06). 못 마치면 같은 단계 반복, 단계 6 끝 = `free_play`. 기상 혼잣말 조건도 `loop == 2` → `mem.rail_stage == 2` |
-| 레일의 늦음 처리 | `late` = `command`·`escort` + `late_by` NPC — 마감이 지나면 레일이 NPC를 부림 | **레일은 필 쪽만** (`none`·`hurry`·`approach`·`execute` + `late_act`), 필을 이끄는 NPC 행동은 루틴의 **단계 노드** (RL12) + 레일 `gate` 칸은 검사용 (2026-12-14). 이유: 레일이 루틴 밖에서 NPC를 끼워 넣어 하루가 밀리고, 마감 뒤에만 작동해 NPC가 먼저 거는 장면을 못 만들어 대화 목표 구간 13곳이 막혔음 |
+| 레일의 늦음 처리 | `late` = `command`·`escort` + `late_by` NPC — 마감이 지나면 레일이 NPC를 부림 | **레일은 필 쪽만** (`none`·`hurry`·`execute` + `late_act` — `approach`는 같은 날 `go` = `auto`로 대체, 아래 줄), 필을 이끄는 NPC 행동은 루틴의 **단계 노드** (RL12) + 레일 `gate` 칸은 검사용 (2026-12-14). 이유: 레일이 루틴 밖에서 NPC를 끼워 넣어 하루가 밀리고, 마감 뒤에만 작동해 NPC가 먼저 거는 장면을 못 만들어 대화 목표 구간 13곳이 막혔음 |
 | 레일 단계의 이동 | 필이 직접 걸어가고 마감에 `hurry` · `approach` | **`go` = `auto` 자동 이동** — 레일 단계는 이동 자유 없음 (스토리·튜토리얼 전달이 목적, 2026-12-14). 이유: 필이 늦게 오면 NPC 단계 노드가 `absent`로 빗나가 진행이 막힘 |
 | 같은 분 강제 노드 겹침 | 규칙 없음 | **시트 번호 순**, 뒤쪽은 대화가 끝난 뒤 재판정 (RL12-6, 2026-12-15) |
 | 같은 분 강제 노드 — 앞 노드를 수락함 | 정하지 않음 (데려가는 사람이 둘이 될 수 있음) | 앞 `escort`·`command`를 수락했으면 뒤쪽은 FA3 실패, 거절했을 때만 이어짐 (RL12-6, 2026-12-15) |
