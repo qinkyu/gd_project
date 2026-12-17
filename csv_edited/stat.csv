@@ -10,15 +10,15 @@ alert,stat,mind,경계,0,100,20,reset,,Alert,소매치기 경계 / 루프 안에
 drunk,stat,body,취기,0,100,0,reset,,Drunk,50↑ drunk_mod
 fatigue,stat,body,피로,0,100,0,reset,,Fatigue,잠·휴식 루틴 / 70↑ tired_mod
 health,stat,body,건강,0,100,100,reset,,Health,0 = 쓰러짐 (트리거)
-attack,stat,combat,공격력,0,100,20,,60,Attack,피해 = max(1 · 공격력 − 방어력÷2)
-defense,stat,combat,방어력,0,100,10,,60,Defense,
-agility,stat,combat,민첩,0,100,50,,60,Agility,AI 공격 간격·방어 반응
+attack,stat,combat,공격력,0,100,20,,60,Attack,피해 = max(1 · 공격력 − 방어력÷2) / 기르는 법 없음 (추후 추가 가능)
+defense,stat,combat,방어력,0,100,10,,60,Defense,기르는 법 없음 (추후 추가 가능)
+agility,stat,combat,민첩,0,100,50,,60,Agility,AI 공격 간격·방어 반응 / 기르는 법 없음 (추후 추가 가능)
 dexterity,stat,skill,손재주,0,100,30,,60,Dexterity,자물쇠·소매치기 / 피아노·얼음 조각 진도의 문턱 (다트로 성장)
-speed,stat,skill,이동속도,0,100,50,,60,Speed,70↑ 이동 ×0.75 · 30↓ ×1.5
+speed,stat,skill,이동속도,0,100,50,,60,Speed,70↑ 이동 ×0.75 · 30↓ ×1.5 / 기르는 법 없음 (추후 추가 가능) · 빠른 걸음(70)은 운동화 +25로만 (의도 · system.md 5.2)
 speech,stat,skill,화술,0,100,30,,60,Speech,대화 선택지 문턱 / 기르기 = 말하기 연습 practice_speech (숙소 욕실 · 30분 +1) · 정장 suit +10 (plan 8.4)
-perception,stat,skill,관찰력,0,100,30,,60,Perception,숨은 단서·아이템 / 엿듣기 거리
-stealth,stat,skill,은신,0,100,30,,60,Stealth,훔치기·엿듣기 들키지 않음
-charm,stat,skill,매력,0,100,30,,60,Charm,호감도 상승량·첫인상
+perception,stat,skill,관찰력,0,100,30,,60,Perception,숨은 단서·아이템 / 엿듣기 거리 / 기르는 법 없음 (추후 추가 가능)
+stealth,stat,skill,은신,0,100,30,,60,Stealth,훔치기·엿듣기 들키지 않음 / 기르는 법 없음 (추후 추가 가능)
+charm,stat,skill,매력,0,100,30,,60,Charm,호감도 상승량·첫인상 / 기르는 법 없음 (추후 추가 가능) · 정장 +15 — 낸시 칭찬 문턱 40 (plan 9.3)
 strength,stat,skill,힘,0,100,30,,60,Strength,밀치기·문 부수기·옮기기
 piano,stat,skill,피아노,0,100,0,,0 / mem.maria_student ? 100,Piano,마리아의 제자가 되면 상한이 열림 / 레슨·연습 (손재주 문턱 미달이면 안 오름)
 sculpt,stat,skill,얼음 조각,0,100,0,,0 / mem.debbie_student ? 100,Ice Sculpting,데비의 제자가 되면 상한이 열림 / 레슨·연습 (손재주 문턱 미달이면 안 오름)
