@@ -7,6 +7,7 @@ suit,equip,정장,body,speech +10 / charm +15,,1,150,FALSE,FALSE,40,,,,,,,Suit,p
 sneakers,equip,운동화,foot,speed +25,,1,60,FALSE,FALSE,30,,,,,,,Sneakers,speed 50 → 75 = 이동 시간 단축 (SP)
 glasses,equip,안경,head,perception +15,,1,40,FALSE,FALSE,15,,,,,,,Glasses,
 work_gloves,equip,작업 장갑,hand,dexterity +10,,1,10,FALSE,FALSE,10,,,,,,,Work Gloves,소매치기 능력에도 반영
+dark_coat,equip,어두운 외투,body,stealth +10,,1,60,FALSE,FALSE,30,,,,,,,Dark Coat,엿듣기·훔치기 들킴 판정 (OH3·WT2) / 몸 슬롯이라 정장과 함께 못 입음 · 60 = 돈가방 돈으로
 key_restaurant,key,식당 열쇠,none,,restaurant,1,,FALSE,FALSE,15,,,,,,,Restaurant Key,거래 불가 · 훔치기만
 key_police,key,경찰서 열쇠,none,,police_station|police_station_cell|box_police_station_desk,1,,FALSE,FALSE,25,,,,,,,Police Key,거래 불가 · 훔치기만
 key_hospital,key,병원 열쇠,none,,hospital|box_hospital_cabinet,1,,FALSE,FALSE,25,,,,,,,Hospital Key,거래 불가 · 훔치기만 / 프레드·낸시 소지 (낸시 = 23:00 당직)

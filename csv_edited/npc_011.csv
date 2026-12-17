@@ -12,7 +12,7 @@ breakfast,,,,,move,,restaurant,,,,,,,,,,,07:59 도착 (식당은 루시가 06:24
 ,,,,11:27,stay,,,,,,,,,,,,,집 거실
 load,,,,,move,,piano_acad_front,,,,,,,,,,,11:28 도착
 ,,,,,unlock,,cash_truck,,,,,,,,,,,
-,,,,11:39,stay,,,,tk011_truck,,,,,,truck_side,,,11:30 프랭크 입회 — 출발 전 점검 (npc_007 truck)
+,,,,11:39,stay,,,,tk011_truck,ov011_truck,,,,,truck_side,,,11:30 프랭크 입회 — 출발 전 점검 (npc_007 truck) / 엿듣기 ov011_truck = 프랭크의 짝사랑 (secret 20)
 inspect,,,,,take,,box_cash_truck_cargo,cash_bag,,,,,b_lost,,,,,수송차 돈가방 칸의 돈가방을 꺼냄 (돈가방은 처음부터 수송차 안 · item_init) — 그 전에 털렸으면 실패
 ,,,,,drop,,,cash_bag,,,,,,,,,,수송차 옆 바닥에 놓고 프랭크와 같이 검사
 ,,,,11:44,stay,,,,tk011_truck,,,,,,truck_side,,,돈가방 검사 — 봉인·액수 확인 (프랭크 입회)
@@ -39,6 +39,7 @@ helped,,,,,bark,,,bk011_thanks,,,,,,,,,,"""허허, 고맙네. 허리가 멀쩡�
 ,,,,,move,,church_hall,,,,,,,,,,,19:29 도착
 party,,,,19:40,join,,party,,tk011_party,,home,,home,,,,,파티 (event_002 gather bruce?) — 인사 tke002_thanks_bruce · 마리아 연주를 맨 앞에서 (plan 8.5)
 b_lost,,12:00,,,set,,truck_robbed,TRUE,,,,,,,,,,12:00 돈가방이 없는 걸 알아챔 → 출발 취소 (프랭크는 12:02에 읽고 수사 probe · TR13-2)
+,,,,,set,,phil.stealth,+cfg.rob_stealth_gain,,,,,,,,,,돈가방 털기 성공 → 필 은신 성장 (GR2 루프당 한도·상한 60 · plan 8.3)
 ,,,,,bark,,,bk011_robbed,,,,,,,,,,"""돈가방이…… 없어! 프랭크!"""
 ,,,,13:30,stay,,,,tk011_robbed,,,,,,truck_side,,,프랭크 수사에 협조 (npc_007 probe 13:30까지)
 ,,,,,lock,,cash_truck,,,,,,,,,,,

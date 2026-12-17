@@ -9,7 +9,9 @@ crowd,,,,,move,,town_square,,,,,,,,,,,06:48 도착
 breakfast,,,,,move,,restaurant,,,,,,,,,,,07:56 도착 (식당은 루시가 06:24에 엶)
 ,,,,08:50,stay,,,,tk006_chat,,,,,,seat_table_2,,,아침 — 낸시와 같은 테이블 (단계 1~4 식당 장면 · plan 4.3)
 am_home,,,,,move,,house_ned_bedroom,,,,,,,,,,,09:12 도착 · 기절·웅덩이 날은 오전 내내 집
-,,,,11:38,stay,,,,,mo006_chart,,,,,bed_1,,,"""꼴찌…… 또 꼴찌."" 실적표"
+,,,,10:00,stay,,,,,mo006_chart,,,,,bed_1,,,"""꼴찌…… 또 꼴찌."" 실적표"
+call,,,,10:10,stay,,,,,mo006_call,,,,,bed_1,,,상사 전화 — 이번 달 못 채우면 해고 (그래픽 노블 엿듣기 secret 20 → mem.ned_fired · OH11)
+,,,,11:38,stay,,,,,mo006_chart,,,,,bed_1,,,실적표 계속
 lunch,,,,,move,,restaurant,,,,,,,,,,,12:00 도착
 ,,,,13:00,stay,,,,tk006_chat,,,,,,seat_table_2,,,점심 — 아서·마사와 같은 테이블 (plan 4.3)
 sales,,,,,move,,town_square,,,,,,,,,,,13:06 도착

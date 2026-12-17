@@ -28,7 +28,9 @@ tk013_work,,?,"saw(debbie, carry_ice) || chose(tk013_work, craft) || chose(tk013
 ,,--,,,,,,,,,,,,,,
 mo013_work,,,,,debbie,(얼음을 깎으며) 음…… 목선이 또 굵어졌네.,,,,,,,,,,작업 중 혼잣말
 ,,,,,debbie,……결혼이 좋은 걸까요?,,,,,,,,,,
-mo013_doubt,,,,,debbie,드레스는 걸어 뒀는데.,,,,,,,,,,13:30 프레드집 혼잣말
+mo013_doubt,novel / secret=40,,,,debbie,드레스는 걸어 뒀는데.,,,,,,,,,,13:30 프레드집 혼잣말
+,,,,,debbie,음…… 얼음은 녹기 전에 깎아야 하는데. 결혼은 녹은 다음에 하는 건가.,,,,,,,,,,기억 없음 — debbie_doubt는 털어놓기로만 (plan 9.6)
+,,,,,debbie,"……작업실 문, 잠그게 될까.",,,,,,,,,,
 tk013_doubt,,,,,debbie,(드레스를 보다가) 음…… 필 씨? 여긴 어떻게.,,,,,,,,,,13:30~14:30 프레드집 — 결혼식으로 갈지 정함 (데비 루틴·event_003이 chose로 읽음)
 ,,*persuade,mem.debbie_doubt,"!has(phil, wedding_gift) && phil.speech < cfg.speech_persuade_min ? bk001_speech_low / has(phil, wedding_gift) && phil.speech < cfg.speech_persuade_gift_min ? bk001_speech_low",,"프레드 선생님, 고치려고 애쓰는 사람이에요. 한 번만 가 봐요.",,,,,,,,,,설득 (plan 8.3) — 결혼 선물이 있으면 문턱이 낮음
 ,,?,"has(phil, wedding_gift)",,phil,"(선물을 내민다) 이거, 두 사람 찻잔이에요.",,,,,,,,,,
@@ -74,3 +76,4 @@ bk013_caught,,,,,debbie,음…… 그건 제 거예요.,,,angry,,,,,,,내장 반
 bk013_saw,,,,,debbie,음…… 방금 그건 좀 아니네요.,,,surprised,,,,,,,내장 반응 — 필의 범행을 봄 (WT7)
 bk013_woken,,,,,debbie,음…… 누구예요?,,,tired,,,,,,,내장 반응 — 깨워짐 (WT11)
 bk013_sleeper,,,,,debbie,음…… 거긴 제 자리예요.,,,surprised,,,,,,,내장 반응 — 내 침대에 누운 필 (SL7)
+bk013_noticed,,,,,debbie,음…… 필 씨? 언제부터 거기 있었어요?,,,surprised,,,,,,,내장 반응 — 그래픽 노블 엿듣기를 알아챔 (OH6)

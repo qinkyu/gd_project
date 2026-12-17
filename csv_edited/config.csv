@@ -65,6 +65,7 @@ saw_trust,steal,int,-20,,WT7 목격자의 신뢰 변화
 asleep_alert_pct,steal,int,50,%,WT9 자는 피해자의 경계 배율
 woken_anger,steal,int,15,,WT11 깨워졌을 때 분노 변화
 grow_cap_per_loop,grow,int,3,,GR2 필 성장 스탯의 루프당 최대 상승량
+rob_stealth_gain,grow,int,3,,돈가방 털기 성공(12:00 truck_robbed)마다 필 은신 상승 — npc_011 b_lost (plan 8.3)
 listen_trust,steal,int,-10,,OH6 엿듣기를 들켰을 때 신뢰 변화
 zero_loop_max,time,int,100,회,4.8 같은 시각에 0분 노드가 이만큼 반복되면 강제 정지 (임시값)
 ai_attack_sec,combat,float,2,초,CB3 NPC AI 공격 간격 (민첩으로 보정 · 임시값)

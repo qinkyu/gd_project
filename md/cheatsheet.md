@@ -148,11 +148,11 @@ no_bat | move   | bar          |            ← 맨손으로 술집에
 | `=이름` / `->이름` | 점프 도착점 / 점프 |
 | `->end` / `->back` / `->fail:코드` | 정상 끝 / 교환 화면으로 / 실패 끝 (노드 `fail`) |
 
-**내장 반응 bark** (ID5): 인물마다 `bk{nnn}_busy`(거절) · `_hit` · `_woken` · `_caught` · `_saw` · `_sleeper` · `_noticed`(그래픽 노블 엿듣기를 만들 때) — 번호 = 반응한 사람
+**내장 반응 bark** (ID5): 인물마다 `bk{nnn}_busy`(거절) · `_hit` · `_woken` · `_caught` · `_saw` · `_sleeper` · `_noticed`(그래픽 노블 엿듣기를 알아챔 — `novel` 대화 참여자 12명) — 번호 = 반응한 사람
 
 **컷신** (6.3 CS1~CS7): 모든 컷신은 `cutscene.csv` 한 시트 (`cut, pic, ctl, cond, speaker, text, sound, voice, _note`) · 첫 줄 `speaker` 필수 · 서술 줄은 `narr` · 그림 id `{컷신 id}_{nn}` · 선택지 없음 (`?` 분기만)
 
-**`opt`** (시작 줄만, ` / `로 나열): `minutes=5` (`tk` 고정 시간) · `min=3` (`ov` 최소 시간) · `loop` (`mo` 반복) · `novel` (그래픽 노블 엿듣기 가능) · `secret=30` (엿듣기 들키기 난도)
+**`opt`** (시작 줄만, ` / `로 나열): `minutes=5` (`tk` 고정 시간) · `min=3` (`ov` 최소 시간) · `loop` (`mo` 반복) · `novel` (그래픽 노블 엿듣기 가능) · `secret=20` (엿듣기 들키기 난도 · 기준 0·20·40 · 1 이상이면 말풍선엔 「소곤소곤」만, 내용·기억은 그래픽 노블로만 = OH11)
 
 ---
 

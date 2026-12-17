@@ -11,3 +11,4 @@ shop_general_store,rookie_card,,1,rookie_offered,창고 유품 상자 — 진열
 shop_general_store,suit,,1,,진열대 — 기준 가격 150 > 처음 소지금 20 → 돈가방(cash_bag) 돈으로만 (plan 8.4)
 shop_general_store,sneakers,,1,,진열대 — 기준 가격 60 > 처음 소지금 20 → 돈가방 돈으로 · 빠른 걸음은 운동화로만 (system 5.2 · 2026-12-17 교차 검증)
 shop_general_store,work_gloves,,1,,진열대 — 공구 코너 (옛 정비소 · plan 8.4) / 손재주 +10
+shop_general_store,dark_coat,,1,,진열대 — 기준 가격 60 → 돈가방 돈으로 · 장착 은신 +10 (plan 8.4)
