@@ -19,7 +19,7 @@ mo001_wake,,?,end.ending == good_end,,phil,"……꿈이었나. 아니, 아직 �
 ,,?,mem.lucy_nights > mem.lucy_nights_seen && mem.lucy_nights >= 3,,phil,몇 번째야. ……세는 것도 그만둬야 하나.,,,blank,,,,,mem.lucy_nights_seen = mem.lucy_nights,,
 ,,?,mem.nancy_nights > mem.nancy_nights_seen && mem.nancy_nights == 1,,phil,……아무도 기억 못 하는데.,,,blank,,,,,mem.nancy_nights_seen = mem.nancy_nights,,낸시와 새 밤을 보낸 다음 아침 (plan 9.3)
 ,,?,mem.nancy_nights > mem.nancy_nights_seen && mem.nancy_nights >= 2,,phil,또……,,,blank,,,,,mem.nancy_nights_seen = mem.nancy_nights,,
-,,?,end.drunk >= 70,,phil,머리가…… 안 아프네?,,,confused,wake_normal,,,,,,
+,,?,end.drunk >= cfg.drunk_heavy_min,,phil,머리가…… 안 아프네?,,,confused,wake_normal,,,,,,
 ,,?,,,phil,,,,,wake_normal,,,,,,그 외 = 혼잣말 없이 일어남
 ,,--,,,,,,,,,,,,,,
 bk001_hurry1,,,,,phil,……추워. 어서 광장으로 가야지.,,,,,,,,,,단계 1 피아노학원앞 (rail to_square)
@@ -62,7 +62,8 @@ bk001_guilt_frank1,,,,,phil,……저 친구 눈을 못 보겠네.,,,sad,,,,,,,�
 bk001_guilt_frank2,,,,,phil,"저 사람이 좋아하는 애를, 나는.",,,sad,,,,,,,== 2
 bk001_guilt_frank3,,,,,phil,무슨 낯으로 저 친구를 도와.,,,sad,,,,,,,>= 3
 bk001_money_low,,,,,phil,……돈이 모자라.,,,,,,,,,,회색 선택지 — 소지금 부족
-bk001_claire_early,,,,,phil,……아직은 이른 것 같아.,,,,,,,,,,클레어 데이트 제안 회색 — 연애감정 미달
+bk001_charm_low,,,,,phil,……이 차림으로는 좀.,,,,,,,,,,낸시 칭찬 회색 — 매력 미달 (정장으로만 닿음 · plan 9.3)
+bk001_too_early,,,,,phil,……아직은 이른 것 같아.,,,,,,,,,,연애감정 미달 회색 — 클레어 *date · 낸시 *party (2026-12-17 이름 바꿈 bk001_claire_early)
 bk001_claire_tangle,,,,,phil,……말이 꼬일 것 같아.,,,,,,,,,,클레어 하룻밤 선택지 회색 — 화술 미달
 bk001_guilt_fred1,,,,,phil,……저 사람 결혼식을 내가 날려 버렸지.,,,sad,,,,,,,프레드 곁 mem.debbie_night (npc_012_trg guilt1 · plan 9.6)
 bk001_guilt_fred2,,,,,phil,서약문까지 연습하던 사람인데.,,,sad,,,,,,,+ mem.fred_vow (guilt2 우선)

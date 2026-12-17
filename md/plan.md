@@ -113,6 +113,7 @@
 | 2026-12-17 | **11장 남은 일 보충** — 음원 이름 맞추기 · 루틴 시각 다시 맞추기 · spot·문 위치 대조 · 그래픽 노블 엿듣기 대화(`_noticed` bark) |
 | 2026-12-17 | **세 문서 교차 검증** (plan·system·cheatsheet ↔ CSV) — CSV 고침: `npc_stat.csv` 필의 화술·매력·돈·피로를 `stat.csv` 기본값으로(첫 샘플 값이 남아 화술 70 > 상한 60 · 돈 50이던 문제) · 프레드 영업 외 협상 뒤 병원으로 가는 트리거 `late_open` → `on_open_hospital` / 문서: 기준 문구(CSV가 최신) · 9.3 칭찬 매력 40 = 병원 `tk015_work` · 부록 4 문턱 표에 story 상수 26개 · system 부록 D(예약어 label·GD4·SP17-5·D12 컷신)·E1 `CH` · cheatsheet 새 규칙 · 표기 정리 |
 | 2026-12-17 | **세 문서 교차 검증 2차** — CSV: 잡화점에 운동화·작업 장갑(얻을 곳이 없었음) · 남은 샘플 `love_letter` 삭제 / 8.4 상품 표·`store_goods`에 정장·운동화·장갑 · 7장 단계 흐름 체크 표시를 목록으로 · 2장 리타 기상PD · 4.3 바니 19:19 / system ID5 적용 범위·부록 D 내장 반응 bark 검사 · cheatsheet 동물 예외 · 지난 검증 기록 `review_2026-12-09.md` 삭제 |
+| 2026-12-17 | **세 문서 교차 검증 3차** — CSV 숫자 문턱을 상수로: 프레드 영업 외 협상 `*urgent`·`*pay`를 숨김 → 회색(`cfg.after_hours_speech_min`·`after_hours_tip`) · 낸시 병원 칭찬 `cfg.nancy_praise_charm_min` + 속마음 `bk001_charm_low` · 칭찬하기 `cfg.compliment_speech_min` · 피로·많이 취함 `cfg.tired_min`·`drunk_heavy_min` / `bk001_claire_early` → `bk001_too_early` · 묶음 `breakfast` 예시 표시 / system CF6 · 부록 4 표 4줄 |
 
 ---
 
@@ -923,7 +924,7 @@
 | `mem.nancy_crown` | 점심에 필이 "고등학교 때 얘기 더 해 줘"를 고르면 "마못 축제 여왕 후보였어. 한 표 차로 떨어졌지만……" | 기억이 생기는 즉시 선택지 "그해 여왕은 너였어야 했어. 나도 너 뽑았거든"이 더해짐 → 결정타 (연애감정 +`cfg.nancy_crown_love` 20 · 같은 점심에서도 가능, system.md CH6) |
 
   - **말높이**: 처음에는 필·낸시가 서로 해요체. 필이 아침 약속 대화(`tk015_promise`)에서 동창인 척하면 그날 변수 `nancy_classmate` → 그날은 서로 반말 (점심 약속은 이 선택지로만 잡히므로 점심·파티·밤은 늘 반말) (다음 루프엔 다시 해요체, `character/_speech.md` 3장)
-  - 칭찬 선택지(`*praise`, 문턱 없음 · 연애감정 +`cfg.nancy_praise_love` 10)·화술이 그날 연애감정을 더 올림 → 파티 약속은 왕관 20 + 칭찬 10 = 30 (낸시의 밤은 엔딩 조건이 아님). 매력 40 문턱은 병원 대화 `tk015_work`의 칭찬(호감)에만 — 매력은 기르는 법이 없어 **정장(매력 +15)을 입어야만** 통함 ("데이트 전엔 차려입어야", 의도 · system.md 5.2). `mem.nancy_crown`이 없으면 "다음에 또 봐요"로 헤어짐 → 책갈피로 되돌리거나 다음 루프에 다시 약속
+  - 칭찬 선택지(`*praise`, 문턱 없음 · 연애감정 +`cfg.nancy_praise_love` 10)·화술이 그날 연애감정을 더 올림 → 파티 약속은 왕관 20 + 칭찬 10 = 30 (낸시의 밤은 엔딩 조건이 아님). 매력 문턱 `cfg.nancy_praise_charm_min`(40)은 병원 대화 `tk015_work`의 칭찬(호감)에만 — 매력은 기르는 법이 없어 **정장(매력 +15)을 입어야만** 통함 ("데이트 전엔 차려입어야", 의도 · system.md 5.2). `mem.nancy_crown`이 없으면 "다음에 또 봐요"로 헤어짐 → 책갈피로 되돌리거나 다음 루프에 다시 약속
   - 필의 선택지 **"저녁 파티, 같이 갈래?"** — 연애감정 < 문턱(`cfg.nancy_party_love_min` 30)이면 회색 (칭찬 +10만으로는 안 닿고 왕관이 필요) → 그날 변수 `nancy_party_date`
   - 곁가지 선택지 "간호사 일은 힘들지 않아요?" → 목에 걸렸을 때 이야기 → `mem.heimlich_known` (병원 대화와 같은 지식, 8.5 `arthur_choke`)
 - **파티 19:30 교회 홀**: 약속한 날(그날 변수 `nancy_party_date`) 낸시가 필 옆에 머묾. `nancy_party_date && near(rita, phil) && near(nancy, phil)`이면 리타 반응 bark + **그날 리타 호감 ↓** (9.2)
@@ -1431,6 +1432,10 @@
 | `frank_lucy_affinity` | 프랭크 고백 → 루시 호감 (양) | 9.4 | |
 | `nancy_crown_love` | 낸시 왕관 선택지 연애감정 (양) | 9.3 | |
 | `nancy_praise_love` | 낸시 점심 칭찬 연애감정 (양) | 9.3 | |
+| `nancy_praise_charm_min` | 매력 — 낸시 병원 대화 칭찬 (정장으로만 닿음) | 9.3 | |
+| `compliment_speech_min` | 화술 — 행동 칭찬하기 `compliment` | system.md 5.1 | |
+| `after_hours_speech_min` | 화술 — 프레드 영업 외 협상 "급해요" | system.md 5.4 | |
+| `after_hours_tip` | 프레드 영업 외 협상 웃돈 (금액) | system.md 5.4 | |
 | `claire_curious_love` | 클레어 특이한 상담 연애감정 (양) | 9.5 | |
 | `claire_duet_love` | 클레어 연탄 연애감정 (양) | 9.5 | |
 | `claire_night_love` | 클레어 하룻밤 뒤 상담 연애감정 (양) | 9.5 | |

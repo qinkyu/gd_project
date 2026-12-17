@@ -70,7 +70,7 @@ tk014_counsel,,?,mem.rail_stage == 3,,claire,필 씨죠? 프레드 선생님한�
 ,,,,,claire,사실 그만두려 했어요. 남의 머릿속은 다 비슷비슷해서. 그런데…… 당신 같은 사람이 나타날 줄은.,,,,,,,,,,
 ,,,,,claire,(메모를 떼어 구긴다) 세상엔 아직 이상한 일이 많네요. 조금 더 해 볼래요.,,,smile,,,,,claire_stays_today = TRUE / mem.claire_stays = TRUE / mem.claire_study +1,클레어가 '봄이 오면' 메모를 버렸다,
 ,,->end,,,,,,,,,,,,,,
-,,*date,"!chose(tk014_counsel, date)","rel(claire, phil, love) < cfg.claire_date_love_min ? bk001_claire_early",,레슨 끝나고 같이 걸을래요?,,,,,,,,,,claire_date → 루틴 walk
+,,*date,"!chose(tk014_counsel, date)","rel(claire, phil, love) < cfg.claire_date_love_min ? bk001_too_early",,레슨 끝나고 같이 걸을래요?,,,,,,,,,,claire_date → 루틴 walk
 ,,,,,claire,"……좋아요. 17시, 학원 앞에서요.",,,shy,,,,,,,
 ,,->end,,,,,,,,,,,,,,
 ,,--,,,,,,,,,,,,,,

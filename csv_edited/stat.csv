@@ -1,7 +1,7 @@
 id,kind,group,name,min,max,default,phil_wake,phil_cap,name_eng,_desc
 string,enum:stat|relation,enum:mind|body|combat|skill|asset|none,string,int,int,int,expr,expr,string,string
 아이디,종류(개인/관계),그룹,이름,최소,최대,기본값,필이 깨어날 때(비우면 유지),필 기본값 상한(참인 것 중 최대·비우면 max),이름 영문,설명(메모)
-mood,stat,mind,기분,-100,100,0,~10 / end.reason == died ? -20 / end.drunk >= 70 ? +5 / end.fatigue >= 70 && end.reason != slept ? -10,,Mood,-100 슬픔 ~ 0 보통 ~ 100 기쁨
+mood,stat,mind,기분,-100,100,0,~10 / end.reason == died ? -20 / end.drunk >= cfg.drunk_heavy_min ? +5 / end.fatigue >= cfg.tired_min && end.reason != slept ? -10,,Mood,-100 슬픔 ~ 0 보통 ~ 100 기쁨
 anger,stat,mind,분노,0,100,0,~10 / end.reason == died ? +10,,Anger,
 curiosity,stat,mind,호기심,0,100,50,~5,,Curiosity,엿듣기·따라가기·새 장소 반응
 courage,stat,mind,용기,0,100,50,~5 / end.reason == died ? +3,,Courage,결단 행동의 문턱값 / 항복 판정

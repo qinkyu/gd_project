@@ -46,6 +46,8 @@ sleep_step_minutes,time,int,30,분,SL3 잠 시간 선택 단위
 sleep_fatigue_per_h,body,int,15,,SL6 잠 1시간당 피로 회복
 sleep_drunk_per_h,body,int,10,,SL6 잠 1시간당 취기 감소
 drunk_min,body,int,50,,취함 기준 — stat_mod drunk_mod · play_darts (plan 8.4)
+tired_min,body,int,70,,피곤함 기준 — stat_mod tired_mod · stat.csv 기분 회복식 end.fatigue (2026-12-17)
+drunk_heavy_min,body,int,70,,많이 취함 기준 — 기상 혼잣말 dlg_001 · stat.csv 기분 회복식 end.drunk (2026-12-17)
 sleep_rough_pct,body,int,50,%,SL6 침대가 아닌 곳에서 잘 때 회복 배율
 sleeper_anger,steal,int,20,,SL7 자기 침대에 누운 필을 발견했을 때 분노 변화
 sleeper_alert,steal,int,50,,SL7 자기 침대에 누운 필을 발견했을 때 경계 변화
@@ -87,6 +89,10 @@ suicide_streak_min,story,int,3,회,plan 8.7·9.5 / 6.3 ends(suicide) 문턱 — 
 nancy_party_love_min,story,int,30,,plan 9.3 낸시 파티 약속 연애감정 문턱 (임시값)
 nancy_crown_love,story,int,20,,plan 9.3 점심 결정타 *crown 연애감정 (임시값)
 nancy_praise_love,story,int,10,,plan 9.3 점심 칭찬 연애감정 (임시값 · 둘을 합쳐야 파티 문턱 30)
+nancy_praise_charm_min,story,int,40,,plan 9.3 낸시 병원 대화 tk015_work 칭찬 매력 문턱 — 정장으로만 닿음 (임시값)
+compliment_speech_min,story,int,30,,player_action compliment 칭찬하기 화술 문턱 (임시값)
+after_hours_speech_min,story,int,60,,system 5.4 프레드 영업 외 협상 *urgent 화술 문턱 (임시값)
+after_hours_tip,story,int,10,,system 5.4 프레드 영업 외 협상 *pay 웃돈 (금액 · 임시값)
 claire_study_min,story,int,3,회,plan 9.5 "봄이 와도" 상담 횟수 문턱 (임시값)
 claire_date_love_min,story,int,30,,plan 9.5 클레어 데이트 제안 연애감정 문턱 (임시값)
 speech_claire_night_min,story,int,50,,plan 9.5 클레어 하룻밤 선택지 화술 문턱 (임시값)

@@ -110,7 +110,7 @@ string, enum:time|combat|move|trade|steal|item|dialog|ui|body|save|grow|story, e
 | CF3 | 로직 배율은 **정수 퍼센트** (`75` = ×0.75) → 소수 오차 없이 결정성 유지. 실제 초·미터처럼 연출 전용 값만 `float` |
 | CF4 | `system.md` 규칙에는 숫자 대신 **상수 이름**을 적음 → 값을 바꿔도 문서는 그대로 |
 | CF5 | 파이썬 검사: 정의 안 된 `cfg.` → 오류 / 아무도 안 쓰는 상수 → 경고 |
-| CF6 | **숫자를 그대로 쓸 수 있는 경계**: plan.md에서 "값은 CSV"라 한 **이야기 문턱**(plan.md 부록 4)과 **두 곳 이상이 같이 쓰는 숫자**는 `cfg`. 한 행에서만 쓰는 연출용 비교(기상 혼잣말 `end.drunk >= 70`, `radio_smash`의 `loop >= 10`, 설명용 예시)는 숫자 그대로 허용 |
+| CF6 | **숫자를 그대로 쓸 수 있는 경계**: plan.md에서 "값은 CSV"라 한 **이야기 문턱**(plan.md 부록 4)과 **두 곳 이상이 같이 쓰는 숫자**는 `cfg`. 한 행에서만 쓰는 연출용 비교(`radio_smash`의 `loop >= 10`, 설명용 예시)는 숫자 그대로 허용. 회색 선택지·행동의 `locked` 문턱은 한 곳뿐이어도 `cfg` (7.7 CH2) |
 | CF7 | **이름 끝말**: `_minutes` 분 · `_sec` 초 · `_pct` 퍼센트 · `_min`/`_max` 최소·최대 · `_cap` 상한 · `_per_h`·`_per_min` 단위당 (`_min`을 "분"으로 쓰지 않음) |
 
 - 파일: `csv_edited/config.csv` (분야 `time·combat·move·trade·steal·item·dialog·ui·body·save·grow·story` — `save` 저장·책갈피, `grow` 성장, `story` 이야기 문턱) / 시각 값은 `type` = `time` (예: `day_end` = `30:00`)
@@ -385,7 +385,7 @@ lodg_hall,lodg_lobby,1,,FALSE,TRUE,복도 ↔ 로비 = 열린 통로
 | 기억 (루프 넘어 유지) | `mem.키` | `mem.nancy_info` |
 | 장소 문 상태 | `장소id.state` | `restaurant.state == locked` (3.1) |
 | 조절 상수 | `cfg.이름` | `self.aggression >= cfg.fight_min` — 읽기만 (1.5 CF2) |
-| 지난 루프 결과 | `end.값` | `end.reason == died`, `end.drunk >= 70` (4.17) |
+| 지난 루프 결과 | `end.값` | `end.reason == died`, `end.drunk >= cfg.drunk_heavy_min` (4.17) |
 | 자기 자신 | `self` | `self.anger`, `self.fail` — 루틴의 주인 / `stat_mod`의 판정 대상 / 아이템을 쓴 사람 |
 | 행동 대상 | `target` | `target == radio` — 플레이어 행동·대사 효과의 대상 (아래 "`target`과 id 비교") |
 
@@ -1487,7 +1487,7 @@ id, kind, group, name, min, max, default, phil_wake, phil_cap, name_eng, _desc
 - 한 원인이 여러 스탯에 퍼지면 **각 스탯 행에 나눠** 적음 (그 스탯이 언제 바뀌는지 한 행에서 보이게)
 - 몸 그룹(`health`·`drunk`·`fatigue`)·`alert`·`money`는 `reset` (6.2 표와 같음, 값은 `stat.csv`)
 
-- 예: `mood` = `~10 / end.reason == died ? -20 / end.drunk >= 70 ? +5` → 기본값 쪽으로 10 돌아오고, 죽었으면 −20, 많이 취했으면 +5 (현재 값은 `stat.csv`)
+- 예: `mood` = `~10 / end.reason == died ? -20 / end.drunk >= cfg.drunk_heavy_min ? +5` → 기본값 쪽으로 10 돌아오고, 죽었으면 −20, 많이 취했으면 +5 (현재 값은 `stat.csv`)
 
 - 파이썬 검사: 없는 `end.` 값, `reset`과 다른 항목이 섞임 → 오류
 
@@ -1608,7 +1608,7 @@ arrest  | situation | none      |                     | 10      | phil.place = p
 | `asset` 재산 | `money` 소지금 (5.4 MO3) |
 
 - 능력 쓰임: 손재주 = 자물쇠 따기·소매치기 + 피아노·얼음 조각 진도의 문턱 / 피아노·얼음 조각 = 스승의 제자가 되면 상한이 열리는 기술 (plan.md 8.4) / 화술 = 대화 선택지 (기르기: 말하기 연습 `practice_speech` · 정장 `suit` +10, plan.md 8.4) / 관찰력 = 숨은 단서·아이템, 엿듣기 거리 / 은신 = 훔치기·엿듣기 들키지 않음 / 매력 = 호감도 상승량·첫인상 / 힘 = 밀치기·문 부수기·옮기기
-- **기르는 법** (2026-12-17): 지금 기르는 법이 있는 스탯 = 힘(운동)·화술(말하기 연습)·손재주(다트)·피아노·얼음 조각(연습). 나머지(이동속도·민첩·공격력·방어력·관찰력·은신·매력)는 **장비·상태로만** 바뀜 — **스탯 성장은 추후 추가될 수 있음** (`phil_cap` 60은 그때를 위해 둠). 기를 수 없는 스탯을 이야기 문턱에 쓰면 장비로 닿는지 확인 (예: 낸시 병원 대화 `tk015_work` 칭찬 매력 40 = 정장 +15로만, plan.md 9.3)
+- **기르는 법** (2026-12-17): 지금 기르는 법이 있는 스탯 = 힘(운동)·화술(말하기 연습)·손재주(다트)·피아노·얼음 조각(연습). 나머지(이동속도·민첩·공격력·방어력·관찰력·은신·매력)는 **장비·상태로만** 바뀜 — **스탯 성장은 추후 추가될 수 있음** (`phil_cap` 60은 그때를 위해 둠). 기를 수 없는 스탯을 이야기 문턱에 쓰면 장비로 닿는지 확인 (예: 낸시 병원 대화 `tk015_work` 칭찬 `cfg.nancy_praise_charm_min` 40 = 정장 +15로만, plan.md 9.3)
 - **빠른 걸음은 운동화로만** (의도): 이동속도 처음 50 · 상한 60 < 빠름 `speed_fast` 70 → 운동화 +25(75)로만 빠름 (돈가방 보상). 피곤함(−20)이면 30 = 느림. 완벽한 하루는 처음 속도로 가능 (plan.md 10.1)
 - **판정은 주사위가 아닌 문턱**(`cond`) → 결정적. `locked`로 "손재주 부족" 회색 표시 (5.1)
 
@@ -1745,7 +1745,7 @@ id            | place    | seller     | cond                                    
 shop_hospital | hospital | fred|nancy | (time >= 09:00 && time < 18:00) || hospital_late_open | tk012_after_hours | hospital_late_open ? 150 : 100
 ```
 1. 22:00 필이 프레드 집에서 프레드에게 거래 → 교환 화면 (프레드 개인 소지품 + "병원 (영업 종료) [협상하기]")
-2. [협상하기] → `tk012_after_hours` 대화. 선택지: "급해요" (화술 60 이상 → 성공) / "돈을 더 드릴게요" (소지금 조건) / "그냥 갈게요" (교환 화면으로 돌아감) — 성공 효과 `hospital_late_open = TRUE`
+2. [협상하기] → `tk012_after_hours` 대화. 선택지: "급해요" (화술 `cfg.after_hours_speech_min` 미만이면 회색) / "돈을 더 드릴게요" (웃돈 `cfg.after_hours_tip`, 모자라면 회색) / "그냥 갈게요" (교환 화면으로 돌아감) — 성공 효과 `hospital_late_open = TRUE`
 3. 프레드 트리거 `late_open` = `hospital_late_open` (협상 성공 — "급해요"·"돈을 더 드릴게요" 어느 쪽이든) → `on_open_hospital`: `move hospital` (병원은 종일 잠그지 않음 — 잠긴 곳이면 앞에 `unlock`) → `wait_until phil.place == hospital` (제한 60분, 안 오면 바로 `return`) → `stay` 20분 (판매자로 머묾) → `return`
 4. 병원에서 프레드에게 거래 → 상점 칸이 열림, 약값 1.5배
 
@@ -2092,7 +2092,7 @@ ctl | cond                                         | speaker | text             
 ?   | end.reason == suicide || end.reason == died  | phil    | (숨을 몰아쉰다) 살아 있어……? | wake_gasp
 ?   | mem.rail_stage == 2                          | phil    | 잠깐, 이 노래…… 어제도?      | wake_confused
 ?   | end.reason == rewound                        | phil    | ……다시, 그 순간으로.          | wake_still
-?   | end.drunk >= 70                              | phil    | 머리가…… 안 아프네?          | wake_normal
+?   | end.drunk >= cfg.drunk_heavy_min             | phil    | 머리가…… 안 아프네?          | wake_normal
 ?   |                                              |         |                              | wake_normal
 ```
 - 마지막 빈 `?` = 그 외 (혼잣말 없이 일어남) → 반복될수록 말수가 줄어듦

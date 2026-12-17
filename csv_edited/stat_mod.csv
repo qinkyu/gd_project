@@ -2,5 +2,5 @@ id,cond,bonus,name,_note
 string,expr,expr,string,string
 아이디,조건(self = 판정 대상),보정(/로 나열),이름,메모
 drunk_mod,self.drunk >= cfg.drunk_min,attack +10 / defense -10 / aggression +30 / speech -20 / alert -30 / perception -20,취함,
-tired_mod,self.fatigue >= 70,agility -20 / speed -20,피곤함,
+tired_mod,self.fatigue >= cfg.tired_min,agility -20 / speed -20,피곤함,
 daze_mod,self.node == on_card,perception -100 / alert -100,넋 놓음,프랭크가 야구 카드에 정신이 팔린 동안 (npc_007 on_card · plan 8.3·8.4) — 목격·훔치기 판정에서 거의 못 봄

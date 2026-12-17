@@ -7,7 +7,7 @@ tk015_work,,?,talked(tk015_work),,nancy,또 왔어요? 저 바빠요.,,,annoyed,
 ,,?,,,,"어머, 처음 뵙는 분이네요?",,,smile,,,,,,,
 ,,--,,,,,,,,,,,,,,
 ,,=ask,,,,무슨 일이세요?,,,normal,,,,,,,
-,,*praise,,phil.charm < 40,,오늘 정말 멋져 보이세요.,,,,,,,,,,매력이 모자라면 회색 (7.7 CH2 · 능력은 회색)
+,,*praise,,phil.charm < cfg.nancy_praise_charm_min ? bk001_charm_low,,오늘 정말 멋져 보이세요.,,,,,,,,,,매력이 모자라면 회색 (7.7 CH2 · 능력은 회색)
 ,,,,,nancy,"어머, 정말요? 호호.",,,happy,,,,,"nancy.mood +10 / rel(nancy, phil, affinity) +10",낸시를 칭찬했다,
 ,,*school,,,,어느 학교 나오셨어요?,,,,,,,,,,
 ,,,,,nancy,그건 왜 물어요?,,,doubt,,,,,,,
@@ -88,7 +88,7 @@ tk015_lunch_talk,,,,,nancy,왔네! 진짜 올 줄 몰랐어. 앉아.,,,happy,,,,
 ,,*duty,"!chose(tk015_lunch_talk, duty)",,,간호사 일은 힘들지 않아?,,,,,,,,,,하임리히 (plan 8.5)
 ,,,,,nancy,힘들지. 지난주엔 할아버지가 사탕이 목에 걸렸는데…… 뒤에서 안고 명치를 위로 확! 하임리히.,,,,,,,heimlich_known,,낸시에게 하임리히법을 배웠다,
 ,,->lm,,,,,,,,,,,,,,
-,,*party,"!chose(tk015_lunch_talk, party)","rel(nancy, phil, love) < cfg.nancy_party_love_min ? bk001_claire_early",,"저녁 파티, 같이 갈래?",,,,,,,,,,nancy_party_date — 연애감정 회색
+,,*party,"!chose(tk015_lunch_talk, party)","rel(nancy, phil, love) < cfg.nancy_party_love_min ? bk001_too_early",,"저녁 파티, 같이 갈래?",,,,,,,,,,nancy_party_date — 연애감정 회색
 ,,,,,nancy,"……좋아. 일곱 시 반, 교회 홀. 늦으면 죽어.",,,shy,,,,,nancy_party_date = TRUE,낸시와 파티에 같이 가기로 했다,
 ,,*,,,,이만 가 볼게.,,,,,,,,,,
 ,,,,,nancy,다음에 또 봐.,,,,,,,,,,
