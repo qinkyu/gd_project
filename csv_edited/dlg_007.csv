@@ -76,7 +76,7 @@ tk007_party,,?,frank_lucy_today,,frank,(루시 쪽을 본다) 춤은…… 규�
 ,,--,,,,,,,,,,,,,,
 bk007_chase,,,,,frank,거기 서십시오! 마못을 내려놓으세요!,,,angry,,,,,,,plan 8.2 marmot_steal
 bk007_stop,,,,,frank,정지! 경찰입니다. 그 자리에 서십시오.,,,angry,,,,,,,폭행·훔치기를 직접 봄 (CB9)
-bk007_lost,,,,,frank,……놓쳤군.,,,,,,,,,,ar_lost
+bk007_lost,,,,,frank,……놓쳤군.,,,,,,,,,,on_ar_lost
 bk007_card,,,,,frank,"이건…… 설마, 그 카드인가?",,,surprised,,,,,,,rookie_card 발견 (plan 8.4) — 넋을 놓음
 bk007_busy,,,,,frank,근무 중입니다. 다음에 오십시오.,,,,,,,,,,거절 bark 기본 (PT1 · ID5)
 bk007_hit,,,,,frank,경찰 폭행입니다. 그 자리에 서십시오!,,,shock,,,,,,,내장 반응 — 맞음 (PA8)

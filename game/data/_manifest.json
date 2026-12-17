@@ -1,6 +1,6 @@
 {
  "source": "csv_edited",
- "data_hash": "d0dff7128a24208a",
+ "data_hash": "a9bcb896b243dc7e",
  "sheets": [
   {
    "sheet": "action",
@@ -24,7 +24,7 @@
   },
   {
    "sheet": "cutscene",
-   "kind": "table",
+   "kind": "cutscene",
    "rows": 98
   },
   {
@@ -205,7 +205,7 @@
   {
    "sheet": "npc_003",
    "kind": "routine",
-   "rows": 67
+   "rows": 72
   },
   {
    "sheet": "npc_003_trg",
@@ -215,7 +215,7 @@
   {
    "sheet": "npc_004",
    "kind": "routine",
-   "rows": 38
+   "rows": 42
   },
   {
    "sheet": "npc_004_trg",
@@ -225,7 +225,7 @@
   {
    "sheet": "npc_005",
    "kind": "routine",
-   "rows": 28
+   "rows": 30
   },
   {
    "sheet": "npc_005_trg",
@@ -235,7 +235,7 @@
   {
    "sheet": "npc_006",
    "kind": "routine",
-   "rows": 31
+   "rows": 35
   },
   {
    "sheet": "npc_006_trg",
@@ -245,7 +245,7 @@
   {
    "sheet": "npc_007",
    "kind": "routine",
-   "rows": 44
+   "rows": 46
   },
   {
    "sheet": "npc_007_trg",
@@ -255,7 +255,7 @@
   {
    "sheet": "npc_008",
    "kind": "routine",
-   "rows": 22
+   "rows": 23
   },
   {
    "sheet": "npc_008_trg",
@@ -265,7 +265,7 @@
   {
    "sheet": "npc_009",
    "kind": "routine",
-   "rows": 32
+   "rows": 34
   },
   {
    "sheet": "npc_009_trg",
@@ -275,12 +275,12 @@
   {
    "sheet": "npc_010",
    "kind": "routine",
-   "rows": 29
+   "rows": 33
   },
   {
    "sheet": "npc_011",
    "kind": "routine",
-   "rows": 48
+   "rows": 50
   },
   {
    "sheet": "npc_011_trg",
@@ -290,7 +290,7 @@
   {
    "sheet": "npc_012",
    "kind": "routine",
-   "rows": 35
+   "rows": 37
   },
   {
    "sheet": "npc_012_trg",
@@ -300,7 +300,7 @@
   {
    "sheet": "npc_013",
    "kind": "routine",
-   "rows": 35
+   "rows": 37
   },
   {
    "sheet": "npc_013_trg",
@@ -310,7 +310,7 @@
   {
    "sheet": "npc_014",
    "kind": "routine",
-   "rows": 40
+   "rows": 42
   },
   {
    "sheet": "npc_014_trg",
@@ -320,7 +320,7 @@
   {
    "sheet": "npc_015",
    "kind": "routine",
-   "rows": 39
+   "rows": 40
   },
   {
    "sheet": "npc_015_trg",
@@ -330,17 +330,17 @@
   {
    "sheet": "npc_016",
    "kind": "routine",
-   "rows": 29
+   "rows": 33
   },
   {
    "sheet": "npc_017",
    "kind": "routine",
-   "rows": 26
+   "rows": 28
   },
   {
    "sheet": "npc_018",
    "kind": "routine",
-   "rows": 9
+   "rows": 10
   },
   {
    "sheet": "npc_018_trg",
@@ -350,7 +350,7 @@
   {
    "sheet": "npc_019",
    "kind": "routine",
-   "rows": 12
+   "rows": 14
   },
   {
    "sheet": "npc_019_trg",
@@ -360,7 +360,7 @@
   {
    "sheet": "npc_020",
    "kind": "routine",
-   "rows": 18
+   "rows": 20
   },
   {
    "sheet": "npc_020_trg",
@@ -370,12 +370,12 @@
   {
    "sheet": "npc_021",
    "kind": "routine",
-   "rows": 20
+   "rows": 22
   },
   {
    "sheet": "npc_022",
    "kind": "routine",
-   "rows": 13
+   "rows": 15
   },
   {
    "sheet": "npc_stat",
@@ -399,7 +399,7 @@
   },
   {
    "sheet": "rail",
-   "kind": "table",
+   "kind": "rail",
    "rows": 80
   },
   {
@@ -431,11 +431,6 @@
    "sheet": "stat_mod",
    "kind": "table",
    "rows": 3
-  },
-  {
-   "sheet": "tpl",
-   "kind": "table",
-   "rows": 8
   },
   {
    "sheet": "variable",

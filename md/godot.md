@@ -1,7 +1,7 @@
 # Godot 프로젝트 진행
 
 > 큰 순서: **① Godot 프로젝트 진행 → ② CSV 구조 확정 → ③ 시트 시스템(구글 시트) 만들기**
-> 지금 단계: **G1a 끝 → 다음 G1b (루틴 처리)**
+> 지금 단계: **G1b 끝 → 다음 G2 (화면 없는 시뮬레이션)**
 > Godot 작업을 시작할 때 이 파일부터 읽는다. 게임 규칙은 `md/system.md`에 있고, 여기서는 **규칙 번호만 가리킨다** (같은 내용을 두 곳에 쓰지 않음).
 
 ---
@@ -12,14 +12,14 @@
 |---|---|---|---|
 | G0 | 준비 — `game/` 프로젝트 · 변환 스크립트 뼈대 · 문서 | ✅ 2026-12-17 | `fa1b4f0` |
 | G1a | 데이터 — 변환 첫판 · D1 검사 · `DataLoader` · 시험 | ✅ 2026-12-18 | `048fd9e` |
-| G1b | 루틴 처리 — `tpl` 펼치기 · label → 행 번호 · D2(일부)·D3·D4(label)·D5 | ⬜ 다음 | |
-| G2 | 화면 없는 시뮬레이션 + 디버그 화면 | ⬜ | |
+| G1b | 루틴 처리 — `tpl` 펼치기 · label → 행 번호 · D2(일부)·D3·D4(label)·D5 | ✅ 2026-12-18 | (이 커밋) |
+| G2 | 화면 없는 시뮬레이션 + 디버그 화면 | ⬜ 다음 | |
 | G3 | 대화 | ⬜ | |
 | G4 | 레일 + 텍스트 플레이 | ⬜ | |
 | G5 | 회색 박스 맵 (`map/layout.json`에서 생성) | ⬜ | |
 | G6~ | 엿듣기 · 교환·훔치기 · 전투 · 책갈피·저장 · 레일 봇 시험 | ⬜ (그때 제안) | |
 
-**다음 할 일**: G1b 반영 (3장 G1b)
+**다음 할 일**: G2 제안 (시간·상태·조건식 평가기 모양(9장) · 루틴 실행기 · 디버그 화면)
 
 ---
 
@@ -78,11 +78,21 @@ gd_project/
 - 검증: 시트 88개 · 행 3,204개 · 오류 0 · 경고 68 (안 쓰는 상수 — 게임 코드가 읽기 시작하면 줄어듦) · 오류를 심은 복사본에서 접두사·int·time·전역 중복·`ref:`·짝 없는 트리거·정의 안 된 `cfg.`를 모두 잡고 출력하지 않음 · Godot 시험 15개 통과(틀린 기대값 → 종료 코드 1 확인)
 - CSV는 고치지 않음 — 처음 검사의 오류 29개는 모두 `tpl` 표기(행동 `tpl`·묶음 본문 `{x}`)라 변환기 쪽에서 G1b로 넘김
 
-**G1b ⬜ 다음** 루틴 처리
-- `tpl` 펼치기 (TP1~TP9 · 펼친 결과 보고) · `label` → 행 번호 · 빈 `next`/`else`/`fail` → 다음 행 번호 · 루틴 JSON에 `labels` 찾아보기표
-- 트리거 `label` → 짝 루틴의 행 번호
-- 검사: D5 전체 · D3 `label` 3줄 · D4 `label`·`id`·`on_` 구간 · D2 첫 줄(괄호 짝 · 모르는 이름 · 없는 id)
-- 끝나는 기준: 루틴·트리거가 행 번호로 이어짐 · 오류 0 · Godot 시험에 루틴 따라가기 추가
+**G1b ✅ (2026-12-18)** 루틴 처리
+- 한 일: 변환기를 모듈로 나눔(`common.py`·`routines.py`·`exprs.py`) · `tpl` 펼치기(TP1~TP9, 결과 보고 `report/tpl.md`) · `label` → 행 번호 · 빈 `next`/`else`/`fail` → 다음 행 번호(마지막 행 = -1) · 루틴 JSON `labels` · 트리거 `row` · `tpl.csv`는 내보내지 않음(TP7) · `Data.label_row()` · 시험 9개 추가
+- 검사: D5 전체 · D3 `label` 3줄 · D4 처리 구간(`on_`·`return`·`end`·bark·actor·중복) · D2 첫 줄(괄호 짝 · 모르는 이름 · 없는 id · `mem.` 표기)
+- 처음 검사에서 **CSV 오류 14개** → 고침 (아래 표) · 결과: 시트 87개(tpl 제외) · 행 3,252개 · 오류 0 · 경고 152 · Godot 시험 24개 통과 · 오류를 심은 복사본에서 새 검사 모두 감지
+
+| 시트 | 오류 | 고친 것 |
+|---|---|---|
+| `npc_004` 아서 | 처리 구간 영역에 일반 label `to_party`·`party`·`home` (TR10) | 세 행을 첫 `on_` 위(본 루틴 영역)로 옮김 — 마사·루시의 `to_party`와 같은 자리 · `on_saved` `next` = `to_party` |
+| `npc_007` 프랭크 | 처리 구간 영역에 `ar_go`·`ar_lost` (TR10) | `on_ar_go`·`on_ar_lost`로 이름 바꿈 (`call` 구간이 함께 쓰는 몸통 → `return` 때문에 처리 구간에 남김) · `on_stop` `next` = `on_ar_go` |
+| `npc_008` 바니 | `ret`·`ret2` `goto` 목적지가 `target` 칸 · 빈 `next`로 `on_` 흘러듦 3곳 · 처리 구간 영역에 `dead` | 목적지를 `next`로 · `on_warm` 소파 뒤 `end` · `on_collapse` `next` = `on_die` · `dead` → `on_dead` (죽은 뒤 다른 트리거가 안 걸리게) |
+| `npc_012` 프레드 | 빈 `next`로 `on_open_back`에 흘러듦 | `next` = `on_open_back` |
+| `npc_013` 데비 | 처리 구간 영역에 `hide`·`f_alone` | `hide`는 아무도 안 가리켜 label 지움 · `f_alone` 두 행은 본 루틴 영역으로 (혼자 집에 감 · 프레드 조건 `debbie.node == f_alone` 그대로) |
+| `npc_015` 낸시 · `npc_018` 마못 | 30:00까지 머문 뒤 빈 `next`로 `on_` 흘러듦 | `end` 행 추가 |
+
+- 예방 (같은 커밋): CLAUDE.md "CSV를 고친 뒤 `convert.py --check` 오류 0" · system 4.12 TR10 아래 "처리 구간에서 이어지는 행을 어디에 둘지" 기준 · 부록 D4 (빈 `fail`만 = 경고 · 처리 구간 범위) · cheatsheet 6장 점검 세 줄
 
 ### G2 화면 없는 시뮬레이션
 - 분 단위 시간 · 변수·`mem` · 조건식 · 루틴 실행기(`next`/`else`/`fail`) · 트리거 · 루프 초기화
@@ -126,10 +136,11 @@ gd_project/
 | `sheet(name) -> Array[Dictionary]` · `sheet_info(name)` · `sheet_names()` | 시트의 행들 · JSON 전체 · 시트 목록 |
 | `row(sheet, id) -> Dictionary` · `has_id(id)` | id로 행 하나 (없으면 빈 사전) · 전역 id 표(1.3)에 있는지 |
 | `dialogue(id) -> Array[Dictionary]` · `has_dialogue(id)` | 대화 한 편의 행들 |
+| `label_row(sheet, label) -> int` | 루틴 label의 행 번호 (없으면 -1 · 묶음 안 label은 `묶음#n.label`) |
 | `cfg_int` · `cfg_float` · `cfg_bool` · `cfg_time(name)` | config 값 (`cfg_time`은 분) |
 | `data_hash` · `load_errors` | 데이터 해시(세이브 무효 판단) · 읽기 문제 목록 |
 
-- JSON 숫자는 Godot에서 모두 float로 읽힘 → 로더가 `columns`의 `int`·`time` 열을 int로 되돌림 (config `value`는 그 행의 `type`)
+- JSON 숫자는 Godot에서 모두 float로 읽힘 → 로더가 `columns`의 `int`·`time`·`ref:label` 열과 트리거 `row`·`labels`를 int로 되돌림 (config `value`는 그 행의 `type`)
 
 ---
 
@@ -142,7 +153,25 @@ gd_project/
 1. 읽기: 1행 키 · 2행 타입 · 3행 설명 건너뜀 · `#` 주석 행·메모만 있는 행 빼기 · 열 수가 헤더와 다르면 오류
 2. 시트 종류 (ET1-2): 이름 그대로인 표 22장 / `npc_`·`event_` + `nnn` 루틴 / `…_trg` 트리거 / `dlg_` 대사
 3. 값 변환 (아래 표) — 빈 칸·`_` 메모 열은 키를 뺌
-4. 검사 D1 · 5. 출력 (시트마다 JSON 하나 + `_manifest.json`)
+4. 검사 D1
+5. 루틴 처리 (`routines.py`): 묶음 펼치기 → label 해석·빈 칸 채우기·처리 구간 흐름 검사 → 트리거
+6. 식 이름 검사 (`exprs.py`) · 아무도 가리키지 않는 label 경고
+7. 출력 (시트마다 JSON 하나 + `_manifest.json` · 작성용 `tpl` 제외)
+
+**루틴 처리** (system 4.6·4.8·4.12·4.16)
+- 묶음: `tpl` 행 → 본문으로 바꿈. `{x}`는 `param` 값, `{self.x}`는 주인(`character`·`event`의 `sheet_num` 행) 값 → 칸 타입대로 다시 변환·`ref:` 검사. `tpl` 행의 `label`·`cond`·`start`는 펼친 첫 행에 (TP4, 첫 행에 같은 칸이 있으면 오류). 묶음 안 label → `묶음#n.label` (TP5). `_after` → 묶음 마지막 행의 다음 행 (TP9, 루틴을 다 펼친 뒤 계산 → 묶음 안 묶음도 맞음)
+- 펼친 행에는 `_tpl`(예: `go_home#2`)·`_tpl_line`(tpl.csv 줄)이 붙음 — 오류 위치 `npc_004:36(go_home#2 tpl:9)`
+- 빈 `next`·`else`·`fail` → 다음 행 번호, 마지막 행 → -1 (루틴 끝)
+- **TR2-3 흘러듦**: 다음 행이 `on_` label인데 빈 `next`(조건이 있으면 빈 `else`도)로 넘어감 → 오류 / 실패할 수 있는 행동(`action.csv` `fail_pre`·`fail_run` · `start` · `duration`+`end`)의 빈 `fail`만 → 경고
+- **처리 구간의 범위** = `on_` label에서 `next`·`else`·`fail`을 따라 실제로 갈 수 있는 행 (본 루틴 영역으로 나가면 끝) → `goto on_공통몸통`의 `return`도 셈 (TR2-5·`end` 경고)
+- 아무도 가리키지 않는 label 경고: `next`·`else`·`fail` · 트리거 · 식 안의 이름(`x.node == label`) · `rail.csv` `gate`에 없는 label (묶음 안 label 제외)
+
+**식 이름 검사** (4.5 · 4.18) — 식 칸의 모든 모양(조건식 · 효과 `a = b / c = d` · 보정 `attack +15` · `조건 ? 값` · `~10`)에서 **이름만** 봄 (문법은 G2 평가기)
+- 괄호 짝 · 쓸 수 없는 글자 · 없는 함수
+- `mem.x` = 범위 `mem` 변수 (그날 변수에 `mem.` → 오류) / 그냥 이름이 `mem` 변수면 "`mem.` 빠짐" 오류
+- `end.x` = `reason`·`time`·`sleep`·`ending`·스탯 / `id.x`·`self.x`·`target.x` = 상태값·스탯
+- 그냥 이름 = 그날 변수 · 전역 id·spot·엔딩 id · 대화 id · 루틴 label · 행동(`action`·`player_action`·내장) · enum 값(모든 시트 2행 · 실패 코드 · `end.reason` 값 · 대사 `->fail:코드`) · 스탯 · `time`·`loop`·`self`·`target`·`true`·`false`
+- 칸 전용: `stat.csv` `phil_wake`의 `reset` / `chose()`·`ever_chose()`의 선택지 이름은 G3에서
 
 | 타입 | JSON |
 |---|---|
@@ -168,7 +197,11 @@ gd_project/
 | 묶음 | 구현 | 남은 것 |
 |---|---|---|
 | D1 | ✅ 전체 — 타입·enum · id 형식·중복 · `sheet_num` 중복·999 · 전역 id 중복 · `ref:`(label 제외) · 시트 접두사 · ET1-3 짝 · TR1-3 · 대화 id 중복 · `cfg.` 정의·`set`·미사용(게임 코드의 `cfg_int("…")` 등도 쓴 것으로 셈) | `ref:label`은 G1b |
-| D2~D12 | — | 3장 단계별 (G1b D2 일부·D3·D4·D5 · G2 · G3 D10 · G4 D11 · G5 D6 · G6~ D8·D9·D12) |
+| D2 | 첫 줄(식 문법은 이름·괄호만 · 정의 안 된 변수·`mem` · 없는 id) · `mem.` 표기 (4.18) | 예약어 이름 · 상태값 대상 · `target ==` · `set` · `phil_wake`·`phil_cap` 값 등 (G2) |
+| D3 | `label` 3줄 (없음·중복 오류 · 안 가리킴 경고) | 나머지 (G2) |
+| D4 | ✅ 전체 | — |
+| D5 | ✅ 전체 (`user` 불일치만 G2 D3 `user` 검사와 함께) | `user` |
+| D6~D12 | — | 3장 단계별 (G3 D10 · G4 D11 · G5 D6 · G6~ D8·D9·D12) |
 
 - 작성용 예외: 행동 `tpl`은 `action.csv`에 없어도 됨 (TP7) · `tpl.csv`의 `{x}` 칸은 펼친 뒤 검사 (G1b) · `cutscene` `speaker`의 `narr` (CS7)
 
@@ -203,6 +236,9 @@ gd_project/
 | 2026-12-18 | 부록 D 검사는 그 검사를 쓰는 단계에서 붙임 | 변환에 꼭 필요한 것부터 |
 | 2026-12-18 | 보고서 `tools/convert/report/`는 커밋 안 함 | 매번 바뀌는 생성물 |
 | 2026-12-18 | `Data`는 사전 + 타입 있는 조회 함수 · 시트별 클래스는 ② 뒤 | 열이 바뀔 수 있는 동안 고칠 곳 하나 |
+| 2026-12-18 | 처리 구간 영역(첫 `on_` 아래)의 일반 label: 본 생활로 돌아가는 줄기는 위로 옮기고, `call` 공통 몸통·죽음처럼 처리 구간에 남아야 하는 것은 `on_` 이름 | TR10 — 영역이 실행 상태(우선순위·복귀 지점)를 정함 |
+| 2026-12-18 | TR2-3: 빈 `fail`로만 흘러들 수 있으면 경고 | 실패가 드문 행동까지 오류로 막지 않음 |
+| 2026-12-18 | CSV 고친 뒤 `convert.py --check` 오류 0을 작업 규칙으로 (CLAUDE.md) | 이번 오류 14개는 규칙은 있었지만 검사기가 없어 생김 |
 
 ---
 
@@ -239,4 +275,5 @@ gd_project/
 - ~~JSON 모양~~ → 5장 (2026-12-18)
 - (G2) 조건식을 Godot `Expression`에 넘기는 모양 — `arthur.node`·`near(lucy, arthur)`의 id·대상 처리
 - (G3) 대사 `ctl` 흐름을 파이썬이 도착 행 번호로 풀지
+- (G2) 묶음 안 label `sleep`(`go_home`)·`free`(`stage_force`)는 예약어(행동 `sleep` · 레일 `go` 값 `free`)와 같음 — D2 예약어 검사를 넣을 때 이름 바꿈 (4.5 "예약어를 label로 못 씀")
 - (나중) 내보내기(빌드) 때 `data/*.json`을 넣는 설정 · 한글 글꼴

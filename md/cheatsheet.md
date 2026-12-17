@@ -159,7 +159,10 @@ no_bat | move   | bar          |            ← 맨손으로 술집에
 ## 6. 넘기기 전 점검
 
 - [ ] `on_` 구간이 본 루틴의 마지막 `end` **아래**에 있고, 행 순서로 흘러 들어가지 않는가 (TR2-3)
+- [ ] 첫 `on_` label **아래에 `on_`이 아닌 label이 없는가** (TR10) — 평소 생활로 돌아가는 줄기는 본 루틴 영역에, 처리 구간에 남을 몸통은 `on_` 이름
+- [ ] `goto`·`branch`의 목적지는 **`next`·`else` 칸** (`target` 칸 아님)
 - [ ] `call` 구간이 `return`으로 끝나는가 / `jump` 구간에 `return`이 없는가
+- [ ] `python3 tools/convert/convert.py --check` 오류 0
 - [ ] 공동 구간 밖 `talk`의 상대 시트에 `join`이 있는가 (GT5)
 - [ ] 다른 NPC가 연 문·바꾼 변수를 **같은 분에** 읽고 있지 않은가 (TR13)
 - [ ] `locked`로 시작하는 장소를 여는 `unlock`이 누군가의 루틴에 있는가 (3.1)

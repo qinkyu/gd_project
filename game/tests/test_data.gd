@@ -48,8 +48,59 @@ func _ready() -> void:
 	_check(prep.size() == 5 and prep[0].get("speaker", "") == "lucy", "tk009_prep 5줄 · 첫 화자 lucy")
 	_check(Data.has_dialogue("bk001_to_nancy"), "bark bk001_to_nancy 있음")
 
+	_test_routines()
 	print("데이터 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
+
+
+## G1b — 루틴은 행 번호로 이어지고 tpl은 펼쳐져 있음
+func _test_routines() -> void:
+	var bad_jumps: int = 0
+	var bad_triggers: int = 0
+	var routines: int = 0
+	for name: String in Data.sheet_names():
+		var info: Dictionary = Data.sheet_info(name)
+		var kind: String = str(info.get("kind", ""))
+		if kind == "routine":
+			routines += 1
+			var rows: Array[Dictionary] = Data.sheet(name)
+			for r: Dictionary in rows:
+				if str(r.get("action", "")) == "tpl":
+					bad_jumps += 1  # 펼쳐지지 않은 묶음
+				for key: String in ["next", "else", "fail"]:
+					var v: Variant = r.get(key)
+					if typeof(v) != TYPE_INT or int(v) < -1 or int(v) >= rows.size():
+						bad_jumps += 1
+		elif kind == "trigger":
+			var routine: String = name.trim_suffix("_trg")
+			for t: Dictionary in Data.sheet(name):
+				if t.has("label"):
+					var at: int = int(t.get("row", -1))
+					var target: Dictionary = Data.sheet(routine)[at] if at >= 0 else {}
+					if typeof(t.get("row")) != TYPE_INT or target.get("label", "") != t["label"]:
+						bad_triggers += 1
+	_check(routines > 0 and bad_jumps == 0, "루틴 %d장 · next/else/fail 모두 행 번호 (-1 = 끝) · tpl 남지 않음 (문제 %d)" % [routines, bad_jumps])
+	_check(bad_triggers == 0, "트리거 row가 그 label 행을 가리킴 (문제 %d)" % bad_triggers)
+	_check(not Data.sheet_names().has("tpl"), "작성용 tpl 시트는 내보내지 않음")
+
+	# npc_003 리타 square = stage_force 묶음 펼침 (TP4 · TP9)
+	var rita: Array[Dictionary] = Data.sheet("npc_003")
+	var sq: int = Data.label_row("npc_003", "square")
+	var first: Dictionary = rita[sq] if sq >= 0 else {}
+	_check(first.get("action", "") == "command" and first.get("talk_id", "") == "tk003_square" and int(first.get("end", 0)) == 438,
+		"square 첫 행 = command · tk003_square · end 07:18(438)")
+	_check(str(first.get("cond", "")) == "mem.rail_stage == 3" and int(first.get("start", 0)) == 420, "tpl 행의 cond·start가 펼친 첫 행에 붙음")
+	_check(int(first.get("next", -2)) == sq + 2 and int(first.get("fail", -2)) == sq + 2, "_after = 묶음 다음 행 (sq+2)")
+	var free_row: int = Data.label_row("npc_003", "stage_force#1.free")
+	_check(free_row == sq + 1 and str(rita[free_row].get("cond", "")) == "near(rita, phil) && !talked(tk003_square)", "묶음 안 label 고유화 · {self.id}·{talk} 대입")
+
+	# go_home = {self.home}·{self.bed} (아서 lodg… 주인방)
+	var home: int = Data.label_row("npc_004", "home")
+	var arthur: Dictionary = Data.row("character", "arthur")
+	var arthur_rows: Array[Dictionary] = Data.sheet("npc_004")
+	_check(home >= 0 and arthur_rows[home].get("target", "") == arthur.get("home", "?") and arthur_rows[home + 1].get("spot", "") == arthur.get("bed", "?"),
+		"go_home: target = 아서 home · spot = 아서 bed")
+	_check(arthur_rows[home + 2].get("action", "") == "end", "go_home 끝 = end")
 
 
 func _check(ok: bool, label: String) -> void:

@@ -3,12 +3,12 @@
   "kind": "trigger",
   "columns": {"id": "string", "cond": "expr", "mode": "enum:jump|call|bark", "label": "ref:label", "param": "ref:bark", "actor": "ref:character", "priority": "int", "repeat": "enum:once|always", "cooldown": "int", "force": "bool"},
   "rows": [
-    {"_line": 4, "id": "die", "cond": "time >= 1420", "mode": "jump", "label": "on_die", "priority": 90, "repeat": "once", "force": true},
-    {"_line": 5, "id": "collapse", "cond": "time >= 1380 && time < 1420", "mode": "jump", "label": "on_collapse", "priority": 80, "repeat": "once", "force": true},
-    {"_line": 6, "id": "warm", "cond": "barney.place == lodg_lobby && talked(tk005_barney)", "mode": "jump", "label": "on_warm", "priority": 50, "repeat": "once", "force": true},
-    {"_line": 7, "id": "church_refused", "cond": "talked(tk020_barney)", "mode": "jump", "label": "on_church_refused", "priority": 50, "repeat": "once", "force": true},
-    {"_line": 8, "id": "dinner", "cond": "barney_follow && barney.place == bar && time >= 1020 && time < 1350", "mode": "jump", "label": "on_dinner", "priority": 50, "repeat": "once", "force": true},
-    {"_line": 9, "id": "follow", "cond": "barney_follow && time < 1420", "mode": "jump", "label": "on_follow", "priority": 40, "repeat": "always", "force": true},
-    {"_line": 10, "id": "alms", "cond": "barney_alms && time >= 1020 && time < 1350", "mode": "jump", "label": "on_alms", "priority": 30, "repeat": "once"}
+    {"_line": 4, "id": "die", "cond": "time >= 1420", "mode": "jump", "label": "on_die", "priority": 90, "repeat": "once", "force": true, "row": 21},
+    {"_line": 5, "id": "collapse", "cond": "time >= 1380 && time < 1420", "mode": "jump", "label": "on_collapse", "priority": 80, "repeat": "once", "force": true, "row": 19},
+    {"_line": 6, "id": "warm", "cond": "barney.place == lodg_lobby && talked(tk005_barney)", "mode": "jump", "label": "on_warm", "priority": 50, "repeat": "once", "force": true, "row": 10},
+    {"_line": 7, "id": "church_refused", "cond": "talked(tk020_barney)", "mode": "jump", "label": "on_church_refused", "priority": 50, "repeat": "once", "force": true, "row": 13},
+    {"_line": 8, "id": "dinner", "cond": "barney_follow && barney.place == bar && time >= 1020 && time < 1350", "mode": "jump", "label": "on_dinner", "priority": 50, "repeat": "once", "force": true, "row": 15},
+    {"_line": 9, "id": "follow", "cond": "barney_follow && time < 1420", "mode": "jump", "label": "on_follow", "priority": 40, "repeat": "always", "force": true, "row": 9},
+    {"_line": 10, "id": "alms", "cond": "barney_alms && time >= 1020 && time < 1350", "mode": "jump", "label": "on_alms", "priority": 30, "repeat": "once", "row": 17}
   ]
 }

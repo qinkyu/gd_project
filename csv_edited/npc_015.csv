@@ -38,5 +38,6 @@ alone,,,,,move,,house_nancy_front,,,,,,,,,,,22:16 도착
 ,,,,,unlock,,hospital,,,,,,,,,,,프레드가 잠그지 않음 — 열려 있으면 그대로 (낸시 key_hospital)
 ,,,,,move,,hospital,,,,,,,,,,,
 duty,,,,30:00,stay,,,,tk015_duty,mo015_hum,,,,,desk,write,밤에 병원에서 당직을 서는 낸시를 봤다,23:00 당직 — 바니가 오면 트리거 barney
+,,,,,end,,,,,,,,,,,,,하루 끝 — 아래 처리 구간으로 흘러들지 않게 (TR2-3)
 on_barney,,,,,interrupt,,phil,,tk015_barney,,,,,,,,,"""이미 늦었어요"" / mem.barney_tries >= 문턱이면 필의 선택지 *accept가 더해짐 → ""가끔은 그냥 가시는 분도 있어요"" → mem.barney_accepted (plan 8.6 · CH7)"
 ,,,,,return,,,,,,,,,,,,,

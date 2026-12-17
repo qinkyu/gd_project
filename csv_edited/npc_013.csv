@@ -23,16 +23,16 @@ no_wed,,,,,lock,,house_fred,,,,,,,,,,,
 ,,,,18:00,stay,,,,tk013_park,mo013_park,,,,,ice_block,sculpt,공원에서 혼자 얼음을 깎는 데비를 봤다,"결혼식에 안 간 날 — 공원 얼음 덩어리 · 혼잣말 ""3시까지…… 아직 시간 있어."" (15:30 넘으면 ""……끝났네."") / 프레드는 15:48~17:49 집에 혼자 (npc_012)"
 ,,,,,move,,house_fred_bedroom,,,,,,,,,,,18:15 도착 — 프레드는 술집
 ,,,,22:00,stay,,,,,,,,,,,read,,파티에 안 감
+f_alone,,,,,bark,,,bk013_nowhere,,,,,,,,,,"""……역시 갈 데가 없네."" — 필이 문을 안 열어 줌 · 곁에 없음 / 프레드는 숙소에 와도 두드리지 않고 귀가 (npc_012)"
 ,,,,,goto,,,,,,home,,,,,,,
 on_flee,,,,22:00,follow,,phil,,tk013_flee,,,,,,,,데비가 나를 따라다녔다,"트리거 flee — 도망 (plan 9.6 debbie_escape) · 필을 따라다님: 마을 출구(트리거 no_exit ""……도망칠 데도 없네"") → 공원 얼음 덩어리에서 함께 조각 / 15:00 결혼식에 안 감 → 취소"
 ,,,,22:12,escort,,phil,lodg_hall,tk013_hide,,,,f_alone,,,,,"일반 강제 노드 (RL12-5 · 자유에만 생기는 약속) — ""어디 숨을 데 없어요?"" 숙소로 (공원에서 9분)"
 ,lodg_rm1.state == open,,,22:22,wait_until,,,,tk013_hide,,,,f_alone,,door_lodg_rm1,wait,,필이 숙소1 문을 열어 주기를 기다림 (unlock_door · KY7) — 프레드 22:23 도착 전
 ,,,,,move,,lodg_rm1,,,,,,,,,,,
-hide,fred.node == home,,,23:30,wait_until,,,,,,,,f_alone,FALSE,bed_2,nervous,,"프레드가 돌아갈 때까지 — 필이 문을 잠갔으면(lock_door) 23:00까지 두드리다 감 / 열려 있으면 난입 → 트리거 caught"
+,fred.node == home,,,23:30,wait_until,,,,,,,,f_alone,FALSE,bed_2,nervous,,프레드가 돌아갈 때까지 — 필이 문을 잠갔으면(lock_door) 23:00까지 두드리다 감 / 열려 있으면 난입 → 트리거 caught
 ,,,,,interrupt,,phil,,tk013_night,,,,f_alone,,,,숙소1에서 데비와 밤을 보냈다,"밤 대화 ""나는 도망칠 핑계가 필요했을 뿐이에요. 당신도 그렇죠?"" → mem.debbie_night (암전 · plan 9.6)"
 ,,,,,sleep,,,,,,,,,,bed_2,,,day_end까지 / 필은 bed_1
 ,,,,,end,,,,,,,,,,,,,
-f_alone,,,,,bark,,,bk013_nowhere,,,,,,,,,,"""……역시 갈 데가 없네."" — 필이 문을 안 열어 줌 · 곁에 없음 / 프레드는 숙소에 와도 두드리지 않고 귀가 (npc_012)"
 ,,,,,goto,,,,,,home,,,,,,,
 on_caught,,,,23:30,follow,,fred,,,,,,,FALSE,,,프레드에게 끌려 돌아가는 데비를 봤다,트리거 caught — 프레드가 들이닥침 (npc_012 burst) → 필 기절 · 프레드를 따라 귀가 · 하룻밤 실패
 ,,,,,goto,,,,,,home,,,,,,,

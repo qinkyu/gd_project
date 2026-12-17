@@ -28,18 +28,18 @@ probe,,,,13:30,stay,,,,tk007_probe,,,,,,truck_side,investigate,수송차 앞에�
 ,,,,,move,,police_station,,,,,,,,,,,13:49 도착
 ,,,,,goto,,,,,,office_pm,,,,,,,
 on_chase,,,,,bark,,,bk007_chase,,,,,,,,,,"""거기 서십시오! 마못을 내려놓으세요!"" (plan 8.2 marmot_steal)"
-,,,,,goto,,,,,,ar_go,,,,,,,
+,,,,,goto,,,,,,on_ar_go,,,,,,,
 on_report,,,,,bark,,,bk007_report,,,,,,,,,,"""또 술집입니까. 출동합니다."" — 거스 신고 police_called (단계 3 rampage · 자유 prank_rampage)"
-,,,,,goto,,,,,,ar_go,,,,,,,
-on_stop,,,,,bark,,,bk007_stop,,,,,,,,,,"""정지! 경찰입니다. 그 자리에 서십시오."" — 폭행·훔치기를 직접 봄 (CB9)"
-ar_go,,,,,seek,,phil,,,,,,ar_lost,,,run,,필을 쫓아감 (시간 제한 없음 · 놓치면 absent → ar_lost)
+,,,,,goto,,,,,,on_ar_go,,,,,,,
+on_stop,,,,,bark,,,bk007_stop,,,on_ar_go,,,,,,,"""정지! 경찰입니다. 그 자리에 서십시오."" — 폭행·훔치기를 직접 봄 (CB9)"
+on_ar_go,,,,,seek,,phil,,,,,,on_ar_lost,,,run,,필을 쫓아감 (시간 제한 없음 · 놓치면 absent → ar_lost)
 ,,,,,interrupt,,phil,,tk007_arrest,,,,,,,,,"""손님, 진정하십시오. 절차대로 연행하겠습니다."" / 단계 3 필이 주문하면 ""……근무 중입니다."" / ""규정상 하룻밤 유치장입니다."" — 사유별 ? 분기"
 ,marmot_held,,,,set,,marmot_held,FALSE,,,,,,,,,,안고 있던 마못을 내려놓게 함 → 마못 트리거 freed (npc_018 · plan 8.2) / 조건 거짓이면 다음 행
 ,,,,,execute,,phil,arrest,,,,,,,,,,필 → 유치장 (sealed · 레일 단계 3 rampage goal)
 ,,,,,move,,police_station,,,,,,,,,,,
 ,,,20,,stay,,,,tk007_office,,,,,,seat_desk,write,,조서 작성
 ,,,,,return,,,,,,,,,,,,,끊긴 노드로 (자동 복귀 이동 TR9-6)
-ar_lost,,,,,bark,,,bk007_lost,,,,,,,,,,"""……놓쳤군."""
+on_ar_lost,,,,,bark,,,bk007_lost,,,,,,,,,,"""……놓쳤군."""
 ,,,,,return,,,,,,,,,,,,,
 on_card,,,,,bark,,,bk007_card,,,,,,,,,,"""이건…… 설마, 그 카드인가?"" (plan 8.4)"
 ,,,,,take,,,rookie_card,,,,,,FALSE,,pick_up,프랭크가 낡은 야구 카드에 넋을 놓았다,바닥의 카드를 주움 (target 비움 = 바닥)

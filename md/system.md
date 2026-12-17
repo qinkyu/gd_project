@@ -1152,6 +1152,10 @@ fire  | hospital_fire | jump | on_fire | force: TRUE  ← 수송 중이어도 �
 | 처리 구간 안에서 `end` | 처리 구간 상태 유지 → 파이썬 **경고** |
 
 - 파이썬 검증 추가: **첫 `on_` label 아래에 `on_`이 아닌 label이 있으면 오류**
+- **처리 구간에서 이어지는 행을 어디에 둘지** (2026-12-18 — 위 오류 8곳이 이 기준이 없어 생김)
+  - 처리 뒤 **평소 생활로 돌아가는 줄기**(파티·귀가 등)는 **본 루틴 영역**(첫 `on_` 위)에 두고, `on_` 구간에서 `next`·`goto`로 보냄 → 그 행에 닿는 순간 처리 구간이 끝나 트리거가 평소대로 (예: 아서 `on_saved` → `to_party`, 마사·루시의 `to_party`와 같은 자리)
+  - **처리 구간에 남아야 하는 것**(여러 `call` 구간이 함께 쓰는 몸통 — `return`이 복귀 지점을 써야 함 · 죽음처럼 다른 트리거가 걸리면 안 되는 상태)은 `on_` 이름 (예: 프랭크 `on_ar_go` · 바니 `on_dead`)
+  - `on_` 구간의 마지막 행이 다음 `on_` 구간으로 이어져야 하면 `next`에 그 label을 적음 (`goto on_other`와 같음 — 행 순서에 맡기지 않음, TR2-3)
 - 세이브에 `handler_priority`, `return_point`, 보류 목록 함께 저장
 
 **TR11. 처리 구간 vs 고정 일정(`!HH:MM`) ✅**
@@ -2779,11 +2783,12 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 **D4. 처리 구간·트리거 (`npc_{nnn}_trg` · `event_{nnn}_trg`)**
 | 검사 | 결과 | 근거 |
 |---|---|---|
-| 행 순서로 `on_` 구간에 흘러듦 / 첫 `on_` label 아래에 `on_`이 아닌 label | 오류 | TR2-3 · TR10 |
+| 행 순서로 `on_` 구간에 흘러듦 (빈 `next`, 조건이 있으면 빈 `else`도) / 첫 `on_` label 아래에 `on_`이 아닌 label | 오류 | TR2-3 · TR10 |
+| 실패할 수 있는 행동(`action.csv` `fail_pre`·`fail_run` · `start` · `duration`+`end`)의 빈 `fail`로만 `on_` 구간에 흘러들 수 있음 | 경고 | TR2-3 |
 | 트리거 `id` 중복 / `cond` 빈 칸·식 오류 | 오류 | TR3 |
 | `jump`·`call`인데 `label` 없음·루틴에 없음·`on_`으로 시작 안 함 | 오류 | TR2-4 · TR3 |
 | `jump` 구간에 `return` | 오류 | TR2-5 · TR4-2 |
-| `call` 구간에 `return` 없음 / 처리 구간 안에서 `end` | 경고 | TR2-5 · TR10 |
+| `call` 구간에 `return` 없음 / 처리 구간 안에서 `end` — 처리 구간의 범위 = `on_` label에서 `next`·`else`·`fail`을 따라 **실제로 갈 수 있는 행** (본 루틴 영역으로 나가면 끝 · `goto on_공통몸통`의 `return`도 셈) | 경고 | TR2-5 · TR10 |
 | `bark`인데 `param` 없음 또는 `label` 있음 / NPC 트리거에 `actor` / 이벤트 `bark`에 `actor` 없음 | 오류 | TR3 |
 | `bark`에 `force` / 같은 `priority`·같은 조건의 트리거 | 경고 | TR3 |
 

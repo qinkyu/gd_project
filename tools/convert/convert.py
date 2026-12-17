@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""CSV → 실행용 JSON 변환 (G1a: 값 변환 + 부록 D1 검사).
+"""CSV → 실행용 JSON 변환 (G1a 값 변환·D1 · G1b 루틴 처리·D2 이름·D3 label·D4·D5).
 
 - 원본 폴더: 지금은 csv_edited/ (시트 시스템을 만든 뒤 csv/로 바꿈 — SOURCE_DIR 한 곳만 고치면 됨)
 - 출력 폴더: game/data/ (생성물 · 직접 수정 금지)
 - Python 3.9 표준 라이브러리만 사용
 - 규칙: md/system.md 1장(시트 형식)·부록 D(검사) · 진행: md/godot.md 5장
+- 모듈: common.py(시트·값 변환) · routines.py(tpl·label·트리거) · exprs.py(식 이름)
 
 결과
 - 오류: game/data/를 건드리지 않고 시트·줄·열을 출력, 종료 코드 1
@@ -19,6 +20,10 @@ import re
 import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
+
+from common import ID_RE, PLACEHOLDER_RE, Issues, Sheet, set_cell
+from exprs import check_exprs
+from routines import process_routines
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_DIR = ROOT / "csv_edited"  # 시트 시스템 뒤 ROOT / "csv"
@@ -41,48 +46,11 @@ GLOBAL_ID_TABLES = ["character", "event", "place", "item", "shop", "container"]
 # 행을 묶어 찾아보기표를 만드는 시트: 시트 → (묶는 열, JSON 키)
 GROUPED = {"dialogue": ("dlg", "dialogues"), "rail": ("rail", "rails"), "cutscene": ("cut", "cutscenes")}
 
-TIME_RE = re.compile(r"^(!?)(\d{1,2}):(\d{2})$")
-EXPR_TIME_RE = re.compile(r"(?<![\w.:])(\d{1,2}):(\d{2})(?![\w:])")
 CFG_RE = re.compile(r"\bcfg\.([a-z0-9_]+)")
 CFG_ASSIGN_RE = re.compile(r"\bcfg\.[a-z0-9_]+\s*(=(?!=)|\+=|-=)")
-ID_RE = re.compile(r"^[a-z0-9_]+$")
-PLACEHOLDER_RE = re.compile(r"\{[a-z0-9_.]+\}")  # tpl 본문의 {x}·{self.x} (4.16)
 AUTHOR_ACTIONS = {"tpl"}  # 작성용 행동 — 변환 때 펼쳐져 data/에는 남지 않음 (TP7)
+AUTHOR_SHEETS = {"tpl"}  # 작성용 시트 — JSON으로 내보내지 않음 (TP7)
 GAME_SCRIPTS = ROOT / "game" / "scripts"
-
-
-class Issues:
-    """오류·경고 모음. 위치는 '시트:줄 열' 형태."""
-
-    def __init__(self) -> None:
-        self.errors: List[str] = []
-        self.warnings: List[str] = []
-
-    def error(self, where: str, msg: str) -> None:
-        self.errors.append(f"{where} — {msg}")
-
-    def warn(self, where: str, msg: str) -> None:
-        self.warnings.append(f"{where} — {msg}")
-
-
-class Sheet:
-    """CSV 한 장: 1행 키 · 2행 타입 · 3행 설명 · 4행~ 데이터."""
-
-    def __init__(self, name: str, kind: str, keys: List[str], types: List[str],
-                 rows: List[Tuple[int, List[str]]]) -> None:
-        self.name = name
-        self.kind = kind
-        self.keys = keys
-        self.types = types
-        self.rows = rows  # (CSV 줄 번호, 칸 목록) — 주석 행·빈 행 제외
-        self.out_rows: List[Dict[str, object]] = []
-
-    def col(self, key: str) -> int:
-        return self.keys.index(key) if key in self.keys else -1
-
-    def values(self, key: str) -> List[Tuple[int, str]]:
-        i = self.col(key)
-        return [] if i < 0 else [(line, cells[i]) for line, cells in self.rows if cells[i] != ""]
 
 
 def sheet_kind(name: str) -> Optional[str]:
@@ -123,51 +91,6 @@ def read_sheet(path: Path, issues: Issues) -> Optional[Sheet]:
     return Sheet(name, kind, keys, types, rows)
 
 
-def to_minutes(h: str, m: str) -> int:
-    return int(h) * 60 + int(m)
-
-
-def convert_expr(text: str) -> str:
-    """조건식 안의 시각 HH:MM → 분. 나머지는 G2(평가기)에서 정함."""
-    return EXPR_TIME_RE.sub(lambda mt: str(to_minutes(mt.group(1), mt.group(2))), text)
-
-
-def convert_value(t: str, raw: str, where: str, issues: Issues) -> object:
-    """2행 타입대로 칸 하나를 바꿈. 잘못된 값은 오류를 적고 원래 문자열을 돌려줌."""
-    if t == "int":
-        if re.fullmatch(r"-?\d+", raw):
-            return int(raw)
-        issues.error(where, f"int가 아님: {raw!r}")
-        return raw
-    if t == "float":
-        try:
-            return float(raw)
-        except ValueError:
-            issues.error(where, f"float가 아님: {raw!r}")
-            return raw
-    if t == "bool":
-        if raw.upper() in ("TRUE", "FALSE"):
-            return raw.upper() == "TRUE"
-        issues.error(where, f"bool이 아님 (TRUE/FALSE): {raw!r}")
-        return raw
-    if t == "time":
-        mt = TIME_RE.match(raw)
-        if mt and int(mt.group(3)) < 60:
-            return to_minutes(mt.group(2), mt.group(3))
-        issues.error(where, f"time이 아님 (HH:MM·!HH:MM): {raw!r}")
-        return raw
-    if t.startswith("enum:"):
-        allowed = t[5:].split("|")
-        if raw not in allowed:
-            issues.error(where, f"enum 값이 아님: {raw!r} (허용 {'|'.join(allowed)})")
-        return raw
-    if t.startswith("list:"):
-        return [v.strip() for v in raw.split("|")]
-    if t == "expr":
-        return convert_expr(raw)
-    return raw  # string · ref:
-
-
 def convert_rows(sheet: Sheet, issues: Issues) -> None:
     """칸 값을 타입대로 바꿔 out_rows에 담음. 빈 칸·메모 열은 키를 뺌."""
     for line, cells in sheet.rows:
@@ -182,9 +105,7 @@ def convert_rows(sheet: Sheet, issues: Issues) -> None:
                 continue
             if sheet.name == "config" and key == "value":
                 t = row_type  # config 값은 그 행의 type 칸을 따름 (1.5)
-            if t == "time" and raw.startswith("!"):
-                row[key + "_force"] = True
-            row[key] = convert_value(t, raw, where, issues)
+            set_cell(row, key, t, raw, where, issues)
         sheet.out_rows.append(row)
 
 
@@ -312,6 +233,28 @@ def check_cfg(sheets: Dict[str, Sheet], issues: Issues) -> None:
         issues.warn(f"config {name}", "아무도 안 쓰는 상수 (CF5)")
 
 
+def rail_gate_labels(sheets: Dict[str, Sheet]) -> Set[str]:
+    """rail.csv gate 칸(인물:label|…)이 가리키는 label (D3 미사용 경고에서 뺌 · 검사는 G4 D11)."""
+    found: Set[str] = set()
+    for _, val in sheets["rail"].values("gate"):
+        for part in val.split("|"):
+            if ":" in part:
+                found.add(part.split(":", 1)[1].strip())
+    return found
+
+
+def check_unused_labels(sheets: Dict[str, Sheet], referenced: Set[str], issues: Issues) -> None:
+    """아무도 가리키지 않는 label → 경고 (4.6 · D3). 묶음 안 label(#)은 뺌."""
+    for sheet in sheets.values():
+        labels = sheet.extra.get("labels", {})
+        if not isinstance(labels, dict):
+            continue
+        for label, i in labels.items():
+            if "#" not in label and label not in referenced:
+                row = sheet.out_rows[i] if i < len(sheet.out_rows) else {}
+                issues.warn(f"{sheet.name}:{row.get('_line', '?')} label", f"아무도 가리키지 않는 label {label!r} (4.6)")
+
+
 def build_output(sheet: Sheet) -> Dict[str, object]:
     kind = sheet.kind if sheet.kind != "table" else sheet.name if sheet.name in GROUPED else "table"
     out: Dict[str, object] = {"sheet": sheet.name, "kind": kind}
@@ -329,6 +272,7 @@ def build_output(sheet: Sheet) -> Dict[str, object]:
             if current:
                 index[current][1] = i + 1
         out[out_key] = index
+    out.update(sheet.extra)  # 루틴 labels 등
     out["rows"] = sheet.out_rows
     return out
 
@@ -370,6 +314,15 @@ def main() -> int:
     check_refs(sheets, ids, issues)
     check_sheet_pairs(sheets, issues)
     check_cfg(sheets, issues)
+    tpl_report: List[str] = []
+    refs = process_routines(sheets, ids, issues, tpl_report)
+    all_labels: Set[str] = set()
+    for sheet in sheets.values():
+        labels = sheet.extra.get("labels", {})
+        if isinstance(labels, dict):
+            all_labels.update(k for k in labels if "#" not in k)
+    used = check_exprs(sheets, ids, all_labels, issues)
+    check_unused_labels(sheets, refs | used | rail_gate_labels(sheets), issues)
 
     if args.verbose or len(issues.warnings) <= 10:
         for w in issues.warnings:
@@ -383,6 +336,8 @@ def main() -> int:
     report = ["# 변환 보고", "", f"- 시트 {len(sheets)} · 행 {total_rows}", ""]
     report += ["## 오류", ""] + [f"- {e}" for e in issues.errors] + ["", "## 경고", ""] + [f"- {w}" for w in issues.warnings]
     (REPORT_DIR / "convert.md").write_text("\n".join(report) + "\n", encoding="utf-8")
+    tpl_text = ["# 묶음 펼친 결과 (TP7)", ""] + tpl_report
+    (REPORT_DIR / "tpl.md").write_text("\n".join(tpl_text) + "\n", encoding="utf-8")
 
     if issues.errors:
         print("오류가 있어 game/data/를 바꾸지 않음")
@@ -395,14 +350,16 @@ def main() -> int:
         old.unlink()
     digest = hashlib.sha256()
     manifest_sheets: List[Dict[str, object]] = []
-    for name in sorted(sheets):
-        text = dump(build_output(sheets[name]))
+    out_names = [n for n in sorted(sheets) if n not in AUTHOR_SHEETS]
+    for name in out_names:
+        built = build_output(sheets[name])
+        text = dump(built)
         (args.out / f"{name}.json").write_text(text, encoding="utf-8")
         digest.update(text.encode("utf-8"))
-        manifest_sheets.append({"sheet": name, "kind": sheets[name].kind, "rows": len(sheets[name].out_rows)})
+        manifest_sheets.append({"sheet": name, "kind": built["kind"], "rows": len(sheets[name].out_rows)})
     manifest = {"source": args.src.name, "data_hash": digest.hexdigest()[:16], "sheets": manifest_sheets}
     (args.out / "_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"출력 {args.out.relative_to(ROOT)} · JSON {len(sheets)}개 + _manifest.json · 해시 {manifest['data_hash']}")
+    print(f"출력 {args.out.relative_to(ROOT)} · JSON {len(out_names)}개 + _manifest.json (작성용 {', '.join(sorted(AUTHOR_SHEETS))} 제외) · 해시 {manifest['data_hash']}")
     return 0
 
 

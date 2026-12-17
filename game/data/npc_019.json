@@ -2,18 +2,21 @@
   "sheet": "npc_019",
   "kind": "routine",
   "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
+  "labels": {"home": 2, "bar": 5, "drunk": 6, "home_n": 8, "go_home#1.sleep": 9, "on_report": 11},
   "rows": [
-    {"_line": 4, "end": 570, "action": "stay", "spot": "bed_1"},
-    {"_line": 5, "action": "move", "target": "house_gus"},
-    {"_line": 6, "label": "home", "end": 996, "action": "stay", "talk_id": "tk019_chat", "overhear_id": "mo019_home"},
-    {"_line": 7, "action": "move", "target": "bar"},
-    {"_line": 8, "action": "unlock", "target": "bar"},
-    {"_line": 9, "label": "bar", "end": 1260, "action": "stay", "talk_id": "tk019_bar", "overhear_id": "mo019_open", "spot": "counter"},
-    {"_line": 10, "label": "drunk", "end": 1560, "action": "stay", "talk_id": "tk019_bar", "overhear_id": "ov019_drunk", "spot": "counter"},
-    {"_line": 11, "action": "lock", "target": "bar"},
-    {"_line": 12, "label": "home_n", "action": "tpl", "target": "go_home"},
-    {"_line": 13, "label": "on_report", "action": "set", "target": "police_called", "param": "TRUE"},
-    {"_line": 14, "action": "bark", "param": "bk019_report"},
-    {"_line": 15, "action": "return"}
+    {"_line": 4, "end": 570, "action": "stay", "spot": "bed_1", "next": 1, "else": 1, "fail": 1},
+    {"_line": 5, "action": "move", "target": "house_gus", "next": 2, "else": 2, "fail": 2},
+    {"_line": 6, "label": "home", "end": 996, "action": "stay", "talk_id": "tk019_chat", "overhear_id": "mo019_home", "next": 3, "else": 3, "fail": 3},
+    {"_line": 7, "action": "move", "target": "bar", "next": 4, "else": 4, "fail": 4},
+    {"_line": 8, "action": "unlock", "target": "bar", "next": 5, "else": 5, "fail": 5},
+    {"_line": 9, "label": "bar", "end": 1260, "action": "stay", "talk_id": "tk019_bar", "overhear_id": "mo019_open", "spot": "counter", "next": 6, "else": 6, "fail": 6},
+    {"_line": 10, "label": "drunk", "end": 1560, "action": "stay", "talk_id": "tk019_bar", "overhear_id": "ov019_drunk", "spot": "counter", "next": 7, "else": 7, "fail": 7},
+    {"_line": 11, "action": "lock", "target": "bar", "next": 8, "else": 8, "fail": 8},
+    {"_line": 12, "action": "move", "target": "house_gus_bedroom", "_tpl_line": 8, "_tpl": "go_home#1", "label": "home_n", "next": 9, "else": 9, "fail": 9},
+    {"_line": 12, "label": "go_home#1.sleep", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#1", "next": 10, "else": 10, "fail": 10},
+    {"_line": 12, "action": "end", "_tpl_line": 10, "_tpl": "go_home#1", "next": 11, "else": 11, "fail": 11},
+    {"_line": 13, "label": "on_report", "action": "set", "target": "police_called", "param": "TRUE", "next": 12, "else": 12, "fail": 12},
+    {"_line": 14, "action": "bark", "param": "bk019_report", "next": 13, "else": 13, "fail": 13},
+    {"_line": 15, "action": "return", "next": -1, "else": -1, "fail": -1}
   ]
 }

@@ -3,8 +3,8 @@
   "kind": "trigger",
   "columns": {"id": "string", "cond": "expr", "mode": "enum:jump|call|bark", "label": "ref:label", "param": "ref:bark", "actor": "ref:character", "priority": "int", "repeat": "enum:once|always", "cooldown": "int", "force": "bool"},
   "rows": [
-    {"_line": 4, "id": "insurance", "cond": "ned.place == lodg_front && near(ned, phil) && time < 390 && !talked(tk006_insurance)", "mode": "call", "label": "on_insurance", "priority": 20, "repeat": "once"},
-    {"_line": 5, "id": "knocked", "cond": "ned_knocked_out", "mode": "jump", "label": "on_knocked", "priority": 40, "repeat": "once", "force": true},
-    {"_line": 6, "id": "puddle", "cond": "acted(shove, ned) && ned.place == lodg_front && time < 395", "mode": "jump", "label": "on_puddle", "priority": 40, "repeat": "once", "force": true}
+    {"_line": 4, "id": "insurance", "cond": "ned.place == lodg_front && near(ned, phil) && time < 390 && !talked(tk006_insurance)", "mode": "call", "label": "on_insurance", "priority": 20, "repeat": "once", "row": 28},
+    {"_line": 5, "id": "knocked", "cond": "ned_knocked_out", "mode": "jump", "label": "on_knocked", "priority": 40, "repeat": "once", "force": true, "row": 31},
+    {"_line": 6, "id": "puddle", "cond": "acted(shove, ned) && ned.place == lodg_front && time < 395", "mode": "jump", "label": "on_puddle", "priority": 40, "repeat": "once", "force": true, "row": 33}
   ]
 }

@@ -2,15 +2,17 @@
   "sheet": "npc_018",
   "kind": "routine",
   "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
+  "labels": {"burrow": 1, "ceremony": 3, "back": 4, "home": 5, "on_held": 8, "on_freed": 9},
   "rows": [
-    {"_line": 4, "end": 410, "action": "stay", "anim": "sleep"},
-    {"_line": 5, "label": "burrow", "end": 413, "action": "wait_until", "param": "near(marmot, arthur)", "fail": "home", "anim": "peek"},
-    {"_line": 6, "end": 418, "action": "follow", "target": "arthur"},
-    {"_line": 7, "label": "ceremony", "action": "join", "target": "ceremony", "next": "back", "fail": "home", "spot": "stage"},
-    {"_line": 8, "label": "back", "end": 475, "action": "follow", "target": "arthur"},
-    {"_line": 9, "label": "home", "action": "move", "target": "marmot_burrow"},
-    {"_line": 10, "end": 1800, "action": "stay", "anim": "sleep"},
-    {"_line": 11, "label": "on_held", "end": 1800, "action": "follow", "target": "phil", "next": "home", "anim": "struggle"},
-    {"_line": 12, "label": "on_freed", "action": "bark", "param": "bk018_squeak", "next": "home"}
+    {"_line": 4, "end": 410, "action": "stay", "anim": "sleep", "next": 1, "else": 1, "fail": 1},
+    {"_line": 5, "label": "burrow", "end": 413, "action": "wait_until", "param": "near(marmot, arthur)", "fail": 5, "anim": "peek", "next": 2, "else": 2},
+    {"_line": 6, "end": 418, "action": "follow", "target": "arthur", "next": 3, "else": 3, "fail": 3},
+    {"_line": 7, "label": "ceremony", "action": "join", "target": "ceremony", "next": 4, "fail": 5, "spot": "stage", "else": 4},
+    {"_line": 8, "label": "back", "end": 475, "action": "follow", "target": "arthur", "next": 5, "else": 5, "fail": 5},
+    {"_line": 9, "label": "home", "action": "move", "target": "marmot_burrow", "next": 6, "else": 6, "fail": 6},
+    {"_line": 10, "end": 1800, "action": "stay", "anim": "sleep", "next": 7, "else": 7, "fail": 7},
+    {"_line": 11, "action": "end", "next": 8, "else": 8, "fail": 8},
+    {"_line": 12, "label": "on_held", "end": 1800, "action": "follow", "target": "phil", "next": 5, "anim": "struggle", "else": 9, "fail": 9},
+    {"_line": 13, "label": "on_freed", "action": "bark", "param": "bk018_squeak", "next": 5, "else": -1, "fail": -1}
   ]
 }

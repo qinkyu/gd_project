@@ -3,7 +3,7 @@
   "kind": "trigger",
   "columns": {"id": "string", "cond": "expr", "mode": "enum:jump|call|bark", "label": "ref:label", "param": "ref:bark", "actor": "ref:character", "priority": "int", "repeat": "enum:once|always", "cooldown": "int", "force": "bool"},
   "rows": [
-    {"_line": 4, "id": "held", "cond": "marmot_held", "mode": "jump", "label": "on_held", "priority": 50, "repeat": "always", "force": true},
-    {"_line": 5, "id": "freed", "cond": "!marmot_held && marmot.node == on_held", "mode": "jump", "label": "on_freed", "priority": 50, "repeat": "always", "force": true}
+    {"_line": 4, "id": "held", "cond": "marmot_held", "mode": "jump", "label": "on_held", "priority": 50, "repeat": "always", "force": true, "row": 8},
+    {"_line": 5, "id": "freed", "cond": "!marmot_held && marmot.node == on_held", "mode": "jump", "label": "on_freed", "priority": 50, "repeat": "always", "force": true, "row": 9}
   ]
 }

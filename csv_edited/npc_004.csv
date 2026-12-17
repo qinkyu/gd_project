@@ -31,10 +31,10 @@ choke,,,3,,stay,,,,,,,,,,seat_table_2,choke,식당에서 목이 막힌 아서를
 hosp,,,,,move,,hospital_ward,,,,,,,,,,,19:21 도착 — 못 구함 = 기본값 · 루시가 따라옴 (npc_009 follow arthur ~21:35) / 병원은 프레드가 열어 둠
 ,,,,21:35,stay,,,,tk004_hospital,,,,,,bed_1,,,병실에서 쉼 — 파티에 못 감 → 사무엘 대리 사회 (event_002 open_s·auction_s)
 ,,,,,tpl,,go_home,,,,,,,,,,,주인방 21:58 도착 → 잠 → end
-on_saved,,,,19:10,interrupt,,phil,,tk004_saved,,,,to_party,,,,,"트리거 saved — ""에헴…… 콜록. 당신이 날 살렸소."" 감사 (그날 변수만 · 파티 인사 tke002_thanks_arthur)"
 to_party,,,,,move,,church_hall,,,,,,,,,,,19:1x 도착 (식당에서 10분) — 파티 여는 말·경매를 아서가 진행 (event_002 open·auction)
 party,,,,19:40,join,,party,,tk004_party,,home,,home,,,,,파티 (event_002 gather arthur?) → 22:00 해산
 home,,,,,tpl,,go_home,,,,,,,,,,,주인방 22:30 도착 → 잠 → end
+on_saved,,,,19:10,interrupt,,phil,,tk004_saved,,to_party,,to_party,,,,,"트리거 saved — ""에헴…… 콜록. 당신이 날 살렸소."" 감사 (그날 변수만 · 파티 인사 tke002_thanks_arthur)"
 on_lobby,,,,,interrupt,,phil,,tk004_spring,,,,,,,,,트리거 lobby — 레일 단계 1·2·4 lobby gate (RL12) · 단계 조건 없음 = 대화 안 단계 갈래 (단계 3·5 필이 말을 끊고 지나감)
 ,,,,,return,,,,,,,,,,,,,
 on_thief,,,,,bark,,,bk004_thief,,,,,,,,,,"""마못! 저 사람이 마못을 들고 간다! 프랭크!"" (plan 8.2 · 추격은 프랭크 트리거)"

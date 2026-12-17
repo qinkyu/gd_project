@@ -77,6 +77,12 @@ func has_id(id: String) -> bool:
 	return false
 
 
+## 루틴의 label → 행 번호 (펼친 tpl 안 label은 "묶음#n.label"). 없으면 -1
+func label_row(sheet_name: String, label: String) -> int:
+	var labels: Dictionary = sheet_info(sheet_name).get("labels", {})
+	return int(labels.get(label, -1))
+
+
 ## 대화 한 편의 행들 (대사 시트의 dlg 칸이 같은 묶음)
 func dialogue(id: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -140,6 +146,9 @@ func _add_sheet(name: String, data: Dictionary) -> void:
 		if r.has("id"):
 			index[str(r["id"])] = r
 	data["rows"] = rows
+	var labels: Dictionary = data.get("labels", {})
+	for label: Variant in labels:
+		labels[label] = int(labels[label])
 	_sheets[name] = data
 	_by_id[name] = index
 	if name == "config":
@@ -152,11 +161,14 @@ func _add_sheet(name: String, data: Dictionary) -> void:
 
 
 ## float로 읽힌 int·time 열을 int로. config의 value는 그 행의 type을 따름
+## 루틴 next/else/fail(ref:label)과 트리거 row는 변환 때 행 번호(int)가 됨
 func _fix_numbers(name: String, r: Dictionary, columns: Dictionary) -> void:
 	r["_line"] = int(r.get("_line", 0))
 	for key: Variant in r.keys():
 		var t: String = str(columns.get(key, ""))
 		if name == "config" and key == "value":
 			t = str(r.get("type", ""))
-		if t == "int" or t == "time":
+		if t == "int" or t == "time" or key == "row" or key == "_tpl_line":
+			r[key] = int(r[key])
+		elif t == "ref:label" and typeof(r[key]) == TYPE_FLOAT:
 			r[key] = int(r[key])

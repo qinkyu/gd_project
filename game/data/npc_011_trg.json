@@ -4,6 +4,6 @@
   "columns": {"id": "string", "cond": "expr", "mode": "enum:jump|call|bark", "label": "ref:label", "param": "ref:bark", "actor": "ref:character", "priority": "int", "repeat": "enum:once|always", "cooldown": "int", "force": "bool"},
   "rows": [
     {"_line": 4, "id": "greet", "cond": "bruce.place == piano_acad_front && near(bruce, phil) && time < 400", "mode": "bark", "param": "bk011_morning", "priority": 10, "repeat": "once"},
-    {"_line": 5, "id": "no_tomorrow", "cond": "mem.rail_stage == 3 && bruce.place == bar && near(bruce, phil) && time >= 1140 && !talked(tk011_no_tomorrow)", "mode": "call", "label": "on_no_tomorrow", "priority": 20, "repeat": "once"}
+    {"_line": 5, "id": "no_tomorrow", "cond": "mem.rail_stage == 3 && bruce.place == bar && near(bruce, phil) && time >= 1140 && !talked(tk011_no_tomorrow)", "mode": "call", "label": "on_no_tomorrow", "priority": 20, "repeat": "once", "row": 48}
   ]
 }
