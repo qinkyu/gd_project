@@ -115,7 +115,7 @@ no_bat | move   | bar          |            ← 맨손으로 술집에
 | 시각 / 루프 횟수 | `time >= 08:30` / `loop >= 3` |
 | 상태 | `rita.place == town_square` · `ned.node == work` · `self.fail == locked` · `restaurant.state == locked` · `ceremony.active` |
 | 만남·거리 | `near(bruce, tommy)` · `met(a, b)` |
-| 대화 | `talked(tk015_work)` · `chose(tk015_work, praise)` · `ever_talked(…)` |
+| 대화 | `talked(tk015_work)` · `chose(tk015_work, praise)` · `ever_talked(…)` — `talked`는 `->fail`로 끝나도 참 · 트리거로 끊기면 거짓 (노드는 `fail` 칸으로) |
 | 필의 행동 | `acted(punch, ned)` (다음 1분만) · `saw(frank, punch)` · `gifted(poem_book, rita)` |
 | 아이템·열쇠 | `has(ned, wallet)` · `has(phil, medicine, 3)` · `equipped(frank, police_vest)` · `key(phil, lodg_rm1)` (KY7) |
 | 잠·전투·끝 | `asleep(ned)` · `fighting(phil)` · `end.reason == died` · `ends(suicide) >= 3` |
