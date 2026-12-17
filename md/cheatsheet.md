@@ -168,7 +168,7 @@ no_bat | move   | bar          |            ← 맨손으로 술집에
 - [ ] 쓴 spot이 `spot.csv`에 있는가 (SP15) · `door_…`는 그 장소에 그 문이 있는가 (SP17)
 - [ ] 대사의 `?`·`*` 묶음 뒤 공통 대사 앞에 `--`가 있는가
 - [ ] 대화 id 번호 = 시트 번호인가 (`dlg_015`에는 `…015_…`만, ID3)
-- [ ] 거절 bark `bk{nnn}_busy`와 내장 반응 bark(`_hit`·`_woken`·`_caught`·`_saw`·`_sleeper`)가 있는가 (PT1 · ID5)
+- [ ] 거절 bark `bk{nnn}_busy`와 내장 반응 bark(`_hit`·`_woken`·`_caught`·`_saw`·`_sleeper`)가 있는가 (PT1 · ID5 — `animal`은 `busy`·`hit`·`woken`만)
 - [ ] 루틴 `label`·트리거 `id`가 예약어(실패 코드 등)와 겹치지 않는가 (4.5)
 - [ ] 주관자 `gather`가 실패할 때 참여자 `join`의 `fail` 갈래가 있는가 (GD3)
 - [ ] 조정할 숫자를 직접 쓰지 않고 `cfg.`로 썼는가

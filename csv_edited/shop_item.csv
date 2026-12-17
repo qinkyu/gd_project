@@ -9,3 +9,5 @@ shop_general_store,wedding_gift,,1,,진열대 (plan 8.4)
 shop_general_store,chisel,,1,,진열대 (plan 8.4)
 shop_general_store,rookie_card,,1,rookie_offered,창고 유품 상자 — 진열대에 없고 필이 영업 대화에서 묻는 날만 꺼내 팖 (tk022_shop *card · plan 8.4 · CH11)
 shop_general_store,suit,,1,,진열대 — 기준 가격 150 > 처음 소지금 20 → 돈가방(cash_bag) 돈으로만 (plan 8.4)
+shop_general_store,sneakers,,1,,진열대 — 기준 가격 60 > 처음 소지금 20 → 돈가방 돈으로 · 빠른 걸음은 운동화로만 (system 5.2 · 2026-12-17 교차 검증)
+shop_general_store,work_gloves,,1,,진열대 — 공구 코너 (옛 정비소 · plan 8.4) / 손재주 +10

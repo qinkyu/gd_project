@@ -2607,7 +2607,7 @@ move   | house_nancy_front | mo015_hum | tk015_walk   ← 혼잣말 / 말 걸기
 | ID2 | **접두어 = 종류** → `kind` 컬럼 없음 |
 | ID3 | id의 번호 ≠ 시트 번호 → 오류 (`dlg_015`에 `tk009_…`) |
 | ID4 | **bark 참조**: `{target}_hit`처럼 쓰면 파이썬이 `bk{대상 번호}_hit`으로 바꿔 찾음 (네드 6번 → `bk006_hit`). 거절 bark 기본 = `bk{nnn}_busy` (PT1) |
-| ID5 | **내장 반응 bark** = `bk{반응한 사람 번호}_{이름}`. 문서의 `{target}_`·`{witness}_`·`{npc}_`·`bk{nnn}_`는 모두 "반응한 사람"의 번호로 바뀜. 이름: `hit` 맞음(PA8) · `caught` 훔치다 들킴(ST8) · `saw` 범행을 봄(WT7) · `woken` 깨워짐(WT11) · `noticed` 엿듣기를 알아챔(OH6) · `sleeper` 내 침대에 누운 필(SL7) · `busy` 말 걸기 거절(PT1) |
+| ID5 | **내장 반응 bark** = `bk{반응한 사람 번호}_{이름}`. 문서의 `{target}_`·`{witness}_`·`{npc}_`·`bk{nnn}_`는 모두 "반응한 사람"의 번호로 바뀜. 이름: `hit` 맞음(PA8) · `caught` 훔치다 들킴(ST8) · `saw` 범행을 봄(WT7) · `woken` 깨워짐(WT11) · `noticed` 엿듣기를 알아챔(OH6) · `sleeper` 내 침대에 누운 필(SL7) · `busy` 말 걸기 거절(PT1). **적용 범위**: NPC(`npc`)는 `busy`·`hit`·`woken`·`caught`·`saw`·`sleeper` 모두 (`noticed`는 그래픽 노블 엿듣기 대화가 생기면) / `animal`은 `busy`·`hit`·`woken`만 (목격자 아님 WT1 · 침대 없음) / `player`·`object`는 없음 |
 
 **컬럼**
 ```
@@ -2840,6 +2840,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | 대화 id 번호 ≠ 시트 번호 / 대화가 두 시트에 걸침 / 같은 인물 조각 시트끼리 대화 id 중복 | 오류 | ID3 · DS1 · DS2 |
 | 모르는 `ctl` 기호·없는 도착점·닫히지 않은 묶음 / 3단계 이상 | 오류 | 7.7 |
 | 거절 bark `bk{nnn}_busy` 없음 | 오류 | PT1 |
+| 내장 반응 bark(`hit`·`woken`·`caught`·`saw`·`sleeper`)가 ID5 적용 범위만큼 없음 | 경고 | ID5 |
 | 이벤트 대사 첫 줄 `speaker` 빔 | 오류 | DE3 |
 | 빈 `?`(그 외)가 없는 `?` 묶음 | 경고 | DC9 |
 | `--` 빠짐 의심 패턴 / `->` 남용 / 행 순서가 크게 바뀜 | 경고 | 7.7 |
