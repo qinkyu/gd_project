@@ -1,0 +1,10 @@
+{
+  "sheet": "npc_015_trg",
+  "kind": "trigger",
+  "columns": {"id": "string", "cond": "expr", "mode": "enum:jump|call|bark", "label": "ref:label", "param": "ref:bark", "actor": "ref:character", "priority": "int", "repeat": "enum:once|always", "cooldown": "int", "force": "bool"},
+  "rows": [
+    {"_line": 4, "id": "greet", "cond": "near(nancy, phil) && time < 420 && !talked(tk015_hello)", "mode": "bark", "param": "bk015_morning", "priority": 10, "repeat": "once"},
+    {"_line": 5, "id": "rita_seen", "cond": "nancy_party_date && near(nancy, rita) && party.active", "mode": "bark", "param": "bk015_rita", "priority": 10, "repeat": "once"},
+    {"_line": 6, "id": "barney", "cond": "time >= 1380 && barney.place == hospital && near(nancy, phil)", "mode": "call", "label": "on_barney", "priority": 30, "repeat": "once"}
+  ]
+}

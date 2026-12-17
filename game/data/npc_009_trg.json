@@ -1,0 +1,12 @@
+{
+  "sheet": "npc_009_trg",
+  "kind": "trigger",
+  "columns": {"id": "string", "cond": "expr", "mode": "enum:jump|call|bark", "label": "ref:label", "param": "ref:bark", "actor": "ref:character", "priority": "int", "repeat": "enum:once|always", "cooldown": "int", "force": "bool"},
+  "rows": [
+    {"_line": 4, "id": "choke", "cond": "arthur.node == choke && near(lucy, arthur)", "mode": "jump", "label": "on_choke", "priority": 40, "repeat": "once", "force": true},
+    {"_line": 5, "id": "blessed", "cond": "mem.lucy_blessed && near(lucy, phil) && time < 530", "mode": "bark", "param": "bk001_blessed_lucy", "priority": 10, "repeat": "once"},
+    {"_line": 6, "id": "guilt1", "cond": "mem.lucy_nights == 1 && near(lucy, phil)", "mode": "bark", "param": "bk001_guilt_lucy1", "priority": 5, "repeat": "once"},
+    {"_line": 7, "id": "guilt2", "cond": "mem.lucy_nights == 2 && near(lucy, phil)", "mode": "bark", "param": "bk001_guilt_lucy2", "priority": 5, "repeat": "once"},
+    {"_line": 8, "id": "guilt3", "cond": "mem.lucy_nights >= 3 && near(lucy, phil)", "mode": "bark", "param": "bk001_guilt_lucy3", "priority": 5, "repeat": "once"}
+  ]
+}

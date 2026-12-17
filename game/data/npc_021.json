@@ -1,0 +1,27 @@
+{
+  "sheet": "npc_021",
+  "kind": "routine",
+  "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
+  "rows": [
+    {"_line": 4, "end": 398, "action": "stay", "spot": "bed_1"},
+    {"_line": 5, "action": "move", "target": "house_gus"},
+    {"_line": 6, "end": 411, "action": "stay", "talk_id": "tk021_chat", "overhear_id": "mo021_morning"},
+    {"_line": 7, "action": "move", "target": "town_square"},
+    {"_line": 8, "label": "festival", "end": 470, "action": "stay", "talk_id": "tk021_chat", "spot": "crowd"},
+    {"_line": 9, "label": "snow", "end": 692, "action": "stay", "talk_id": "tk021_chat", "overhear_id": "ov010_snow", "anim": "throw_snow"},
+    {"_line": 10, "action": "move", "target": "general_store"},
+    {"_line": 11, "end": 773, "action": "stay", "talk_id": "tk021_chat", "anim": "eat"},
+    {"_line": 12, "action": "move", "target": "park"},
+    {"_line": 13, "label": "park", "end": 840, "action": "stay", "talk_id": "tk021_chat", "overhear_id": "mo021_tree"},
+    {"_line": 14, "label": "witness", "start": 840, "duration": 1, "action": "stay", "anim": "look_up"},
+    {"_line": 15, "cond": "tommy_saved", "action": "bark", "param": "bk021_saved", "else": "hurt"},
+    {"_line": 16, "end": 1050, "action": "stay", "talk_id": "tk021_chat", "overhear_id": "ov010_snow", "anim": "throw_snow"},
+    {"_line": 17, "action": "move", "target": "general_store", "next": "store"},
+    {"_line": 18, "label": "hurt", "action": "bark", "param": "bk021_hurt"},
+    {"_line": 19, "action": "move", "target": "general_store"},
+    {"_line": 20, "label": "store", "end": 1140, "action": "stay", "talk_id": "tk021_chat"},
+    {"_line": 21, "action": "move", "target": "house_gus"},
+    {"_line": 22, "label": "home", "end": 1260, "action": "stay", "talk_id": "tk021_chat"},
+    {"_line": 23, "action": "tpl", "target": "go_home"}
+  ]
+}

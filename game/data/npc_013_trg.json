@@ -1,0 +1,10 @@
+{
+  "sheet": "npc_013_trg",
+  "kind": "trigger",
+  "columns": {"id": "string", "cond": "expr", "mode": "enum:jump|call|bark", "label": "ref:label", "param": "ref:bark", "actor": "ref:character", "priority": "int", "repeat": "enum:once|always", "cooldown": "int", "force": "bool"},
+  "rows": [
+    {"_line": 4, "id": "flee", "cond": "debbie_fled && near(debbie, phil)", "mode": "jump", "label": "on_flee", "priority": 30, "repeat": "once"},
+    {"_line": 5, "id": "caught", "cond": "fred.node == burst && debbie.place == lodg_rm1", "mode": "jump", "label": "on_caught", "priority": 40, "repeat": "once", "force": true},
+    {"_line": 6, "id": "no_exit", "cond": "debbie_fled && debbie.place == town_exit", "mode": "bark", "param": "bk013_no_escape", "priority": 10, "repeat": "once"}
+  ]
+}

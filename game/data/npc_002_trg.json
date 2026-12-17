@@ -1,0 +1,9 @@
+{
+  "sheet": "npc_002_trg",
+  "kind": "trigger",
+  "columns": {"id": "string", "cond": "expr", "mode": "enum:jump|call|bark", "label": "ref:label", "param": "ref:bark", "actor": "ref:character", "priority": "int", "repeat": "enum:once|always", "cooldown": "int", "force": "bool"},
+  "rows": [
+    {"_line": 4, "id": "smashed", "cond": "radio_broken", "mode": "jump", "label": "on_smashed", "priority": 110, "repeat": "once"},
+    {"_line": 5, "id": "off", "cond": "radio_silenced && !radio_broken", "mode": "jump", "label": "on_off", "priority": 100, "repeat": "once"}
+  ]
+}

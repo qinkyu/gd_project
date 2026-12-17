@@ -1,0 +1,33 @@
+{
+  "sheet": "dlg_019",
+  "kind": "dialogue",
+  "columns": {"dlg": "string", "opt": "string", "ctl": "string", "cond": "expr", "locked": "expr", "speaker": "ref:character", "text": "string", "sound": "string", "voice": "string", "face": "string", "anim": "string", "pct": "int", "time": "int", "mem": "string", "effect": "expr", "journal": "string"},
+  "dialogues": {"mo019_open": [0, 2], "tk019_bar": [2, 7], "bk019_report": [7, 8], "mo019_home": [8, 9], "tk019_chat": [9, 14], "ov019_drunk": [14, 18], "bk019_busy": [18, 19], "bk019_hit": [19, 20], "bk019_caught": [20, 21], "bk019_saw": [21, 22], "bk019_woken": [22, 23], "bk019_sleeper": [23, 24], "bk019_noticed": [24, 25]},
+  "rows": [
+    {"_line": 4, "dlg": "mo019_open", "speaker": "gus", "text": "쳇, 또 문 열 시간이네."},
+    {"_line": 5, "speaker": "gus", "text": "이 동네는 눈 말고 뭐가 있냐."},
+    {"_line": 6, "dlg": "tk019_bar", "speaker": "gus", "text": "이봐, 뭐 마실 거냐? 외상은 안 돼."},
+    {"_line": 7, "ctl": "?", "cond": "mem.rail_stage == 3", "speaker": "phil", "text": "……아무거나. 제일 센 걸로."},
+    {"_line": 8, "speaker": "gus", "text": "쳇, 처음 보는 얼굴이 주문은 거창하네."},
+    {"_line": 9, "ctl": "?"},
+    {"_line": 10, "ctl": "--"},
+    {"_line": 11, "dlg": "bk019_report", "speaker": "gus", "text": "야, 돈 내! ……프랭크! 여기 또 미친놈이야!", "face": "angry"},
+    {"_line": 12, "dlg": "mo019_home", "speaker": "gus", "text": "마못이 뭐라고 저 난리야.", "face": "annoyed"},
+    {"_line": 13, "dlg": "tk019_chat", "speaker": "gus", "text": "쳇, 술집은 다섯 시부터야. 집까지 찾아오긴.", "face": "annoyed"},
+    {"_line": 14, "ctl": "*navy", "text": "배 탔었다면서요?"},
+    {"_line": 15, "speaker": "gus", "text": "배 위에선 말이야…… 눈 같은 건 그냥 물이었지. 이 동네는 눈 말고 뭐가 있냐."},
+    {"_line": 16, "ctl": "*", "text": "실례했어요."},
+    {"_line": 17, "ctl": "--"},
+    {"_line": 18, "dlg": "ov019_drunk", "speaker": "gus", "text": "여자한테 묶이면 남자 인생 주저앉는 거야."},
+    {"_line": 19, "speaker": "gus", "text": "결혼? 쳇, 닻 내리는 거지. 그 뒤론 바다 구경 끝이야."},
+    {"_line": 20, "speaker": "gus", "text": "……근데 그 닻이 없으면 배가 떠내려가긴 하더라.", "face": "sad"},
+    {"_line": 21, "speaker": "gus", "text": "……올리브 가게 불 꺼졌네.", "face": "sad"},
+    {"_line": 22, "dlg": "bk019_busy", "speaker": "gus", "text": "쳇, 바빠."},
+    {"_line": 23, "dlg": "bk019_hit", "speaker": "gus", "text": "야! 너 이 자식!", "face": "shock"},
+    {"_line": 24, "dlg": "bk019_caught", "speaker": "gus", "text": "야! 그거 내 거야!", "face": "angry"},
+    {"_line": 25, "dlg": "bk019_saw", "speaker": "gus", "text": "쳇, 다 봤어. 프랭크 부른다.", "face": "surprised"},
+    {"_line": 26, "dlg": "bk019_woken", "speaker": "gus", "text": "쳇…… 뭐야, 새벽부터.", "face": "tired"},
+    {"_line": 27, "dlg": "bk019_sleeper", "speaker": "gus", "text": "야! 남의 침대에서 뭐 해!", "face": "surprised"},
+    {"_line": 28, "dlg": "bk019_noticed", "speaker": "gus", "text": "쳇, 이봐! 귀 치워.", "face": "surprised"}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "sheet": "dlg_e003",
+  "kind": "dialogue",
+  "columns": {"dlg": "string", "opt": "string", "ctl": "string", "cond": "expr", "locked": "expr", "speaker": "ref:character", "text": "string", "sound": "string", "voice": "string", "face": "string", "anim": "string", "pct": "int", "time": "int", "mem": "string", "effect": "expr", "journal": "string"},
+  "dialogues": {"ove003_vows_samuel": [0, 7], "ove003_vows_plain": [7, 14]},
+  "rows": [
+    {"_line": 4, "dlg": "ove003_vows_samuel", "speaker": "samuel", "text": "오늘 우리는 프레드와 데비의 앞날을 축복하려 모였습니다.", "sound": "wedding_march", "pct": 0},
+    {"_line": 5, "ctl": "?", "cond": "chose(tk013_doubt, vow)", "speaker": "fred", "text": "(서약 카드를 펼친다) 작업실 열쇠는 당신이 가져. 나는 문 두드리는 법부터 배울게."},
+    {"_line": 6, "speaker": "debbie", "text": "……바보.", "face": "smile"},
+    {"_line": 7, "ctl": "?", "speaker": "fred", "text": "평생 아끼겠습니다."},
+    {"_line": 8, "speaker": "debbie", "text": "……응.", "face": "stiff"},
+    {"_line": 9, "ctl": "--"},
+    {"_line": 10, "speaker": "samuel", "text": "이제 두 사람이 부부가 되었음을 선포합니다.", "sound": "stop", "pct": 90},
+    {"_line": 11, "dlg": "ove003_vows_plain", "speaker": "fred", "text": "목사님은 안 계시지만…… 우리끼리 해도 되겠지?", "pct": 0},
+    {"_line": 12, "ctl": "?", "cond": "chose(tk013_doubt, vow)", "speaker": "fred", "text": "(서약 카드를 펼친다) 작업실 열쇠는 당신이 가져. 나는 문 두드리는 법부터 배울게."},
+    {"_line": 13, "speaker": "debbie", "text": "……바보.", "face": "smile"},
+    {"_line": 14, "ctl": "?", "speaker": "fred", "text": "평생 아끼겠습니다."},
+    {"_line": 15, "speaker": "debbie", "text": "……응.", "face": "stiff"},
+    {"_line": 16, "ctl": "--"},
+    {"_line": 17, "speaker": "debbie", "text": "그래.", "pct": 90}
+  ]
+}

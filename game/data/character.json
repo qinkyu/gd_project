@@ -1,0 +1,29 @@
+{
+  "sheet": "character",
+  "kind": "table",
+  "columns": {"num": "int", "id": "string", "kind": "enum:player|npc|object|animal", "name": "string", "age": "int", "sex": "enum:m|f|none", "occupation": "string", "home": "ref:place", "bed": "string", "sheet_num": "int", "name_eng": "string", "occupation_eng": "string"},
+  "rows": [
+    {"_line": 4, "num": 0, "id": "phil", "kind": "player", "name": "필", "age": 35, "sex": "m", "occupation": "기상캐스터", "home": "lodg_rm1", "bed": "bed_1", "sheet_num": 1, "name_eng": "Phil", "occupation_eng": "Forecaster"},
+    {"_line": 5, "num": 1, "id": "radio", "kind": "object", "name": "라디오", "age": 10, "sex": "none", "occupation": "라디오", "home": "lodg_rm1", "sheet_num": 2, "name_eng": "Radio", "occupation_eng": "Radio"},
+    {"_line": 6, "num": 2, "id": "rita", "kind": "npc", "name": "리타", "age": 30, "sex": "f", "occupation": "기상PD", "home": "lodg_rm4", "bed": "bed_1", "sheet_num": 3, "name_eng": "Rita", "occupation_eng": "PD"},
+    {"_line": 7, "num": 3, "id": "arthur", "kind": "npc", "name": "아서", "age": 64, "sex": "m", "occupation": "마못회장", "home": "lodg_owner", "bed": "bed_1", "sheet_num": 4, "name_eng": "Arthur", "occupation_eng": "Chief"},
+    {"_line": 8, "num": 4, "id": "martha", "kind": "npc", "name": "마사", "age": 60, "sex": "f", "occupation": "민박주인", "home": "lodg_owner", "bed": "bed_2", "sheet_num": 5, "name_eng": "Martha", "occupation_eng": "Hostess"},
+    {"_line": 9, "num": 5, "id": "ned", "kind": "npc", "name": "네드", "age": 35, "sex": "m", "occupation": "보험판매원", "home": "house_ned_bedroom", "bed": "bed_1", "sheet_num": 6, "name_eng": "Ned", "occupation_eng": "Agent"},
+    {"_line": 10, "num": 6, "id": "frank", "kind": "npc", "name": "프랭크", "age": 32, "sex": "m", "occupation": "경찰", "home": "house_frank_bedroom", "bed": "bed_1", "sheet_num": 7, "name_eng": "Frank", "occupation_eng": "Cop"},
+    {"_line": 11, "num": 7, "id": "barney", "kind": "npc", "name": "바니", "age": 70, "sex": "m", "occupation": "거지", "home": "slum_area", "bed": "bed_box", "sheet_num": 8, "name_eng": "Barney", "occupation_eng": "Beggar"},
+    {"_line": 12, "num": 8, "id": "lucy", "kind": "npc", "name": "루시", "age": 24, "sex": "f", "occupation": "식당종업원", "home": "lodg_rm3", "bed": "bed_1", "sheet_num": 9, "name_eng": "Lucy", "occupation_eng": "Waitress"},
+    {"_line": 13, "num": 9, "id": "tommy", "kind": "npc", "name": "토미", "age": 11, "sex": "m", "occupation": "동네꼬마", "home": "piano_acad_tommy", "bed": "bed_1", "sheet_num": 10, "name_eng": "Tommy", "occupation_eng": "Kid"},
+    {"_line": 14, "num": 10, "id": "bruce", "kind": "npc", "name": "브루스", "age": 42, "sex": "m", "occupation": "현금수송원", "home": "piano_acad_bedroom", "bed": "bed_1", "sheet_num": 11, "name_eng": "Bruce", "occupation_eng": "Guard"},
+    {"_line": 15, "num": 11, "id": "fred", "kind": "npc", "name": "프레드", "age": 32, "sex": "m", "occupation": "의사", "home": "house_fred_bedroom", "bed": "bed_1", "sheet_num": 12, "name_eng": "Fred", "occupation_eng": "Doctor"},
+    {"_line": 16, "num": 12, "id": "debbie", "kind": "npc", "name": "데비", "age": 27, "sex": "f", "occupation": "조각가", "home": "house_fred_bedroom", "bed": "bed_2", "sheet_num": 13, "name_eng": "Debbie", "occupation_eng": "Sculptor"},
+    {"_line": 17, "num": 13, "id": "claire", "kind": "npc", "name": "클레어", "age": 33, "sex": "f", "occupation": "정신과의사", "home": "house_claire_bedroom", "bed": "bed_1", "sheet_num": 14, "name_eng": "Claire", "occupation_eng": "Psych"},
+    {"_line": 18, "num": 14, "id": "nancy", "kind": "npc", "name": "낸시", "age": 30, "sex": "f", "occupation": "간호사", "home": "house_nancy_bedroom", "bed": "bed_1", "sheet_num": 15, "name_eng": "Nancy", "occupation_eng": "Nurse"},
+    {"_line": 19, "num": 15, "id": "maria", "kind": "npc", "name": "마리아", "age": 39, "sex": "f", "occupation": "피아노선생", "home": "piano_acad_bedroom", "bed": "bed_2", "sheet_num": 16, "name_eng": "Maria", "occupation_eng": "Pianist"},
+    {"_line": 20, "num": 16, "id": "nora", "kind": "npc", "name": "노라", "age": 63, "sex": "f", "occupation": "여행노인", "home": "lodg_rm2", "bed": "bed_1", "sheet_num": 17, "name_eng": "Nora", "occupation_eng": "Tourist"},
+    {"_line": 21, "num": 17, "id": "marmot", "kind": "animal", "name": "필", "age": 3, "sex": "m", "occupation": "마못", "home": "marmot_burrow", "sheet_num": 18, "name_eng": "Phil", "occupation_eng": "Groundhog"},
+    {"_line": 22, "num": 18, "id": "gus", "kind": "npc", "name": "거스", "age": 48, "sex": "m", "occupation": "술집주인", "home": "house_gus_bedroom", "bed": "bed_1", "sheet_num": 19, "name_eng": "Gus", "occupation_eng": "Barkeeper"},
+    {"_line": 23, "num": 19, "id": "samuel", "kind": "npc", "name": "사무엘", "age": 61, "sex": "m", "occupation": "목사", "home": "church_rectory", "bed": "bed_1", "sheet_num": 20, "name_eng": "Samuel", "occupation_eng": "Pastor"},
+    {"_line": 24, "num": 20, "id": "amy", "kind": "npc", "name": "에이미", "age": 10, "sex": "f", "occupation": "동네꼬마", "home": "house_gus_amy", "bed": "bed_1", "sheet_num": 21, "name_eng": "Amy", "occupation_eng": "Kid"},
+    {"_line": 25, "num": 21, "id": "olive", "kind": "npc", "name": "올리브", "age": 52, "sex": "f", "occupation": "잡화점주인", "home": "house_gus_bedroom", "bed": "bed_2", "sheet_num": 22, "name_eng": "Olive", "occupation_eng": "Shopkeeper"}
+  ]
+}

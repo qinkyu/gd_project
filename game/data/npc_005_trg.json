@@ -1,0 +1,10 @@
+{
+  "sheet": "npc_005_trg",
+  "kind": "trigger",
+  "columns": {"id": "string", "cond": "expr", "mode": "enum:jump|call|bark", "label": "ref:label", "param": "ref:bark", "actor": "ref:character", "priority": "int", "repeat": "enum:once|always", "cooldown": "int", "force": "bool"},
+  "rows": [
+    {"_line": 4, "id": "lobby", "cond": "martha.place == lodg_lobby && near(martha, phil) && time < 390 && !talked(tk005_morning)", "mode": "call", "label": "on_lobby", "priority": 20, "repeat": "once"},
+    {"_line": 5, "id": "choke", "cond": "arthur.node == choke && near(martha, arthur)", "mode": "jump", "label": "on_choke", "priority": 40, "repeat": "once", "force": true},
+    {"_line": 6, "id": "barney", "cond": "barney.place == lodg_lobby && near(martha, barney) && near(martha, phil)", "mode": "call", "label": "on_barney", "priority": 30, "repeat": "once"}
+  ]
+}

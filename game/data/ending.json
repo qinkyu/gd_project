@@ -1,0 +1,9 @@
+{
+  "sheet": "ending",
+  "kind": "table",
+  "columns": {"id": "string", "cond": "expr", "priority": "int", "cutscene": "string", "name": "string"},
+  "rows": [
+    {"_line": 4, "id": "true_end", "cond": "rita_together && near(rita, phil) && helped_today >= cfg.perfect_day && mem.barney_accepted && end.reason == slept", "priority": 100, "cutscene": "end_true", "name": "완벽한 하루"},
+    {"_line": 5, "id": "good_end", "cond": "helped_today >= cfg.perfect_day && mem.barney_accepted && end.reason == slept", "priority": 50, "cutscene": "end_good", "name": "혼자 맞는 봄"}
+  ]
+}

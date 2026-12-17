@@ -1,0 +1,11 @@
+{
+  "sheet": "npc_012_trg",
+  "kind": "trigger",
+  "columns": {"id": "string", "cond": "expr", "mode": "enum:jump|call|bark", "label": "ref:label", "param": "ref:bark", "actor": "ref:character", "priority": "int", "repeat": "enum:once|always", "cooldown": "int", "force": "bool"},
+  "rows": [
+    {"_line": 4, "id": "exam", "cond": "mem.rail_stage == 3 && time >= 540 && fred.place == hospital_exam && near(fred, phil) && !talked(tk012_exam)", "mode": "call", "label": "on_exam", "priority": 20, "repeat": "once"},
+    {"_line": 5, "id": "guilt2", "cond": "mem.debbie_night && mem.fred_vow && near(fred, phil)", "mode": "bark", "param": "bk001_guilt_fred2", "priority": 6, "repeat": "once"},
+    {"_line": 6, "id": "guilt1", "cond": "mem.debbie_night && !mem.fred_vow && near(fred, phil)", "mode": "bark", "param": "bk001_guilt_fred1", "priority": 5, "repeat": "once"},
+    {"_line": 7, "id": "late_open", "cond": "hospital_late_open", "mode": "call", "label": "on_open_hospital", "priority": 30, "repeat": "once"}
+  ]
+}

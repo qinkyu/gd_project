@@ -1,0 +1,10 @@
+{
+  "sheet": "event",
+  "kind": "table",
+  "columns": {"num": "int", "id": "string", "name": "string", "place": "ref:place", "sheet_num": "int", "name_eng": "string"},
+  "rows": [
+    {"_line": 4, "num": 0, "id": "ceremony", "name": "마못 행사", "place": "town_square", "sheet_num": 1, "name_eng": "Groundhog Ceremony"},
+    {"_line": 5, "num": 1, "id": "party", "name": "저녁 파티", "place": "church_hall", "sheet_num": 2, "name_eng": "Evening Party"},
+    {"_line": 6, "num": 2, "id": "wedding", "name": "결혼식", "place": "church", "sheet_num": 3, "name_eng": "Wedding"}
+  ]
+}

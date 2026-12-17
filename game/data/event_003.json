@@ -1,0 +1,16 @@
+{
+  "sheet": "event_003",
+  "kind": "routine",
+  "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
+  "rows": [
+    {"_line": 4, "start_force": true, "start": 900, "end": 930, "action": "gather", "target": "fred|debbie|samuel?", "fail": "called_off"},
+    {"_line": 5, "label": "vows", "cond": "near(samuel, wedding)", "duration": 15, "action": "stay", "actor": "samuel", "overhear_id": "ove003_vows_samuel", "else": "vows_plain", "anim": "speech"},
+    {"_line": 6, "action": "goto", "next": "vow_key"},
+    {"_line": 7, "label": "vows_plain", "duration": 10, "action": "stay", "actor": "fred", "overhear_id": "ove003_vows_plain"},
+    {"_line": 8, "label": "vow_key", "cond": "chose(tk013_doubt, vow)", "action": "set", "target": "wedding_vow", "param": "TRUE"},
+    {"_line": 9, "label": "wed", "action": "set", "target": "wedding_done", "param": "TRUE"},
+    {"_line": 10, "action": "release"},
+    {"_line": 11, "action": "end"},
+    {"_line": 12, "label": "called_off", "action": "end"}
+  ]
+}

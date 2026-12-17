@@ -1,0 +1,25 @@
+{
+  "sheet": "dlg_e001",
+  "kind": "dialogue",
+  "columns": {"dlg": "string", "opt": "string", "ctl": "string", "cond": "expr", "locked": "expr", "speaker": "ref:character", "text": "string", "sound": "string", "voice": "string", "face": "string", "anim": "string", "pct": "int", "time": "int", "mem": "string", "effect": "expr", "journal": "string"},
+  "dialogues": {"ove001_prep": [0, 1], "ove001_speech": [1, 5], "ove001_quiet": [5, 6], "tke001_broadcast": [6, 14], "ove001_rita_solo": [14, 16], "ove001_close": [16, 17]},
+  "rows": [
+    {"_line": 4, "dlg": "ove001_prep", "speaker": "arthur", "text": "자, 조금만 기다려 주세요! 곧 시작합니다!", "sound": "crowd_murmur", "pct": 0},
+    {"_line": 5, "dlg": "ove001_speech", "speaker": "arthur", "text": "주민 여러분, 오늘은 마못의 날입니다!", "sound": "crowd_murmur", "pct": 0},
+    {"_line": 6, "text": "자, 우리의 예언자가 나옵니다!", "pct": 25},
+    {"_line": 7, "speaker": "marmot", "sound": "crowd_cheer", "anim": "peek", "pct": 45},
+    {"_line": 8, "speaker": "arthur", "text": "그림자를 봤답니다! 겨울은 6주 더 이어집니다!", "pct": 70},
+    {"_line": 9, "dlg": "ove001_quiet", "speaker": "marmot", "sound": "crowd_murmur", "anim": "peek", "pct": 0},
+    {"_line": 10, "dlg": "tke001_broadcast", "speaker": "rita", "text": "필 씨, 카메라 돌아가요. 들어가요.", "face": "normal"},
+    {"_line": 11, "ctl": "*normal", "text": "마못이 그림자를 봤고, 겨울은 6주 더 이어진답니다. 지금까지 전해 드렸습니다.", "journal": "마못 행사를 평소처럼 방송했다"},
+    {"_line": 12, "speaker": "rita", "text": "……네. 무난하네요.", "face": "bored"},
+    {"_line": 13, "ctl": "*cynical", "cond": "mem.rail_stage >= 4", "text": "여러분, 해마다 동물 한 마리한테 날씨를 묻는 게 정말 괜찮으세요?", "effect": "rel(arthur, phil, affinity) -20 / rel(rita, phil, affinity) -10", "journal": "방송에서 마을 행사를 비꼬았다"},
+    {"_line": 14, "speaker": "rita", "text": "필! ……컷, 컷!", "face": "angry"},
+    {"_line": 15, "ctl": "*great", "cond": "mem.rail_stage >= 4", "locked": "!mem.read_poems ? bk001_no_poem / phil.speech < cfg.speech_broadcast_min ? bk001_speech_low", "text": "긴 겨울 끝에서도 서로를 데워 줄 사람이 곁에 있다면, 6주쯤은 기다릴 만하지 않을까요.", "mem": "great_broadcast", "effect": "rel(rita, phil, affinity) +15", "journal": "방송에서 진심을 담아 이야기했다"},
+    {"_line": 16, "speaker": "rita", "text": "……필 씨. 방금 그거, 진심이었어요?", "face": "surprised"},
+    {"_line": 17, "ctl": "--"},
+    {"_line": 18, "dlg": "ove001_rita_solo", "speaker": "rita", "text": "PD가 직접 하게 될 줄이야…….", "pct": 0},
+    {"_line": 19, "text": "마못의 날 소식, 리타가 전해 드렸습니다.", "pct": 60},
+    {"_line": 20, "dlg": "ove001_close", "speaker": "arthur", "text": "내년 이맘때 다시 만납시다!", "sound": "crowd_cheer", "pct": 0}
+  ]
+}

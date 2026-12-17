@@ -1,0 +1,13 @@
+{
+  "sheet": "npc_002",
+  "kind": "routine",
+  "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
+  "rows": [
+    {"_line": 4, "label": "morning", "start_force": true, "start": 360, "duration": 5, "action": "stay", "overhear_id": "ov002_morning", "spot": "nightstand", "anim": "broadcast"},
+    {"_line": 5, "label": "music", "end": 1800, "action": "stay", "overhear_id": "ov002_music", "spot": "nightstand", "anim": "broadcast"},
+    {"_line": 6, "action": "end", "spot": "nightstand", "anim": "idle"},
+    {"_line": 7, "label": "on_off", "action": "end", "spot": "nightstand", "anim": "radio_off"},
+    {"_line": 8, "label": "on_smashed", "duration": 1, "action": "stay", "overhear_id": "ov002_broken", "spot": "nightstand", "anim": "radio_broken"},
+    {"_line": 9, "action": "end", "spot": "nightstand", "anim": "radio_broken"}
+  ]
+}

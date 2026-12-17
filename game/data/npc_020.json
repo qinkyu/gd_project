@@ -1,0 +1,25 @@
+{
+  "sheet": "npc_020",
+  "kind": "routine",
+  "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
+  "rows": [
+    {"_line": 4, "end": 450, "action": "stay", "spot": "bed_1"},
+    {"_line": 5, "action": "move", "target": "church"},
+    {"_line": 6, "action": "unlock", "target": "church"},
+    {"_line": 7, "label": "chapel", "end": 870, "action": "stay", "talk_id": "tk020_chat", "overhear_id": "mo020_open", "spot": "altar"},
+    {"_line": 8, "end": 900, "action": "stay", "talk_id": "tk020_chat", "spot": "altar"},
+    {"_line": 9, "label": "wedding", "end": 930, "action": "join", "target": "wedding", "talk_id": "tk020_wedding", "next": "w_after", "fail": "w_cancel", "spot": "altar"},
+    {"_line": 10, "label": "w_cancel", "action": "bark", "param": "bk020_cancel"},
+    {"_line": 11, "label": "w_after", "action": "move", "target": "church_rectory"},
+    {"_line": 12, "end": 1120, "action": "stay", "overhear_id": "mo020_rectory"},
+    {"_line": 13, "action": "move", "target": "church_hall"},
+    {"_line": 14, "label": "prep", "end": 1170, "action": "stay", "talk_id": "tk020_chat"},
+    {"_line": 15, "label": "party", "end": 1180, "action": "join", "target": "party", "talk_id": "tk020_party", "next": "close", "fail": "close"},
+    {"_line": 16, "label": "close", "action": "move", "target": "church"},
+    {"_line": 17, "end": 1335, "action": "stay", "spot": "altar"},
+    {"_line": 18, "action": "lock", "target": "church"},
+    {"_line": 19, "label": "home", "action": "tpl", "target": "go_home"},
+    {"_line": 20, "label": "on_barney", "action": "interrupt", "target": "phil", "talk_id": "tk020_barney"},
+    {"_line": 21, "action": "return"}
+  ]
+}

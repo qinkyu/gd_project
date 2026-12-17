@@ -1,0 +1,29 @@
+{
+  "sheet": "npc_008",
+  "kind": "routine",
+  "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
+  "rows": [
+    {"_line": 4, "end": 420, "action": "stay", "spot": "bed_box"},
+    {"_line": 5, "label": "beg", "action": "move", "target": "slum_area"},
+    {"_line": 6, "end": 1140, "action": "stay", "talk_id": "tk008_alms", "overhear_id": "mo008_cold", "anim": "beg"},
+    {"_line": 7, "label": "eve", "action": "move", "target": "church_front"},
+    {"_line": 8, "end": 1320, "action": "stay", "talk_id": "tk008_alms", "overhear_id": "mo008_church", "anim": "shiver"},
+    {"_line": 9, "label": "night", "action": "move", "target": "slum_area"},
+    {"_line": 10, "end": 1800, "action": "stay", "talk_id": "tk008_alms", "spot": "bed_box", "anim": "shiver"},
+    {"_line": 11, "label": "ret", "cond": "time < 1140", "action": "goto", "target": "beg", "else": "ret2"},
+    {"_line": 12, "label": "ret2", "cond": "time < 1300", "action": "goto", "target": "eve", "else": "night"},
+    {"_line": 13, "label": "on_follow", "end": 1800, "action": "follow", "target": "phil", "talk_id": "tk008_follow", "next": "ret"},
+    {"_line": 14, "label": "on_warm", "action": "set", "target": "barney_follow", "param": "FALSE"},
+    {"_line": 15, "end": 1800, "action": "stay", "talk_id": "tk008_warm", "spot": "seat_sofa"},
+    {"_line": 16, "label": "on_church_refused", "action": "set", "target": "barney_follow", "param": "FALSE"},
+    {"_line": 17, "action": "bark", "param": "bk008_refused", "next": "ret"},
+    {"_line": 18, "label": "on_dinner", "action": "set", "target": "barney_follow", "param": "FALSE"},
+    {"_line": 19, "duration": 30, "action": "stay", "talk_id": "tk008_soup", "next": "ret", "anim": "eat"},
+    {"_line": 20, "label": "on_alms", "action": "move", "target": "bar", "fail": "ret"},
+    {"_line": 21, "duration": 30, "action": "stay", "talk_id": "tk008_soup", "next": "ret", "anim": "eat"},
+    {"_line": 22, "label": "on_collapse", "action": "set", "target": "barney_follow", "param": "FALSE"},
+    {"_line": 23, "end": 1420, "action": "stay", "talk_id": "tk008_fallen", "anim": "collapse"},
+    {"_line": 24, "label": "on_die", "cond": "near(barney, phil)", "action": "interrupt", "target": "phil", "talk_id": "tk008_last", "else": "dead", "fail": "dead"},
+    {"_line": 25, "label": "dead", "end": 1800, "action": "stay", "anim": "dead"}
+  ]
+}

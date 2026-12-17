@@ -1,0 +1,8 @@
+{
+  "sheet": "npc_020_trg",
+  "kind": "trigger",
+  "columns": {"id": "string", "cond": "expr", "mode": "enum:jump|call|bark", "label": "ref:label", "param": "ref:bark", "actor": "ref:character", "priority": "int", "repeat": "enum:once|always", "cooldown": "int", "force": "bool"},
+  "rows": [
+    {"_line": 4, "id": "barney", "cond": "(barney.place == church || barney.place == church_hall) && near(samuel, barney) && near(samuel, phil)", "mode": "call", "label": "on_barney", "priority": 30, "repeat": "once"}
+  ]
+}

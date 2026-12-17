@@ -1,0 +1,446 @@
+{
+ "source": "csv_edited",
+ "data_hash": "d0dff7128a24208a",
+ "sheets": [
+  {
+   "sheet": "action",
+   "kind": "table",
+   "rows": 33
+  },
+  {
+   "sheet": "character",
+   "kind": "table",
+   "rows": 22
+  },
+  {
+   "sheet": "config",
+   "kind": "table",
+   "rows": 125
+  },
+  {
+   "sheet": "container",
+   "kind": "table",
+   "rows": 5
+  },
+  {
+   "sheet": "cutscene",
+   "kind": "table",
+   "rows": 98
+  },
+  {
+   "sheet": "dlg_001",
+   "kind": "dialogue",
+   "rows": 71
+  },
+  {
+   "sheet": "dlg_002",
+   "kind": "dialogue",
+   "rows": 7
+  },
+  {
+   "sheet": "dlg_003",
+   "kind": "dialogue",
+   "rows": 273
+  },
+  {
+   "sheet": "dlg_004",
+   "kind": "dialogue",
+   "rows": 53
+  },
+  {
+   "sheet": "dlg_005",
+   "kind": "dialogue",
+   "rows": 69
+  },
+  {
+   "sheet": "dlg_006",
+   "kind": "dialogue",
+   "rows": 67
+  },
+  {
+   "sheet": "dlg_007",
+   "kind": "dialogue",
+   "rows": 84
+  },
+  {
+   "sheet": "dlg_008",
+   "kind": "dialogue",
+   "rows": 39
+  },
+  {
+   "sheet": "dlg_009",
+   "kind": "dialogue",
+   "rows": 82
+  },
+  {
+   "sheet": "dlg_010",
+   "kind": "dialogue",
+   "rows": 26
+  },
+  {
+   "sheet": "dlg_011",
+   "kind": "dialogue",
+   "rows": 54
+  },
+  {
+   "sheet": "dlg_012",
+   "kind": "dialogue",
+   "rows": 62
+  },
+  {
+   "sheet": "dlg_013",
+   "kind": "dialogue",
+   "rows": 76
+  },
+  {
+   "sheet": "dlg_014",
+   "kind": "dialogue",
+   "rows": 134
+  },
+  {
+   "sheet": "dlg_015",
+   "kind": "dialogue",
+   "rows": 122
+  },
+  {
+   "sheet": "dlg_016",
+   "kind": "dialogue",
+   "rows": 46
+  },
+  {
+   "sheet": "dlg_017",
+   "kind": "dialogue",
+   "rows": 36
+  },
+  {
+   "sheet": "dlg_018",
+   "kind": "dialogue",
+   "rows": 4
+  },
+  {
+   "sheet": "dlg_019",
+   "kind": "dialogue",
+   "rows": 25
+  },
+  {
+   "sheet": "dlg_020",
+   "kind": "dialogue",
+   "rows": 27
+  },
+  {
+   "sheet": "dlg_021",
+   "kind": "dialogue",
+   "rows": 23
+  },
+  {
+   "sheet": "dlg_022",
+   "kind": "dialogue",
+   "rows": 24
+  },
+  {
+   "sheet": "dlg_e001",
+   "kind": "dialogue",
+   "rows": 17
+  },
+  {
+   "sheet": "dlg_e002",
+   "kind": "dialogue",
+   "rows": 83
+  },
+  {
+   "sheet": "dlg_e003",
+   "kind": "dialogue",
+   "rows": 14
+  },
+  {
+   "sheet": "ending",
+   "kind": "table",
+   "rows": 2
+  },
+  {
+   "sheet": "event",
+   "kind": "table",
+   "rows": 3
+  },
+  {
+   "sheet": "event_001",
+   "kind": "routine",
+   "rows": 16
+  },
+  {
+   "sheet": "event_002",
+   "kind": "routine",
+   "rows": 31
+  },
+  {
+   "sheet": "event_002_trg",
+   "kind": "trigger",
+   "rows": 1
+  },
+  {
+   "sheet": "event_003",
+   "kind": "routine",
+   "rows": 9
+  },
+  {
+   "sheet": "item",
+   "kind": "table",
+   "rows": 44
+  },
+  {
+   "sheet": "item_init",
+   "kind": "table",
+   "rows": 45
+  },
+  {
+   "sheet": "npc_002",
+   "kind": "routine",
+   "rows": 6
+  },
+  {
+   "sheet": "npc_002_trg",
+   "kind": "trigger",
+   "rows": 2
+  },
+  {
+   "sheet": "npc_003",
+   "kind": "routine",
+   "rows": 67
+  },
+  {
+   "sheet": "npc_003_trg",
+   "kind": "trigger",
+   "rows": 6
+  },
+  {
+   "sheet": "npc_004",
+   "kind": "routine",
+   "rows": 38
+  },
+  {
+   "sheet": "npc_004_trg",
+   "kind": "trigger",
+   "rows": 3
+  },
+  {
+   "sheet": "npc_005",
+   "kind": "routine",
+   "rows": 28
+  },
+  {
+   "sheet": "npc_005_trg",
+   "kind": "trigger",
+   "rows": 3
+  },
+  {
+   "sheet": "npc_006",
+   "kind": "routine",
+   "rows": 31
+  },
+  {
+   "sheet": "npc_006_trg",
+   "kind": "trigger",
+   "rows": 3
+  },
+  {
+   "sheet": "npc_007",
+   "kind": "routine",
+   "rows": 44
+  },
+  {
+   "sheet": "npc_007_trg",
+   "kind": "trigger",
+   "rows": 9
+  },
+  {
+   "sheet": "npc_008",
+   "kind": "routine",
+   "rows": 22
+  },
+  {
+   "sheet": "npc_008_trg",
+   "kind": "trigger",
+   "rows": 7
+  },
+  {
+   "sheet": "npc_009",
+   "kind": "routine",
+   "rows": 32
+  },
+  {
+   "sheet": "npc_009_trg",
+   "kind": "trigger",
+   "rows": 5
+  },
+  {
+   "sheet": "npc_010",
+   "kind": "routine",
+   "rows": 29
+  },
+  {
+   "sheet": "npc_011",
+   "kind": "routine",
+   "rows": 48
+  },
+  {
+   "sheet": "npc_011_trg",
+   "kind": "trigger",
+   "rows": 2
+  },
+  {
+   "sheet": "npc_012",
+   "kind": "routine",
+   "rows": 35
+  },
+  {
+   "sheet": "npc_012_trg",
+   "kind": "trigger",
+   "rows": 4
+  },
+  {
+   "sheet": "npc_013",
+   "kind": "routine",
+   "rows": 35
+  },
+  {
+   "sheet": "npc_013_trg",
+   "kind": "trigger",
+   "rows": 3
+  },
+  {
+   "sheet": "npc_014",
+   "kind": "routine",
+   "rows": 40
+  },
+  {
+   "sheet": "npc_014_trg",
+   "kind": "trigger",
+   "rows": 1
+  },
+  {
+   "sheet": "npc_015",
+   "kind": "routine",
+   "rows": 39
+  },
+  {
+   "sheet": "npc_015_trg",
+   "kind": "trigger",
+   "rows": 3
+  },
+  {
+   "sheet": "npc_016",
+   "kind": "routine",
+   "rows": 29
+  },
+  {
+   "sheet": "npc_017",
+   "kind": "routine",
+   "rows": 26
+  },
+  {
+   "sheet": "npc_018",
+   "kind": "routine",
+   "rows": 9
+  },
+  {
+   "sheet": "npc_018_trg",
+   "kind": "trigger",
+   "rows": 2
+  },
+  {
+   "sheet": "npc_019",
+   "kind": "routine",
+   "rows": 12
+  },
+  {
+   "sheet": "npc_019_trg",
+   "kind": "trigger",
+   "rows": 1
+  },
+  {
+   "sheet": "npc_020",
+   "kind": "routine",
+   "rows": 18
+  },
+  {
+   "sheet": "npc_020_trg",
+   "kind": "trigger",
+   "rows": 1
+  },
+  {
+   "sheet": "npc_021",
+   "kind": "routine",
+   "rows": 20
+  },
+  {
+   "sheet": "npc_022",
+   "kind": "routine",
+   "rows": 13
+  },
+  {
+   "sheet": "npc_stat",
+   "kind": "table",
+   "rows": 17
+  },
+  {
+   "sheet": "place",
+   "kind": "table",
+   "rows": 78
+  },
+  {
+   "sheet": "place_link",
+   "kind": "table",
+   "rows": 96
+  },
+  {
+   "sheet": "player_action",
+   "kind": "table",
+   "rows": 45
+  },
+  {
+   "sheet": "rail",
+   "kind": "table",
+   "rows": 80
+  },
+  {
+   "sheet": "relation",
+   "kind": "table",
+   "rows": 42
+  },
+  {
+   "sheet": "shop",
+   "kind": "table",
+   "rows": 4
+  },
+  {
+   "sheet": "shop_item",
+   "kind": "table",
+   "rows": 11
+  },
+  {
+   "sheet": "spot",
+   "kind": "table",
+   "rows": 77
+  },
+  {
+   "sheet": "stat",
+   "kind": "table",
+   "rows": 28
+  },
+  {
+   "sheet": "stat_mod",
+   "kind": "table",
+   "rows": 3
+  },
+  {
+   "sheet": "tpl",
+   "kind": "table",
+   "rows": 8
+  },
+  {
+   "sheet": "variable",
+   "kind": "table",
+   "rows": 87
+  }
+ ]
+}

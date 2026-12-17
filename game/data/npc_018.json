@@ -1,0 +1,16 @@
+{
+  "sheet": "npc_018",
+  "kind": "routine",
+  "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
+  "rows": [
+    {"_line": 4, "end": 410, "action": "stay", "anim": "sleep"},
+    {"_line": 5, "label": "burrow", "end": 413, "action": "wait_until", "param": "near(marmot, arthur)", "fail": "home", "anim": "peek"},
+    {"_line": 6, "end": 418, "action": "follow", "target": "arthur"},
+    {"_line": 7, "label": "ceremony", "action": "join", "target": "ceremony", "next": "back", "fail": "home", "spot": "stage"},
+    {"_line": 8, "label": "back", "end": 475, "action": "follow", "target": "arthur"},
+    {"_line": 9, "label": "home", "action": "move", "target": "marmot_burrow"},
+    {"_line": 10, "end": 1800, "action": "stay", "anim": "sleep"},
+    {"_line": 11, "label": "on_held", "end": 1800, "action": "follow", "target": "phil", "next": "home", "anim": "struggle"},
+    {"_line": 12, "label": "on_freed", "action": "bark", "param": "bk018_squeak", "next": "home"}
+  ]
+}

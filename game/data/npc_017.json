@@ -1,0 +1,33 @@
+{
+  "sheet": "npc_017",
+  "kind": "routine",
+  "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
+  "rows": [
+    {"_line": 4, "end": 390, "action": "stay", "spot": "bed_1"},
+    {"_line": 5, "action": "move", "target": "lodg_dining"},
+    {"_line": 6, "end": 397, "action": "stay", "talk_id": "tk017_chat", "overhear_id": "mo017_morning"},
+    {"_line": 7, "action": "move", "target": "town_square"},
+    {"_line": 8, "label": "festival", "end": 470, "action": "stay", "talk_id": "tk017_chat", "spot": "crowd"},
+    {"_line": 9, "action": "move", "target": "lodg_dining"},
+    {"_line": 10, "end": 540, "action": "stay", "talk_id": "tk017_chat"},
+    {"_line": 11, "action": "move", "target": "general_store"},
+    {"_line": 12, "end": 630, "action": "stay", "talk_id": "tk017_chat"},
+    {"_line": 13, "action": "move", "target": "town_square"},
+    {"_line": 14, "end": 714, "action": "stay", "talk_id": "tk017_chat"},
+    {"_line": 15, "action": "move", "target": "restaurant"},
+    {"_line": 16, "end": 760, "action": "stay", "talk_id": "tk017_chat", "spot": "seat_counter"},
+    {"_line": 17, "action": "move", "target": "lodg_front"},
+    {"_line": 18, "label": "car", "end": 870, "action": "stay", "talk_id": "tk017_chat", "overhear_id": "mo017_car", "anim": "crouch"},
+    {"_line": 19, "label": "tire", "end": 1065, "action": "wait_until", "param": "tire_fixed", "talk_id": "tk017_tire", "overhear_id": "ov017_tire", "next": "fixed", "fail": "n_late", "anim": "crouch"},
+    {"_line": 20, "label": "fixed", "action": "bark", "param": "bk017_fixed"},
+    {"_line": 21, "action": "move", "target": "lodg_lobby", "next": "quiz"},
+    {"_line": 22, "label": "n_late", "action": "bark", "param": "bk017_late"},
+    {"_line": 23, "action": "move", "target": "lodg_lobby"},
+    {"_line": 24, "label": "quiz", "end": 1100, "action": "stay", "talk_id": "tk017_quiz", "overhear_id": "ov005_quiz", "spot": "seat_sofa"},
+    {"_line": 25, "action": "move", "target": "restaurant"},
+    {"_line": 26, "end": 1152, "action": "stay", "talk_id": "tk017_chat", "spot": "seat_counter"},
+    {"_line": 27, "action": "move", "target": "church_hall"},
+    {"_line": 28, "label": "party", "action": "join", "target": "party", "talk_id": "tk017_party", "fail": "home"},
+    {"_line": 29, "label": "home", "action": "tpl", "target": "go_home"}
+  ]
+}

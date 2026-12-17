@@ -1,0 +1,8 @@
+{
+  "sheet": "npc_014_trg",
+  "kind": "trigger",
+  "columns": {"id": "string", "cond": "expr", "mode": "enum:jump|call|bark", "label": "ref:label", "param": "ref:bark", "actor": "ref:character", "priority": "int", "repeat": "enum:once|always", "cooldown": "int", "force": "bool"},
+  "rows": [
+    {"_line": 4, "id": "counsel", "cond": "mem.rail_stage == 3 && claire.place == psych_clinic_office && near(claire, phil) && !talked(tk014_counsel)", "mode": "call", "label": "on_counsel", "priority": 20, "repeat": "once"}
+  ]
+}

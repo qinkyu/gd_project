@@ -1,7 +1,7 @@
 # Godot 프로젝트 진행
 
 > 큰 순서: **① Godot 프로젝트 진행 → ② CSV 구조 확정 → ③ 시트 시스템(구글 시트) 만들기**
-> 지금 단계: **G0 끝 → 다음 G1 (데이터)**
+> 지금 단계: **G1a 끝 → 다음 G1b (루틴 처리)**
 > Godot 작업을 시작할 때 이 파일부터 읽는다. 게임 규칙은 `md/system.md`에 있고, 여기서는 **규칙 번호만 가리킨다** (같은 내용을 두 곳에 쓰지 않음).
 
 ---
@@ -11,14 +11,15 @@
 | 단계 | 내용 | 상태 | 커밋 |
 |---|---|---|---|
 | G0 | 준비 — `game/` 프로젝트 · 변환 스크립트 뼈대 · 문서 | ✅ 2026-12-17 | `fa1b4f0` |
-| G1 | 데이터 — 변환 첫판 + 핵심 검사 + `DataLoader` | ⬜ 다음 | |
+| G1a | 데이터 — 변환 첫판 · D1 검사 · `DataLoader` · 시험 | ✅ 2026-12-18 | (이 커밋) |
+| G1b | 루틴 처리 — `tpl` 펼치기 · label → 행 번호 · D2(일부)·D3·D4(label)·D5 | ⬜ 다음 | |
 | G2 | 화면 없는 시뮬레이션 + 디버그 화면 | ⬜ | |
 | G3 | 대화 | ⬜ | |
 | G4 | 레일 + 텍스트 플레이 | ⬜ | |
 | G5 | 회색 박스 맵 (`map/layout.json`에서 생성) | ⬜ | |
 | G6~ | 엿듣기 · 교환·훔치기 · 전투 · 책갈피·저장 · 레일 봇 시험 | ⬜ (그때 제안) | |
 
-**다음 할 일**: G1 제안 (변환 범위 · JSON 모양 · 검사 목록 · `DataLoader` 구조)
+**다음 할 일**: G1b 반영 (3장 G1b)
 
 ---
 
@@ -58,7 +59,8 @@ gd_project/
   /Applications/Godot.app/Contents/MacOS/Godot --headless --path game --import   # 처음 한 번·파일 추가 뒤 임포트
   /Applications/Godot.app/Contents/MacOS/Godot --headless --path game            # 화면 없이 메인 장면 실행
   /Applications/Godot.app/Contents/MacOS/Godot --path game                       # 창으로 실행
-  python3 tools/convert/convert.py                                                # 변환
+  /Applications/Godot.app/Contents/MacOS/Godot --headless --path game res://tests/test_data.tscn   # 데이터 시험 (실패 = 종료 코드 1)
+  python3 tools/convert/convert.py                                                # 변환 (--check 검사만 · --verbose 경고 모두)
   ```
 - macOS에는 `timeout` 명령이 없음 → 화면 없는 실행은 장면이 스스로 `quit()` 하게 만든다
 
@@ -70,11 +72,17 @@ gd_project/
 - 한 일: `game/` 프로젝트(`project.godot` · `scenes/main.tscn` · `scripts/main.gd`) · 폴더 뼈대 · `tools/convert/convert.py` 뼈대 · 이 문서 · CLAUDE.md·system 1.1·plan 11장
 - 검증: 헤드리스 실행 → "단계 G0: 프로젝트 실행 확인" 출력, 종료 코드 0 · 타입 없는 선언이 오류로 막힘 · 변환 스크립트가 시트 88개를 찾음
 
-### G1 데이터
-- 변환 첫판: 1행 키·2행 타입 · `#` 주석 행·`_` 메모 열 빼기 · `tpl` 펼치기 · 시각 → 분 · 조건식은 문자열로 (Godot `Expression`이 읽는 형태, system 1장)
-- 핵심 검사: 타입 · id 중복 · 참조 (system 부록 D의 D1부터)
-- Godot `DataLoader` (autoload): `res://data/*.json`을 읽어 표로 둠
-- 끝나는 기준: 시트 88개가 JSON으로 나오고 Godot이 모두 읽음 · 검사 오류 0
+### G1 데이터 — 두 묶음
+**G1a ✅ (2026-12-18)** 변환 첫판 · D1 · `DataLoader`
+- 한 일: `convert.py` 값 변환 + D1 검사 + JSON 출력 · `scripts/data/data_loader.gd` (autoload `Data`) · `tests/test_data.tscn` · 메인 장면에 시트 수·해시 표시
+- 검증: 시트 88개 · 행 3,204개 · 오류 0 · 경고 68 (안 쓰는 상수 — 게임 코드가 읽기 시작하면 줄어듦) · 오류를 심은 복사본에서 접두사·int·time·전역 중복·`ref:`·짝 없는 트리거·정의 안 된 `cfg.`를 모두 잡고 출력하지 않음 · Godot 시험 15개 통과(틀린 기대값 → 종료 코드 1 확인)
+- CSV는 고치지 않음 — 처음 검사의 오류 29개는 모두 `tpl` 표기(행동 `tpl`·묶음 본문 `{x}`)라 변환기 쪽에서 G1b로 넘김
+
+**G1b ⬜ 다음** 루틴 처리
+- `tpl` 펼치기 (TP1~TP9 · 펼친 결과 보고) · `label` → 행 번호 · 빈 `next`/`else`/`fail` → 다음 행 번호 · 루틴 JSON에 `labels` 찾아보기표
+- 트리거 `label` → 짝 루틴의 행 번호
+- 검사: D5 전체 · D3 `label` 3줄 · D4 `label`·`id`·`on_` 구간 · D2 첫 줄(괄호 짝 · 모르는 이름 · 없는 id)
+- 끝나는 기준: 루틴·트리거가 행 번호로 이어짐 · 오류 0 · Godot 시험에 루틴 따라가기 추가
 
 ### G2 화면 없는 시뮬레이션
 - 분 단위 시간 · 변수·`mem` · 조건식 · 루틴 실행기(`next`/`else`/`fail`) · 트리거 · 루프 초기화
@@ -108,15 +116,61 @@ gd_project/
 
 | 부분 | 파일 | 규칙 | 상태 |
 |---|---|---|---|
-| 메인 장면 | `scripts/main.gd` | — | G0 |
+| 메인 장면 | `scripts/main.gd` | — | G1a (시트 수·해시 표시) |
+| 데이터 로더 (autoload `Data`) | `scripts/data/data_loader.gd` | 1.1 · 1.3 · 1.5 | G1a |
+| 데이터 시험 | `tests/test_data.tscn` · `test_data.gd` | — | G1a |
+
+**`Data` 조회 함수** (사전 기반 — 시트별 클래스는 ② CSV 구조 확정 뒤)
+| 함수 | 돌려주는 것 |
+|---|---|
+| `sheet(name) -> Array[Dictionary]` · `sheet_info(name)` · `sheet_names()` | 시트의 행들 · JSON 전체 · 시트 목록 |
+| `row(sheet, id) -> Dictionary` · `has_id(id)` | id로 행 하나 (없으면 빈 사전) · 전역 id 표(1.3)에 있는지 |
+| `dialogue(id) -> Array[Dictionary]` · `has_dialogue(id)` | 대화 한 편의 행들 |
+| `cfg_int` · `cfg_float` · `cfg_bool` · `cfg_time(name)` | config 값 (`cfg_time`은 분) |
+| `data_hash` · `load_errors` | 데이터 해시(세이브 무효 판단) · 읽기 문제 목록 |
+
+- JSON 숫자는 Godot에서 모두 float로 읽힘 → 로더가 `columns`의 `int`·`time` 열을 int로 되돌림 (config `value`는 그 행의 `type`)
 
 ---
 
 ## 5. 변환 스크립트
 
-> G1에서 채움 — 입력·출력 · 처리 순서 · 구현한 검사(system 부록 D 중 어디까지)
+- 실행: `python3 tools/convert/convert.py` (`--src`·`--out` 폴더 · `--check` 검사만 · `--verbose` 경고 모두 출력)
+- 결과: **오류** → `game/data/`를 바꾸지 않고 `시트:줄 열 — 내용` 출력, 종료 코드 1 / **경고** → 10개 넘으면 개수만 출력 / 목록은 `tools/convert/report/convert.md` (커밋 안 함)
 
-- 지금: `tools/convert/convert.py` 뼈대 (원본·출력 폴더 인자 `--src`·`--out`, 시트 목록만 셈)
+**처리 순서**
+1. 읽기: 1행 키 · 2행 타입 · 3행 설명 건너뜀 · `#` 주석 행·메모만 있는 행 빼기 · 열 수가 헤더와 다르면 오류
+2. 시트 종류 (ET1-2): 이름 그대로인 표 22장 / `npc_`·`event_` + `nnn` 루틴 / `…_trg` 트리거 / `dlg_` 대사
+3. 값 변환 (아래 표) — 빈 칸·`_` 메모 열은 키를 뺌
+4. 검사 D1 · 5. 출력 (시트마다 JSON 하나 + `_manifest.json`)
+
+| 타입 | JSON |
+|---|---|
+| `int`·`float`·`bool` | 숫자 · `true`/`false` |
+| `time` | 분 (`06:03` → 363 · `25:30` → 1530) · `!07:00` → `"start": 420, "start_force": true` |
+| `list:` | 배열 |
+| `enum:` · `ref:` · `string` | 문자열 (enum·ref는 검사) |
+| `expr` | 식 안의 시각만 분으로 (`time < 08:50` → `time < 530`) · 최종 모양은 G2 평가기 때 |
+| config `value` | 그 행의 `type`을 따름 (`day_end` 30:00 → 1800) |
+
+**JSON 모양** — 모든 시트가 "행 배열 + 찾아보기표" (행 하나 = 한 줄 → diff가 행 단위)
+```
+{ "sheet": "dlg_009", "kind": "dialogue",
+  "columns": { "dlg": "string", … },              ← 2행 타입 (로더가 숫자 형 되돌리기에 씀)
+  "dialogues": { "tk009_prep": [0, 5], … },        ← 묶음 시트만: 대화·레일·컷신 id → [첫 행, 끝 행 다음]
+  "rows": [ {"_line": 4, "dlg": "tk009_prep", "speaker": "lucy", "text": "…"}, … ] }
+```
+- `kind`: `table` · `routine` · `trigger` · `dialogue` · `rail` · `cutscene` / `_line` = 원본 CSV 줄 번호 (오류 추적, system 1.1)
+- 찾아보기표: 대사 `dialogues` · `rail.csv` `rails` · `cutscene.csv` `cutscenes` · (G1b) 루틴 `labels`
+- `_manifest.json`: 원본 폴더 · `data_hash`(출력 전체의 SHA-256 앞 16자리) · 시트별 종류·행 수 — 시각을 넣지 않아 같은 CSV면 같은 결과
+
+**구현한 검사** (부록 D)
+| 묶음 | 구현 | 남은 것 |
+|---|---|---|
+| D1 | ✅ 전체 — 타입·enum · id 형식·중복 · `sheet_num` 중복·999 · 전역 id 중복 · `ref:`(label 제외) · 시트 접두사 · ET1-3 짝 · TR1-3 · 대화 id 중복 · `cfg.` 정의·`set`·미사용(게임 코드의 `cfg_int("…")` 등도 쓴 것으로 셈) | `ref:label`은 G1b |
+| D2~D12 | — | 3장 단계별 (G1b D2 일부·D3·D4·D5 · G2 · G3 D10 · G4 D11 · G5 D6 · G6~ D8·D9·D12) |
+
+- 작성용 예외: 행동 `tpl`은 `action.csv`에 없어도 됨 (TP7) · `tpl.csv`의 `{x}` 칸은 펼친 뒤 검사 (G1b) · `cutscene` `speaker`의 `narr` (CS7)
 
 ---
 
@@ -143,6 +197,12 @@ gd_project/
 | 2026-12-17 | 실행해 볼 수 있는 것: G2 디버그 화면 · G4 텍스트 플레이 · G5 회색 박스 | 그래픽 없이도 G4부터 플레이하며 확인 |
 | 2026-12-17 | 메뉴: 화면 목록만 지금 · 게임 바깥 화면은 G4 전에 결정 · 모양은 G5(임시)~G6 | 프로필·저장은 데이터 구조와 이어짐, 모양은 플레이 뒤 |
 | 2026-12-17 | 이 문서는 교차 검증 대상 아님 (규칙 번호·경로 참조만 확인) | 진행 기록 |
+| 2026-12-18 | G1을 G1a(변환·D1·로더) / G1b(루틴 처리)로 나눔 | 큰 작업을 묶음으로 |
+| 2026-12-18 | JSON = 행 배열 + 찾아보기표 한 가지 모양 · 빈 칸은 키를 뺌 | 순서 있는 시트와 표 시트가 같은 모양 · `get(키, 기본값)` |
+| 2026-12-18 | 조건식 최종 모양은 G2, 대사 `ctl` 풀기는 G3 | 평가기·대사 실행기를 만들 때 정해야 맞음 |
+| 2026-12-18 | 부록 D 검사는 그 검사를 쓰는 단계에서 붙임 | 변환에 꼭 필요한 것부터 |
+| 2026-12-18 | 보고서 `tools/convert/report/`는 커밋 안 함 | 매번 바뀌는 생성물 |
+| 2026-12-18 | `Data`는 사전 + 타입 있는 조회 함수 · 시트별 클래스는 ② 뒤 | 열이 바뀔 수 있는 동안 고칠 곳 하나 |
 
 ---
 
@@ -176,5 +236,7 @@ gd_project/
 
 ## 9. 열린 질문
 
-- (G1 제안 때) JSON 모양 — 시트마다 행 배열 / id로 찾는 사전 / 루틴처럼 label이 있는 시트의 모양
+- ~~JSON 모양~~ → 5장 (2026-12-18)
+- (G2) 조건식을 Godot `Expression`에 넘기는 모양 — `arthur.node`·`near(lucy, arthur)`의 id·대상 처리
+- (G3) 대사 `ctl` 흐름을 파이썬이 도착 행 번호로 풀지
 - (나중) 내보내기(빌드) 때 `data/*.json`을 넣는 설정 · 한글 글꼴

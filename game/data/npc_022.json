@@ -1,0 +1,20 @@
+{
+  "sheet": "npc_022",
+  "kind": "routine",
+  "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
+  "rows": [
+    {"_line": 4, "end": 400, "action": "stay", "spot": "bed_2"},
+    {"_line": 5, "action": "move", "target": "house_gus"},
+    {"_line": 6, "end": 411, "action": "stay", "talk_id": "tk022_chat"},
+    {"_line": 7, "action": "move", "target": "town_square"},
+    {"_line": 8, "label": "festival", "end": 470, "action": "stay", "talk_id": "tk022_chat", "overhear_id": "ov022_gossip", "spot": "crowd"},
+    {"_line": 9, "action": "move", "target": "general_store"},
+    {"_line": 10, "end": 540, "action": "stay", "overhear_id": "mo022_prep", "spot": "counter"},
+    {"_line": 11, "action": "unlock", "target": "general_store"},
+    {"_line": 12, "label": "shop", "end": 1140, "action": "stay", "talk_id": "tk022_shop", "overhear_id": "ov022_gossip", "spot": "counter"},
+    {"_line": 13, "action": "lock", "target": "general_store"},
+    {"_line": 14, "action": "move", "target": "house_gus"},
+    {"_line": 15, "label": "home", "end": 1320, "action": "stay", "talk_id": "tk022_chat", "overhear_id": "mo022_home"},
+    {"_line": 16, "action": "tpl", "target": "go_home"}
+  ]
+}

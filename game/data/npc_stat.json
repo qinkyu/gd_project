@@ -1,0 +1,24 @@
+{
+  "sheet": "npc_stat",
+  "kind": "table",
+  "columns": {"id": "ref:character", "mood": "int", "anger": "int", "curiosity": "int", "courage": "int", "aggression": "int", "drunk": "int", "fatigue": "int", "health": "int", "attack": "int", "defense": "int", "agility": "int", "dexterity": "int", "speed": "int", "speech": "int", "perception": "int", "stealth": "int", "charm": "int", "strength": "int", "piano": "int", "sculpt": "int", "alert": "int", "money": "int"},
+  "rows": [
+    {"_line": 4, "id": "phil", "mood": -20, "anger": 10, "curiosity": 30, "aggression": 35, "attack": 25, "defense": 15, "agility": 60, "perception": 40, "strength": 40},
+    {"_line": 5, "id": "rita", "mood": 60, "curiosity": 60, "courage": 60, "aggression": 10, "speech": 60, "perception": 50, "charm": 70, "alert": 30, "money": 80},
+    {"_line": 6, "id": "arthur", "mood": 30, "anger": 20, "curiosity": 20, "courage": 60, "aggression": 40, "agility": 30, "speed": 40, "speech": 60, "alert": 40, "money": 120},
+    {"_line": 7, "id": "martha", "mood": 50, "curiosity": 40, "aggression": 10, "agility": 30, "dexterity": 60, "speed": 40, "charm": 50, "alert": 30, "money": 60},
+    {"_line": 8, "id": "ned", "mood": 70, "curiosity": 70, "courage": 70, "aggression": 35, "speech": 70, "perception": 20, "charm": 20, "alert": 30, "money": 100},
+    {"_line": 9, "id": "frank", "mood": 10, "curiosity": 20, "courage": 60, "aggression": 65, "attack": 60, "defense": 50, "agility": 60, "speed": 60, "perception": 60, "strength": 60, "alert": 60, "money": 40},
+    {"_line": 10, "id": "barney", "mood": -70, "courage": 20, "aggression": 10, "fatigue": 60, "health": 20, "attack": 5, "defense": 5, "agility": 10, "speed": 20, "perception": 50, "strength": 10, "alert": 10, "money": 1},
+    {"_line": 11, "id": "lucy", "mood": -50, "curiosity": 40, "courage": 20, "aggression": 20, "fatigue": 40, "dexterity": 50, "stealth": 50, "alert": 20, "money": 15},
+    {"_line": 12, "id": "tommy", "mood": 60, "curiosity": 90, "courage": 70, "aggression": 40, "attack": 5, "defense": 5, "agility": 80, "dexterity": 50, "speed": 70, "stealth": 70, "strength": 10, "alert": 50, "money": 3},
+    {"_line": 13, "id": "bruce", "mood": -10, "anger": 30, "aggression": 40, "drunk": 40, "fatigue": 30, "attack": 55, "defense": 30, "agility": 30, "strength": 70, "alert": 25, "money": 20},
+    {"_line": 14, "id": "fred", "mood": 20, "anger": 10, "curiosity": 30, "courage": 40, "aggression": 25, "dexterity": 70, "perception": 60, "alert": 40, "money": 150},
+    {"_line": 15, "id": "debbie", "curiosity": 70, "courage": 40, "aggression": 30, "dexterity": 90, "charm": 60, "sculpt": 90, "alert": 20, "money": 40},
+    {"_line": 16, "id": "claire", "mood": 20, "aggression": 10, "speech": 70, "perception": 80, "alert": 50, "money": 120},
+    {"_line": 17, "id": "nancy", "mood": 40, "aggression": 20, "dexterity": 60, "speech": 40, "charm": 60, "alert": 30, "money": 50},
+    {"_line": 18, "id": "maria", "mood": 50, "courage": 60, "aggression": 20, "fatigue": 20, "dexterity": 80, "speech": 50, "piano": 90, "alert": 30, "money": 40},
+    {"_line": 19, "id": "nora", "mood": 70, "curiosity": 80, "aggression": 10, "fatigue": 20, "agility": 30, "speed": 40, "speech": 60, "charm": 60, "alert": 20, "money": 70},
+    {"_line": 20, "id": "marmot", "mood": 50, "curiosity": 80, "courage": 30, "aggression": 20, "attack": 10, "defense": 5, "agility": 70, "dexterity": 0, "speed": 60, "speech": 0, "stealth": 60, "strength": 10, "alert": 50, "money": 0}
+  ]
+}

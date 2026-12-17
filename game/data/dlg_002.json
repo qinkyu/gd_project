@@ -1,0 +1,15 @@
+{
+  "sheet": "dlg_002",
+  "kind": "dialogue",
+  "columns": {"dlg": "string", "opt": "string", "ctl": "string", "cond": "expr", "locked": "expr", "speaker": "ref:character", "text": "string", "sound": "string", "voice": "string", "face": "string", "anim": "string", "pct": "int", "time": "int", "mem": "string", "effect": "expr", "journal": "string"},
+  "dialogues": {"ov002_morning": [0, 5], "ov002_music": [5, 6], "ov002_broken": [6, 7]},
+  "rows": [
+    {"_line": 4, "dlg": "ov002_morning", "speaker": "radio", "text": "좋은 아침입니다. 2월 2일, 아침 6시입니다.", "sound": "song_morning", "pct": 0},
+    {"_line": 5, "text": "밤새 내린 폭설로 마을 밖으로 나가는 도로가 모두 막혔습니다.", "pct": 20},
+    {"_line": 6, "text": "오늘 아침 7시 20분, 광장에서 마못 행사가 열립니다. 따뜻하게 입고 나오세요.", "pct": 45},
+    {"_line": 7, "text": "내일은 2월 3일, 봄을 기다려 봅시다.", "pct": 70},
+    {"_line": 8, "cond": "mem.safe_code && !mem.safe_echo", "speaker": "phil", "text": "……그 사람도 이 날을 기다렸겠지.", "pct": 85, "mem": "safe_echo"},
+    {"_line": 9, "dlg": "ov002_music", "speaker": "radio", "sound": "radio_music", "pct": 0},
+    {"_line": 10, "dlg": "ov002_broken", "speaker": "radio", "sound": "radio_crackle", "pct": 0}
+  ]
+}

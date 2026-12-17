@@ -1,0 +1,8 @@
+{
+  "sheet": "npc_019_trg",
+  "kind": "trigger",
+  "columns": {"id": "string", "cond": "expr", "mode": "enum:jump|call|bark", "label": "ref:label", "param": "ref:bark", "actor": "ref:character", "priority": "int", "repeat": "enum:once|always", "cooldown": "int", "force": "bool"},
+  "rows": [
+    {"_line": 4, "id": "report", "cond": "saw(gus, bar_rampage) || saw(gus, punch)", "mode": "call", "label": "on_report", "priority": 30, "repeat": "once"}
+  ]
+}

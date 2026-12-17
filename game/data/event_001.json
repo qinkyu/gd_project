@@ -1,0 +1,23 @@
+{
+  "sheet": "event_001",
+  "kind": "routine",
+  "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
+  "rows": [
+    {"_line": 4, "start_force": true, "start": 420, "end": 440, "action": "gather", "target": "arthur?|rita?|marmot", "fail": "ruined"},
+    {"_line": 5, "label": "prep", "end": 440, "action": "stay", "actor": "arthur", "overhear_id": "ove001_prep", "fail": "stolen", "anim": "prep"},
+    {"_line": 6, "label": "speech", "cond": "near(arthur, ceremony)", "duration": 10, "action": "stay", "actor": "arthur", "overhear_id": "ove001_speech", "else": "quiet", "fail": "stolen", "anim": "speech"},
+    {"_line": 7, "action": "goto", "next": "cast"},
+    {"_line": 8, "label": "quiet", "duration": 10, "action": "stay", "overhear_id": "ove001_quiet", "fail": "stolen", "anim": "idle"},
+    {"_line": 9, "label": "cast", "cond": "near(phil, ceremony) && near(rita, ceremony)", "start_force": true, "start": 455, "end": 457, "action": "interrupt", "actor": "rita", "target": "phil", "talk_id": "tke001_broadcast", "else": "solo", "fail": "solo"},
+    {"_line": 10, "action": "goto", "next": "close"},
+    {"_line": 11, "label": "solo", "cond": "near(rita, ceremony)", "duration": 5, "action": "stay", "actor": "rita", "overhear_id": "ove001_rita_solo", "else": "close", "anim": "broadcast"},
+    {"_line": 12, "label": "close", "end": 470, "action": "stay", "actor": "arthur", "overhear_id": "ove001_close", "anim": "close"},
+    {"_line": 13, "action": "release"},
+    {"_line": 14, "action": "end"},
+    {"_line": 15, "label": "ruined", "action": "set", "target": "ceremony_ruined", "param": "TRUE"},
+    {"_line": 16, "action": "end"},
+    {"_line": 17, "label": "stolen", "action": "set", "target": "ceremony_ruined", "param": "TRUE"},
+    {"_line": 18, "action": "release"},
+    {"_line": 19, "action": "end"}
+  ]
+}
