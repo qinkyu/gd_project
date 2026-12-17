@@ -115,6 +115,7 @@
 | 2026-12-17 | **세 문서 교차 검증 2차** — CSV: 잡화점에 운동화·작업 장갑(얻을 곳이 없었음) · 남은 샘플 `love_letter` 삭제 / 8.4 상품 표·`store_goods`에 정장·운동화·장갑 · 7장 단계 흐름 체크 표시를 목록으로 · 2장 리타 기상PD · 4.3 바니 19:19 / system ID5 적용 범위·부록 D 내장 반응 bark 검사 · cheatsheet 동물 예외 · 지난 검증 기록 `review_2026-12-09.md` 삭제 |
 | 2026-12-17 | **세 문서 교차 검증 3차** — CSV 숫자 문턱을 상수로: 프레드 영업 외 협상 `*urgent`·`*pay`를 숨김 → 회색(`cfg.after_hours_speech_min`·`after_hours_tip`) · 낸시 병원 칭찬 `cfg.nancy_praise_charm_min` + 속마음 `bk001_charm_low` · 칭찬하기 `cfg.compliment_speech_min` · 피로·많이 취함 `cfg.tired_min`·`drunk_heavy_min` / `bk001_claire_early` → `bk001_too_early` · 묶음 `breakfast` 예시 표시 / system CF6 · 부록 4 표 4줄 |
 | 2026-12-17 | **그래픽 노블 엿듣기 대화** — `opt` `novel` 10개 · 새 `mo006_call`(네드 해고 전화 → `ned_fired`)·`ov011_truck`(브루스·프랭크 → `frank_crush`) · `ov011_bar`(→ `bruce_dream`)·`ov009_claire_gossip`(→ `lucy_dream`)·`mo013_doubt`(기억 없음) 늘림 = 루프 증명 비밀의 다른 길 · `bk{nnn}_noticed` 12개 / system OH11(비밀 대화는 그래픽 노블로만)·OH12(비밀도 0·20·40 · 들킨 뒤 기본 처리)·7.2 예시 · 은신 기르기 = 돈가방 털기 성공 +3(`cfg.rob_stealth_gain`)·잡화점 어두운 외투 `dark_coat` +10 (8.3·8.4) |
+| 2026-12-17 | **Godot 프로젝트 시작 (G0)** — 큰 순서 ① Godot 진행 → ② CSV 구조 확정 → ③ 시트 시스템 · 변환 원본 `csv_edited/` · git 하나 + `game/` 폴더 · GDScript 타입 명시 · 진행 문서 `md/godot.md` |
 
 ---
 
@@ -1329,6 +1330,7 @@
 - [ ] spot·문 위치 대조 — Godot 장면의 Marker3D·문 노드를 `spot.csv`·문 앞 spot `door_…`(system.md SP15·SP17)와 대조
 - [ ] 사무엘이 바뀌는 이야기 — 12장 아이디어 (지금은 바니 거절 고정)
 - [ ] `combat` 상한을 여는 스승 이야기 — 지금 상한이 열리는 것은 `piano`(마리아)·`sculpt`(데비)뿐 (system.md GR3)
+- [ ] **Godot 프로젝트** — 큰 순서 ① Godot 진행(G0~G5) → ② CSV 구조 확정 → ③ 시트 시스템 · 진행은 `md/godot.md` (G0 끝, 2026-12-17)
 - [x] 그래픽 노블 엿듣기 대화 (2026-12-17) — `novel` 대화 10개 (일상 0: 퀴즈 TV·리타 건배사·노라 펑크·아서 아침 / 사적 20: 서약 연습·술자리 + 브루스 꿈·점심 수다 + 루시 꿈·새 `mo006_call` 네드 해고 전화·새 `ov011_truck` 프랭크 짝사랑 / 비밀 40: 데비 망설임) · 참여자 12명 `bk{nnn}_noticed` · 비밀 대화는 그래픽 노블로만 (system.md OH11·OH12) · 은신 기르기 = 돈가방 털기 +3 · 어두운 외투 +10
 - ⏸ 로컬라이징 — 보류
 
