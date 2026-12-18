@@ -15,7 +15,7 @@
     {"_line": 12, "action": "move", "target": "park", "next": 9, "else": 9, "fail": 9},
     {"_line": 13, "label": "park", "end": 840, "action": "stay", "talk_id": "tk021_chat", "overhear_id": "mo021_tree", "next": 10, "else": 10, "fail": 10},
     {"_line": 14, "label": "witness", "start": 840, "duration": 1, "action": "stay", "anim": "look_up", "next": 11, "else": 11, "fail": 11},
-    {"_line": 15, "cond": "tommy_saved", "action": "bark", "param": "bk021_saved", "else": 14, "next": 12, "fail": 12},
+    {"_line": 15, "cond": "tommy_saved", "action": "bark", "param": "bk021_saved", "else": 14, "next": 12, "fail": 12, "cond_x": "day(\"tommy_saved\")"},
     {"_line": 16, "end": 1050, "action": "stay", "talk_id": "tk021_chat", "overhear_id": "ov010_snow", "anim": "throw_snow", "next": 13, "else": 13, "fail": 13},
     {"_line": 17, "action": "move", "target": "general_store", "next": 16, "else": 14, "fail": 14},
     {"_line": 18, "label": "hurt", "action": "bark", "param": "bk021_hurt", "next": 15, "else": 15, "fail": 15},

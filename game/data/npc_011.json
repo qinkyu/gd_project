@@ -31,7 +31,7 @@
     {"_line": 28, "label": "unload", "end": 1095, "action": "stay", "talk_id": "tk011_truck", "spot": "truck_side", "next": 25, "else": 25, "fail": 25},
     {"_line": 29, "action": "drop", "target": "box_cash_truck_cargo", "param": "cash_bag", "next": 26, "else": 26, "fail": 26},
     {"_line": 30, "action": "lock", "target": "cash_truck", "next": 27, "else": 27, "fail": 27},
-    {"_line": 31, "cond": "bruce_helped", "action": "goto", "next": 34, "else": 28, "fail": 28},
+    {"_line": 31, "cond": "bruce_helped", "action": "goto", "next": 34, "else": 28, "fail": 28, "cond_x": "day(\"bruce_helped\")"},
     {"_line": 32, "label": "hurt", "action": "bark", "param": "bk011_back", "anim": "back_pain", "next": 29, "else": 29, "fail": 29},
     {"_line": 33, "label": "to_bar", "action": "move", "target": "bar", "next": 30, "else": 30, "fail": 30},
     {"_line": 34, "label": "bar", "end": 1320, "action": "stay", "talk_id": "tk011_no_tomorrow", "overhear_id": "ov011_bar", "spot": "seat_bar", "next": 31, "else": 31, "fail": 31},

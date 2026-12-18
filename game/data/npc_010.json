@@ -19,7 +19,7 @@
     {"_line": 16, "end": 820, "action": "stay", "talk_id": "tk010_chat", "next": 13, "else": 13, "fail": 13},
     {"_line": 17, "label": "climb", "end": 840, "action": "stay", "overhear_id": "mo010_tree", "spot": "tree", "anim": "climb", "next": 14, "else": 14, "fail": 14},
     {"_line": 18, "label": "tree_fall", "start": 840, "duration": 1, "action": "stay", "overhear_id": "mo010_fall", "spot": "tree", "anim": "fall", "next": 15, "else": 15, "fail": 15},
-    {"_line": 19, "cond": "tommy_saved", "action": "bark", "param": "bk010_saved", "else": 25, "next": 16, "fail": 16},
+    {"_line": 19, "cond": "tommy_saved", "action": "bark", "param": "bk010_saved", "else": 25, "next": 16, "fail": 16, "cond_x": "day(\"tommy_saved\")"},
     {"_line": 20, "label": "run", "end": 1050, "action": "stay", "talk_id": "tk010_saved", "overhear_id": "ov010_snow", "anim": "throw_snow", "next": 17, "else": 17, "fail": 17},
     {"_line": 21, "action": "move", "target": "piano_acad", "next": 18, "else": 18, "fail": 18},
     {"_line": 22, "end": 1135, "action": "stay", "talk_id": "tk010_chat", "next": 19, "else": 19, "fail": 19},

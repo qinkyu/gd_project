@@ -5,10 +5,10 @@
   "labels": {"vows": 1, "vows_plain": 3, "vow_key": 4, "wed": 5, "called_off": 8},
   "rows": [
     {"_line": 4, "start_force": true, "start": 900, "end": 930, "action": "gather", "target": "fred|debbie|samuel?", "fail": 8, "next": 1, "else": 1},
-    {"_line": 5, "label": "vows", "cond": "near(samuel, wedding)", "duration": 15, "action": "stay", "actor": "samuel", "overhear_id": "ove003_vows_samuel", "else": 3, "anim": "speech", "next": 2, "fail": 2},
+    {"_line": 5, "label": "vows", "cond": "near(samuel, wedding)", "duration": 15, "action": "stay", "actor": "samuel", "overhear_id": "ove003_vows_samuel", "else": 3, "anim": "speech", "next": 2, "fail": 2, "cond_x": "near(\"samuel\", \"wedding\")"},
     {"_line": 6, "action": "goto", "next": 4, "else": 3, "fail": 3},
     {"_line": 7, "label": "vows_plain", "duration": 10, "action": "stay", "actor": "fred", "overhear_id": "ove003_vows_plain", "next": 4, "else": 4, "fail": 4},
-    {"_line": 8, "label": "vow_key", "cond": "chose(tk013_doubt, vow)", "action": "set", "target": "wedding_vow", "param": "TRUE", "next": 5, "else": 5, "fail": 5},
+    {"_line": 8, "label": "vow_key", "cond": "chose(tk013_doubt, vow)", "action": "set", "target": "wedding_vow", "param": "TRUE", "next": 5, "else": 5, "fail": 5, "cond_x": "chose(\"tk013_doubt\", \"vow\")"},
     {"_line": 9, "label": "wed", "action": "set", "target": "wedding_done", "param": "TRUE", "next": 6, "else": 6, "fail": 6},
     {"_line": 10, "action": "release", "next": 7, "else": 7, "fail": 7},
     {"_line": 11, "action": "end", "next": 8, "else": 8, "fail": 8},

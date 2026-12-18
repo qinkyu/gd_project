@@ -3,6 +3,6 @@
   "kind": "trigger",
   "columns": {"id": "string", "cond": "expr", "mode": "enum:jump|call|bark", "label": "ref:label", "param": "ref:bark", "actor": "ref:character", "priority": "int", "repeat": "enum:once|always", "cooldown": "int", "force": "bool"},
   "rows": [
-    {"_line": 4, "id": "phil_piano", "cond": "acted(play_piano) && near(maria, party)", "mode": "jump", "label": "on_phil_piano", "priority": 50, "repeat": "once", "row": 29}
+    {"_line": 4, "id": "phil_piano", "cond": "acted(play_piano) && near(maria, party)", "mode": "jump", "label": "on_phil_piano", "priority": 50, "repeat": "once", "row": 29, "cond_x": "acted(\"play_piano\") && near(\"maria\", \"party\")"}
   ]
 }

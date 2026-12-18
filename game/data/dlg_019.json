@@ -7,7 +7,7 @@
     {"_line": 4, "dlg": "mo019_open", "speaker": "gus", "text": "쳇, 또 문 열 시간이네."},
     {"_line": 5, "speaker": "gus", "text": "이 동네는 눈 말고 뭐가 있냐."},
     {"_line": 6, "dlg": "tk019_bar", "speaker": "gus", "text": "이봐, 뭐 마실 거냐? 외상은 안 돼."},
-    {"_line": 7, "ctl": "?", "cond": "mem.rail_stage == 3", "speaker": "phil", "text": "……아무거나. 제일 센 걸로."},
+    {"_line": 7, "ctl": "?", "cond": "mem.rail_stage == 3", "speaker": "phil", "text": "……아무거나. 제일 센 걸로.", "cond_x": "mem(\"rail_stage\") == 3"},
     {"_line": 8, "speaker": "gus", "text": "쳇, 처음 보는 얼굴이 주문은 거창하네."},
     {"_line": 9, "ctl": "?"},
     {"_line": 10, "ctl": "--"},

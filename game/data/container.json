@@ -6,7 +6,7 @@
     {"_line": 4, "id": "box_hospital_cabinet", "place": "hospital", "spot": "i_cabinet", "name": "약장", "owner": "fred", "lock_init": "locked", "lock_level": 50, "persist": false, "name_eng": "Medicine Cabinet"},
     {"_line": 5, "id": "box_police_station_desk", "place": "police_station", "spot": "i_desk", "name": "프랭크 책상", "owner": "frank", "lock_init": "locked", "lock_level": 70, "persist": false, "name_eng": "Frank's Desk"},
     {"_line": 6, "id": "box_piano_acad_lesson_shelf", "place": "piano_acad_lesson", "spot": "i_shelf", "name": "마리아 책장", "owner": "maria", "lock_init": "open", "persist": false, "name_eng": "Maria's Shelf"},
-    {"_line": 7, "id": "box_lodg_rm1_safe", "place": "lodg_rm1", "spot": "i_safe", "name": "낡은 금고", "owner": "phil", "lock_init": "locked", "capacity": 4, "persist": true, "unlock_cond": "mem.safe_code", "name_eng": "Old Safe"},
+    {"_line": 7, "id": "box_lodg_rm1_safe", "place": "lodg_rm1", "spot": "i_safe", "name": "낡은 금고", "owner": "phil", "lock_init": "locked", "capacity": 4, "persist": true, "unlock_cond": "mem.safe_code", "name_eng": "Old Safe", "unlock_cond_x": "mem(\"safe_code\")"},
     {"_line": 8, "id": "box_cash_truck_cargo", "place": "cash_truck", "spot": "i_cargo", "name": "돈가방 칸", "owner": "bruce", "lock_init": "open", "persist": false, "name_eng": "Cash Cargo"}
   ]
 }

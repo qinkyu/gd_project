@@ -3,8 +3,8 @@
   "kind": "trigger",
   "columns": {"id": "string", "cond": "expr", "mode": "enum:jump|call|bark", "label": "ref:label", "param": "ref:bark", "actor": "ref:character", "priority": "int", "repeat": "enum:once|always", "cooldown": "int", "force": "bool"},
   "rows": [
-    {"_line": 4, "id": "lobby", "cond": "arthur.place == lodg_lobby && near(arthur, phil) && time < 386 && !talked(tk004_spring)", "mode": "call", "label": "on_lobby", "priority": 20, "repeat": "once", "row": 38},
-    {"_line": 5, "id": "saved", "cond": "arthur_saved", "mode": "jump", "label": "on_saved", "priority": 40, "repeat": "once", "force": true, "row": 37},
-    {"_line": 6, "id": "thief", "cond": "saw(arthur, grab_marmot)", "mode": "call", "label": "on_thief", "priority": 30, "repeat": "once", "row": 40}
+    {"_line": 4, "id": "lobby", "cond": "arthur.place == lodg_lobby && near(arthur, phil) && time < 386 && !talked(tk004_spring)", "mode": "call", "label": "on_lobby", "priority": 20, "repeat": "once", "row": 38, "cond_x": "at(\"arthur\", \"lodg_lobby\") && near(\"arthur\", \"phil\") && time < 386 && !talked(\"tk004_spring\")"},
+    {"_line": 5, "id": "saved", "cond": "arthur_saved", "mode": "jump", "label": "on_saved", "priority": 40, "repeat": "once", "force": true, "row": 37, "cond_x": "day(\"arthur_saved\")"},
+    {"_line": 6, "id": "thief", "cond": "saw(arthur, grab_marmot)", "mode": "call", "label": "on_thief", "priority": 30, "repeat": "once", "row": 40, "cond_x": "saw(\"arthur\", \"grab_marmot\")"}
   ]
 }

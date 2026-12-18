@@ -3,8 +3,8 @@
   "kind": "table",
   "columns": {"id": "string", "cond": "expr", "bonus": "expr", "name": "string"},
   "rows": [
-    {"_line": 4, "id": "drunk_mod", "cond": "self.drunk >= cfg.drunk_min", "bonus": "attack +10 / defense -10 / aggression +30 / speech -20 / alert -30 / perception -20", "name": "취함"},
-    {"_line": 5, "id": "tired_mod", "cond": "self.fatigue >= cfg.tired_min", "bonus": "agility -20 / speed -20", "name": "피곤함"},
-    {"_line": 6, "id": "daze_mod", "cond": "self.node == on_card", "bonus": "perception -100 / alert -100", "name": "넋 놓음"}
+    {"_line": 4, "id": "drunk_mod", "cond": "self.drunk >= cfg.drunk_min", "bonus": "attack +10 / defense -10 / aggression +30 / speech -20 / alert -30 / perception -20", "name": "취함", "cond_x": "v(me, \"drunk\") >= cfg(\"drunk_min\")"},
+    {"_line": 5, "id": "tired_mod", "cond": "self.fatigue >= cfg.tired_min", "bonus": "agility -20 / speed -20", "name": "피곤함", "cond_x": "v(me, \"fatigue\") >= cfg(\"tired_min\")"},
+    {"_line": 6, "id": "daze_mod", "cond": "self.node == on_card", "bonus": "perception -100 / alert -100", "name": "넋 놓음", "cond_x": "v(me, \"node\") == \"on_card\""}
   ]
 }

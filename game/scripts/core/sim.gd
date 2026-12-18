@@ -1,0 +1,220 @@
+class_name Sim
+extends RefCounted
+## 하루 시뮬레이션 (system 4.4 · TR13) — 화면과 무관하게 로직 1분씩
+## 1분: 0 분 시작 기록 → 1 예약된 변화 → 2·3 트리거(G2b)·강제 시작(TR11) → 4 노드 실행 → 5 다음 분
+## 상태는 이 객체 안에만 — Sim.new()를 새로 만들면 새 하루 (시험·디버그 화면이 각자 만듦)
+
+const DAY_LENGTH: int = 1440
+
+var now: int = 0
+var day_start: int = 0
+var day_end: int = 0
+var loop: int = 1
+var world: WorldState = WorldState.new()
+var travel: Travel = Travel.new()
+var eval: ExprEval
+var runner: RoutineRunner
+var actors: Array[ActorState] = []  # 처리 순서: 이벤트 → NPC, sheet_num 오름차순 (TR13-3)
+var phil: ActorState = ActorState.new()  # 필 대역 (G2: 가만히 있는 필)
+var last_end: Dictionary = {}  # 지난 루프 결과 end.값 (4.17)
+
+var log_lines: PackedStringArray = []  # 사건 기록 "HH:MM 인물 내용"
+var arrivals: PackedStringArray = []  # 장소 도착 기록 "HH:MM 인물 장소" (G2c 검증)
+var errors: PackedStringArray = []  # 데이터·실행 오류 (시험 실패)
+var warnings: PackedStringArray = []  # 실행 로그 경고 (TR13-3 같은 분 충돌 등)
+var _by_id: Dictionary[String, ActorState] = {}
+var _scheduled: Array[Dictionary] = []  # {time, place, state}
+
+
+func _init() -> void:
+	eval = ExprEval.new(self)
+	runner = RoutineRunner.new(self)
+
+
+## 하루 준비. mem_override = {"rail_stage": 3} 같은 기억 값 · phil_place = 필 대역 위치
+func setup(loop_no: int = 1, mem_override: Dictionary = {}, phil_place: String = "lodg_rm1") -> void:
+	loop = loop_no
+	day_end = Data.cfg_time("day_end")
+	day_start = day_end - DAY_LENGTH  # 06:00 (LE1 — 루프 마감 30:00 = 다음 날 06:00)
+	now = day_start
+	world.reset_loop(true)
+	for k: Variant in mem_override:
+		world.mem[str(k)] = mem_override[k]
+	world.begin_minute()
+	actors.clear()
+	_by_id.clear()
+	log_lines.clear()
+	arrivals.clear()
+	errors.clear()
+	warnings.clear()
+	_scheduled.clear()
+	last_end = {"reason": "none" if loop_no == 1 else "slept"}
+	for e: Dictionary in Data.sheet("event"):
+		var a: ActorState = _make(str(e["id"]), "event_%03d" % int(e["sheet_num"]), str(e.get("place", "")))
+		a.is_event = true
+		a.order = int(e["sheet_num"])
+	for c: Dictionary in Data.sheet("character"):
+		if str(c.get("kind", "")) == "player":
+			phil.id = str(c["id"])
+			phil.place = phil_place
+			phil.home = str(c.get("home", ""))
+			phil.phase = ActorState.Phase.DONE
+			phil.action = "idle"
+			_by_id[phil.id] = phil
+			continue
+		var a: ActorState = _make(str(c["id"]), "npc_%03d" % int(c["sheet_num"]), str(c.get("home", "")))
+		a.bed = str(c.get("bed", ""))
+		a.order = 1000 + int(c["sheet_num"])
+	actors.sort_custom(func(x: ActorState, y: ActorState) -> bool: return x.order < y.order)
+	for a: ActorState in actors:
+		a.take_snapshot()
+	phil.take_snapshot()
+
+
+func _make(id: String, sheet_name: String, start_place: String) -> ActorState:
+	var a: ActorState = ActorState.new()
+	a.id = id
+	a.home = start_place
+	a.place = start_place
+	if Data.sheet_names().has(sheet_name):
+		a.setup_rows(sheet_name)
+	else:
+		a.phase = ActorState.Phase.DONE
+	actors.append(a)
+	_by_id[id] = a
+	return a
+
+
+## 다 쓴 뒤 부름 — 평가기·실행기와 서로 붙잡은 고리를 끊음 (RefCounted 누수 방지)
+func close() -> void:
+	eval.sim = null
+	runner.sim = null
+
+
+func actor(id: String) -> ActorState:
+	return _by_id.get(id)
+
+
+## 1분 진행. 하루가 끝났으면 false
+func step() -> bool:
+	if now >= day_end:
+		return false
+	# 1. 예약된 세계 변화 (seal 자동 해제 DL1) — 그 분의 시작 상태에 포함되도록 기록보다 먼저
+	_apply_scheduled()
+	# 0. 분 시작 기록
+	world.begin_minute()
+	for a: ActorState in actors:
+		a.take_snapshot()
+	phil.take_snapshot()
+	# 2·3. 트리거 (G2b) · 강제 시작 ! (TR11)
+	for a: ActorState in actors:
+		_force_start(a)
+	# 4. 노드 실행
+	for a: ActorState in actors:
+		runner.run(a)
+	_update_met()
+	# 5. 다음 분
+	now += 1
+	return now < day_end
+
+
+func run_day() -> void:
+	while step():
+		pass
+
+
+## 본 루틴에서 지금 행보다 아래 · 시각이 지난 ! 행 중 가장 아래 행으로 (TR11-1·TR11-2)
+func _force_start(a: ActorState) -> void:
+	if a.phase == ActorState.Phase.DONE and a.pc >= a.rows.size():
+		return
+	var target: int = -1
+	if a.pc >= a.first_on:
+		return  # 처리 구간 중은 G2b (TR11-3·TR11-4)
+	for i: int in range(a.pc + 1, a.first_on):
+		var r: Dictionary = a.rows[i]
+		if bool(r.get("start_force", false)) and int(r.get("start", 0)) <= now and not a.forced_done.has(i):
+			target = i
+	if target < 0:
+		return
+	log_event(a, "강제 시작 → %s줄 (지금 노드 중단 · 실패 아님 4.7)" % str(a.rows[target].get("_line", "?")))
+	a.moving = false
+	a.sleeping = false
+	a.pc = target
+	a.phase = ActorState.Phase.FRESH
+	a.forced_done[target] = true
+
+
+func schedule_door(time: int, place: String, state: String) -> void:
+	_scheduled.append({"time": time, "place": place, "state": state})
+
+
+func _apply_scheduled() -> void:
+	for s: Dictionary in _scheduled.duplicate():
+		if int(s["time"]) <= now:
+			world.write("door", str(s["place"]), str(s["state"]), "world")
+			log_lines.append("%s 세계 %s → %s (예약)" % [clock(now), s["place"], s["state"]])
+			_scheduled.erase(s)
+
+
+## 같은 장소(이동 중이면 같은 길)에 있는가 — me는 지금 상태, 나머지는 분 시작 기록
+func near(a: String, b: String, me: String) -> bool:
+	var x: ActorState = actor(a)
+	var y: ActorState = actor(b)
+	if x == null or y == null:
+		return false
+	var sx: Dictionary = x.public_state() if a == me else x.snap
+	var sy: Dictionary = y.public_state() if b == me else y.snap
+	if not bool(sx["shown"]) or not bool(sy["shown"]):
+		return false
+	return _spot(sx) == _spot(sy)
+
+
+func _spot(s: Dictionary) -> String:
+	if not bool(s["moving"]):
+		return str(s["place"])
+	var ends: PackedStringArray = [str(s["from"]), str(s["to"])]
+	ends.sort()
+	return "~" + "|".join(ends)
+
+
+func _update_met() -> void:
+	var groups: Dictionary[String, PackedStringArray] = {}
+	var everyone: Array[ActorState] = actors.duplicate()
+	everyone.append(phil)
+	for a: ActorState in everyone:
+		if a.is_event or not a.shown:
+			continue
+		var key: String = _spot(a.public_state())
+		if not groups.has(key):
+			groups[key] = PackedStringArray()
+		groups[key].append(a.id)
+	for key: String in groups:
+		var ids: PackedStringArray = groups[key]
+		for i: int in ids.size():
+			for j: int in range(i + 1, ids.size()):
+				var pair: String = "%s|%s" % ([ids[i], ids[j]] if ids[i] < ids[j] else [ids[j], ids[i]])
+				world.met_today[pair] = true
+
+
+func record_arrival(a: ActorState) -> void:
+	arrivals.append("%s %s %s" % [clock(now), a.id, a.place])
+
+
+func log_event(a: ActorState, msg: String) -> void:
+	log_lines.append("%s %s %s" % [clock(now), a.id, msg])
+
+
+func warn(msg: String) -> void:
+	var line: String = "%s %s" % [clock(now), msg]
+	warnings.append(line)
+	log_lines.append(line + " [경고]")
+
+
+func error(msg: String) -> void:
+	var line: String = "%s %s" % [clock(now), msg]
+	errors.append(line)
+	log_lines.append(line + " [오류]")
+
+
+static func clock(m: int) -> String:
+	return "%02d:%02d" % [m / 60, m % 60]

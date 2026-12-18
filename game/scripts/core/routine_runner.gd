@@ -1,0 +1,349 @@
+class_name RoutineRunner
+extends RefCounted
+## 루틴 행 실행 (system 4.7 · 4.8 · 4.9 · 4.11)
+## 판정 순서: cond → 시간 사전 검사 FT1~FT4 → start까지 대기 → 행동 사전 검사 FA → 실행 → next / fail
+## 행동은 이름이 아니라 action.csv의 base_time(고유 시간)·end(끝 시각의 뜻)·target(대상 종류)로 처리
+
+const END_CHECKED: PackedStringArray = ["deadline", "general", "wait_limit"]  # FT2를 보는 end 뜻
+
+var sim: Sim
+var _actions: Dictionary[String, Dictionary] = {}
+
+
+func _init(owner: Sim) -> void:
+	sim = owner
+	for r: Dictionary in Data.sheet("action"):
+		_actions[str(r["id"])] = r
+
+
+## 한 명의 이번 분 노드 실행 (TR13 단계 4) — 0분 노드는 이어서, 시간이 드는 노드에서 멈춤
+func run(a: ActorState) -> void:
+	advance_move(a)
+	var limit: int = Data.cfg_int("zero_loop_max")
+	for _guard: int in limit:
+		if a.phase == ActorState.Phase.DONE:
+			return
+		if a.pc < 0 or a.pc >= a.rows.size():
+			a.phase = ActorState.Phase.DONE
+			a.action = "end"
+			return
+		var r: Dictionary = a.rows[a.pc]
+		var go_on: bool = false
+		match a.phase:
+			ActorState.Phase.FRESH:
+				go_on = _fresh(a, r)
+			ActorState.Phase.WAITING:
+				go_on = _begin(a, r) if sim.now >= a.wait_start else false
+			ActorState.Phase.RUNNING:
+				go_on = _tick(a, r)
+		if not go_on:
+			return
+	sim.error("%s — 같은 분에 0분 노드가 %d번 반복되어 멈춤 (zero_loop_max · 4.8)" % [_where(a), limit])
+	a.phase = ActorState.Phase.DONE
+
+
+## 이동 진행 — 구간 끝 시각이 지났으면 다음 장소로
+func advance_move(a: ActorState) -> void:
+	while a.moving and sim.now >= a.leg_end:
+		a.path_i += 1
+		a.place = a.path[a.path_i]
+		sim.record_arrival(a)
+		if a.path_i + 1 >= a.path.size():
+			a.moving = false
+		else:
+			a.leg_start = a.leg_end
+			a.leg_end += sim.travel.leg_minutes(a.path[a.path_i], a.path[a.path_i + 1])
+
+
+func _fresh(a: ActorState, r: Dictionary) -> bool:
+	var act: String = str(r.get("action", ""))
+	# 1. cond (wait_until의 cond는 기다리는 조건 — NC1)
+	if act != "wait_until" and not sim.eval.test(str(r.get("cond_x", "")), a.id, _target(r), _where(a)):
+		return _jump(a, r, "else")
+	# 2. 시간 사전 검사
+	var start: int = int(r.get("start", -1))
+	var end: int = int(r.get("end", -1))
+	var dur: int = int(r.get("duration", -1))
+	var end_kind: String = str(_actions.get(act, {}).get("end", "forbid"))
+	if start >= 0 and sim.now > start:
+		return _fail(a, r, "late")  # FT1
+	if end >= 0 and END_CHECKED.has(end_kind) and sim.now > end:
+		return _fail(a, r, "expired")  # FT2
+	if dur >= 0 and end >= 0 and maxi(sim.now, start) + dur > end:
+		return _fail(a, r, "overtime")  # FT3
+	# 3. start까지 대기 (앞 노드의 연장 · TR8-6)
+	if start > sim.now:
+		a.phase = ActorState.Phase.WAITING
+		a.wait_start = start
+		return false
+	return _begin(a, r)
+
+
+func _begin(a: ActorState, r: Dictionary) -> bool:
+	var act: String = str(r.get("action", ""))
+	var info: Dictionary = _actions.get(act, {})
+	a.forced_done[a.pc] = true
+	a.began = sim.now
+	a.action = act
+	a.phase = ActorState.Phase.RUNNING
+	a.busy_until = -1
+	a.chase = ""
+	if info.is_empty():
+		sim.error("%s 없는 행동 %s" % [_where(a), act])
+		return _success(a, r)
+	if str(info.get("target", "")) == "phil":
+		return _begin_player(a, r, act)
+	match str(info.get("base_time", "zero")):
+		"travel":
+			return _begin_travel(a, r, act)
+		"time":
+			return _begin_time(a, r, act)
+		"zero":
+			return _do_zero(a, r, act)
+		"forever":
+			a.phase = ActorState.Phase.DONE  # end — 그 자리에 머묾
+			return false
+		"leader":
+			sim.log_event(a, "join — 공동 행동은 G2c (지금은 end까지 제자리)")
+			return _begin_time(a, r, act)
+		_:
+			sim.log_event(a, "%s — 나중 단계에서 구현 (0분 성공)" % act)
+			return _success(a, r)
+
+
+## 이번 분: 실행 중인 노드가 끝났는지
+func _tick(a: ActorState, r: Dictionary) -> bool:
+	match a.action:
+		"wait_until":
+			if sim.eval.test(str(r.get("cond_x", "")), a.id, _target(r), _where(a)):
+				return _success(a, r)
+			if sim.now >= a.busy_until:
+				return _fail(a, r, "timeout")  # FA5
+			return false
+		"move", "seek":
+			if a.action == "seek":
+				if sim.near(a.id, a.chase, a.id):
+					a.moving = false
+					return _success(a, r)
+				_chase_step(a)
+				var end: int = int(r.get("end", -1))
+				if end >= 0 and sim.now > end:
+					return _fail(a, r, "overtime")
+				return false
+			return false if a.moving else _success(a, r)
+		"follow":
+			_chase_step(a)
+	if a.busy_until >= 0 and sim.now >= a.busy_until:
+		return _success(a, r)
+	return false
+
+
+func _begin_travel(a: ActorState, r: Dictionary, act: String) -> bool:
+	var dest: String = str(r.get("target", ""))
+	if act == "seek":
+		a.chase = dest
+		var t: ActorState = sim.actor(dest)
+		if t == null:
+			sim.error("%s seek 대상 %s 없음" % [_where(a), dest])
+			return _fail(a, r, "absent")
+		dest = str(t.snap.get("place", t.place))
+	if dest == a.place:
+		return _tick(a, r) if act == "seek" else _success(a, r)
+	var p: PackedStringArray = sim.travel.path(a.place, dest)
+	if p.is_empty():
+		sim.error("%s 길 없음 %s → %s" % [_where(a), a.place, dest])
+		return _fail(a, r, "locked")
+	# FA1 — 목적지가 잠김·봉인, 또는 지금 장소가 봉인 (열쇠 소지자는 잠긴 곳 통과 KY1)
+	var door: String = sim.world.read_door(dest, a.id)
+	if door == "sealed" or (door == "locked" and not sim.world.has_key(a.id, dest)):
+		return _fail(a, r, "locked")
+	if sim.world.read_door(a.place, a.id) == "sealed":
+		return _fail(a, r, "locked")
+	# FT4 — 도착 예정이 마감을 넘음
+	var end: int = int(r.get("end", -1))
+	if end >= 0 and sim.now + sim.travel.minutes(a.place, dest) > end:
+		return _fail(a, r, "overtime")
+	_start_path(a, p)
+	return false
+
+
+func _start_path(a: ActorState, p: PackedStringArray) -> void:
+	a.path = p
+	a.path_i = 0
+	a.moving = true
+	a.leg_start = sim.now
+	a.leg_end = sim.now + sim.travel.leg_minutes(p[0], p[1])
+
+
+## follow·seek — 서 있을 때 대상이 다른 곳이면 그쪽으로 다시 걸어감
+func _chase_step(a: ActorState) -> void:
+	if a.moving or a.chase == "":
+		return
+	var t: ActorState = sim.actor(a.chase)
+	if t == null:
+		return
+	var goal: String = str(t.snap.get("place", t.place))
+	if goal != a.place:
+		var p: PackedStringArray = sim.travel.path(a.place, goal)
+		if p.size() >= 2:
+			_start_path(a, p)
+
+
+func _begin_time(a: ActorState, r: Dictionary, act: String) -> bool:
+	var dur: int = int(r.get("duration", -1))
+	var end: int = int(r.get("end", -1))
+	if dur >= 0:
+		a.busy_until = sim.now + dur
+	elif end >= 0:
+		a.busy_until = end
+	elif act in ["sleep", "wait_until", "follow"]:
+		a.busy_until = sim.day_end  # 시간 칸 없음 = day_end까지 (6.1 · 제한 없는 기다림·따라가기)
+	else:
+		return _success(a, r)  # 시간 칸이 없는 상태 노드 = 0분
+	if act == "sleep":
+		a.sleeping = true
+	if act == "follow":
+		a.chase = str(r.get("target", ""))
+		if not sim.near(a.id, a.chase, a.id):
+			return _fail(a, r, "absent")  # follow 사전 실패
+	return _tick(a, r)
+
+
+## 필이 대상인 행동 (interrupt·escort·command·execute·fight) — G2a: 곁에 없으면 absent, 있으면 받아 준 것으로
+func _begin_player(a: ActorState, r: Dictionary, act: String) -> bool:
+	if not sim.near(a.id, "phil", a.id):
+		return _fail(a, r, "absent")  # FA2
+	sim.log_event(a, "%s → 필 (대화·강제 처리는 G3·G4 — 지금은 받아 준 것으로)" % act)
+	return _success(a, r)
+
+
+func _do_zero(a: ActorState, r: Dictionary, act: String) -> bool:
+	match act:
+		"set":
+			_do_set(a, r)
+		"lock", "unlock", "seal":
+			var why: String = _lock(a, r, act)
+			if why != "":
+				return _fail(a, r, why)
+		"bark":
+			sim.log_event(a, "bark %s" % str(r.get("param", "")))
+		"show":
+			a.shown = true
+		"hide":
+			a.shown = false
+		"goto", "branch":
+			pass
+		"return":
+			sim.log_event(a, "return — 처리 구간 복귀는 G2b")
+		_:
+			sim.log_event(a, "%s — 나중 단계에서 구현 (0분 성공)" % act)
+	return _success(a, r)
+
+
+## lock·unlock·seal — FA7 지금 장소 또는 바로 붙은 장소 · FA6 열쇠 (3.1)
+func _lock(a: ActorState, r: Dictionary, act: String) -> String:
+	var p: String = str(r.get("target", ""))
+	var here: Dictionary = Data.row("place", a.place)
+	var there: Dictionary = Data.row("place", p)
+	if p != a.place and str(there.get("parent", "")) != a.place and str(here.get("parent", "")) != p:
+		return "far"
+	if not sim.world.has_key(a.id, p):
+		return "no_key"
+	var state: String = {"lock": "locked", "unlock": "open", "seal": "sealed"}[act]
+	_warn(sim.world.write("door", p, state, a.id))
+	sim.log_event(a, "%s %s → %s" % [act, p, state])
+	var end: int = int(r.get("end", -1))
+	if act == "seal" and end >= 0:
+		sim.schedule_door(end, p, "open")  # DL1 자동 해제
+	return ""
+
+
+## set — 변수 · mem.x · id.스탯 · rel(a, b, 종류) / 값 TRUE·FALSE·정수·+N·-N·±cfg.x (4.17 · 4.18)
+func _do_set(a: ActorState, r: Dictionary) -> void:
+	var target: String = str(r.get("target", "")).replace(" ", "")
+	var raw: String = str(r.get("param", ""))
+	if target.begins_with("rel("):
+		var args: PackedStringArray = target.trim_prefix("rel(").trim_suffix(")").split(",")
+		var key: String = "%s>%s" % [_self(a, args[0]), _self(a, args[1])]
+		if not sim.world.rels.has(key):
+			sim.world.rels[key] = {}
+		var rel: Dictionary = sim.world.rels[key]
+		rel[args[2]] = _value(raw, int(rel.get(args[2], 0)))
+		sim.log_event(a, "set rel %s %s = %s" % [key, args[2], str(rel[args[2]])])
+		return
+	if target.begins_with("mem."):
+		var name: String = target.trim_prefix("mem.")
+		_warn(sim.world.write("mem", name, _value(raw, sim.world.mem.get(name, 0)), a.id))
+		sim.error("%s NPC set이 mem.%s를 바꿈 (4.18 — NPC는 mem을 쓰지 않음)" % [_where(a), name])
+		return
+	if target.contains("."):
+		var parts: PackedStringArray = target.split(".")
+		var who: String = _self(a, parts[0])
+		if not sim.world.stats.has(who):
+			sim.world.stats[who] = {}
+		var st: Dictionary = sim.world.stats[who]
+		st[parts[1]] = _value(raw, int(st.get(parts[1], 0)))
+		sim.log_event(a, "set %s.%s = %s" % [who, parts[1], str(st[parts[1]])])
+		return
+	_warn(sim.world.write("var", target, _value(raw, sim.world.vars.get(target, 0)), a.id))
+	sim.log_event(a, "set %s = %s" % [target, str(sim.world.vars[target])])
+
+
+func _value(raw: String, current: Variant) -> Variant:
+	var s: String = raw.strip_edges()
+	if s.to_upper() == "TRUE":
+		return true
+	if s.to_upper() == "FALSE":
+		return false
+	var sgn: int = 0
+	if s.begins_with("+"):
+		sgn = 1
+	elif s.begins_with("-"):
+		sgn = -1
+	var body: String = s.substr(1) if sgn != 0 else s
+	var n: int = int(body) if body.is_valid_int() else int(Data.row("config", body.trim_prefix("cfg.")).get("value", 0))
+	return int(current) + sgn * n if sgn != 0 else n
+
+
+func _self(a: ActorState, who: String) -> String:
+	return a.id if who == "self" else who
+
+
+func _success(a: ActorState, r: Dictionary) -> bool:
+	if bool(_actions.get(str(r.get("action", "")), {}).get("clears_fail", false)):
+		a.fail = ""
+		a.fail_node = ""
+		a.fail_time = -1
+		a.fail_who = ""
+	return _jump(a, r, "next")
+
+
+func _fail(a: ActorState, r: Dictionary, code: String) -> bool:
+	a.fail = code
+	a.fail_node = a.node()
+	a.fail_time = sim.now
+	a.moving = false
+	sim.log_event(a, "실패 %s (%s)" % [code, str(r.get("action", ""))])
+	return _jump(a, r, "fail")
+
+
+func _jump(a: ActorState, r: Dictionary, key: String) -> bool:
+	a.pc = int(r.get(key, a.pc + 1))
+	a.phase = ActorState.Phase.FRESH
+	a.busy_until = -1
+	a.sleeping = false
+	return true
+
+
+func _target(r: Dictionary) -> String:
+	return str(r.get("target", ""))
+
+
+func _where(a: ActorState) -> String:
+	var line: String = str(a.rows[a.pc].get("_line", "?")) if a.pc >= 0 and a.pc < a.rows.size() else "?"
+	return "%s:%s" % [a.sheet, line]
+
+
+func _warn(msg: String) -> void:
+	if msg != "":
+		sim.warn(msg + " (TR13-3)")

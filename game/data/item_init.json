@@ -11,7 +11,7 @@
     {"_line": 9, "holder": "bruce", "item": "wallet", "count": 1, "equipped": false},
     {"_line": 10, "holder": "ned", "item": "wallet", "count": 1, "equipped": false},
     {"_line": 11, "holder": "park", "item": "baseball_bat", "count": 1, "equipped": false, "spot": "i_bench"},
-    {"_line": 12, "holder": "lodg_rm1", "item": "glasses", "count": 1, "equipped": false, "cond": "loop >= 3"},
+    {"_line": 12, "holder": "lodg_rm1", "item": "glasses", "count": 1, "equipped": false, "cond": "loop >= 3", "cond_x": "loop >= 3"},
     {"_line": 13, "holder": "box_piano_acad_lesson_shelf", "item": "poem_book", "count": 1, "equipped": false},
     {"_line": 14, "holder": "box_hospital_cabinet", "item": "medicine", "count": 3, "equipped": false},
     {"_line": 15, "holder": "box_police_station_desk", "item": "whiskey", "count": 1, "equipped": false},

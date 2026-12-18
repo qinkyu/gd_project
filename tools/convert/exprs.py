@@ -152,3 +152,76 @@ def check_exprs(sheets: Dict[str, Sheet], ids: Dict[str, Set[str]], labels: Set[
                                COLUMN_WORDS.get((sheet.name, key), set()))
     return used
 
+
+
+# ── 식 다시 쓰기 (G2 · A안): Godot Expression이 바로 실행하는 모양 ──
+# 입력 이름: time · loop · me(루틴 주인) · tgt(행동 대상) / 나머지는 평가기 메서드
+COND_KEYS = {"cond", "start", "cancel", "goal", "unlock_cond"}  # 순수 조건식 칸 (expr 타입일 때만)
+REWRITE_TOKEN_RE = re.compile(r'"[^"]*"|' + TOKEN_RE.pattern)
+PLACE_CMP_RE = re.compile(r"\b(self|target|[a-z0-9_]+)\.place\s*(==|!=)\s*([a-z0-9_]+)\b")
+
+
+def rewrite(text: str, names: Names) -> str:
+    """조건식 → Expression 식. 이름 종류는 Names로 판단 (check_cell을 통과한 식만)."""
+    def place_cmp(m: "re.Match[str]") -> str:
+        who = {"self": "me", "target": "tgt"}.get(m.group(1), f'"{m.group(1)}"')
+        call = f'at({who}, "{m.group(3)}")'
+        return call if m.group(2) == "==" else f"!{call}"
+
+    text = PLACE_CMP_RE.sub(place_cmp, text)
+    out: List[str] = []
+    tokens = REWRITE_TOKEN_RE.findall(text)
+    for i, tok in enumerate(tokens):
+        if tok.startswith('"') or not (tok[0].isalpha() or tok[0] == "_"):
+            out.append(tok)  # 이미 만든 문자열 · 숫자 · 연산자
+            continue
+        j = i + 1
+        while j < len(tokens) and tokens[j].isspace():
+            j += 1
+        if (j < len(tokens) and tokens[j] == "(") or tok in ("me", "tgt"):
+            out.append(tok)  # 함수 · 입력 이름
+            continue
+        if "." in tok:
+            head, rest = tok.split(".", 1)
+            if head == "mem":
+                out.append(f'mem("{rest}")')
+            elif head == "cfg":
+                out.append(f'cfg("{rest}")')
+            elif head == "end":
+                out.append(f'endv("{rest}")')
+            else:
+                who = {"self": "me", "target": "tgt"}.get(head, f'"{head}"')
+                out.append(f'v({who}, "{rest}")')
+            continue
+        if tok in ("time", "loop"):
+            out.append(tok)
+        elif tok == "self":
+            out.append("me")
+        elif tok == "target":
+            out.append("tgt")
+        elif tok in ("true", "TRUE"):
+            out.append("true")
+        elif tok in ("false", "FALSE"):
+            out.append("false")
+        elif tok in names.loop_vars:
+            out.append(f'day("{tok}")')
+        else:
+            out.append(f'"{tok}"')  # id · label · enum 값 · 행동 · 대화 id · 스탯 · 선택지
+    return "".join(out)
+
+
+def add_rewrites(sheets: Dict[str, Sheet], ids: Dict[str, Set[str]], labels: Set[str]) -> int:
+    """조건식 칸마다 '칸_x'를 더함 (원래 식은 오류 메시지용으로 그대로). 다시 쓴 칸 수를 돌려줌."""
+    names = Names(sheets, ids, labels)
+    count = 0
+    for sheet in sheets.values():
+        if sheet.name == "tpl":
+            continue
+        keys = [k for k, t in zip(sheet.keys, sheet.types) if t == "expr" and k in COND_KEYS]
+        for r in sheet.out_rows:
+            for key in keys:
+                val = r.get(key)
+                if isinstance(val, str):
+                    r[key + "_x"] = rewrite(val, names)
+                    count += 1
+    return count

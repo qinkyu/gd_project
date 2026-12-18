@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
 from common import ID_RE, PLACEHOLDER_RE, Issues, Sheet, set_cell
-from exprs import check_exprs
+from exprs import add_rewrites, check_exprs
 from routines import process_routines
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -323,6 +323,7 @@ def main() -> int:
             all_labels.update(k for k in labels if "#" not in k)
     used = check_exprs(sheets, ids, all_labels, issues)
     check_unused_labels(sheets, refs | used | rail_gate_labels(sheets), issues)
+    rewritten = add_rewrites(sheets, ids, all_labels) if not issues.errors else 0
 
     if args.verbose or len(issues.warnings) <= 10:
         for w in issues.warnings:
@@ -359,7 +360,7 @@ def main() -> int:
         manifest_sheets.append({"sheet": name, "kind": built["kind"], "rows": len(sheets[name].out_rows)})
     manifest = {"source": args.src.name, "data_hash": digest.hexdigest()[:16], "sheets": manifest_sheets}
     (args.out / "_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"출력 {args.out.relative_to(ROOT)} · JSON {len(out_names)}개 + _manifest.json (작성용 {', '.join(sorted(AUTHOR_SHEETS))} 제외) · 해시 {manifest['data_hash']}")
+    print(f"출력 {args.out.relative_to(ROOT)} · JSON {len(out_names)}개 + _manifest.json (작성용 {', '.join(sorted(AUTHOR_SHEETS))} 제외) · 해시 {manifest['data_hash']} · 다시 쓴 조건식 {rewritten}칸")
     return 0
 
 

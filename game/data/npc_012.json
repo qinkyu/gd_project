@@ -25,10 +25,10 @@
     {"_line": 20, "end": 1069, "action": "stay", "talk_id": "tk012_alone", "anim": "sit", "journal": "프레드집에서 혼자 앉아 있는 프레드를 봤다", "next": 19, "else": 19, "fail": 19},
     {"_line": 21, "action": "move", "target": "bar", "next": 20, "else": 20, "fail": 20},
     {"_line": 22, "label": "drink", "end": 1320, "action": "stay", "talk_id": "tk012_bar", "spot": "seat_bar", "anim": "drink", "journal": "술집에서 혼자 술을 마시는 프레드를 봤다", "next": 21, "else": 21, "fail": 21},
-    {"_line": 23, "cond": "!debbie_fled", "action": "goto", "next": 13, "else": 22, "fail": 22},
+    {"_line": 23, "cond": "!debbie_fled", "action": "goto", "next": 13, "else": 22, "fail": 22, "cond_x": "!day(\"debbie_fled\")"},
     {"_line": 24, "label": "chase", "action": "move", "target": "lodg_hall", "next": 23, "else": 23, "fail": 23},
-    {"_line": 25, "cond": "debbie.node == f_alone || debbie.node == home", "action": "goto", "next": 13, "else": 24, "fail": 24},
-    {"_line": 26, "label": "knock", "cond": "lodg_rm1.state == open && debbie.place == lodg_rm1", "end": 1380, "action": "wait_until", "overhear_id": "ov012_knock", "next": 27, "fail": 25, "spot": "door_lodg_rm1", "anim": "knock", "journal": "숙소 복도에서 문을 두드리는 프레드를 봤다", "else": 25},
+    {"_line": 25, "cond": "debbie.node == f_alone || debbie.node == home", "action": "goto", "next": 13, "else": 24, "fail": 24, "cond_x": "v(\"debbie\", \"node\") == \"f_alone\" || v(\"debbie\", \"node\") == \"home\""},
+    {"_line": 26, "label": "knock", "cond": "lodg_rm1.state == open && debbie.place == lodg_rm1", "end": 1380, "action": "wait_until", "overhear_id": "ov012_knock", "next": 27, "fail": 25, "spot": "door_lodg_rm1", "anim": "knock", "journal": "숙소 복도에서 문을 두드리는 프레드를 봤다", "else": 25, "cond_x": "v(\"lodg_rm1\", \"state\") == \"open\" && at(\"debbie\", \"lodg_rm1\")"},
     {"_line": 27, "label": "give_up", "action": "bark", "param": "bk012_give_up", "next": 26, "else": 26, "fail": 26},
     {"_line": 28, "action": "goto", "next": 13, "else": 27, "fail": 27},
     {"_line": 29, "label": "burst", "action": "move", "target": "lodg_rm1", "next": 28, "else": 28, "fail": 28},
@@ -38,7 +38,7 @@
     {"_line": 33, "label": "on_exam", "action": "interrupt", "target": "phil", "talk_id": "tk012_exam", "next": 32, "else": 32, "fail": 32},
     {"_line": 34, "action": "return", "next": 33, "else": 33, "fail": 33},
     {"_line": 35, "label": "on_open_hospital", "action": "move", "target": "hospital", "next": 34, "else": 34, "fail": 34},
-    {"_line": 36, "cond": "phil.place == hospital", "duration": 60, "action": "wait_until", "fail": 36, "next": 35, "else": 35},
+    {"_line": 36, "cond": "phil.place == hospital", "duration": 60, "action": "wait_until", "fail": 36, "next": 35, "else": 35, "cond_x": "at(\"phil\", \"hospital\")"},
     {"_line": 37, "duration": 20, "action": "stay", "next": 36, "anim": "wait", "else": 36, "fail": 36},
     {"_line": 38, "label": "on_open_back", "action": "return", "next": -1, "else": -1, "fail": -1}
   ]

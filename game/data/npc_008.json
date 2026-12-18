@@ -11,8 +11,8 @@
     {"_line": 8, "end": 1320, "action": "stay", "talk_id": "tk008_alms", "overhear_id": "mo008_church", "anim": "shiver", "next": 5, "else": 5, "fail": 5},
     {"_line": 9, "label": "night", "action": "move", "target": "slum_area", "next": 6, "else": 6, "fail": 6},
     {"_line": 10, "end": 1800, "action": "stay", "talk_id": "tk008_alms", "spot": "bed_box", "anim": "shiver", "next": 7, "else": 7, "fail": 7},
-    {"_line": 11, "label": "ret", "cond": "time < 1140", "action": "goto", "next": 1, "else": 8, "fail": 8},
-    {"_line": 12, "label": "ret2", "cond": "time < 1300", "action": "goto", "next": 3, "else": 5, "fail": 9},
+    {"_line": 11, "label": "ret", "cond": "time < 1140", "action": "goto", "next": 1, "else": 8, "fail": 8, "cond_x": "time < 1140"},
+    {"_line": 12, "label": "ret2", "cond": "time < 1300", "action": "goto", "next": 3, "else": 5, "fail": 9, "cond_x": "time < 1300"},
     {"_line": 13, "label": "on_follow", "end": 1800, "action": "follow", "target": "phil", "talk_id": "tk008_follow", "next": 7, "else": 10, "fail": 10},
     {"_line": 14, "label": "on_warm", "action": "set", "target": "barney_follow", "param": "FALSE", "next": 11, "else": 11, "fail": 11},
     {"_line": 15, "end": 1800, "action": "stay", "talk_id": "tk008_warm", "spot": "seat_sofa", "next": 12, "else": 12, "fail": 12},
@@ -25,7 +25,7 @@
     {"_line": 22, "duration": 30, "action": "stay", "talk_id": "tk008_soup", "next": 7, "anim": "eat", "else": 19, "fail": 19},
     {"_line": 23, "label": "on_collapse", "action": "set", "target": "barney_follow", "param": "FALSE", "next": 20, "else": 20, "fail": 20},
     {"_line": 24, "end": 1420, "action": "stay", "talk_id": "tk008_fallen", "next": 21, "anim": "collapse", "else": 21, "fail": 21},
-    {"_line": 25, "label": "on_die", "cond": "near(barney, phil)", "action": "interrupt", "target": "phil", "talk_id": "tk008_last", "next": 22, "else": 22, "fail": 22},
+    {"_line": 25, "label": "on_die", "cond": "near(barney, phil)", "action": "interrupt", "target": "phil", "talk_id": "tk008_last", "next": 22, "else": 22, "fail": 22, "cond_x": "near(\"barney\", \"phil\")"},
     {"_line": 26, "label": "on_dead", "end": 1800, "action": "stay", "anim": "dead", "next": -1, "else": -1, "fail": -1}
   ]
 }

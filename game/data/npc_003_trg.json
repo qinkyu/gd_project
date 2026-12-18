@@ -3,11 +3,11 @@
   "kind": "trigger",
   "columns": {"id": "string", "cond": "expr", "mode": "enum:jump|call|bark", "label": "ref:label", "param": "ref:bark", "actor": "ref:character", "priority": "int", "repeat": "enum:once|always", "cooldown": "int", "force": "bool"},
   "rows": [
-    {"_line": 4, "id": "help_tommy", "cond": "saw(rita, catch_child)", "mode": "call", "label": "on_helped", "priority": 20, "repeat": "once", "row": 61},
-    {"_line": 5, "id": "help_tire", "cond": "saw(rita, fix_tire)", "mode": "call", "label": "on_helped", "priority": 20, "repeat": "once", "row": 61},
-    {"_line": 6, "id": "help_wedding", "cond": "wedding_done && near(rita, phil) && phil.place == church && time <= 940", "mode": "call", "label": "on_helped", "priority": 20, "repeat": "once", "row": 61},
-    {"_line": 7, "id": "dinner_talk", "cond": "rita.place == restaurant && near(rita, phil) && time <= 1138 && !talked(tk003_dinner)", "mode": "call", "label": "on_dinner_talk", "priority": 20, "repeat": "once", "row": 67},
-    {"_line": 8, "id": "jealous", "cond": "nancy_party_date && near(rita, phil) && party.active", "mode": "call", "label": "on_jealous", "priority": 20, "repeat": "once", "row": 64},
-    {"_line": 9, "id": "together", "cond": "rita_together", "mode": "jump", "label": "on_together", "priority": 60, "repeat": "once", "row": 69}
+    {"_line": 4, "id": "help_tommy", "cond": "saw(rita, catch_child)", "mode": "call", "label": "on_helped", "priority": 20, "repeat": "once", "row": 61, "cond_x": "saw(\"rita\", \"catch_child\")"},
+    {"_line": 5, "id": "help_tire", "cond": "saw(rita, fix_tire)", "mode": "call", "label": "on_helped", "priority": 20, "repeat": "once", "row": 61, "cond_x": "saw(\"rita\", \"fix_tire\")"},
+    {"_line": 6, "id": "help_wedding", "cond": "wedding_done && near(rita, phil) && phil.place == church && time <= 940", "mode": "call", "label": "on_helped", "priority": 20, "repeat": "once", "row": 61, "cond_x": "day(\"wedding_done\") && near(\"rita\", \"phil\") && at(\"phil\", \"church\") && time <= 940"},
+    {"_line": 7, "id": "dinner_talk", "cond": "rita.place == restaurant && near(rita, phil) && time <= 1138 && !talked(tk003_dinner)", "mode": "call", "label": "on_dinner_talk", "priority": 20, "repeat": "once", "row": 67, "cond_x": "at(\"rita\", \"restaurant\") && near(\"rita\", \"phil\") && time <= 1138 && !talked(\"tk003_dinner\")"},
+    {"_line": 8, "id": "jealous", "cond": "nancy_party_date && near(rita, phil) && party.active", "mode": "call", "label": "on_jealous", "priority": 20, "repeat": "once", "row": 64, "cond_x": "day(\"nancy_party_date\") && near(\"rita\", \"phil\") && v(\"party\", \"active\")"},
+    {"_line": 9, "id": "together", "cond": "rita_together", "mode": "jump", "label": "on_together", "priority": 60, "repeat": "once", "row": 69, "cond_x": "day(\"rita_together\")"}
   ]
 }
