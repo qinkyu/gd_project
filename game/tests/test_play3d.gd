@@ -284,14 +284,24 @@ func _list_pause() -> void:
 	p3.play._acc = spm0 * 0.4
 	var t_before: int = s.now
 	var frac_before: float = p3.play.minute_frac()
-	p3.toggle_list()
+	# [E]는 할 것이 없으면 아무것도 안 함 — 목록을 열지 않음 (2026-12-18: E 길게 → R로 나눔)
+	var away: Vector2 = p3.town.layout.ref_point("lodg_rm1") + Vector2(0.0, 3.5)
+	var here0: Vector3 = p3.phil_body.position
+	p3.phil_body.position = Town.to3(away)
+	p3.update_near()
+	var nothing: bool = p3.rep_action().is_empty()
+	p3.press_e()
+	_check(nothing and not p3.play.list_open and p3.prompt.text.begins_with("[R]"), "할 것이 없을 때 [E] → 목록 안 열림 · 안내 「%s」" % p3.prompt.text)
+	p3.phil_body.position = here0
+	p3.update_near()
+	p3.press_r()
 	p3.play._process(spm0 * 5.0)
 	_check(p3.play.list_open and s.now == t_before and absf(p3.play.minute_frac() - frac_before) < 0.001 and not p3.can_walk() and p3.play._loop_label.text.contains("시간 멈춤"),
-		"목록 창이 떠 있으면 시간 멈춤 (%s 그대로 · 분 안 %.1f 그대로) · 이동 잠금 · 표시" % [Sim.clock(s.now), frac_before])
-	p3.toggle_list()
+		"[R] 목록 창이 떠 있으면 시간 멈춤 (%s 그대로 · 분 안 %.1f 그대로) · 이동 잠금 · 표시" % [Sim.clock(s.now), frac_before])
+	p3.press_r()
 	p3.play._process(spm0 * 1.0)
-	_check(not p3.play.list_open and s.now == t_before + 1 and p3.can_walk(), "목록을 닫으면 다시 흐름 (%s)" % Sim.clock(s.now))
-	p3.toggle_list()
+	_check(not p3.play.list_open and s.now == t_before + 1 and p3.can_walk(), "[R]로 목록을 닫으면 다시 흐름 (%s)" % Sim.clock(s.now))
+	p3.press_r()
 	var wait_btn: Button = null
 	for c: Node in p3.play._acts.get_children():
 		if c is Button and (c as Button).text.contains("+10분") and not (c as Button).disabled:
