@@ -510,9 +510,10 @@ func phil_go(dest: String) -> String:
 	if p.size() < 2:
 		return "길 없음"
 	if not rail.path_ok(p):
-		var text: String = "(문 앞에서 돌아선다)"
-		barks.append("%s turn_back — %s" % [clock(now), text])
 		log_event(phil, "turn_back %s — 레일 %s 밖 (RL4)" % [dest, rail.where()])
+		var bark: String = str(Data.row("player_action", "turn_back").get("bark", ""))
+		if bark != "":
+			phil_bark(bark)  # bk001_turn_back (2026-12-18 결정)
 		return "turn_back"
 	return phil_walk(dest, "walk")
 

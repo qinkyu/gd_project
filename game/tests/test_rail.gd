@@ -76,7 +76,7 @@ func _rules() -> void:
 	sim.step()
 	var out: String = sim.phil_go("town_square")
 	var inn: String = sim.phil_go("lodg_lobby")
-	_check(out == "turn_back" and inn == "" and sim.barks.size() == 1, "RL4 레일 밖 town_square = turn_back · 안쪽 lodg_lobby 걸어감 (%s · %s)" % [out, inn])
+	_check(out == "turn_back" and inn == "" and sim.barks.size() == 1 and sim.barks[0].contains("bk001_turn_back"), "RL4 레일 밖 town_square = turn_back · 안쪽 lodg_lobby 걸어감 (%s · %s)" % [out, inn])
 	sim.close()
 
 	# RL4-1 자동 이동 + RL7 혼잣말 — 조작이 잠기고 route_to로 걸어감 · 지나는 장소에서 처음 한 번

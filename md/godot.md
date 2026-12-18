@@ -1,7 +1,7 @@
 # Godot 프로젝트 진행
 
 > 큰 순서: **① Godot 프로젝트 진행 → ② CSV 구조 확정 → ③ 시트 시스템(구글 시트) 만들기**
-> 지금 단계: **G4a 끝 (2026-12-18) → 문서 정리(3·4·7·8·9장 · system RL14·D11) 남음 → G4b 텍스트 플레이**
+> 지금 단계: **G4a 끝 (2026-12-18) → 다음 G4b (텍스트 플레이 화면)**
 > Godot 작업을 시작할 때 이 파일부터 읽는다. 게임 규칙은 `md/system.md`에 있고, 여기서는 **규칙 번호만 가리킨다** (같은 내용을 두 곳에 쓰지 않음).
 
 ---
@@ -19,11 +19,12 @@
 | G3a | 대사 실행기 · D10 검사 · 대화 보기 화면 | ✅ 2026-12-18 | `1b4b875` |
 | G3b | 대화를 시뮬레이션에 연결 — `interrupt`·말 걸기·대화 시간·`player_talk`·NPC끼리 `talk` 갈래·효과 | ✅ 2026-12-18 | `1c81b20` |
 | G4a | 레일 실행기 · 플레이어 필(`phil_*`) · 루프 넘기기(`GameState`) · D11·D12 · 봇 시험 `test_rail` (idle·ideal 단계 1~4 끝까지 · 5·6은 책갈피 G6에서 멈춤) | ✅ 2026-12-18 | `751f0c7` |
+| G4a 결정 | 레일 단계 06:00 · 끝난 레일 그날 다시 안 켜짐 · hurry 뒤 잠 · `bk001_turn_back` | ✅ 2026-12-18 | (이 커밋) |
 | G4b | 텍스트 플레이 화면 | ⬜ 다음 | |
 | G5 | 회색 박스 맵 (`map/layout.json`에서 생성) | ⬜ | |
 | G6~ | 엿듣기 · 교환·훔치기(돈가방 털기 → 은신 `cfg.rob_stealth_gain`) · 전투 · 책갈피·저장 · 레일 봇 시험 | ⬜ (그때 제안) | |
 
-**다음 할 일**: G4a 문서 정리 — 3장 G4 결정 12건·기록 · 4장 파일 표 · 8장 바깥 화면 결정 · 9장 레일 label(같은 레일 안 중복만 오류) · system RL14·D11 문구 · 결정 대기 ⭐4건(초반 단계 레일은 06:00에만 · 끝난 레일은 그날 다시 안 켜짐 · hurry로 잠 구간 도착 시 바로 잠 · `turn_back` bark 추가) → 그다음 G4b
+**다음 할 일**: G4b 진행 (텍스트 플레이 화면 — 3장 G4 결정 1·6·7·9)
 
 ---
 
@@ -169,10 +170,33 @@ gd_project/
 **G3b 결정 1건 ✅ (2026-12-18, ⭐대로)**: 리타 `npc_003_trg` `dinner_talk` 조건에 `rita.node == dinner` 추가 → 아침 08:05 식당에서 "파티 갈 거예요?"가 더는 나오지 않음 (따르는 필 하루의 대화는 08:40 `tk003_breakfast` 하나)
 
 ### G4 레일 + 텍스트 플레이
-- 레일 실행기 · 자동 이동 · 집중 모드 · 잠 (system 6.6)
-- **텍스트 플레이 화면**: 지금 장소 · 갈 수 있는 곳 · 말 걸 사람을 버튼으로 · 대화 선택지 → **처음 직접 해 보는 게임**
-- G4 전에: 게임 바깥 화면(8장 표)의 "정할 것"을 정함
-- 끝나는 기준: 레일 단계 1 하루가 끝까지 감 (봇 시험의 첫걸음)
+사용자 ⭐ 12건 승인 (2026-12-18):
+1. 둘로 나눔 — **G4a** 레일 실행 로직 · 진짜 필(`player` 모드) · 루프 넘기기 · D11 · 봇 시험 / **G4b** 텍스트 플레이 화면(`play_text.tscn` · 임시 타이틀 · 대화·컷신 창 · 속도 버튼 · `wander` 봇)
+2. 끝나는 기준 — `idle` 봇으로 단계 1 하루가 06:00 → 잠 → 30:00, `mem.rail_stage` 2, 막힘 0 / 텍스트 플레이로 단계 1 직접 해 보기(G4b) / 단계 2~6은 봇으로 어디서 멈추는지 보고만
+3. 봇 시험은 Godot headless `test_rail`, 파이썬은 정적 검사만 (system RL14·D11 문구 고침) · 봇 `idle`·`ideal`은 G4a, `wander` G4b, `chaos` G6 · `rail_test.csv`는 만들지 않음
+4. D11 = 구조·참조·값 모양 오류·경고 · 루틴 시각 대조(RL11 등)는 봇 시험 · 기준표 = 봇 보고서 `tools/verify/report/rail_bot.md`
+5. `Sim` 필 모드 `player` — 입력 함수 `phil_*`를 봇과 화면이 함께 씀, 레일이 입력을 거름(turn_back · 숨김 · 집중 모드)
+6. 텍스트 플레이 시간: 실제 시간 + 속도 버튼(정지 · ×1 = `sec_per_min` · ×4 · ×20) · 대화·컷신·집중 모드 대기 중 멈춤 · 기다리기·잠은 `fast_forward_mul`
+7. 갈 곳 버튼: 바로 붙은 장소만 + 걸리는 분 · 레일 밖도 숨기지 않고 누르면 `turn_back` · 자동 이동 중 잠금
+8. `game_state.gd`: 루프를 넘는 것 = `mem` · `ever_*` · `ends` · `loop` · 필 스탯 · LE6 순서(end 값 → 엔딩 판정·기록만(연출 G6) → `phil_wake`) · 저장은 G6
+9. 텍스트 컷신 창(그림 id는 글자로) — `van_leave`·`van_return`, `opening`은 새 게임에서 한 번 · D12 구조 검사
+10. `execute`는 틀만 (조작 잠금 + effect)
+11. 레일 `label`은 예약어 검사 없이 같은 레일 안 중복만 오류
+12. 게임 바깥 화면 결정 → 8장 (만드는 것은 G5~G6, G4b 임시 타이틀은 "새 게임 · 끝내기"만)
+
+**G4a ✅ (2026-12-18)** 레일 실행기 · 플레이어 필 · 루프 넘기기 · D11·D12 · 봇 시험
+- 변환 `tools/convert/rails.py`: D11(RL1·RL2 · 장소·인물·bark·행동 id · `only` 값 · `late`·`late_act`·`hurry` · `gate` 구간은 `none`·`hurry`만 · `auto`면 `route_to`·`late none` · 대화 목표 막힘 · `talked(mo…)` 금지 · `wait_until`이면 `seat_` · RL10 · 레일 안 label 중복 · `gate` label이 있는지·단계 조건) · 레일 전체에 `effect`가 없으면 경고 · 보고서 `tools/convert/report/rail.md` / D12(첫 줄 `speaker` · `*` 금지 · `?` 닫힘 · 그림 `{cut}_nn` · 쓰는 곳) / `effect` → `effect_x`(rail·player_action) · `phil_wake` → `phil_wake_x`
+- 게임 `scripts/core/rail_runner.gd` (`RailRunner`): 켜기(RL1) → `cancel` → `goal`·`from`이면 넘김(RL2 · `effect_x`) → 자동 이동(RL4-1 · `route_to` 인물이면 곁에서 `goal`의 대화를 시작) · 늦음(`hurry`·`execute`, RL5) · 막힘(RL13, 출시판 `skip_stuck`) · 혼잣말(RL7, 구간마다 한 번) · 집중 모드(FO — 허용 행동을 할 때까지 시간 정지, NPC 난입·`command`·`escort`는 풀린 뒤로) · 입력 거르기(`allowed_places`·`path_ok`·`wait_limit`·`sleep_mode`·`can_wake`·`talk_ok`·`act_ok`)
+- `Sim` `player` 모드: `phil_go`(밖이면 `turn_back` + `bk001_turn_back`) · `phil_walk` · `phil_wait` · `phil_sleep`·`phil_wake_up` · `phil_act`·`phil_execute`(효과 · `acted()` · `witness` always면 `saw()`) · `phil_talk` · `phil_options()` · 컷신 `play_cut`·`finish_cut`(차 봉인·해제 → `{차}_leave`·`_return`) · 시간이 5걸음 넘게 멈추면 오류
+- 효과 `scripts/core/effects.gd` (`Effects`): 대사·레일·행동이 함께 씀 · `인물.place = 장소` 효과 = 순간 이동
+- 루프 `scripts/core/game_state.gd` (`GameState`): `start_day` → `finish_day`(slept / stayed_up · end 값 · 엔딩 판정 기록 · `phil_wake_x` reset·+·-·`~` · `mem`·`ever` 넘김 · `ends` · `history`)
+- 봇 `scripts/core/rail_bot.gd` (`RailBot`): `idle`(집중 모드 허용 버튼만) · `ideal`(목표로 바로 · 레일 안에서만 걸음) · 책갈피는 못 함(G6)
+- 디버그 화면: 필 모드 "레일 + idle 봇"·"레일 + ideal 봇" · 레일 한 줄(구간·마감·집중 모드·안내) · 필 행 · 컷신은 기록만 · `-- --rail-demo`
+- 검증: 레일 시험 41개(가짜 레일로 규칙별 + 봇 + 루프 넘기기 · 규칙을 끈 복사본 4개에서 실패 확인) · 다른 시험·하루 비교(117 맞음 · 차이 0) 그대로 · 결정성(같은 하루 두 번 같은 기록)
+- **봇 결과**: 단계 1 17구간(컷신 `van_leave` 12:30·`van_return` 18:00 · 29:01 hurry → 잠) · 2 16구간 · 3 19구간(체포 → 유치장) · 4 12구간 — `idle`·`ideal` 모두 끝까지 · 막힘 0 · 단계 1→5 / 단계 5 `save`·6 `again`은 책갈피 집중 모드에서 멈춤(G6)
+- 판단: 집중 모드는 필이 걸음을 마친 뒤 시작(이동 중 `goal`이 먼저 참이면 교착) · 길 위에서 트리거로 멈춘 사람은 그 길과 끝 장소 둘 다에서 곁(`road`, TR4-4 — 같이 걷던 필과 엇갈려 `absent`가 나던 것) · `acted()`·`saw()`는 `witness` = always만 (은신 판정은 G6)
+
+**G4a 결정 4건 ✅ (2026-12-18, ⭐대로)** — system 반영: ① 레일 단계(`mem.rail_stage`)는 06:00에만 켜짐(RL1) ② 그날 끝났거나 풀린 레일은 그날 다시 안 켜짐(RL1) ③ `hurry`로 잠 구간에 도착하면 바로 잠(RL5) ④ `turn_back` 혼잣말 `bk001_turn_back` 추가(`dlg_001` · `player_action.csv` `bark`, RL4)
 
 ### G5 회색 박스 맵
 - 에디터 도구: `map/layout.json` → 장소 바닥·벽 상자·장소 영역(`Area3D`, RM10) · 길 · 문 구멍·문 노드(문짝 없음 = 열린 통로 RM8) · spot `Marker3D` · 건물 안 방 (`place.csv` `parent`)
@@ -199,7 +223,7 @@ gd_project/
 | 행동 실행 | `scripts/core/routine_runner.gd` — `action.csv`의 `base_time`·`end` 뜻·`target` 종류로 처리 | 4.7 · 4.8 · 4.11 | G2a |
 | 조건식 평가기 | `scripts/core/expr_eval.gd` — `칸_x` 식을 `Expression`으로 · 식 안 이름 = 메서드 | 4.5 | G2a |
 | 이동 | `scripts/core/travel.gd` — `place_link` 최단 경로 (시작할 때 계산) | 3.2 TL1~TL3 | G2a |
-| 디버그 화면 | `scenes/debug_sim.tscn` · `scripts/debug/debug_sim.gd` — 시계·속도·NPC 표·기록·루프/단계/필 위치 설정 · (G3b) 말 걸기·대화 창 | RL14-5 | G2a |
+| 디버그 화면 | `scenes/debug_sim.tscn` · `scripts/debug/debug_sim.gd` — 시계·속도·NPC 표·기록·루프/단계/필 위치 설정 · (G3b) 말 걸기·대화 창 · (G4a) 레일 + 봇 모드·레일 한 줄 | RL14-5 | G2a |
 | 시뮬레이션 시험 | `tests/test_sim.tscn` (`-- --dump` = 기록 파일 `user://sim_day.txt` · `sim_lobby.txt`) | — | G2a |
 | 트리거 | `scripts/core/trigger_runner.gd` (`TriggerRunner`) — 평가·보류·끊기·`return`·복귀 이동 · 처리 구간 상태는 `ActorState`(`handler`·`handler_prio`·`rp`·`pending`·`cut_row`·`forced_wait`) | 4.12 TR4~TR11 | G2b |
 | 트리거 시험 | `tests/test_trigger.tscn` — 가짜 루틴(`ActorState.use_rows` · `Sim.add_actor`)으로 규칙별 | — | G2b |
@@ -211,6 +235,12 @@ gd_project/
 | 대사 시험 | `tests/test_dialogue.tscn` — 낸시·바니·행사 대화로 규칙별 + 413개 전체 걸어 보기 (`-- --dump` → `user://dialogue_walk.txt`) | — | G3a |
 | 대화 연결 시험 | `tests/test_talk.tscn` — 가짜 루틴 n1·n2 + 가짜 대화(`Data.add_test_dialogue`)로 7.6 규칙별 | — | G3b |
 | 하루 검증 | `tools/verify/compare_day.py` — `test_sim -- --dump`의 `arrivals_*`·`visited_*` ↔ 메모 "HH:MM 도착" · 보고서 `tools/verify/report/day.md` | G2 결정 7 | G2c |
+| 레일 변환 | `tools/convert/rails.py` — D11·D12 · `effect_x` · `phil_wake_x` · 보고서 `report/rail.md` | 6.6 · D11 · D12 · 4.17 | G4a |
+| 레일 실행기 | `scripts/core/rail_runner.gd` (`RailRunner` — `Sim.rail`) | 6.6 RL · FO | G4a |
+| 효과 | `scripts/core/effects.gd` (`Effects` — 대사·레일·행동 공용) | 7.8 · 4.18 | G4a |
+| 루프 넘기기 | `scripts/core/game_state.gd` (`GameState`) | 6.2 · LE6 · 4.17 | G4a |
+| 레일 봇 | `scripts/core/rail_bot.gd` (`RailBot` — `idle`·`ideal`) | RL14-3 | G4a |
+| 레일 시험 | `tests/test_rail.tscn` — 가짜 레일(`rail.use_rows`) 규칙별 + 봇 단계 1~6 · 기준표 `tools/verify/report/rail_bot.md` (`-- --dump` → `user://rail_stage{n}.txt`) | RL14 | G4a |
 
 **1분 처리** (`Sim.step`) — 예약된 세계 변화 → 분 시작 기록 → 트리거(TR5~TR10) → 강제 시작(TR11) → 노드 실행(이벤트 → NPC, `sheet_num` 순) → 만남 기록 → 다음 분
 - 식은 분 시작 기록을 읽음 — 자기 상태·자기가 이번 분에 쓴 값만 바로 보임 (TR13-1·TR13-2)
@@ -290,7 +320,9 @@ gd_project/
 | D4 | ✅ 전체 | — |
 | D5 | ✅ 전체 (`user`는 G2b D3) | — |
 | D10 | G3a `dialogues.py`: 구조·참조 오류 전체 · DC9·CH4 경고 · (더함) `chose()` 이름 · 효과 모양 | DC3·DC4 퍼센트·말풍선 · DE4 미리보기 · `--` 빠짐 의심·`->` 남용·행 순서 · `voice` 대본 보고 → G6·③ |
-| D6~D9 · D11 · D12 | — | 3장 단계별 (G4 D11 · G5 D6 · G6~ D8·D9·D12) |
+| D11 | G4a `rails.py`: 구조·참조·값 모양 (3장 G4a) · 레일 안 label 중복 | 루틴 시각·NPC 위치 대조(RL11·RL12-5)는 봇 시험 `test_rail` |
+| D12 | G4a `rails.py`: 구조 (첫 줄 `speaker` · `?` 닫힘 · 그림 id · 쓰는 곳) | 그림 파일 있는지 → G6 |
+| D6~D9 | — | 3장 단계별 (G5 D6 · G6~ D8·D9) |
 
 **조건식 다시 쓰기** (G2a · A안) — 조건 칸(`cond`·`start`·`cancel`·`goal`·`unlock_cond` 중 `expr`)마다 `칸_x`를 더함. 원래 식은 오류 메시지용으로 그대로
 | 원래 | `칸_x` |
@@ -360,6 +392,13 @@ gd_project/
 | 2026-12-18 | 필과의 대화는 그 분의 노드를 모두 처리한 뒤 엶 | 자동 모드(그 자리에서 끝까지)와 화면 모드(여러 프레임) 결과가 같아야 결정성 유지 |
 | 2026-12-18 | 대화 시간 동안 필·상대만 묶고 세상은 1분씩 진행 | 7.6 "그만큼 한 번에 경과" — 다른 NPC의 하루는 그대로 흐름 |
 | 2026-12-18 | `talk_id`가 있는 `command`·`escort`는 대화 먼저, 행동은 대화가 끝난 뒤 | 단계 노드(RL12-3) "대사 + 강제" 순서 |
+| 2026-12-18 | 봇 시험은 Godot headless, 파이썬은 정적 검사만 | 실제 규칙 코드를 두 번 만들지 않음 |
+| 2026-12-18 | 필 입력 `phil_*` 하나를 봇·텍스트 화면·(G5) 3D가 함께 씀 · 레일은 입력을 거르는 쪽 | 봇 시험 결과 = 플레이 결과 |
+| 2026-12-18 | 집중 모드는 필이 걸음을 마친 뒤 | 이동 중 `goal`이 먼저 참이 되면 허용 행동을 못 해 교착 |
+| 2026-12-18 | 길 위에서 멈춘 사람은 그 길과 끝 장소 둘 다에서 곁 (`road`) | 같이 걷다 트리거로 멈춘 NPC가 길 끝으로 옮겨져 필과 엇갈림 (TR4-4) |
+| 2026-12-18 | `acted()`·`saw()`는 지금 `witness` = always만 | 은신 판정은 G6 |
+| 2026-12-18 | `인물.place = 장소` 효과 = 순간 이동 (도착 기록 포함) | 단계 3 체포 → 유치장 |
+| 2026-12-18 | 레일 단계는 06:00에만 · 끝난 레일은 그날 다시 안 켜짐 · hurry 뒤 잠 · `bk001_turn_back` | G4a 결정 4건 (system RL1·RL4·RL5) |
 
 ---
 
@@ -379,15 +418,15 @@ gd_project/
 | 하루 끝 연출 | LE2 · WK2 |
 | 컷신 | CS |
 
-**게임 바깥 화면** — G4 전에 "정할 것"을 정함
+**게임 바깥 화면** — 결정 ✅ (2026-12-18 G4 ⭐12) · 만드는 것은 G5(임시)~G6 · G4b 임시 타이틀은 "새 게임 · 끝내기"만
 
-| 화면 | 정해진 규칙 | 정할 것 |
+| 화면 | 정해진 규칙 | 결정 |
 |---|---|---|
-| 타이틀 | — | 메뉴 항목 (이어하기 · 새 게임 · 설정 · 엔딩 목록?) |
-| 프로필 선택 | `save_profiles`개, 각각 별도 게임 (SV2) | 칸 수 · 지우기 · 이름 |
-| 일시정지 메뉴 | 일지·스탯·소지품·책갈피 화면은 있음 | 탭으로 모을지, 단축키로 따로 열지 |
-| 설정 | — | 음량 · 조작 · 화면 (언어는 로컬라이징 보류) |
-| 엔딩 목록 | 본 엔딩 목록 저장 (ED5) | 타이틀에서 볼 수 있게 할지 |
+| 타이틀 | — | 이어하기 · 새 게임 · 설정 · 끝내기 · 엔딩 목록은 하나라도 본 뒤 나타남 |
+| 프로필 선택 | `save_profiles`개, 각각 별도 게임 (SV2) | 3칸 · 이름 자동(프로필 1~3 + "루프 N · 단계 N") · 지우기는 확인 창 한 번 |
+| 일시정지 메뉴 | 일지·스탯·소지품·책갈피 화면은 있음 | 탭으로 모음 (일지·스탯·소지품·책갈피·설정) + 단축키로 그 탭 바로 열기 |
+| 설정 | — | 음량(전체·음악·효과) · 조작(키 바꾸기) · 화면(전체 화면·글자 크기) · 언어는 로컬라이징 보류 |
+| 엔딩 목록 | 본 엔딩 목록 저장 (ED5) | 타이틀에서 봄 |
 
 ---
 
@@ -397,5 +436,5 @@ gd_project/
 - ~~조건식을 Godot `Expression`에 넘기는 모양~~ → 5장 "조건식 다시 쓰기" (2026-12-18)
 - ~~(G3) 대사 `ctl` 흐름을 파이썬이 도착 행 번호로 풀지~~ → 파이썬이 풂 (G3a `dialogues.py`)
 - ~~묶음 안 label `sleep`·`free` 예약어~~ → G2b에서 이름 바꿈 (3장)
-- (G2c) 레일 시트 자체 `label`(`return`·`sleep` 등)은 루틴 label이 아니라 예약어 검사를 하지 않음 — 레일 실행(G4) 때 다시 봄
+- ~~(G2c) 레일 시트 자체 `label` 예약어~~ → 예약어 검사 없이 같은 레일 안 중복만 오류 (G4 결정 11)
 - (나중) 내보내기(빌드) 때 `data/*.json`을 넣는 설정 · 한글 글꼴
