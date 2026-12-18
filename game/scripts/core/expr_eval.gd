@@ -104,7 +104,7 @@ func cfg(name: String) -> Variant:
 	return row.get("value", 0)
 
 
-## 지난 루프 결과 end.값 (4.17) — G2에서는 첫 루프 값
+## 지난 루프 결과 end.값 (4.17) — GameState가 넘겨줌 (첫 루프 = none)
 func endv(name: String) -> Variant:
 	return sim.last_end.get(name, {"reason": "none", "ending": ""}.get(name, 0))
 
@@ -136,15 +136,17 @@ func ever_chose(dlg: String, option: String) -> bool:
 	return sim.world.chosen_ever.has("%s|%s" % [dlg, option]) or chose(dlg, option)
 
 
-## 아래는 행동·아이템 단계(G6)에서 채움 — 지금은 거짓·0
+## 아래는 행동·아이템 단계(G6)에서 채움 — 지금은 거짓·0 (acted·saw는 G4a 일부)
 
 
-func acted(_act: String, _target: String = "") -> bool:
-	return false
+## 필이 이 루프에 그 행동을 했는가 (대상을 비우면 아무 대상)
+func acted(act: String, target: String = "") -> bool:
+	return sim.world.acted_today.has("%s|%s" % [act, target])
 
 
-func saw(_who: String, _act: String, _target: String = "") -> bool:
-	return false
+## 그 사람이 필의 그 행동을 봤는가 — G4a는 witness = always(그 자리 모두)만 · 판정 목격(5.5)은 G6
+func saw(who: String, act: String, target: String = "") -> bool:
+	return sim.world.saw_today.has("%s|%s|%s" % [who, act, target])
 
 
 func gifted(_item: String, _target: String) -> bool:
@@ -172,8 +174,9 @@ func key(who: String, place: String) -> bool:
 	return sim.world.has_key(who, place)
 
 
-func ends(_reason: String) -> int:
-	return 0
+## 끝난 방식 횟수 (LP4) — 지난 루프까지
+func ends(reason: String) -> int:
+	return int(sim.game.ends.get(reason, 0)) if sim.game != null else 0
 
 
 func tie(a: String, b: String) -> String:

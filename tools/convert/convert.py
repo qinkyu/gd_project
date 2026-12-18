@@ -5,7 +5,7 @@
 - 출력 폴더: game/data/ (생성물 · 직접 수정 금지)
 - Python 3.9 표준 라이브러리만 사용
 - 규칙: md/system.md 1장(시트 형식)·부록 D(검사) · 진행: md/godot.md 5장
-- 모듈: common.py(시트·값 변환) · routines.py(tpl·label·트리거) · exprs.py(식 이름) · checks.py(D2·D3) · dialogues.py(대사 흐름·D10)
+- 모듈: common.py(시트·값 변환) · routines.py(tpl·label·트리거) · exprs.py(식 이름) · checks.py(D2·D3) · dialogues.py(대사 흐름·D10) · rails.py(레일 D11·컷신 D12)
 
 결과
 - 오류: game/data/를 건드리지 않고 시트·줄·열을 출력, 종료 코드 1
@@ -25,6 +25,7 @@ from common import ID_RE, PLACEHOLDER_RE, Issues, Sheet, set_cell
 from checks import check_all
 from dialogues import add_dialogue_rewrites, check_dialogues, check_effect_shapes
 from exprs import Names, add_rewrites, check_exprs, rewrite
+from rails import add_effect_rewrites, add_wake_rewrites, check_cutscenes, check_effects, check_rails
 from routines import process_routines
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -236,7 +237,7 @@ def check_cfg(sheets: Dict[str, Sheet], issues: Issues) -> None:
 
 
 def rail_gate_labels(sheets: Dict[str, Sheet]) -> Set[str]:
-    """rail.csv gate 칸(인물:label|…)이 가리키는 label (D3 미사용 경고에서 뺌 · 검사는 G4 D11)."""
+    """rail.csv gate 칸(인물:label|…)이 가리키는 label (D3 미사용 경고에서 뺌 · 있는지 검사는 rails.py D11)."""
     found: Set[str] = set()
     for _, val in sheets["rail"].values("gate"):
         for part in val.split("|"):
@@ -327,11 +328,17 @@ def main() -> int:
     check_all(sheets, ids, issues)
     check_dialogues(sheets, ids, issues)
     check_effect_shapes(sheets, issues)
+    rail_report: List[str] = ["# 레일·컷신 보고 (D11 · D12)", ""]
+    check_rails(sheets, ids, issues, rail_report)
+    check_effects(sheets, issues)
+    check_cutscenes(sheets, issues, rail_report)
     check_unused_labels(sheets, refs | used | rail_gate_labels(sheets), issues)
     rewritten = add_rewrites(sheets, ids, all_labels) if not issues.errors else 0
     if not issues.errors:
         names = Names(sheets, ids, all_labels)
         rewritten += add_dialogue_rewrites(sheets, lambda text: rewrite(text, names))
+        rewritten += add_effect_rewrites(sheets, lambda text: rewrite(text, names))
+        rewritten += add_wake_rewrites(sheets, lambda text: rewrite(text, names), issues)
 
     if args.verbose or len(issues.warnings) <= 10:
         for w in issues.warnings:
@@ -347,6 +354,7 @@ def main() -> int:
     (REPORT_DIR / "convert.md").write_text("\n".join(report) + "\n", encoding="utf-8")
     tpl_text = ["# 묶음 펼친 결과 (TP7)", ""] + tpl_report
     (REPORT_DIR / "tpl.md").write_text("\n".join(tpl_text) + "\n", encoding="utf-8")
+    (REPORT_DIR / "rail.md").write_text("\n".join(rail_report) + "\n", encoding="utf-8")
 
     if issues.errors:
         print("오류가 있어 game/data/를 바꾸지 않음")

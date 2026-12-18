@@ -32,6 +32,11 @@ func _add(a: String, b: String, minutes: int) -> void:
 
 
 ## 바로 붙은 두 장소 사이 분 (붙어 있지 않으면 -1)
+## 바로 갈 수 있는 이웃 장소 (일방통행 반영) — 텍스트 플레이 "갈 수 있는 곳"
+func neighbors(a: String) -> PackedStringArray:
+	return PackedStringArray(_edges.get(a, {}).keys())
+
+
 func leg_minutes(a: String, b: String) -> int:
 	var e: Dictionary = _edges.get(a, {})
 	return int(e.get(b, -1))

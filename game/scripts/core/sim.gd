@@ -1,7 +1,8 @@
 class_name Sim
 extends RefCounted
 ## 하루 시뮬레이션 (system 4.4 · TR13) — 화면과 무관하게 로직 1분씩
-## 1분: 0 분 시작 기록 → 1 예약된 변화 → 2·3 트리거(G2b)·강제 시작(TR11) → 4 노드 실행 → 5 다음 분
+## 1분: 1 예약된 변화 → 0 분 시작 기록 → (필 모드 player) 레일·플레이어 입력 자리 → 2·3 트리거·강제 시작(TR11) → 4 노드 실행 → 5 다음 분
+## 필 모드: player = 플레이어·봇이 phil_*()로 조작하고 레일이 거름 (G4a) · idle·follow = G2 필 대역
 ## 상태는 이 객체 안에만 — Sim.new()를 새로 만들면 새 하루 (시험·디버그 화면이 각자 만듦)
 
 const DAY_LENGTH: int = 1440
@@ -17,9 +18,18 @@ var runner: RoutineRunner
 var triggers: TriggerRunner
 var groups: GroupRunner
 var actors: Array[ActorState] = []  # 처리 순서: 이벤트 → NPC, sheet_num 오름차순 (TR13-3)
-var phil: ActorState = ActorState.new()  # 필 대역 (G2: 가만히 있는 필)
+var phil: ActorState = ActorState.new()  # 필 (player 모드 = 플레이어·봇 · idle·follow = G2 필 대역)
 var last_end: Dictionary = {}  # 지난 루프 결과 end.값 (4.17)
-var phil_mode: String = "idle"  # 필 대역: idle = 가만히 있는 필 · follow = NPC가 데려가거나 시키면 따르는 필 (G2c)
+var phil_mode: String = "idle"  # player = 플레이어·봇 (G4a) · idle = 가만히 있는 필 · follow = NPC가 데려가거나 시키면 따르는 필 (G2c)
+var rail: RailRunner  # 이탈 방지 레일 (6.6 — player 모드에서만 돎)
+var game: GameState = null  # 루프를 넘는 상태 (6.2 — setup_game으로 이어받음)
+var phil_bot: Callable = Callable()  # (sim) -> void · 매분 플레이어 입력 자리에서 부름 (봇 시험 RL14-3)
+var phil_sleep_total: int = 0  # end.sleep (잔 시간 합계, 분)
+var stage_at_start: Variant = null  # 이 하루를 시작할 때 mem.rail_stage (보고용)
+var cut: DialogueRunner = null  # 화면 모드 컷신 — 끝날 때까지 정지 (finish_cut)
+var cuts: PackedStringArray = []  # 컷신 기록 "HH:MM 컷신 id"
+var barks: PackedStringArray = []  # 필 혼잣말 기록 "HH:MM id — 대사" (RL7 · turn_back)
+var _seats: Dictionary[String, bool] = {}  # seat_ 자리가 있는 장소 (TS4)
 
 var log_lines: PackedStringArray = []  # 사건 기록 "HH:MM 인물 내용"
 var arrivals: PackedStringArray = []  # 장소 도착 기록 "HH:MM 인물 장소 @시트:줄" (G2c 하루 검증)
@@ -40,6 +50,10 @@ func _init() -> void:
 	runner = RoutineRunner.new(self)
 	triggers = TriggerRunner.new(self)
 	groups = GroupRunner.new(self)
+	rail = RailRunner.new(self)
+	for r: Dictionary in Data.sheet("spot"):
+		if str(r.get("name", "")).begins_with("seat_"):
+			_seats[str(r["place"])] = true
 
 
 ## 하루 준비. mem_override = {"rail_stage": 3} 같은 기억 값 · phil_place = 필 대역 위치
@@ -82,6 +96,28 @@ func setup(loop_no: int = 1, mem_override: Dictionary = {}, phil_place: String =
 	for a: ActorState in actors:
 		a.take_snapshot()
 	phil.take_snapshot()
+	rail = RailRunner.new(self)
+	phil_sleep_total = 0
+	cuts.clear()
+	barks.clear()
+	stage_at_start = world.mem.get("rail_stage")
+
+
+## 루프를 넘는 상태를 이어받아 하루 준비 (6.2) — 필은 06:00 숙소1 (LE2)
+func setup_game(g: GameState, mode: String = "player") -> void:
+	game = g
+	setup(g.loop, {}, "lodg_rm1", mode)
+	for k: String in g.mem:
+		world.mem[k] = g.mem[k]
+	world.talked_ever = g.talked_ever.duplicate()
+	world.chosen_ever = g.chosen_ever.duplicate()
+	if not g.phil_stats.is_empty():
+		var st: Dictionary = world.stats.get("phil", {})
+		for k: Variant in g.phil_stats:
+			st[k] = g.phil_stats[k]
+	last_end = g.last_end if not g.last_end.is_empty() else {"reason": "none", "time": day_start, "sleep": 0, "ending": ""}
+	world.begin_minute()
+	stage_at_start = world.mem.get("rail_stage")
 
 
 func _make(id: String, sheet_name: String, start_place: String) -> ActorState:
@@ -104,6 +140,10 @@ func close() -> void:
 	if talk != null:
 		talk.sim = null  # 대사 실행기 ↔ Sim 순환 참조 끊기
 	talk = null
+	if cut != null:
+		cut.sim = null
+	cut = null
+	rail.sim = null
 	for a: ActorState in actors:
 		if a.ov != null:
 			a.ov.sim = null
@@ -128,8 +168,8 @@ func actor(id: String) -> ActorState:
 
 ## 1분 진행. 하루가 끝났으면 false
 func step() -> bool:
-	if talk != null:
-		return true  # 대화 중 — 세상이 멈춤 (PT4) · 화면이 finish_talk()를 부를 때까지
+	if talk != null or cut != null:
+		return true  # 대화·컷신 중 — 세상이 멈춤 (PT4 · WK15) · 화면이 finish_talk()·finish_cut()을 부를 때까지
 	if now >= day_end:
 		return false
 	# 1. 예약된 세계 변화 (seal 자동 해제 DL1) — 그 분의 시작 상태에 포함되도록 기록보다 먼저
@@ -139,6 +179,14 @@ func step() -> bool:
 	for a: ActorState in actors:
 		a.take_snapshot()
 	phil.take_snapshot()
+	# 플레이어 입력 자리 — 레일(필 쪽) → 봇·화면 입력 · 집중 모드는 허용 행동을 시작할 때까지 시간 정지 (FO3)
+	if phil_mode == "player":
+		if phil.talk_until <= now:
+			rail.update()
+		if phil_bot.is_valid():
+			phil_bot.call(self)
+		if talk != null or cut != null or rail.focus_waiting():
+			return true
 	# 2·3. 트리거 (TR5~TR10) · 강제 시작 ! (TR11) — 필과 대화 중인 인물은 대화가 끝날 때까지 정지 (7.6)
 	for a: ActorState in actors:
 		if a.talk_until > now:
@@ -148,7 +196,9 @@ func step() -> bool:
 	# 4. 노드 실행 — 필 대역의 걸음(command)이 먼저 (플레이어 입력 자리)
 	if phil.talk_until <= now:
 		phil.talking = false
-		if phil.mirror_of == "":
+		if phil_mode == "player":
+			_tick_phil()
+		elif phil.mirror_of == "":
 			runner.advance_move(phil)
 	for a: ActorState in actors:
 		runner.run(a)
@@ -163,8 +213,15 @@ func step() -> bool:
 
 
 func run_day() -> void:
-	while step():
-		pass
+	var frozen: int = 0
+	while true:
+		var before: int = now
+		if not step():
+			return
+		frozen = frozen + 1 if now == before else 0
+		if frozen > 5:
+			error("시간이 멈춤 — %s (집중 모드 %s · 허용 행동을 하지 않음 FO3)" % [rail.where(), ",".join(rail.focus_list())])
+			return
 
 
 # ── 필과의 대화 (G3b · 7.6) ──
@@ -180,6 +237,8 @@ func request_talk(owner: ActorState, dlg: String, kind: String, mode: String, fr
 
 
 func _open_talk() -> void:
+	if phil.action == "wait":
+		_phil_idle("기다리기 멈춤 — 대화 (TS4)")
 	talk = DialogueRunner.new(self, str(talk_req["dlg"]))
 	talks.append("%s 대화 시작 %s (%s · %s)" % [clock(now), talk_req["dlg"], talk_req["owner"], talk_req["kind"]])
 	log_event(phil, "대화 %s (%s)" % [talk_req["dlg"], talk_req["owner"]])
@@ -312,6 +371,7 @@ func _apply_scheduled() -> void:
 			world.write("door", str(s["place"]), str(s["state"]), "world")
 			log_lines.append("%s 세계 %s → %s (예약)" % [clock(now), s["place"], s["state"]])
 			_scheduled.erase(s)
+			on_seal(str(s["place"]), false)
 
 
 ## 같은 장소(이동 중이면 같은 길)에 있는가 — me는 지금 상태, 나머지는 분 시작 기록
@@ -324,7 +384,12 @@ func near(a: String, b: String, me: String) -> bool:
 	var sy: Dictionary = y.public_state() if b == me else y.snap
 	if not bool(sx["shown"]) or not bool(sy["shown"]):
 		return false
-	return _spot(sx) == _spot(sy)
+	if _spot(sx) == _spot(sy):
+		return true
+	# 길 위에서 끊겨 멈춘 사람(TR4-4) = 그 길과 위치로 잡힌 가까운 끝 장소 둘 다에서 곁
+	var rx: String = str(sx.get("road", "")) if not bool(sx["moving"]) else ""
+	var ry: String = str(sy.get("road", "")) if not bool(sy["moving"]) else ""
+	return (rx != "" and (rx == _spot(sy) or str(sx["place"]) == _spot(sy))) or (ry != "" and (ry == _spot(sx) or str(sy["place"]) == _spot(sx)))
 
 
 func _spot(s: Dictionary) -> String:
@@ -358,6 +423,8 @@ func _update_met() -> void:
 func record_arrival(a: ActorState) -> void:
 	var line: String = str(a.rows[a.pc].get("_line", "-")) if a.pc >= 0 and a.pc < a.rows.size() else "-"
 	arrivals.append("%s %s %s @%s:%s" % [clock(now), a.id, a.place, a.sheet if a.sheet != "" else "-", line])
+	if a == phil and phil_mode == "player":
+		rail.on_phil_arrive(a.place)
 
 
 func log_event(a: ActorState, msg: String) -> void:
@@ -378,3 +445,298 @@ func error(msg: String) -> void:
 
 static func clock(m: int) -> String:
 	return "%02d:%02d" % [m / 60, m % 60]
+
+
+# ── 필 (player 모드 · G4a) — 플레이어 화면과 봇이 같은 입력 함수를 씀 ──
+
+## 이번 분 필의 행동 진행 — 기다리기·잠·행동 끝 · 걸음 (플레이어 입력 자리 다음, NPC보다 먼저)
+func _tick_phil() -> void:
+	match phil.action:
+		"wait":
+			if now >= phil.busy_until:
+				_phil_idle("기다리기 끝")
+		"sleep":
+			if now >= phil.busy_until:
+				phil_wake_up(true)
+		"act", "execute":
+			if now >= phil.busy_until:
+				_phil_idle("행동 끝")
+	if phil.sleeping:
+		phil_sleep_total += 1
+	if phil.mirror_of != "":
+		return  # escort — GroupRunner.sync가 데려가는 사람과 같은 길로 (KY2)
+	var was_moving: bool = phil.moving
+	runner.advance_move(phil)
+	if was_moving and not phil.moving:
+		if phil.blocked != "":
+			log_event(phil, "%s 앞에서 막힘 — 기다림 (RL4-1)" % phil.blocked)
+			phil.blocked = ""
+		rail.on_phil_stop()
+		if phil.action in ["walk", "auto", "hurry"]:
+			phil.action = "idle"
+
+
+func _phil_idle(why: String) -> void:
+	phil.action = "idle"
+	phil.busy_until = -1
+	log_event(phil, why)
+
+
+## 지금 필이 조작을 받을 수 있는가 — "" = 됨
+func phil_block() -> String:
+	if talk != null or phil.talk_until > now:
+		return "대화 중"
+	if cut != null:
+		return "컷신 중"
+	if phil.mirror_of != "":
+		return "데려가는 중"
+	if phil.action in ["act", "execute"]:
+		return "행동 중"
+	if phil.sleeping:
+		return "자는 중"
+	return ""
+
+
+## 걸어가기 (입력) — 레일 밖이 길에 있으면 문 앞에서 돌아섬 turn_back (RL4)
+func phil_go(dest: String) -> String:
+	var why: String = phil_block()
+	if why == "":
+		why = rail.move_block()
+	if why != "":
+		return why
+	if dest == phil.place and not phil.moving:
+		return "이미 여기"
+	var p: PackedStringArray = travel.path(phil.place, dest)
+	if p.size() < 2:
+		return "길 없음"
+	if not rail.path_ok(p):
+		var text: String = "(문 앞에서 돌아선다)"
+		barks.append("%s turn_back — %s" % [clock(now), text])
+		log_event(phil, "turn_back %s — 레일 %s 밖 (RL4)" % [dest, rail.where()])
+		return "turn_back"
+	return phil_walk(dest, "walk")
+
+
+## 걷기 시작 (레일 자동 이동·hurry·입력 공용 — 거르지 않음)
+func phil_walk(dest: String, kind: String) -> String:
+	if world.read_door(phil.place, "phil") == "sealed":
+		return "봉인된 곳 (VH3)"
+	var p: PackedStringArray = travel.path(phil.place, dest)
+	if p.size() < 2:
+		if dest != phil.place:
+			warn("필 %s → %s 길 없음" % [phil.place, dest])
+		return "길 없음"
+	if phil.action == "wait":
+		_phil_idle("기다리기 멈춤 — 걸음")
+	runner.start_path(phil, p)
+	phil.action = kind
+	log_event(phil, "%s → %s" % [kind, dest])
+	return ""
+
+
+## 기다리기 (TS4 · RL6) — 앉을 곳(seat_)이 있는 장소에서 그 시각까지
+func phil_wait(until: int) -> String:
+	var why: String = phil_block()
+	if why != "":
+		return why
+	if phil.moving:
+		return "걷는 중"
+	var limit: int = rail.wait_limit()
+	if limit == -1:
+		return "기다릴 수 없음 (RL6)"
+	if not _seats.has(phil.place):
+		return "앉을 곳 없음 (TS4)"
+	if limit >= 0:
+		until = mini(until, limit)
+	until = mini(until, day_end)
+	if until <= now:
+		return "이미 지난 시각"
+	phil.action = "wait"
+	phil.busy_until = until
+	rail.note_action("wait")
+	log_event(phil, "기다리기 → %s" % clock(until))
+	return ""
+
+
+## 잠 (SL) — minutes < 0 = day_end까지 · 레일의 sleep 칸·집중 모드대로 (RL6 · FO1 · FO6)
+func phil_sleep(minutes: int, forced: bool = false) -> String:
+	if not forced:
+		var why: String = phil_block()
+		if why != "":
+			return why
+		if phil.moving:
+			return "걷는 중"
+	var mode: String = rail.sleep_mode()
+	if not forced and mode == "none":
+		return "잘 수 없음 (RL6)"
+	var until: int = day_end
+	if mode.begins_with("fixed:"):
+		until = now + int(mode.substr(6))
+	elif mode == "window" and minutes >= 0:
+		until = now + clampi(minutes, Data.cfg_int("sleep_step_minutes"), Data.cfg_int("sleep_max_minutes"))
+	phil.moving = false
+	phil.sleeping = true
+	phil.action = "sleep"
+	phil.busy_until = mini(until, day_end)
+	rail.note_action("sleep")
+	log_event(phil, "잠 → %s%s" % [clock(phil.busy_until), " (안전장치)" if forced else ""])
+	return ""
+
+
+func phil_wake_up(forced: bool = false) -> String:
+	if not phil.sleeping:
+		return "깨어 있음"
+	if not forced and not rail.can_wake():
+		return "일어날 수 없음 (FO6)"
+	phil.sleeping = false
+	_phil_idle("깨어남")
+	return ""
+
+
+## 상호작용 행동 (player_action interact) — 집중 모드 act: (FO1) · 효과는 시작할 때
+func phil_act(id: String, target: String = "") -> String:
+	var row: Dictionary = Data.row("player_action", id)
+	if row.is_empty():
+		return "없는 행동"
+	var why: String = phil_block()
+	if why != "":
+		return why
+	if not rail.act_ok(id):
+		return "집중 모드 (FO1)"
+	if not eval.test(str(row.get("cond_x", "")), "phil", target, "player_action:%s cond" % id):
+		return "조건이 안 맞음"
+	_do_act(row, target, "act")
+	rail.note_action("act:" + id)
+	return ""
+
+
+## 행동 대상 후보 — item = 이 장소에 놓인 아이템(item_init · 바닥 아이템은 G6) · character = 곁의 인물 · none = [""]
+func phil_act_targets(id: String) -> PackedStringArray:
+	var row: Dictionary = Data.row("player_action", id)
+	var out: PackedStringArray = []
+	match str(row.get("target", "none")):
+		"item":
+			for r: Dictionary in Data.sheet("item_init"):
+				if str(r.get("holder", "")) == phil.place:
+					out.append(str(r["item"]))
+		"character":
+			out = people_near()
+		_:
+			out.append("")
+	return out
+
+
+## 필의 상황 행동 (situation — 레일 late = execute · NPC execute) — 조작을 빼앗고 minutes 동안
+func phil_execute(id: String) -> void:
+	var row: Dictionary = Data.row("player_action", id)
+	if row.is_empty():
+		error("필 상황 행동 %s 없음" % id)
+		return
+	if phil.sleeping:
+		phil.sleeping = false
+	_do_act(row, "", "execute")
+
+
+func _do_act(row: Dictionary, target: String, kind: String) -> void:
+	var id: String = str(row["id"])
+	Effects.apply_all(self, row.get("effect_x", []), "phil", target, "행동 %s" % id)
+	var m: int = int(row.get("minutes", 0))
+	log_event(phil, "%s %s%s · %d분" % ["행동" if kind == "act" else "상황 행동", id, "" if target == "" else " → " + target, m])
+	for key: String in ["%s|%s" % [id, target], "%s|" % id]:
+		world.acted_today[key] = true
+	if str(row.get("witness", "")) == "always":
+		for who: String in people_near():  # 그 자리 모두가 봄 (판정 목격 5.5는 G6)
+			world.saw_today["%s|%s|%s" % [who, id, target]] = true
+			world.saw_today["%s|%s|" % [who, id]] = true
+	if m > 0:
+		phil.moving = false
+		phil.action = kind
+		phil.busy_until = now + m
+
+
+## 말 걸기 (입력) — 집중 모드면 talk:인물만 (FO1)
+func phil_talk(id: String) -> String:
+	if not rail.talk_ok(id):
+		return "집중 모드 (FO1)"
+	if phil.sleeping:
+		return "자는 중"
+	var r: String = player_talk(id)
+	if r == "":
+		rail.note_action("talk:" + id)
+	return r
+
+
+## 레일이 시작하는 대화 (RL4-1 approach — 그 사람의 노드 talk_id와 상관없이 goal의 대화)
+func rail_talk(owner: ActorState, dlg: String) -> void:
+	if not Data.has_dialogue(dlg):
+		error("레일 %s — 없는 대화 %s" % [rail.where(), dlg])
+		return
+	var head: ActorState = actor(owner.group_of) if owner.group_of != "" and actor(owner.group_of) != null else owner
+	var frozen: PackedStringArray = [head.id]
+	if groups.is_open(head.id):
+		for m: Variant in groups.groups[head.id]["members"]:
+			frozen.append(str(m))
+	var r: Dictionary = head.rows[head.pc] if head.pc >= 0 and head.pc < head.rows.size() else {}
+	var mode: String = str(Data.row("action", str(r.get("action", "end"))).get("player_talk", "absorb"))
+	request_talk(head, dlg, "rail", "pause" if mode == "pause" else "absorb", frozen)
+	_open_talk()
+
+
+## 필 곁의 인물 (말 걸 수 있는 후보)
+func people_near() -> PackedStringArray:
+	var out: PackedStringArray = []
+	for a: ActorState in actors:
+		if not a.is_event and a.shown and near(a.id, "phil", "phil"):
+			out.append(a.id)
+	return out
+
+
+func phil_bark(id: String) -> void:
+	barks.append("%s %s — %s" % [clock(now), id, dialogue_text(id)])
+	log_event(phil, "혼잣말 %s" % id)
+
+
+## 대화·bark 첫 줄 대사
+func dialogue_text(id: String) -> String:
+	if not Data.has_dialogue(id):
+		return ""
+	var rows: Array[Dictionary] = Data.dialogue(id)
+	return str(rows[0].get("text", "")) if not rows.is_empty() else ""
+
+
+## 화면·봇이 보는 지금 할 수 있는 것
+func phil_options() -> Dictionary:
+	var moves: Array[Dictionary] = []
+	for other: String in travel.neighbors(phil.place):
+		moves.append({"place": other, "minutes": travel.leg_minutes(phil.place, other), "ok": rail.path_ok(PackedStringArray([phil.place, other]))})
+	return {"block": phil_block(), "move_block": rail.move_block(), "moves": moves, "people": people_near(),
+		"wait": rail.wait_limit(), "seat": _seats.has(phil.place), "sleep": rail.sleep_mode(), "can_wake": rail.can_wake(),
+		"focus": rail.focus_list(), "hint": rail.hint(), "rail": rail.where()}
+
+
+# ── 차 컷신 (VH4) ──
+
+## 봉인·해제 — 필이 그 안에 있으면 {차 id}_leave · _return
+func on_seal(place: String, sealed: bool) -> void:
+	if phil_mode != "player" or phil.place != place or phil.moving:
+		return
+	play_cut("%s_%s" % [place, "leave" if sealed else "return"])
+
+
+func play_cut(id: String) -> void:
+	if not Data.has_cutscene(id):
+		return
+	cuts.append("%s 컷신 %s" % [clock(now), id])
+	log_event(phil, "컷신 %s" % id)
+	var runner_cut: DialogueRunner = DialogueRunner.new(self, id, "", true)
+	if talk_auto:
+		runner_cut.run_through()  # 자동 모드 — 흐름만 확인
+		runner_cut.sim = null
+	else:
+		cut = runner_cut
+
+
+func finish_cut() -> void:
+	if cut != null:
+		cut.sim = null
+	cut = null

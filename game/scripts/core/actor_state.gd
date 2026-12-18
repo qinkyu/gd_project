@@ -28,6 +28,7 @@ var leg_start: int = 0
 var leg_end: int = 0
 var chase: String = ""  # follow·seek 대상
 var blocked: String = ""  # 이동 중 들어가려던 곳이 잠겨 멈춤 (FA1 — 들어갈 때 판정)
+var road: String = ""  # 길 위에서 끊겨 멈춤 (TR4-4) — 다시 걸을 때까지 near()는 그 길 위로 봄 ("~a|b" · 위치는 가까운 끝)
 
 var action: String = ""
 var sleeping: bool = false
@@ -121,7 +122,7 @@ func public_state() -> Dictionary:
 		"dest": path[path.size() - 1] if moving else place,
 		"node": node(), "action": action, "talking": talking, "sleeping": sleeping,
 		"shown": shown, "fail": fail, "fail_node": fail_node, "fail_time": fail_time,
-		"fail_who": fail_who, "joined": group_of, "join_wait": join_wait, "fighting": "",
+		"fail_who": fail_who, "joined": group_of, "join_wait": join_wait, "fighting": "", "road": road,
 		"active": phase != Phase.DONE,
 	}
 

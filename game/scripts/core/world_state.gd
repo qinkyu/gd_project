@@ -14,6 +14,8 @@ var chosen_today: Dictionary[String, bool] = {}  # "대화|선택지" → 이 �
 var talked_ever: Dictionary[String, bool] = {}  # 필 기억 — 루프를 넘는 대화 기록 (ever_talked)
 var chosen_ever: Dictionary[String, bool] = {}  # 필 기억 — 루프를 넘는 선택 기록 (ever_chose)
 var met_today: Dictionary[String, bool] = {}  # "a|b" (이름 순) → 만남
+var acted_today: Dictionary[String, bool] = {}  # "행동|대상" · "행동|" → 필이 이 루프에 함 (acted · G4a)
+var saw_today: Dictionary[String, bool] = {}  # "본 사람|행동|대상" · "본 사람|행동|" → 목격 (saw · G4a는 witness always만)
 
 var _snap_vars: Dictionary = {}
 var _snap_mem: Dictionary = {}
@@ -43,6 +45,8 @@ func reset_loop(first_loop: bool) -> void:
 	talked_today.clear()
 	chosen_today.clear()
 	met_today.clear()
+	acted_today.clear()
+	saw_today.clear()
 	begin_minute()
 
 

@@ -159,10 +159,14 @@ func save_point(a: ActorState) -> Dictionary:
 	}
 
 
-## 이동 중 끊김 — 길 위의 위치에서 처리 시작 (TR4-4) · G2b: 구간의 가까운 쪽 끝으로 (오차 ≤ 구간 절반)
+## 이동 중 끊김 — 길 위의 위치에서 처리 시작 (TR4-4) · 장소는 구간의 가까운 쪽 끝 (G2b · 오차 ≤ 구간 절반)
+## G4a: 곁 판정(near)은 다시 걸을 때까지 그 길 위로 — 같이 걷던 필과 엇갈리지 않게
 func _stop_on_road(a: ActorState) -> void:
 	if not a.moving:
 		return
+	var ends: PackedStringArray = [a.leg_from(), a.leg_to()]
+	ends.sort()
+	a.road = "~" + "|".join(ends)  # near()는 길 위로 (TR4-4 — 같은 길을 걷던 사람과 곁)
 	if a.progress(sim.now) >= 50 and a.path_i + 1 < a.path.size():
 		a.place = a.path[a.path_i + 1]
 		sim.record_arrival(a)

@@ -4,6 +4,8 @@ extends Control
 ## 화면 구성은 코드로 만든다 (장면 파일은 이 스크립트만 붙임)
 ## 대화 (G3b): 필 곁의 NPC에 "💬 말 걸기" · NPC가 interrupt하면 대화 창이 뜨고 시뮬레이션이 멈춤 (PT4) · 닫으면 대화 시간만큼 필과 상대가 묶임
 ## -- --talk-demo : 필을 식당·따르는 필로 두고 리타가 말을 걸 때까지 진행 (화면 확인용)
+## 레일 (G4a): 필 모드 "레일 + idle 봇"·"레일 + ideal 봇" = 플레이어 필(player)을 봇이 조작 · 지금 레일 구간·집중 모드·안내를 한 줄로
+## -- --rail-demo : 단계 1 · idle 봇으로 09:05(기다리기 집중 모드)까지 진행 (화면 확인용) · 컷신 창은 G4b (여기서는 기록만)
 
 const SPEEDS: PackedInt32Array = [1, 20, 200, 2000]
 const LOG_KEEP: int = 300
@@ -21,7 +23,10 @@ var _log: RichTextLabel
 var _loop_box: SpinBox
 var _stage_box: SpinBox
 var _phil_box: OptionButton
-var _mode_box: OptionButton  # 필 대역: 가만히 / 따름 (G2c)
+var _mode_box: OptionButton  # 필: 가만히 / 따름 (G2c) / 레일 + idle 봇 / 레일 + ideal 봇 (G4a)
+var _rail_line: Label
+var _game: GameState
+var _bot: RailBot
 var _play_btn: Button
 var _talk_bar: HBoxContainer  # 💬 말 걸기 버튼 (필과 같은 장소의 NPC)
 var _talk_panel: VBoxContainer  # 대화 창
@@ -40,6 +45,17 @@ func _ready() -> void:
 		_restart()
 		while sim.talk == null and sim.step():
 			pass
+		_refresh()
+	if OS.get_cmdline_user_args().has("--rail-demo"):
+		_mode_box.select(2)
+		_stage_box.value = 1
+		_restart()
+		sim.talk_auto = true  # 데모는 대화를 첫 선택지로 넘김
+		while sim.now < 9 * 60 + 5 and sim.talk == null:
+			if sim.cut != null:
+				_finish_cut()
+			if not sim.step():
+				break
 		_refresh()
 	if OS.get_cmdline_user_args().has("--autoplay"):  # 화면 확인용: 바로 ×2000 재생
 		_speed = 2000
@@ -61,6 +77,8 @@ func _process(delta: float) -> void:
 	while _acc >= per_min:
 		_acc -= per_min
 		stepped = true
+		if sim.cut != null:
+			_finish_cut()
 		if not sim.step():
 			_paused = true
 			_play_btn.text = "▶ 재생"
@@ -74,12 +92,21 @@ func _process(delta: float) -> void:
 func _restart() -> void:
 	if sim != null:
 		sim.close()
-	sim = Sim.new()
 	var mem: Dictionary = {}
 	if _stage_box.value > 0:
 		mem["rail_stage"] = int(_stage_box.value)
-	var place: String = _phil_box.get_item_text(_phil_box.selected) if _phil_box.selected >= 0 else "lodg_rm1"
-	sim.setup(int(_loop_box.value), mem, place, "follow" if _mode_box.selected == 1 else "idle")
+	if _mode_box.selected >= 2:
+		_game = GameState.new()  # 레일 + 봇 — 필 위치는 06:00 숙소1 고정 (LE2)
+		_game.loop = int(_loop_box.value)
+		for k: Variant in mem:
+			_game.mem[str(k)] = mem[k]
+		sim = _game.start_day("player")
+		_bot = RailBot.new("idle" if _mode_box.selected == 2 else "ideal")
+		sim.phil_bot = _bot.act
+	else:
+		sim = Sim.new()
+		var place: String = _phil_box.get_item_text(_phil_box.selected) if _phil_box.selected >= 0 else "lodg_rm1"
+		sim.setup(int(_loop_box.value), mem, place, "follow" if _mode_box.selected == 1 else "idle")
 	sim.talk_auto = OS.get_cmdline_user_args().has("--autoplay")  # 화면에서는 대화를 직접 고름
 	_talk_panel.visible = false
 	_log.clear()
@@ -90,15 +117,34 @@ func _restart() -> void:
 
 func _step(minutes: int) -> void:
 	for i: int in minutes:
+		if sim.cut != null:
+			_finish_cut()
 		if not sim.step() or sim.talk != null:
 			break
 	_refresh()
+
+
+## 컷신 — 디버그 화면에서는 기록만 남기고 넘김 (텍스트 컷신 창은 G4b)
+func _finish_cut() -> void:
+	_log.push_color(Color(0.8, 0.7, 1.0))
+	_log.add_text("%s 🎬 컷신 %s (디버그 화면은 건너뜀)\n" % [Sim.clock(sim.now), sim.cut.id])
+	_log.pop()
+	sim.finish_cut()
 
 
 func _refresh() -> void:
 	_clock.text = Sim.clock(sim.now)
 	_status.text = "루프 %d · 필 %s%s · 속도 ×%d · 오류 %d · 경고 %d" % [
 		sim.loop, sim.phil.place, " (이동 중)" if sim.phil.moving or sim.phil.mirror_of != "" else "", _speed, sim.errors.size() + sim.eval.errors.size(), sim.warnings.size()]
+	_rail_line.visible = sim.phil_mode == "player"
+	if _rail_line.visible:
+		var r: Dictionary = sim.rail.cur()
+		var focus: PackedStringArray = sim.rail.focus_list()
+		_rail_line.text = "🛤 레일 %s%s%s · 필 %s%s%s" % [sim.rail.where(),
+			"" if not r.has("deadline") else " · 마감 " + Sim.clock(int(r["deadline"])),
+			"" if focus.is_empty() else " · 🎯 집중 모드 %s%s" % [",".join(focus), " (시간 정지)" if sim.rail.focus_waiting() else ""],
+			sim.phil.action, "" if sim.phil.busy_until < 0 else " ~" + Sim.clock(sim.phil.busy_until),
+			"" if sim.rail.hint() == "" else " · 💭 " + sim.rail.hint()]
 	_fill_table()
 	_append_log()
 	_fill_talk_bar()
@@ -109,6 +155,12 @@ func _refresh() -> void:
 func _fill_table() -> void:
 	_table.clear()
 	var root: TreeItem = _table.create_item()
+	var ph: TreeItem = _table.create_item(root)
+	ph.set_text(0, "phil")
+	ph.set_text(1, sim.phil.place if not sim.phil.moving else "%s → %s %d%%" % [sim.phil.leg_from(), sim.phil.leg_to(), sim.phil.progress(sim.now)])
+	ph.set_text(2, sim.rail.where() if sim.phil_mode == "player" else sim.phil_mode)
+	ph.set_text(3, "%s%s" % [sim.phil.action, " (잠)" if sim.phil.sleeping else ""])
+	ph.set_custom_color(0, Color(0.6, 1.0, 0.6))
 	for a: ActorState in sim.actors:
 		var item: TreeItem = _table.create_item(root)
 		item.set_text(0, a.id)
@@ -215,11 +267,16 @@ func _build_ui() -> void:
 	_mode_box = OptionButton.new()
 	_mode_box.add_item("가만히 있는 필")
 	_mode_box.add_item("따르는 필")
+	_mode_box.add_item("레일 + idle 봇")
+	_mode_box.add_item("레일 + ideal 봇")
 	bar2.add_child(_mode_box)
 	_button(bar2, "처음부터", func() -> void: _restart())
 
 	_status = _label("")
 	box.add_child(_status)
+	_rail_line = _label("")
+	_rail_line.add_theme_color_override("font_color", Color(0.6, 1.0, 0.7))
+	box.add_child(_rail_line)
 	_talk_bar = HBoxContainer.new()
 	box.add_child(_talk_bar)
 	_talk_panel = VBoxContainer.new()

@@ -22,17 +22,19 @@ var journal: PackedStringArray = []
 var picked: PackedStringArray = []  # 고른 선택지 이름
 var menu: Array[Dictionary] = []  # 지금 메뉴 [{row, text, gray, bark, pick}]
 var steps: int = 0  # 끝나지 않는 고리 감시
+var is_cut: bool = false  # 컷신 (G4a · CS4): 대사와 같은 흐름 · talked 기록 없음
 var quiet: bool = false  # NPC끼리 대화 (G3b): 필이 듣지 않음 — mem 없음 · 효과·talked는 talk 노드가 성공으로 끝날 때 commit() (DC1)
 var _fail_next: String = ""
 
 const MAX_STEPS: int = 2000
 
 
-func _init(owner: Sim, dlg: String, self_id: String = "") -> void:
+func _init(owner: Sim, dlg: String, self_id: String = "", cut: bool = false) -> void:
 	sim = owner
 	id = dlg
-	rows = Data.dialogue(dlg)
-	me = self_id if self_id != "" else _owner_of(dlg)
+	is_cut = cut
+	rows = Data.cutscene(dlg) if cut else Data.dialogue(dlg)
+	me = self_id if self_id != "" or cut else _owner_of(dlg)
 	if rows.is_empty():
 		result = "fail"
 		fail_code = "no_dialogue"
@@ -191,7 +193,7 @@ func _finish(how: String, code: String) -> Dictionary:
 	result = how
 	fail_code = code
 	menu = []
-	if not quiet and code != "loop":
+	if not quiet and not is_cut and code != "loop":
 		commit()
 	return _end_info()
 
@@ -199,7 +201,7 @@ func _finish(how: String, code: String) -> Dictionary:
 ## 효과 적용 + talked 기록 — 필과의 대화는 끝나는 순간 · NPC끼리는 talk 노드가 성공으로 끝날 때 (DC1 · 끊기면 버림 DC2)
 func commit() -> void:
 	for e: Dictionary in effects:
-		_apply(e)  # 대화가 끝날 때 한꺼번에 (DC1 · 7.7)
+		Effects.apply(sim, e, me, "phil", "대화 %s" % id)  # 대화가 끝날 때 한꺼번에 (DC1 · 7.7)
 	effects = []
 	sim.world.talked_today[id] = true
 	sim.world.talked_ever[id] = true
@@ -207,49 +209,6 @@ func commit() -> void:
 
 func _end_info() -> Dictionary:
 	return {"kind": "end", "result": result, "code": fail_code, "minutes": minutes()}
-
-
-## 효과 한 항목 {k: var|mem|stat|rel|door, who, to, name, op: = + -, x: 값 식}
-func _apply(e: Dictionary) -> void:
-	var value: Variant = sim.eval.run(str(e["x"]), me, "phil", "%s effect" % id)
-	var name: String = str(e["name"])
-	match str(e["k"]):
-		"var":
-			_warn(sim.world.write("var", name, _combine(e, sim.world.vars.get(name, 0), value), me))
-		"mem":
-			_warn(sim.world.write("mem", name, _combine(e, sim.world.mem.get(name, 0), value), me))
-		"door":
-			_warn(sim.world.write("door", name, str(value), me))
-		"stat":
-			var who: String = _who(str(e["who"]))
-			if not sim.world.stats.has(who):
-				sim.world.stats[who] = {}
-			var st: Dictionary = sim.world.stats[who]
-			st[name] = _combine(e, st.get(name, 0), value)
-		"rel":
-			var key: String = "%s>%s" % [_who(str(e["who"])), _who(str(e["to"]))]
-			if not sim.world.rels.has(key):
-				sim.world.rels[key] = {}
-			var rel: Dictionary = sim.world.rels[key]
-			rel[name] = _combine(e, rel.get(name, 0), value)
-
-
-func _combine(e: Dictionary, current: Variant, value: Variant) -> Variant:
-	match str(e["op"]):
-		"+":
-			return int(current) + int(value)
-		"-":
-			return int(current) - int(value)
-	return value
-
-
-func _who(name: String) -> String:
-	return {"self": me, "target": "phil"}.get(name, name)
-
-
-func _warn(msg: String) -> void:
-	if msg != "":
-		sim.warn("대화 %s: %s" % [id, msg])
 
 
 func _where(r: Dictionary, key: String) -> String:

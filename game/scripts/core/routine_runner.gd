@@ -236,6 +236,7 @@ func _can_enter(a: ActorState, p: String) -> bool:
 
 func start_path(a: ActorState, p: PackedStringArray) -> void:
 	a.blocked = ""
+	a.road = ""
 	a.path = p
 	a.path_i = 0
 	a.moving = true
@@ -293,6 +294,11 @@ func _begin_player(a: ActorState, r: Dictionary, act: String) -> bool:
 		who = str(r.get("actor", ""))
 	if not sim.near(who, "phil", a.id):
 		return _fail(a, r, "absent", "phil")  # FA2
+	if act in ["interrupt", "command", "escort"] and sim.phil_mode == "player" and sim.rail.focus_active():
+		a.phase = ActorState.Phase.FRESH  # 집중 모드 — 난입 보류, 풀린 뒤 cond부터 다시 (FO4 · FO7)
+		a.skip_late = true
+		a.action = ""
+		return false
 	var dlg: String = str(r.get("talk_id", ""))
 	if dlg != "" and Data.has_dialogue(dlg) and act in ["interrupt", "command", "escort"]:
 		if sim.phil_busy():
@@ -325,17 +331,19 @@ func _player_act(a: ActorState, r: Dictionary, act: String) -> bool:
 			return _begin_escort(a, r)
 		"command":
 			return _begin_command(a, r)
-	if str(r.get("talk_id", "")) == "":
-		sim.log_event(a, "%s → 필 (대사 없음 · execute 상황은 G4)" % act)
+	if act == "execute":
+		sim.phil_execute(str(r.get("param", "")))  # 필의 상황 행동 (G4a)
+	elif str(r.get("talk_id", "")) == "":
+		sim.log_event(a, "%s → 필 (대사 없음)" % act)
 	return _success(a, r)
 
 
-## escort — 따르는 필: 데려가는 사람과 같은 길로 (KY2 데려가는 사람의 열쇠) / 가만히 있는 필: end까지 기다리다 refused (FA4)
+## escort — 따르는 필·플레이어(대화를 받아들이면 끌려감 RL12-6): 데려가는 사람과 같은 길로 (KY2) / 가만히 있는 필: end까지 기다리다 refused (FA4)
 func _begin_escort(a: ActorState, r: Dictionary) -> bool:
 	var dest: String = str(r.get("param", ""))
 	var end: int = int(r.get("end", -1))
 	a.busy_until = end if end >= 0 else sim.now
-	if sim.phil_mode != "follow":
+	if sim.phil_mode == "idle":
 		sim.log_event(a, "escort → 필이 따르지 않음 (가만히 있는 필)")
 		return _tick(a, r)
 	if dest == a.place:
@@ -416,6 +424,8 @@ func _lock(a: ActorState, r: Dictionary, act: String) -> String:
 	var end: int = int(r.get("end", -1))
 	if act == "seal" and end >= 0:
 		sim.schedule_door(end, p, "open")  # DL1 자동 해제
+	if act == "seal":
+		sim.on_seal(p, true)  # 필이 안에 있으면 차 컷신 (VH4)
 	return ""
 
 

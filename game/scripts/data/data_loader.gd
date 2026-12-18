@@ -17,6 +17,7 @@ var _sheets: Dictionary[String, Dictionary] = {}  # 시트 이름 → JSON 전�
 var _by_id: Dictionary[String, Dictionary] = {}  # 시트 이름 → {id: 행}
 var _dialogue_at: Dictionary[String, Array] = {}  # 대화 id → [시트 이름, 첫 행, 끝 행 다음]
 var _cfg: Dictionary[String, Variant] = {}  # config id → 값
+var _cutscene_at: Dictionary[String, Array] = {}  # 컷신 id → [첫 행, 끝 행 다음] (cutscene 시트)
 
 
 func _ready() -> void:
@@ -28,6 +29,7 @@ func load_all() -> bool:
 	_sheets.clear()
 	_by_id.clear()
 	_dialogue_at.clear()
+	_cutscene_at.clear()
 	_cfg.clear()
 	load_errors.clear()
 	var manifest: Variant = _read_json(DATA_DIR + MANIFEST)
@@ -99,6 +101,21 @@ func has_dialogue(id: String) -> bool:
 	return _dialogue_at.has(id)
 
 
+## 컷신 한 편의 행들 (cutscene 시트 · 흐름은 대사와 같은 모양으로 풀려 있음 CS4)
+func cutscene(id: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if not _cutscene_at.has(id):
+		push_error("Data: 없는 컷신 %s" % id)
+		return result
+	var at: Array = _cutscene_at[id]
+	result.assign(sheet("cutscene").slice(int(at[0]), int(at[1])))
+	return result
+
+
+func has_cutscene(id: String) -> bool:
+	return _cutscene_at.has(id)
+
+
 ## 시험용 대화 더하기 (변환기가 풀어 둔 모양 그대로 — go·menu·line·who·effect_x …)
 func add_test_dialogue(id: String, rows: Array[Dictionary]) -> void:
 	var name: String = "test_dlg_" + id
@@ -161,6 +178,10 @@ func _add_sheet(name: String, data: Dictionary) -> void:
 	if name == "config":
 		for r: Dictionary in rows:
 			_cfg[str(r["id"])] = r.get("value", 0)
+	var cuts: Dictionary = data.get("cutscenes", {})
+	for id: Variant in cuts:
+		var cspan: Array = cuts[id]
+		_cutscene_at[str(id)] = [int(cspan[0]), int(cspan[1])]
 	var dialogues: Dictionary = data.get("dialogues", {})
 	for id: Variant in dialogues:
 		var span: Array = dialogues[id]
