@@ -336,8 +336,10 @@ func _leg_pos(a: ActorState, current: Vector3, frac: float) -> Vector3:
 			total += path[i - 1].distance_to(path[i])
 		leg = {"key": key, "path": path, "len": total}
 		_legs[a.id] = leg
+	# 화면 시각 = 방금 처리한 분(now - 1) + 분 안 진행률 — Sim.step은 처리 끝에 now를 1 올리므로
+	# now를 그대로 쓰면 걷기 시작 분에 1분어치 점프함 (2026-12-18 사용자 발견)
 	var span: float = maxf(1.0, float(a.leg_end - a.leg_start))
-	var t: float = clampf((float(play.sim.now - a.leg_start) + frac) / span, 0.0, 1.0)
+	var t: float = clampf((float(play.sim.now - 1 - a.leg_start) + frac) / span, 0.0, 1.0)
 	return _along(leg["path"], float(leg["len"]) * t)
 
 

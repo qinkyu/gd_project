@@ -224,7 +224,27 @@ func _walking() -> void:
 			far_wait = (c as Button).disabled
 	_check(not p3.play.seat_near and far_wait, "의자에서 멀면 목록의 기다리기 버튼이 꺼짐 (의자 가까이)")
 	# 자동 이동 보간 (레일 go = auto와 같은 phil_walk) — 걷는 동안 이동 키 잠금 · 끝나면 도착 장소 안
+	# 시작: 1분 처리 안에서 phil_walk(레일 자동 이동과 같음) → 처리가 끝나면 now = 시작 분 + 1 — 이때 화면은 아직 출발점이어야 함 (1분 점프 없음)
+	var p0: Vector3 = p3.phil_body.position
 	s.phil_walk("lodg_lobby", "auto")
+	s.step()
+	p3._update_view(DT)
+	var jump0: float = p3.phil_body.position.distance_to(p0)
+	_check(jump0 < 0.05, "자동 이동 첫 분 — 출발점에서 시작 (처음 위치와 %.2f m)" % jump0)
+	# 분 사이: 진행률 0.5면 이번 분 위치와 다음 분 위치 사이 (분마다 멈췄다 뛰지 않음)
+	var spm: float = Data.cfg_float("sec_per_min")
+	p3.play.speed = 1
+	p3.play._acc = spm * 0.5
+	p3._update_view(DT)
+	var half: Vector3 = p3.phil_body.position
+	p3.play._acc = spm * 0.999
+	p3._update_view(DT)
+	var end1: Vector3 = p3.phil_body.position
+	var ha: float = p0.distance_to(half)
+	var hb: float = half.distance_to(end1)
+	_check(ha > 0.2 and hb > 0.2 and absf(ha - hb) < 0.25 * (ha + hb), "분 사이 보간 — 진행률 0.5 위치가 그 분 처음과 끝 사이 가운데쯤 (%.2f m · %.2f m)" % [ha, hb])
+	p3.play._acc = 0.0
+	p3.play.speed = 0
 	var mid_ok: bool = false
 	var steps: int = 0
 	var goal: Vector2 = lay.ref_point("lodg_lobby")
