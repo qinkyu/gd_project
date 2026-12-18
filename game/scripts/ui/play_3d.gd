@@ -7,7 +7,7 @@ extends Node3D
 ##  - 필 위치: 서 있는 곳의 장소(RM10)가 바뀌면 phil_cross → 도착 기록 / 레일 밖이면 문턱에서 되돌리고 돌아서기 혼잣말 (⭐8)
 ##    시뮬레이션이 필을 걷게 하면(자동 이동·hurry·escort) 내비게이션 경로 위로 보간 · 순간 이동(체포 등)은 그 장소 entry로
 ##  - NPC: 캡슐 + 이름표 · 머묾 = 노드 spot(없으면 entry) · 걷기 = 경로 위 진행률 (1분 처리 결과만 따름, ⭐9)
-##  - [E] 짧게 = 대표 행동 · 길게 = 사람·행동 목록 창 · 기다리기는 의자 근처, 잠은 침대 근처 (⭐10)
+##  - [E] 짧게 = 대표 행동 · 길게 = 사람·행동 목록 창(떠 있는 동안 시간 멈춤·이동 잠금, 목록에서 행동하면 닫힘) · 기다리기는 의자 근처, 잠은 침대 근처 (⭐10)
 ## 실행 인자: PlayText와 같음 (-- --skip-opening · --stage N · --to HH:MM · --stop-at-talk) + --list = 목록 창을 연 채
 
 const WALK_SPEED: float = 4.0
@@ -150,7 +150,7 @@ func _physics_process(delta: float) -> void:
 	var dir: Vector2 = move_input if auto_input else _read_keys()
 	if dir != Vector2.ZERO and can_walk():
 		walk_step(dir, delta)
-	elif dir != Vector2.ZERO and play.sim.phil.action == "wait" and play.overlay == "":
+	elif dir != Vector2.ZERO and play.sim.phil.action == "wait" and play.overlay == "" and not play.list_open:
 		play.sim.phil_stop_wait()  # 기다리다 걸음 — 텍스트의 phil_go처럼 멈춤
 		play.refresh()
 	else:
@@ -183,8 +183,8 @@ func _read_keys() -> Vector2:
 ## 필이 직접 걸을 수 있는가 (⭐8 — 창·하루 끝·대화·컷신·데려감·행동·잠 · 시뮬레이션이 걷게 함 · 자동 이동 구간 · 집중 모드 · 기다리기)
 func can_walk() -> bool:
 	var s: Sim = play.sim
-	if play.overlay != "" or play.day_over or s.phil_block() != "" or s.phil.moving:
-		return false
+	if play.overlay != "" or play.day_over or play.list_open or s.phil_block() != "" or s.phil.moving:
+		return false  # 목록 창이 떠 있으면 시간이 멈추므로 걷기도 잠금
 	if s.rail.move_block() != "":
 		return false
 	return s.phil.action not in ["wait", "sleep"]
@@ -403,7 +403,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_e_down = -1.0
 
 
-## 사람·행동 목록 창 열기/닫기
+## 사람·행동 목록 창 열기/닫기 — 떠 있는 동안 시간 멈춤 · 이동 키 잠금 (2026-12-18 사용자 의견)
 func toggle_list() -> void:
 	play.list_open = not play.list_open
 	play.refresh()

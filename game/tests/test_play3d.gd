@@ -24,6 +24,7 @@ func _check(cond: bool, what: String) -> void:
 func _ready() -> void:
 	await _bot_day()
 	await _walking()
+	await _list_pause()
 	print("3D 플레이 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -267,3 +268,35 @@ func _walking() -> void:
 	_check(lay.place_at_3d(p3.phil_body.position) == "police_station", "순간 이동 → 그 장소 entry (%s)" % lay.place_at_3d(p3.phil_body.position))
 	_close(p3)
 
+# ── 3. 목록 창 ──
+
+func _list_pause() -> void:
+	print("3. 목록 창")
+	var p3: Play3D = await _open(false)
+	var s: Sim = p3.play.sim
+	s.rail.use_rows([])
+	var seat: Vector2 = p3.town.layout.spot_pos("lodg_rm1", "seat_chair")
+	# 목록 창 (2026-12-18 사용자 의견): 떠 있는 동안 시간 멈춤 · 이동 잠금 · 목록에서 행동하면 닫히고 다시 흐름
+	_walk_to(p3, seat + Vector2(0.0, 0.8))
+	p3.update_near()
+	var spm0: float = Data.cfg_float("sec_per_min")
+	p3.play.speed = 1
+	p3.play._acc = spm0 * 0.4
+	var t_before: int = s.now
+	var frac_before: float = p3.play.minute_frac()
+	p3.toggle_list()
+	p3.play._process(spm0 * 5.0)
+	_check(p3.play.list_open and s.now == t_before and absf(p3.play.minute_frac() - frac_before) < 0.001 and not p3.can_walk() and p3.play._loop_label.text.contains("시간 멈춤"),
+		"목록 창이 떠 있으면 시간 멈춤 (%s 그대로 · 분 안 %.1f 그대로) · 이동 잠금 · 표시" % [Sim.clock(s.now), frac_before])
+	p3.toggle_list()
+	p3.play._process(spm0 * 1.0)
+	_check(not p3.play.list_open and s.now == t_before + 1 and p3.can_walk(), "목록을 닫으면 다시 흐름 (%s)" % Sim.clock(s.now))
+	p3.toggle_list()
+	var wait_btn: Button = null
+	for c: Node in p3.play._acts.get_children():
+		if c is Button and (c as Button).text.contains("+10분") and not (c as Button).disabled:
+			wait_btn = c
+	if wait_btn != null:
+		wait_btn.pressed.emit()
+	_check(wait_btn != null and s.phil.action == "wait" and not p3.play.list_open, "목록에서 행동(기다리기 +10분) → 목록 닫힘 · 시간 다시 흐름")
+	_close(p3)

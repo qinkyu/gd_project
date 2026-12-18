@@ -22,11 +22,12 @@ var last_end: Dictionary = {}
 var focus_buttons: Array[Button] = []  # 집중 모드에서 허용된 버튼 (강조)
 var said: PackedStringArray = []  # 화면 기록 (시험·확인용)
 var mode_3d: bool = false  # 3D 위에 겹침 (add_child 전에 정함)
-var list_open: bool = false  # 3D — 사람·행동 목록 창
+var list_open: bool = false  # 3D — 사람·행동 목록 창 (떠 있는 동안 시간 멈춤 · 목록에서 행동을 하면 닫힘)
 var seat_near: bool = true  # 3D — 의자 근처인가 (텍스트 모드는 늘 참)
 var bed_near: bool = true  # 3D — 침대 근처인가
 
 var _acc: float = 0.0
+var _run_speed: int = 1  # 마지막으로 흐르던 속도 (⏸ 중에도 분 안 진행률을 그대로 두려고)
 var _barks_seen: int = 0
 var _talks_seen: int = 0
 var _last_place: String = ""
@@ -89,14 +90,24 @@ func _exit_tree() -> void:
 		sim.close()
 
 
-## 이번 분 안에서 흐른 비율 0~1 (3D 보간용)
-func minute_frac() -> float:
-	if overlay != "" or speed == 0 or day_over or sim == null:
-		return 0.0
-	var per_min: float = Data.cfg_float("sec_per_min") / float(speed)
-	if sim.phil.action in ["wait", "sleep"]:
+## 시간이 멈춰 있는가 — 창(대화·컷신·하루 끝) · ⏸ · 3D 목록 창
+func paused() -> bool:
+	return overlay != "" or speed == 0 or day_over or sim == null or (mode_3d and list_open)
+
+
+## 실제 몇 초에 1분인가 (지금 속도 · ⏸면 마지막 속도 · 기다리기·잠은 fast_forward_mul배)
+func _per_min() -> float:
+	var per_min: float = Data.cfg_float("sec_per_min") / float(speed if speed > 0 else _run_speed)
+	if sim != null and sim.phil.action in ["wait", "sleep"]:
 		per_min /= float(Data.cfg_int("fast_forward_mul"))
-	return clampf(_acc / per_min, 0.0, 1.0)
+	return per_min
+
+
+## 이번 분 안에서 흐른 비율 0~1 (3D 보간용) — 멈춘 동안에는 멈춘 자리 그대로
+func minute_frac() -> float:
+	if sim == null or day_over or overlay != "":
+		return 0.0
+	return clampf(_acc / _per_min(), 0.0, 1.0)
 
 
 func _start_day() -> void:
@@ -116,7 +127,7 @@ func _start_day() -> void:
 # ── 시간 ──
 
 func _process(delta: float) -> void:
-	if overlay != "" or speed == 0 or day_over or sim == null:
+	if paused():
 		return
 	var fast: bool = sim.phil.action in ["wait", "sleep"]
 	var per_min: float = Data.cfg_float("sec_per_min") / float(speed)
@@ -192,13 +203,18 @@ func press_act(id: String, target: String) -> void:
 
 
 func set_speed(s: int) -> void:
+	var frac: float = minute_frac()
 	speed = s
-	_acc = 0.0
+	if s > 0:
+		_run_speed = s
+	_acc = frac * _per_min()  # 속도를 바꿔도 분 안 진행률은 그대로 (3D 위치가 튀지 않게)
 	refresh()
 
 
 ## 입력 결과 — "" = 됨 · turn_back·회색은 혼잣말로 보임 · 그 밖은 거절 이유를 회색 글씨로
 func _result(r: String, what: String) -> void:
+	if r == "" and mode_3d and list_open:
+		list_open = false  # 목록에서 행동을 함 → 닫고 시간이 다시 흐름
 	_collect()
 	if r != "" and r != "turn_back" and r != "회색":
 		_say("(%s — %s)" % [what, r], Color(0.6, 0.6, 0.6))
@@ -299,6 +315,8 @@ func refresh() -> void:
 		return
 	_clock.text = Sim.clock(mini(sim.now, sim.day_end))
 	_loop_label.text = "루프 %d" % game.loop if not day_over else "루프 %d 끝" % (game.loop - 1)
+	if mode_3d and list_open and not day_over:
+		_loop_label.text += "   ⏸ 목록 — 시간 멈춤"
 	for i: int in _speed_btns.size():
 		_speed_btns[i].button_pressed = SPEEDS[i] == speed
 	var o: Dictionary = sim.phil_options()
