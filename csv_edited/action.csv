@@ -4,7 +4,7 @@ string,enum:move|stay|talk|player|state|flow|scene|group|combat|item,string,enum
 move,move,이동,both,none,place,none,optional,optional,TRUE,travel,TRUE,forbid,deadline,FALSE,,overtime,TRUE,continue,pause,moving,walk,TRUE,장소로 이동 / 잠김 locked는 이동 행동 공통 (FA1)
 seek,move,찾아가기,npc,none,character,none,optional,optional,TRUE,travel,TRUE,forbid,deadline,FALSE,absent,absent|overtime,TRUE,continue,pause,moving,walk,TRUE,대상이 있는 곳으로 이동 / 대상이 움직이면 다시 계산
 follow,move,따라가기,npc,none,character,none,optional,optional,TRUE,time,TRUE,allow,general,TRUE,absent,absent,TRUE,remain,absorb,moving|following,walk,TRUE,대상을 따라다님
-stay,stay,머묾,both,optional,none,none,optional,optional,TRUE,time,TRUE,allow,general,TRUE,,,TRUE,remain,absorb,,,TRUE,그 자리에서 무언가 함 / 노드 anim 또는 spot 기본 동작 필수
+stay,stay,머묾,both,optional,none,none,optional,optional,TRUE,time,TRUE,allow,general,TRUE,,,TRUE,remain,absorb,,idle,TRUE,그 자리에서 무언가 함 / 노드 anim 또는 spot 기본 동작 필수
 wait_until,stay,조건 대기,both,optional,none,none,optional,optional,TRUE,time,TRUE,allow,wait_limit,TRUE,,timeout,TRUE,restart,absorb,waiting,idle,TRUE,cond가 참이 될 때까지 대기 (예외: cond = 기다리는 조건)
 sleep,stay,잠,npc,none,none,none,none,none,TRUE,time,TRUE,allow,general,FALSE,occupied,,TRUE,remain,block,sleeping,sleep,TRUE,bed_ spot에서 잠 / spot 필수 (BD2) / 시간 비우면 day_end까지 / 필이 누운 침대면 found_sleeper (SL7)
 talk,talk,대화,npc,none,character,none,optional,required,TRUE,time,TRUE,allow,general,TRUE,absent|busy,,TRUE,none,absorb,talking,,TRUE,NPC끼리 대화 (대상은 NPC만) / 플레이어는 엿듣기·끼어들기 가능

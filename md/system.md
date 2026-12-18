@@ -1302,7 +1302,7 @@ stay   |            | 30       | kitchen | cook    ← 주방으로 옮겨 요�
 ```
 
 - 동작 결정 순서: **노드 `anim` → spot 기본 동작 → `default_anim`**
-- `stay`는 노드 `anim`과 spot 기본 동작이 **둘 다 없으면 파이썬 오류** (기존 "anim 필수"를 대체)
+- `stay`는 노드 `anim`과 spot 기본 동작이 **둘 다 없으면 파이썬 경고** → `action.csv` `default_anim`(`stay` = `idle`)으로 재생. 경고 목록은 그래픽 단계에서 동작을 채울 때 씀 (2026-12-18 — 93곳, 오류에서 경고로)
 
 **spot 이름 규칙 (SP10~SP15)** ✅ — SP2·SP8·SP9를 한곳에
 
@@ -2767,7 +2767,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | 0분 고리 | 경고 | 4.8 |
 | `target`·`param` 종류 불일치 / 금지된 시간 컬럼 / `time_required`인데 시간 없음 / `talk`·`overhear` = `required`인데 칸이 빔 | 오류 | 4.11 |
 | `talk_id`·`overhear_id`·`journal` 사용 불가 행동에 씀 / 흐름 노드에 `journal` | 오류 | NC4 · JN6 |
-| `stay`에 노드 `anim`도 spot 기본 동작도 없음 | 오류 | 4.14 |
+| `stay`에 노드 `anim`도 spot 기본 동작도 없음 | 경고 | 4.14 |
 | `user` = `npc` 행동을 이벤트 시트에 씀 / NPC 시트에 `actor` / 이벤트의 `interrupt`·`command`·`bark`에 `actor` 없음 | 오류 | ET4 · ET4-1 · ET4-2 |
 | `actor`가 그 이벤트의 `gather` 대상에 없음 | 오류 | ET4-5 |
 | `actor`가 대화 화자에 없음 | 경고 | ET4-6 |

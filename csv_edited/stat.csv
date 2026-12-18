@@ -17,7 +17,7 @@ dexterity,stat,skill,손재주,0,100,30,,60,Dexterity,자물쇠·소매치기 / 
 speed,stat,skill,이동속도,0,100,50,,60,Speed,70↑ 이동 ×0.75 · 30↓ ×1.5 / 기르는 법 없음 (추후 추가 가능) · 빠른 걸음(70)은 운동화 +25로만 (의도 · system.md 5.2)
 speech,stat,skill,화술,0,100,30,,60,Speech,대화 선택지 문턱 / 기르기 = 말하기 연습 practice_speech (숙소 욕실 · 30분 +1) · 정장 suit +10 (plan 8.4)
 perception,stat,skill,관찰력,0,100,30,,60,Perception,숨은 단서·아이템 / 엿듣기 거리 / 기르는 법 없음 (추후 추가 가능)
-stealth,stat,skill,은신,0,100,30,,60,Stealth,훔치기·엿듣기 들키지 않음 / 기르기 = 돈가방 털기 성공마다 +cfg.rob_stealth_gain (npc_011 b_lost) · 어두운 외투 dark_coat +10 (plan 8.3·8.4)
+stealth,stat,skill,은신,0,100,30,,60,Stealth,훔치기·엿듣기 들키지 않음 / 기르기 = 돈가방 털기 성공마다 +cfg.rob_stealth_gain (필이 훔치는 순간 · G6) · 어두운 외투 dark_coat +10 (plan 8.3·8.4)
 charm,stat,skill,매력,0,100,30,,60,Charm,호감도 상승량·첫인상 / 기르는 법 없음 (추후 추가 가능) · 정장 +15 — 낸시 칭찬 문턱 40 (plan 9.3)
 strength,stat,skill,힘,0,100,30,,60,Strength,밀치기·문 부수기·옮기기
 piano,stat,skill,피아노,0,100,0,,0 / mem.maria_student ? 100,Piano,마리아의 제자가 되면 상한이 열림 / 레슨·연습 (손재주 문턱 미달이면 안 오름)

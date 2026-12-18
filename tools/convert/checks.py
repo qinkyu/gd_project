@@ -15,7 +15,7 @@ ATTR_RE = re.compile(r"\b([a-z0-9_]+)\.(node|active|talking)\b")
 FAIL_CMP_RE = re.compile(r"\.fail\s*(?:==|!=)\s*([A-Za-z_][A-Za-z0-9_]*)")
 TIME_KEYS = ("start", "duration", "end")
 # 사용자 결정 전까지 경고로만 내는 검사 (godot.md G2b 결정 대기) — 답을 받으면 오류로 되돌리거나 지움
-PENDING = {"stay_anim", "rs2_stat", "talk_overhear"}
+PENDING: Set[str] = set()  # 예: {"stay_anim"} — G2b 세 건은 2026-12-18 결정으로 비움
 
 
 def _strict(issues: Issues, key: str, where: str, msg: str) -> None:
@@ -302,7 +302,7 @@ def check_routine_cells(sheets: Dict[str, Sheet], ids: Dict[str, Set[str]], issu
                 issues.error(w("journal"), f"{act}에는 journal을 못 씀 (JN6)")
             # stay 동작 (4.14)
             if act == "stay" and not r.get("anim") and str(r.get("spot", "") or "") not in spot_anim:
-                _strict(issues, "stay_anim", w("anim"), "stay에 anim도 spot 기본 동작도 없음 (4.14)")
+                issues.warn(w("anim"), "stay에 anim도 spot 기본 동작도 없음 → default_anim (4.14)")
             # 이벤트 actor가 대화 화자에 없음 (ET4-6)
             talk = str(r.get("talk_id", "") or "")
             if is_event and actor and talk in speakers and actor not in speakers[talk]:

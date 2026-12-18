@@ -19,9 +19,9 @@
 | G3 | 대화 | ⬜ | |
 | G4 | 레일 + 텍스트 플레이 | ⬜ | |
 | G5 | 회색 박스 맵 (`map/layout.json`에서 생성) | ⬜ | |
-| G6~ | 엿듣기 · 교환·훔치기 · 전투 · 책갈피·저장 · 레일 봇 시험 | ⬜ (그때 제안) | |
+| G6~ | 엿듣기 · 교환·훔치기(돈가방 털기 → 은신 `cfg.rob_stealth_gain`) · 전투 · 책갈피·저장 · 레일 봇 시험 | ⬜ (그때 제안) | |
 
-**다음 할 일**: G2b "결정 대기" 4건 (3장) → G2c
+**다음 할 일**: G2c 제안 (공동 행동 · 필이 대상인 행동 · 하루 검증)
 
 ---
 
@@ -122,13 +122,14 @@ gd_project/
 - 단순화 (나중에 맞춤): 이동 중 끊기면 구간의 **가까운 쪽 끝**에서 처리 시작 (TR4-4 길 위 위치 — 오차 ≤ 구간 절반) · 보류 트리거는 노드가 끝난 **다음 분**에 판정 (TR5-2 "노드 종료 시" — 1분 늦음)
 - 예약어 label 이름 바꿈 (4.5): 리타 `return`→`evening`(레일 gate `rita:evening` · plan 9장 표) · `follow`→`with_phil` · 네드 `call`→`boss_call` · 클레어 `call`→`mom_call` · 파티 `open`→`opening` · 묶음 `sleep`→`bedtime` · `free`→`free_talk` · 바니 트리거 id `follow`→`follow_phil`
 
-**G2b 결정 대기** (사용자 확인 뒤 CSV·system 고침 — 그때까지 검사는 경고 `[결정 대기]`, `checks.py` `PENDING`)
-| # | 문제 | ⭐ 제안 |
+**G2b 결정 4건 반영 ✅ (2026-12-18 · ⭐ 추천대로)**
+| # | 문제 | 반영 |
 |---|---|---|
-| 1 | `stay`에 `anim`도 spot 기본 동작도 없음 **93곳** (4.14 "파이썬 오류") | 규칙을 **경고**로 낮추고 `action.csv` `default_anim`으로 — 동작은 G5 그래픽 때 한꺼번에 채움 |
-| 2 | 브루스 `set phil.stealth` — NPC는 남의 스탯을 못 바꿈 (RS2) | 행 지움 → 돈가방 털기는 필 쪽 행동(`steal` 성공)의 효과로 (G6 훔치기 때 · plan 8.3 은신 +3 그대로) |
-| 3 | 브루스 11:45 `talk tommy`에 `overhear_id` 없음 (`talk`은 required) | 엿듣기 대사 `ov011_change` 추가 (토미 "잔돈 바꿔 주세요" 짧은 두 줄) |
-| 4 | 아서 질식(`choke` 3분)이 끝난 분에 바로 떠나 마사·루시 `follow`가 `absent` (TR13-2 — G2a 2번과 같은 종류) | 아서 `choke` 뒤 `stay` 1분 · cheatsheet 점검 줄을 "도착·떠남 모두"로 |
+| 1 | `stay`에 `anim`도 spot 기본 동작도 없음 93곳 | system 4.14·부록 D3: 오류 → **경고** · `action.csv` `stay` `default_anim` = `idle` · 경고 목록은 G5 그래픽 때 동작 채우기에 씀 |
+| 2 | 브루스 `set phil.stealth` (RS2) | 행 지움 → 은신 +`cfg.rob_stealth_gain`은 **필이 돈가방을 훔치는 순간의 효과** (G6 · 그때까지 상수 미사용 경고) · config·stat 메모·plan 8.3 |
+| 3 | 브루스 `talk tommy`에 `overhear_id` 없음 | `dlg_011` `ov011_change` 두 줄 추가 · `npc_011` `change`에 연결 |
+| 4 | 아서 질식이 끝난 분에 떠남 → 마사·루시 `follow` 실패 | `npc_004` `after_choke` (`stay` 1분 · 새 label이라 `.node`가 바뀜) · cheatsheet 점검 줄 "도착·떠남 모두" |
+- `checks.py` `PENDING`은 비움 — 2·3번 검사는 오류로 돌아감
 
 ### G3 대화
 - 대사 실행기(`?`·`*`·`--`·`->`) · 회색·숨김 선택지 (CH1~CH5) · 기억·효과 · 임시 텍스트 UI

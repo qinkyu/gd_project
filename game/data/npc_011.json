@@ -2,7 +2,7 @@
   "sheet": "npc_011",
   "kind": "routine",
   "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
-  "labels": {"check": 2, "breakfast": 5, "load": 9, "inspect": 12, "change": 15, "depart": 19, "unload": 24, "hurt": 28, "to_bar": 29, "bar": 30, "home": 31, "go_home#1.bedtime": 32, "helped": 34, "party": 38, "b_lost": 39, "on_no_tomorrow": 48},
+  "labels": {"check": 2, "breakfast": 5, "load": 9, "inspect": 12, "change": 15, "depart": 19, "unload": 24, "hurt": 28, "to_bar": 29, "bar": 30, "home": 31, "go_home#1.bedtime": 32, "helped": 34, "party": 38, "b_lost": 39, "on_no_tomorrow": 47},
   "rows": [
     {"_line": 4, "end": 377, "action": "stay", "spot": "bed_1", "next": 1, "else": 1, "fail": 1},
     {"_line": 5, "action": "move", "target": "piano_acad_front", "next": 2, "else": 2, "fail": 2},
@@ -19,7 +19,7 @@
     {"_line": 16, "label": "inspect", "action": "take", "target": "box_cash_truck_cargo", "param": "cash_bag", "fail": 39, "next": 13, "else": 13},
     {"_line": 17, "action": "drop", "param": "cash_bag", "next": 14, "else": 14, "fail": 14},
     {"_line": 18, "end": 704, "action": "stay", "talk_id": "tk011_truck", "spot": "truck_side", "next": 15, "else": 15, "fail": 15},
-    {"_line": 19, "label": "change", "start": 705, "duration": 1, "action": "talk", "target": "tommy", "talk_id": "tk011_change", "next": 16, "else": 16, "fail": 16},
+    {"_line": 19, "label": "change", "start": 705, "duration": 1, "action": "talk", "target": "tommy", "talk_id": "tk011_change", "overhear_id": "ov011_change", "next": 16, "else": 16, "fail": 16},
     {"_line": 20, "action": "take", "param": "cash_bag", "fail": 39, "next": 17, "else": 17},
     {"_line": 21, "action": "drop", "target": "box_cash_truck_cargo", "param": "cash_bag", "next": 18, "else": 18, "fail": 18},
     {"_line": 22, "end": 720, "action": "stay", "spot": "truck_side", "next": 19, "else": 19, "fail": 19},
@@ -44,15 +44,14 @@
     {"_line": 39, "action": "move", "target": "church_hall", "next": 38, "else": 38, "fail": 38},
     {"_line": 40, "label": "party", "end": 1180, "action": "join", "target": "party", "talk_id": "tk011_party", "next": 31, "fail": 31, "else": 39},
     {"_line": 41, "label": "b_lost", "start": 720, "action": "set", "target": "truck_robbed", "param": "TRUE", "next": 40, "else": 40, "fail": 40},
-    {"_line": 42, "action": "set", "target": "phil.stealth", "param": "+cfg.rob_stealth_gain", "next": 41, "else": 41, "fail": 41},
-    {"_line": 43, "action": "bark", "param": "bk011_robbed", "next": 42, "else": 42, "fail": 42},
-    {"_line": 44, "end": 810, "action": "stay", "talk_id": "tk011_robbed", "spot": "truck_side", "next": 43, "else": 43, "fail": 43},
-    {"_line": 45, "action": "lock", "target": "cash_truck", "next": 44, "else": 44, "fail": 44},
-    {"_line": 46, "action": "move", "target": "piano_acad", "next": 45, "else": 45, "fail": 45},
-    {"_line": 47, "end": 1003, "action": "stay", "next": 46, "else": 46, "fail": 46},
-    {"_line": 48, "action": "move", "target": "bar", "next": 47, "else": 47, "fail": 47},
-    {"_line": 49, "action": "goto", "next": 30, "else": 48, "fail": 48},
-    {"_line": 50, "label": "on_no_tomorrow", "action": "interrupt", "target": "phil", "talk_id": "tk011_no_tomorrow", "next": 49, "else": 49, "fail": 49},
-    {"_line": 51, "action": "return", "next": -1, "else": -1, "fail": -1}
+    {"_line": 42, "action": "bark", "param": "bk011_robbed", "next": 41, "else": 41, "fail": 41},
+    {"_line": 43, "end": 810, "action": "stay", "talk_id": "tk011_robbed", "spot": "truck_side", "next": 42, "else": 42, "fail": 42},
+    {"_line": 44, "action": "lock", "target": "cash_truck", "next": 43, "else": 43, "fail": 43},
+    {"_line": 45, "action": "move", "target": "piano_acad", "next": 44, "else": 44, "fail": 44},
+    {"_line": 46, "end": 1003, "action": "stay", "next": 45, "else": 45, "fail": 45},
+    {"_line": 47, "action": "move", "target": "bar", "next": 46, "else": 46, "fail": 46},
+    {"_line": 48, "action": "goto", "next": 30, "else": 47, "fail": 47},
+    {"_line": 49, "label": "on_no_tomorrow", "action": "interrupt", "target": "phil", "talk_id": "tk011_no_tomorrow", "next": 48, "else": 48, "fail": 48},
+    {"_line": 50, "action": "return", "next": -1, "else": -1, "fail": -1}
   ]
 }

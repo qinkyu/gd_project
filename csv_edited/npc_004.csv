@@ -29,6 +29,7 @@ rest,,,,,move,,lodg_owner,,,,,,,,,,,13:22 도착
 dinner,,,,,move,,restaurant,,,,,,,,,,,18:38 도착
 ,,,22,,stay,,,,tk004_chat,mo004_hungry,,,,,seat_table_2,,,"""배고프다, 배고파."" 급하게 먹음 — 시각이 아니라 먹은 시간(22분)에 묶음 → 필이 붙잡아 두면 질식도 늦어짐 (plan 4.2) / 보통 19:00 = 리타가 18:59에 떠난 직후"
 choke,,,3,,stay,,,,,,,,,,seat_table_2,choke,식당에서 목이 막힌 아서를 봤다,질식 (plan 8.5 arthur_choke) — 필의 heimlich (arthur.node == choke) → arthur_saved → 트리거 saved / 루시 트리거 choke
+after_choke,,,1,,stay,,,,,,,,,,seat_table_2,choke,,질식이 끝나고 1분 — .node가 choke에서 바뀐 걸 마사·루시가 보고 따라나섬 (TR13-2)
 hosp,,,,,move,,hospital_ward,,,,,,,,,,,19:21 도착 — 못 구함 = 기본값 · 루시가 따라옴 (npc_009 follow arthur ~21:35) / 병원은 프레드가 열어 둠
 ,,,,21:35,stay,,,,tk004_hospital,,,,,,bed_1,,,병실에서 쉼 — 파티에 못 감 → 사무엘 대리 사회 (event_002 open_s·auction_s)
 ,,,,,tpl,,go_home,,,,,,,,,,,주인방 21:58 도착 → 잠 → end

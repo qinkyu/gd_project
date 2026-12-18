@@ -1,6 +1,6 @@
 {
  "source": "csv_edited",
- "data_hash": "e9c9b92dcdd71f40",
+ "data_hash": "bf2e5d184ab1c161",
  "sheets": [
   {
    "sheet": "action",
@@ -80,7 +80,7 @@
   {
    "sheet": "dlg_011",
    "kind": "dialogue",
-   "rows": 54
+   "rows": 56
   },
   {
    "sheet": "dlg_012",
@@ -215,7 +215,7 @@
   {
    "sheet": "npc_004",
    "kind": "routine",
-   "rows": 43
+   "rows": 44
   },
   {
    "sheet": "npc_004_trg",
@@ -280,7 +280,7 @@
   {
    "sheet": "npc_011",
    "kind": "routine",
-   "rows": 50
+   "rows": 49
   },
   {
    "sheet": "npc_011_trg",

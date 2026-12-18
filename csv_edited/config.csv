@@ -65,7 +65,7 @@ saw_trust,steal,int,-20,,WT7 목격자의 신뢰 변화
 asleep_alert_pct,steal,int,50,%,WT9 자는 피해자의 경계 배율
 woken_anger,steal,int,15,,WT11 깨워졌을 때 분노 변화
 grow_cap_per_loop,grow,int,3,,GR2 필 성장 스탯의 루프당 최대 상승량
-rob_stealth_gain,grow,int,3,,돈가방 털기 성공(12:00 truck_robbed)마다 필 은신 상승 — npc_011 b_lost (plan 8.3)
+rob_stealth_gain,grow,int,3,,돈가방 털기 성공마다 필 은신 상승 — 필이 돈가방을 훔치는 순간의 효과 (G6 훔치기 · NPC는 남의 스탯을 못 바꿈 RS2 · plan 8.3)
 listen_trust,steal,int,-10,,OH6 엿듣기를 들켰을 때 신뢰 변화
 zero_loop_max,time,int,100,회,4.8 같은 시각에 0분 노드가 이만큼 반복되면 강제 정지 (임시값)
 ai_attack_sec,combat,float,2,초,CB3 NPC AI 공격 간격 (민첩으로 보정 · 임시값)
@@ -94,7 +94,7 @@ nancy_praise_charm_min,story,int,40,,plan 9.3 낸시 병원 대화 tk015_work �
 compliment_speech_min,story,int,30,,player_action compliment 칭찬하기 화술 문턱 (임시값)
 after_hours_speech_min,story,int,60,,system 5.4 프레드 영업 외 협상 *urgent 화술 문턱 (임시값)
 after_hours_tip,story,int,10,,system 5.4 프레드 영업 외 협상 *pay 웃돈 (금액 · 임시값)
-claire_study_min,story,int,3,회,plan 9.5 "봄이 와도" 상담 횟수 문턱 (임시값)
+claire_study_min,story,int,3,회,"plan 9.5 ""봄이 와도"" 상담 횟수 문턱 (임시값)"
 claire_date_love_min,story,int,30,,plan 9.5 클레어 데이트 제안 연애감정 문턱 (임시값)
 speech_claire_night_min,story,int,50,,plan 9.5 클레어 하룻밤 선택지 화술 문턱 (임시값)
 claire_curious_love,story,int,10,,plan 9.5 연구 상담 호기심 선택지마다 클레어 → 필 연애감정 (임시값)

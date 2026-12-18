@@ -165,11 +165,11 @@ no_bat | move   | bar          |            ← 맨손으로 술집에
 - [ ] `python3 tools/convert/convert.py --check` 오류 0
 - [ ] 공동 구간 밖 `talk`의 상대 시트에 `join`이 있는가 (GT5)
 - [ ] 다른 NPC가 연 문·바꾼 변수를 **같은 분에** 읽고 있지 않은가 (TR13)
-- [ ] 누가 `near()`로 기다리는 곳에 도착하는 쪽은 **1분 이상 머무는가** (`stay` duration 1) — 도착한 분에 바로 떠나면 기다리는 쪽이 못 봄 (TR13-2)
+- [ ] 누가 `near()`·`.node`로 기다리는 상대가 있으면 **도착한 쪽·떠나는 쪽 모두 1분 이상 머무는가** (`stay` duration 1) — 바뀐 분에 바로 떠나면 기다리는 쪽이 못 봄 (TR13-2). `.node`를 보고 있으면 머무는 행에 새 label (예: 아서 `after_choke`)
 - [ ] `wait_until`의 기다리는 조건은 **`cond` 칸** (`param` 아님 · NC1)
 - [ ] `locked`로 시작하는 장소를 여는 `unlock`이 누군가의 루틴에 있는가 (3.1)
 - [ ] `sleep`의 `spot`이 `bed_…`인가, `character.csv` `bed`가 채워졌는가 (BD6)
-- [ ] `stay`에 `anim` 또는 spot 기본 동작이 있는가
+- [ ] `stay`에 `anim` 또는 spot 기본 동작이 있는가 (없으면 경고 · `default_anim` `idle`)
 - [ ] 쓴 spot이 `spot.csv`에 있는가 (SP15) · `door_…`는 그 장소에 그 문이 있는가 (SP17)
 - [ ] 대사의 `?`·`*` 묶음 뒤 공통 대사 앞에 `--`가 있는가
 - [ ] 대화 id 번호 = 시트 번호인가 (`dlg_015`에는 `…015_…`만, ID3)
