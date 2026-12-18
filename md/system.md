@@ -516,7 +516,7 @@ on_knocked |       | stay       |                 | 60       |                  
 | FT2 | 도달 시 이미 `end`가 지남 |
 | FT3 | 현재 + `duration`이 `end`를 넘음 (진행 중 대화 등으로 넘어도 실패) |
 | FT4 | 이동 도착 예정이 `end`를 넘음 |
-| FA1 | 목적지가 `locked`·`sealed`, 또는 지금 장소가 `sealed` (이동 행동 = `action.csv` `base_time` `travel`). 열쇠 소지자는 통과 (3.1 KY1·KY2) |
+| FA1 | 지금 장소가 `sealed` → 출발 못 함 / 가는 길에 **들어갈 장소**(목적지 포함)가 그때 `locked`·`sealed` → 그 앞에서 멈추고 실패 (이동 행동 = `action.csv` `base_time` `travel`). 열쇠 소지자는 통과 (3.1 KY1·KY2). **들어갈 때 판정**하므로 출발할 때 잠겨 있어도 도착 전에 열리면 들어감 (2026-12-18) |
 | FA2 | 대상이 같은 장소에 없음 (`talk`, `interrupt`, `escort`) |
 | FA3 | 대상이 다른 대화 중 (`talk`, `interrupt`) |
 | FA4 | 플레이어가 시간 안에 따르지 않음 (`command`, `escort`) |

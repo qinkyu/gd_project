@@ -24,7 +24,7 @@ run,,,,17:30,stay,,,,tk010_saved,ov010_snow,,,,,,throw_snow,,"공원 눈싸움 (
 party,,,,,join,,party,,tk010_party,,,,home,,,,,파티 (event_002 gather tommy?) — 엄마 연주를 들음 → 22:00 해산
 home,,,,,tpl,,go_home,,,,,,,,,,,토미방 → 잠
 ,,,,,end,,,,,,,,,,,,,본 루틴 끝 (파티 뒤 귀가 · 아래 다친 날 구간으로 넘어가지 않게)
-hurt,,,,14:20,wait_until,,,"near(tommy, maria)",,,,,h_alone,,tree,cry,,팔을 다쳐 나무 아래에서 울며 기다림 — 마리아 14:09 도착 (npc_016 hurt)
+hurt,"near(tommy, maria)",,,14:20,wait_until,,,,,,,,h_alone,,tree,cry,,팔을 다쳐 나무 아래에서 울며 기다림 — 마리아 14:09 도착 (npc_016 hurt)
 ,,,,15:30,follow,,maria,,,,,,,,,,,마리아를 따라 병원 14:19 → 프레드 진료·깁스 (병원 대기 seat_bench)
 ,,,,,move,,piano_acad_tommy,,,,rest,,,,,,,15:48 도착 — 집으로 (마리아는 레슨실)
 h_alone,,,,,move,,piano_acad_tommy,,,,,,,,,,,마리아가 안 오면 혼자 집으로 (14:20 실패 → 14:28 도착)

@@ -13,6 +13,7 @@ practice,,,,12:00,stay,,,,tk016_chat,mo016_practice,,,,,seat_piano,play_piano,,"
 ,,,,14:01,stay,,,,tk016_chat,,,,,,seat_piano,play_piano,,연습
 ,!tommy_saved,,,,bark,,,bk016_tommy,,,,calm,,,,,,"14:00 토미가 나무에서 떨어짐 (에이미 목격 · 토미 라벨 tree_fall) → ""어쩜, 이를 어째……"" / 받았으면(tommy_saved) 그대로 calm"
 hurt,,,,,move,,park,,,,,,,,,,,14:09 도착 — 토미를 데리러 공원 (토미가 마리아를 따라감 · 토미 루틴에 넘김)
+,,,1,,stay,,,,,,,,,,,,,1분 머묾 — 공원에서 기다리는 토미가 마리아를 봄 (TR13-2)
 ,,,,,move,,hospital,,,,,,,,,,,14:19 도착 (프레드 진료 · 깁스)
 ,,,,15:30,stay,,,,tk016_hurt,,,,,,seat_bench,,,병원 대기 — 토미 치료
 ,,,,,move,,piano_acad_lesson,,,,lesson,,,,,,,"15:48 도착 — ""괜찮아요~ 레슨은 해야죠!"" (토미는 집으로 · 학원 문은 열어 둔 채였음)"

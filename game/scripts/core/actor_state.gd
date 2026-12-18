@@ -27,6 +27,7 @@ var path_i: int = 0  # 지금 구간 = path[path_i] → path[path_i + 1]
 var leg_start: int = 0
 var leg_end: int = 0
 var chase: String = ""  # follow·seek 대상
+var blocked: String = ""  # 이동 중 들어가려던 곳이 잠겨 멈춤 (FA1 — 들어갈 때 판정)
 
 var action: String = ""
 var sleeping: bool = false
@@ -78,6 +79,7 @@ func progress(now: int) -> int:
 func public_state() -> Dictionary:
 	return {
 		"place": place, "moving": moving, "from": leg_from(), "to": leg_to(),
+		"dest": path[path.size() - 1] if moving else place,
 		"node": node(), "action": action, "talking": talking, "sleeping": sleeping,
 		"shown": shown, "fail": fail, "fail_node": fail_node, "fail_time": fail_time,
 		"fail_who": fail_who, "joined": "", "fighting": "", "active": phase != Phase.DONE,

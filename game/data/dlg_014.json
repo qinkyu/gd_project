@@ -83,7 +83,7 @@
     {"_line": 80, "speaker": "claire", "text": "일곱 살 피아노 발표회요. 무대에 올라가서…… 첫 음도 못 치고 도망쳤어요.", "face": "sad"},
     {"_line": 81, "speaker": "claire", "text": "그래서 서른셋에 다시 배워요. 아직도 손이 차가워져요.", "mem": "claire_recital", "journal": "클레어는 일곱 살 발표회에서 도망쳤다"},
     {"_line": 82, "speaker": "phil", "text": "……기억할게요. 내일의 당신한테 말해 줄게요."},
-    {"_line": 83, "dlg": "bk014_mom", "speaker": "claire", "text": "엄마예요. 매일 이 시간에 걸어요.", "face": "sad"},
+    {"_line": 83, "dlg": "bk014_mom", "speaker": "claire", "text": "엄마예요. 매일 이 시간에 걸어요.", "face": "sad", "effect": "mem.claire_call = mem.claire_call || talked(tk014_counsel) && mem.free_play"},
     {"_line": 84, "dlg": "mo014_call", "speaker": "claire", "text": "……오늘도 정확하네."},
     {"_line": 85, "dlg": "mo014_spring", "speaker": "claire", "text": "봄이 오면…… 정말 봄이 오면."},
     {"_line": 86, "dlg": "mo014_lesson", "speaker": "claire", "text": "손이 또 차갑네. ……일곱 살 때도 이랬지."},

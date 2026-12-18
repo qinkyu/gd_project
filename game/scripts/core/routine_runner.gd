@@ -43,8 +43,14 @@ func run(a: ActorState) -> void:
 
 
 ## 이동 진행 — 구간 끝 시각이 지났으면 다음 장소로
+## FA1: 들어갈 곳이 잠김·봉인이면 (열쇠 소지자 제외 KY1) 들어가지 않고 그 앞에서 멈춤 → 노드가 locked 실패
 func advance_move(a: ActorState) -> void:
 	while a.moving and sim.now >= a.leg_end:
+		var next_place: String = a.path[a.path_i + 1]
+		if not _can_enter(a, next_place):
+			a.moving = false
+			a.blocked = next_place
+			return
 		a.path_i += 1
 		a.place = a.path[a.path_i]
 		sim.record_arrival(a)
@@ -121,6 +127,10 @@ func _tick(a: ActorState, r: Dictionary) -> bool:
 				return _fail(a, r, "timeout")  # FA5
 			return false
 		"move", "seek":
+			if a.blocked != "":
+				sim.log_event(a, "%s 앞에서 막힘" % a.blocked)
+				a.blocked = ""
+				return _fail(a, r, "locked")  # FA1
 			if a.action == "seek":
 				if sim.near(a.id, a.chase, a.id):
 					a.moving = false
@@ -153,10 +163,7 @@ func _begin_travel(a: ActorState, r: Dictionary, act: String) -> bool:
 	if p.is_empty():
 		sim.error("%s 길 없음 %s → %s" % [_where(a), a.place, dest])
 		return _fail(a, r, "locked")
-	# FA1 — 목적지가 잠김·봉인, 또는 지금 장소가 봉인 (열쇠 소지자는 잠긴 곳 통과 KY1)
-	var door: String = sim.world.read_door(dest, a.id)
-	if door == "sealed" or (door == "locked" and not sim.world.has_key(a.id, dest)):
-		return _fail(a, r, "locked")
+	# FA1 — 지금 장소가 봉인이면 출발 못 함 (목적지·지나는 곳의 잠김은 들어갈 때 advance_move에서)
 	if sim.world.read_door(a.place, a.id) == "sealed":
 		return _fail(a, r, "locked")
 	# FT4 — 도착 예정이 마감을 넘음
@@ -167,7 +174,13 @@ func _begin_travel(a: ActorState, r: Dictionary, act: String) -> bool:
 	return false
 
 
+func _can_enter(a: ActorState, p: String) -> bool:
+	var door: String = sim.world.read_door(p, a.id)
+	return door != "sealed" and (door != "locked" or sim.world.has_key(a.id, p))
+
+
 func _start_path(a: ActorState, p: PackedStringArray) -> void:
+	a.blocked = ""
 	a.path = p
 	a.path_i = 0
 	a.moving = true
@@ -182,7 +195,7 @@ func _chase_step(a: ActorState) -> void:
 	var t: ActorState = sim.actor(a.chase)
 	if t == null:
 		return
-	var goal: String = str(t.snap.get("place", t.place))
+	var goal: String = str(t.snap.get("dest", t.place))  # 상대가 걷는 중이면 그 목적지로
 	if goal != a.place:
 		var p: PackedStringArray = sim.travel.path(a.place, goal)
 		if p.size() >= 2:

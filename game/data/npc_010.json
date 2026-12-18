@@ -29,7 +29,7 @@
     {"_line": 25, "label": "go_home#1.sleep", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#1", "next": 23, "else": 23, "fail": 23},
     {"_line": 25, "action": "end", "_tpl_line": 10, "_tpl": "go_home#1", "next": 24, "else": 24, "fail": 24},
     {"_line": 26, "action": "end", "next": 25, "else": 25, "fail": 25},
-    {"_line": 27, "label": "hurt", "end": 860, "action": "wait_until", "param": "near(tommy, maria)", "fail": 28, "spot": "tree", "anim": "cry", "next": 26, "else": 26},
+    {"_line": 27, "label": "hurt", "cond": "near(tommy, maria)", "end": 860, "action": "wait_until", "fail": 28, "spot": "tree", "anim": "cry", "next": 26, "else": 26, "cond_x": "near(\"tommy\", \"maria\")"},
     {"_line": 28, "end": 930, "action": "follow", "target": "maria", "next": 27, "else": 27, "fail": 27},
     {"_line": 29, "action": "move", "target": "piano_acad_tommy", "next": 29, "else": 28, "fail": 28},
     {"_line": 30, "label": "h_alone", "action": "move", "target": "piano_acad_tommy", "next": 29, "else": 29, "fail": 29},

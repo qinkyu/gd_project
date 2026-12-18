@@ -4,6 +4,7 @@ string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,re
 ,,,,,move,,lodg_lobby,,,,,,,,,,,06:00 주인방에서 나옴 → 06:04 도착 (필은 06:03쯤 로비 · 레일 wake)
 lobby,,,,06:26,stay,,,,tk004_spring,mo004_morning,,,,,,,,"""에헴, 기상캐스터 양반. 봄은 언제 오나요?"" — 필이 오면 트리거 lobby (06:05 · 레일 단계 1·2·4 lobby gate) / 단계 3·5·6·자유는 같은 대화의 갈래 (필이 말을 끊음·즐겁게 지나감) / 06:26 출발 = 네드 숙소앞 장면(06:13~06:25) 뒤"
 ,,,,,move,,marmot_burrow,,,,,,,,,,,06:50 도착
+,,,1,,stay,,,,,,,,,,,,,1분 머묾 — 굴에서 기다리는 마못이 아서를 봄 (TR13-2)
 burrow,"near(arthur, marmot)",,,06:53,wait_until,,,,,mo004_burrow,,,no_marmot,,,,,"""자, 필. 추워도 조금만 참아라."" — 마못이 아서를 따라나섬 (마못 루틴 follow arthur) / 필이 먼저 안고 갔으면(marmot_held) 실패"
 to_stage,,,,,move,,town_square,,,,,,,,,,,06:58 도착 — 행사 gather !07:00 전
 ceremony,,,,07:20,join,,ceremony,,,,after,,a_ruined,,stage,,,마못 행사 진행 (event_001 · 연설 ove001_*) → 07:50 해산 / 07:20까지 마못이 안 오면 ruined → fail

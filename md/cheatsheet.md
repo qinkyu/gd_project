@@ -165,6 +165,8 @@ no_bat | move   | bar          |            ← 맨손으로 술집에
 - [ ] `python3 tools/convert/convert.py --check` 오류 0
 - [ ] 공동 구간 밖 `talk`의 상대 시트에 `join`이 있는가 (GT5)
 - [ ] 다른 NPC가 연 문·바꾼 변수를 **같은 분에** 읽고 있지 않은가 (TR13)
+- [ ] 누가 `near()`로 기다리는 곳에 도착하는 쪽은 **1분 이상 머무는가** (`stay` duration 1) — 도착한 분에 바로 떠나면 기다리는 쪽이 못 봄 (TR13-2)
+- [ ] `wait_until`의 기다리는 조건은 **`cond` 칸** (`param` 아님 · NC1)
 - [ ] `locked`로 시작하는 장소를 여는 `unlock`이 누군가의 루틴에 있는가 (3.1)
 - [ ] `sleep`의 `spot`이 `bed_…`인가, `character.csv` `bed`가 채워졌는가 (BD6)
 - [ ] `stay`에 `anim` 또는 spot 기본 동작이 있는가

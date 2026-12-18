@@ -19,7 +19,7 @@
     {"_line": 16, "end": 760, "action": "stay", "talk_id": "tk017_chat", "spot": "seat_counter", "next": 13, "else": 13, "fail": 13},
     {"_line": 17, "action": "move", "target": "lodg_front", "next": 14, "else": 14, "fail": 14},
     {"_line": 18, "label": "car", "end": 870, "action": "stay", "talk_id": "tk017_chat", "overhear_id": "mo017_car", "anim": "crouch", "next": 15, "else": 15, "fail": 15},
-    {"_line": 19, "label": "tire", "end": 1065, "action": "wait_until", "param": "tire_fixed", "talk_id": "tk017_tire", "overhear_id": "ov017_tire", "next": 16, "fail": 18, "anim": "crouch", "else": 16},
+    {"_line": 19, "label": "tire", "cond": "tire_fixed", "end": 1065, "action": "wait_until", "talk_id": "tk017_tire", "overhear_id": "ov017_tire", "next": 16, "fail": 18, "anim": "crouch", "else": 16, "cond_x": "day(\"tire_fixed\")"},
     {"_line": 20, "label": "fixed", "action": "bark", "param": "bk017_fixed", "next": 17, "else": 17, "fail": 17},
     {"_line": 21, "action": "move", "target": "lodg_lobby", "next": 20, "else": 18, "fail": 18},
     {"_line": 22, "label": "n_late", "action": "bark", "param": "bk017_late", "next": 19, "else": 19, "fail": 19},

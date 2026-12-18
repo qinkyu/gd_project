@@ -5,7 +5,7 @@
   "labels": {"burrow": 1, "ceremony": 3, "back": 4, "home": 5, "on_held": 8, "on_freed": 9},
   "rows": [
     {"_line": 4, "end": 410, "action": "stay", "anim": "sleep", "next": 1, "else": 1, "fail": 1},
-    {"_line": 5, "label": "burrow", "end": 413, "action": "wait_until", "param": "near(marmot, arthur)", "fail": 5, "anim": "peek", "next": 2, "else": 2},
+    {"_line": 5, "label": "burrow", "cond": "near(marmot, arthur)", "end": 413, "action": "wait_until", "fail": 5, "anim": "peek", "next": 2, "else": 2, "cond_x": "near(\"marmot\", \"arthur\")"},
     {"_line": 6, "end": 418, "action": "follow", "target": "arthur", "next": 3, "else": 3, "fail": 3},
     {"_line": 7, "label": "ceremony", "action": "join", "target": "ceremony", "next": 4, "fail": 5, "spot": "stage", "else": 4},
     {"_line": 8, "label": "back", "end": 475, "action": "follow", "target": "arthur", "next": 5, "else": 5, "fail": 5},
