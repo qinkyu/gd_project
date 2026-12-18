@@ -4,7 +4,7 @@
   Godot --headless --path game res://tests/test_sim.tscn -- --dump   (도착 기록 arrivals_idle·arrivals_follow.txt)
   python3 tools/verify/compare_day.py                                 (보고서 tools/verify/report/day.md)
 
-- 메모: csv_edited/npc_*·event_*의 _note 칸에서 첫 "HH:MM 도착" (줄 번호는 변환기와 같은 방식)
+- 메모: csv_edited/npc_*·event_*의 _note 칸의 "HH:MM 도착" — 갈래별로 여럿이면 실제와 가장 가까운 것 (줄 번호는 변환기와 같은 방식)
 - 도착 기록: "HH:MM 인물 장소 @시트:줄" — 줄 = 그때 실행 중인 행
 - 그 줄의 도착 중 행의 목적지(target)에 닿은 첫 도착 → 없으면 그 줄의 마지막 도착
 - ±1분 = 맞음 (TR13 처리 순서 차이) · 2분 이상 = 차이 · 도착 기록이 없으면 "실행 안 됨"
@@ -26,7 +26,7 @@ NOTE_RE = re.compile(r"(\d{1,2}):(\d{2})\s*도착")
 ROUTINE_RE = re.compile(r"^(npc|event)_\d{3}$")
 TOLERANCE = 1
 
-Expect = Tuple[str, int, str, str, int, str]  # 시트, 줄, 행동, 목적지, 메모 분, 메모
+Expect = Tuple[str, int, str, str, List[int], str]  # 시트, 줄, 행동, 목적지, 메모 분들, 메모
 
 
 def clock(m: int) -> str:
@@ -45,11 +45,9 @@ def load_expectations(src: Path) -> List[Expect]:
         ci = {k: sheet.col(k) for k in ("action", "target", "_note")}
         for line, cells in sheet.rows:
             note = cells[ci["_note"]] if ci["_note"] >= 0 else ""
-            m = NOTE_RE.search(note)
-            if not m:
-                continue
-            minute = int(m.group(1)) * 60 + int(m.group(2))
-            out.append((sheet.name, line, cells[ci["action"]], cells[ci["target"]], minute, note))
+            minutes = [int(h) * 60 + int(mm) for h, mm in NOTE_RE.findall(note)]
+            if minutes:
+                out.append((sheet.name, line, cells[ci["action"]], cells[ci["target"]], minutes, note))
     return out
 
 
@@ -89,7 +87,7 @@ def compare(exps: List[Expect], arrivals: Dict[Tuple[str, int], List[Tuple[int, 
         got = actual_of(exp, arrivals)
         note = exp[5].replace("|", "/")[:70]
         if got is None:
-            line = f"| {exp[0]}:{exp[1]} | {exp[2]} {exp[3]} | {clock(exp[4])} | {note} |"
+            line = f"| {exp[0]}:{exp[1]} | {exp[2]} {exp[3]} | {'/'.join(clock(m) for m in exp[4])} | {note} |"
             if f"{exp[0]}:{exp[1]}" in visited:
                 counts["도착 기록 없음"] += 1
                 no_arrival.append(line)
@@ -97,12 +95,13 @@ def compare(exps: List[Expect], arrivals: Dict[Tuple[str, int], List[Tuple[int, 
                 counts["갈래 안 탐"] += 1
                 missing.append(line)
             continue
-        d = got[0] - exp[4]
+        want = min(exp[4], key=lambda m: abs(got[0] - m))
+        d = got[0] - want
         if abs(d) <= TOLERANCE:
             counts["맞음"] += 1
             continue
         counts["차이"] += 1
-        diffs.append((abs(d), f"| {exp[0]}:{exp[1]} | {exp[2]} {exp[3]} | {clock(exp[4])} | {clock(got[0])} {got[1]} | {d:+d} | {note} |"))
+        diffs.append((abs(d), f"| {exp[0]}:{exp[1]} | {exp[2]} {exp[3]} | {clock(want)} | {clock(got[0])} {got[1]} | {d:+d} | {note} |"))
     rows.append(" · ".join(f"{k} {v}" for k, v in counts.items()))
     rows += ["", "### 차이 (2분 이상 · 큰 순서)", "", "| 행 | 행동 | 메모 | 실제 | 차이(분) | 메모 내용 |", "|---|---|---|---|---|---|"]
     rows += [r for _, r in sorted(diffs, key=lambda x: -x[0])]

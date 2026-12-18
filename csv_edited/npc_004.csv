@@ -6,7 +6,7 @@ lobby,,,,06:26,stay,,,,tk004_spring,mo004_morning,,,,,,,,"""에헴, 기상캐스
 ,,,,,move,,marmot_burrow,,,,,,,,,,,06:50 도착
 ,,,1,,stay,,,,,,,,,,,,,1분 머묾 — 굴에서 기다리는 마못이 아서를 봄 (TR13-2)
 burrow,"near(arthur, marmot)",,,06:53,wait_until,,,,,mo004_burrow,,,no_marmot,,,,,"""자, 필. 추워도 조금만 참아라."" — 마못이 아서를 따라나섬 (마못 루틴 follow arthur) / 필이 먼저 안고 갔으면(marmot_held) 실패"
-to_stage,,,,,move,,town_square,,,,,,,,,,,06:58 도착 — 행사 gather !07:00 전
+to_stage,,,,,move,,town_square,,,,,,,,,,,06:56 도착 (마못이 이미 굴에 있어 06:51 출발) — 행사 gather !07:00 전
 ceremony,,,,07:20,join,,ceremony,,,,after,,a_ruined,,stage,,,마못 행사 진행 (event_001 · 연설 ove001_*) → 07:50 해산 / 07:20까지 마못이 안 오면 ruined → fail
 no_marmot,,,,,bark,,,bk004_no_marmot,,,,,,,,,,"""어, 어? 마못이…… 마못 어디 갔어!"""
 ,,,,06:55,stay,,,,,,,,,,,,,굴 주변을 찾음

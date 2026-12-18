@@ -162,6 +162,12 @@ func _phil_escort_command() -> void:
 			_check(lead_at > 0 and lead_at == _arrival(sim, "phil", DINING), "escort — 필이 같은 분에 식당 도착")
 			_expect(log, ["lead escort → 필을", "lead bark esc_done", "lead command → 필이 lodg_rm1로 감", "lead bark cmd_done"],
 				"따르는 필: escort·command 성공")
+			var cmd_at: int = -1
+			for line: String in log:
+				if line.ends_with("lead bark cmd_done"):
+					cmd_at = _t(line.substr(0, 5))
+			var rm_at: int = _arrival(sim, "phil", "lodg_rm1")
+			_check(cmd_at > 0 and rm_at > cmd_at, "command — 필이 출발하면 성공 (도착 %d분 전)" % (rm_at - cmd_at))
 		else:
 			_expect(log, ["06:30 lead 실패 refused (escort)", "07:00 lead 실패 refused (command)"],
 				"가만히 있는 필: escort·command 모두 refused (FA4)")

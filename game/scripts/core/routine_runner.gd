@@ -185,7 +185,7 @@ func _tick(a: ActorState, r: Dictionary) -> bool:
 			return _success(a, r)
 		"command":
 			var dest: String = str(r.get("param", ""))
-			if sim.phil.place == dest and not sim.phil.moving:
+			if _phil_heading(dest):
 				return _success(a, r)
 			return _fail(a, r, "refused") if sim.now >= a.busy_until else false
 	if a.busy_until >= 0 and sim.now >= a.busy_until:
@@ -311,7 +311,7 @@ func _begin_escort(a: ActorState, r: Dictionary) -> bool:
 	return false
 
 
-## command — 따르는 필: 시킨 장소로 스스로 걸어감 (필의 열쇠) / 시간 안에 오지 않으면 refused (FA4)
+## command — 따르는 필: 시킨 장소로 스스로 걸어감 (필의 열쇠) — 출발하면 성공 · 도착은 기다리지 않음 / 마감까지 안 가면 refused (FA4)
 func _begin_command(a: ActorState, r: Dictionary) -> bool:
 	var dest: String = str(r.get("param", ""))
 	var dur: int = int(r.get("duration", -1))
@@ -324,6 +324,14 @@ func _begin_command(a: ActorState, r: Dictionary) -> bool:
 			start_path(ph, p)
 			sim.log_event(a, "command → 필이 %s로 감" % dest)
 	return _tick(a, r)
+
+
+## 필이 시킨 곳에 있거나 그쪽으로 걷는 중이면 따른 것 (FA4)
+func _phil_heading(dest: String) -> bool:
+	var ph: ActorState = sim.phil
+	if ph.place == dest and not ph.moving:
+		return true
+	return ph.moving and ph.path.size() > 0 and ph.path[ph.path.size() - 1] == dest
 
 
 func _do_zero(a: ActorState, r: Dictionary, act: String) -> bool:
