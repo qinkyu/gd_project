@@ -41,10 +41,32 @@ var forced_done: Dictionary[int, bool] = {}  # 이미 강제 시작한 ! 행
 
 var snap: Dictionary = {}  # 분 시작 공개 상태 (TR13)
 
+# ── 트리거 (4.12 · G2b) ──
+var trigs: Array[Dictionary] = []  # 트리거 시트 행 (행 순서 = 같은 우선순위의 순서 TR7-3)
+var trig_prev: Dictionary[String, bool] = {}  # 직전 분 조건 (TR5 — 처음은 거짓)
+var trig_used: Dictionary[String, bool] = {}  # once 소모 (루프당)
+var trig_cool: Dictionary[String, int] = {}  # 재발동 금지가 풀리는 분 (TR6)
+var pending: PackedStringArray = []  # 보류된 jump·call (TR5-2·TR7-4)
+var handler: String = ""  # 지금 처리 중인 트리거 id ("" = 트리거 없이 들어온 구간)
+var handler_prio: int = -1  # 처리 구간 중이면 0 이상 (TR10 처리 구간 판별)
+var handler_force: bool = false
+var cut_row: int = -1  # 처리 구간이 끊은 본 루틴 행 (TR11-1 기준 행)
+var rp: Dictionary = {}  # 복귀 지점 (call · TR9)
+var forced_wait: int = -1  # force 처리 구간 중 시각이 된 ! 행 (TR11-4)
+var skip_late: bool = false  # 다음 FRESH 판정에서 FT1(late)을 건너뜀 (강제 시작 · TR11-4)
+var skip_pre: bool = false  # 다음 FRESH 판정에서 cond·FT1을 건너뜀 (복귀 continue · TR9)
+var cur_int: bool = true  # 지금(마지막으로 시작한) 노드가 끊길 수 있는가 (TR8 · start 대기는 앞 노드를 따름 TR8-6)
+var returning: Dictionary = {}  # 자동 복귀 이동 중 (TR9-6)
+
 
 func setup_rows(sheet_name: String) -> void:
+	use_rows(sheet_name, Data.sheet(sheet_name))
+
+
+## 행을 직접 줌 (시험용 가짜 루틴도 같은 길)
+func use_rows(sheet_name: String, given: Array[Dictionary]) -> void:
 	sheet = sheet_name
-	rows = Data.sheet(sheet_name)
+	rows = given
 	node_of.resize(rows.size())
 	var current: String = ""
 	first_on = rows.size()
@@ -55,6 +77,10 @@ func setup_rows(sheet_name: String) -> void:
 		if label.begins_with("on_") and first_on == rows.size():
 			first_on = i
 		node_of[i] = current
+
+
+func in_handler() -> bool:
+	return handler_prio >= 0
 
 
 func node() -> String:

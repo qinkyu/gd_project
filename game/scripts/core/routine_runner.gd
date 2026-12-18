@@ -63,22 +63,26 @@ func advance_move(a: ActorState) -> void:
 
 func _fresh(a: ActorState, r: Dictionary) -> bool:
 	var act: String = str(r.get("action", ""))
+	var resumed: bool = a.skip_pre  # 복귀 continue — cond·FT1 없이 이어감 (TR9)
+	var forced: bool = a.skip_late  # 강제 시작 — 늦어도 late 아님 (4.7 · TR11-4)
+	a.skip_pre = false
+	a.skip_late = false
 	# 1. cond (wait_until의 cond는 기다리는 조건 — NC1)
-	if act != "wait_until" and not sim.eval.test(str(r.get("cond_x", "")), a.id, _target(r), _where(a)):
+	if not resumed and act != "wait_until" and not sim.eval.test(str(r.get("cond_x", "")), a.id, _target(r), _where(a)):
 		return _jump(a, r, "else")
 	# 2. 시간 사전 검사
 	var start: int = int(r.get("start", -1))
 	var end: int = int(r.get("end", -1))
 	var dur: int = int(r.get("duration", -1))
 	var end_kind: String = str(_actions.get(act, {}).get("end", "forbid"))
-	if start >= 0 and sim.now > start:
+	if start >= 0 and sim.now > start and not resumed and not forced:
 		return _fail(a, r, "late")  # FT1
 	if end >= 0 and END_CHECKED.has(end_kind) and sim.now > end:
 		return _fail(a, r, "expired")  # FT2
 	if dur >= 0 and end >= 0 and maxi(sim.now, start) + dur > end:
 		return _fail(a, r, "overtime")  # FT3
 	# 3. start까지 대기 (앞 노드의 연장 · TR8-6)
-	if start > sim.now:
+	if start > sim.now and not resumed:
 		a.phase = ActorState.Phase.WAITING
 		a.wait_start = start
 		return false
@@ -94,6 +98,8 @@ func _begin(a: ActorState, r: Dictionary) -> bool:
 	a.phase = ActorState.Phase.RUNNING
 	a.busy_until = -1
 	a.chase = ""
+	var own: Variant = r.get("interruptible", null)  # 비우면 action.csv 기본값 (TR8-1)
+	a.cur_int = bool(own) if own != null else bool(info.get("interruptible", true))
 	if info.is_empty():
 		sim.error("%s 없는 행동 %s" % [_where(a), act])
 		return _success(a, r)
@@ -120,6 +126,8 @@ func _begin(a: ActorState, r: Dictionary) -> bool:
 ## 이번 분: 실행 중인 노드가 끝났는지
 func _tick(a: ActorState, r: Dictionary) -> bool:
 	match a.action:
+		"return_move":
+			return tick_return(a)
 		"wait_until":
 			if sim.eval.test(str(r.get("cond_x", "")), a.id, _target(r), _where(a)):
 				return _success(a, r)
@@ -170,7 +178,7 @@ func _begin_travel(a: ActorState, r: Dictionary, act: String) -> bool:
 	var end: int = int(r.get("end", -1))
 	if end >= 0 and sim.now + sim.travel.minutes(a.place, dest) > end:
 		return _fail(a, r, "overtime")
-	_start_path(a, p)
+	start_path(a, p)
 	return false
 
 
@@ -179,7 +187,7 @@ func _can_enter(a: ActorState, p: String) -> bool:
 	return door != "sealed" and (door != "locked" or sim.world.has_key(a.id, p))
 
 
-func _start_path(a: ActorState, p: PackedStringArray) -> void:
+func start_path(a: ActorState, p: PackedStringArray) -> void:
 	a.blocked = ""
 	a.path = p
 	a.path_i = 0
@@ -199,7 +207,7 @@ func _chase_step(a: ActorState) -> void:
 	if goal != a.place:
 		var p: PackedStringArray = sim.travel.path(a.place, goal)
 		if p.size() >= 2:
-			_start_path(a, p)
+			start_path(a, p)
 
 
 func _begin_time(a: ActorState, r: Dictionary, act: String) -> bool:
@@ -247,7 +255,7 @@ func _do_zero(a: ActorState, r: Dictionary, act: String) -> bool:
 		"goto", "branch":
 			pass
 		"return":
-			sim.log_event(a, "return — 처리 구간 복귀는 G2b")
+			return sim.triggers.do_return(a)
 		_:
 			sim.log_event(a, "%s — 나중 단계에서 구현 (0분 성공)" % act)
 	return _success(a, r)
@@ -341,11 +349,45 @@ func _fail(a: ActorState, r: Dictionary, code: String) -> bool:
 
 
 func _jump(a: ActorState, r: Dictionary, key: String) -> bool:
+	var from_pc: int = a.pc
 	a.pc = int(r.get(key, a.pc + 1))
 	a.phase = ActorState.Phase.FRESH
 	a.busy_until = -1
 	a.sleeping = false
+	sim.triggers.on_jump(a, from_pc)
 	return true
+
+
+## 자동 복귀 이동 (TR9-6) — 도착하면 remain은 남은 시간, restart는 처음부터
+func tick_return(a: ActorState) -> bool:
+	var row: Dictionary = a.rows[a.pc]
+	if a.blocked != "":
+		a.blocked = ""
+		a.returning = {}
+		return _fail(a, row, "locked")
+	if a.moving:
+		return false
+	var info: Dictionary = a.returning
+	a.returning = {}
+	if str(info.get("mode", "")) == "restart":
+		a.phase = ActorState.Phase.FRESH
+		return true
+	var act: String = str(row.get("action", ""))
+	a.action = act
+	if act == "end":
+		a.phase = ActorState.Phase.DONE
+		return false
+	a.busy_until = int(info.get("busy", -1))
+	a.sleeping = act == "sleep"
+	if act == "follow":
+		a.chase = str(row.get("target", ""))
+	if a.busy_until < 0:
+		return _success(a, row)
+	return _tick(a, row)
+
+
+func fail_at(a: ActorState, r: Dictionary, code: String) -> bool:
+	return _fail(a, r, code)
 
 
 func _target(r: Dictionary) -> String:

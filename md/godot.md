@@ -1,7 +1,7 @@
 # Godot 프로젝트 진행
 
 > 큰 순서: **① Godot 프로젝트 진행 → ② CSV 구조 확정 → ③ 시트 시스템(구글 시트) 만들기**
-> 지금 단계: **G2a 끝 → 다음 G2b (트리거)**
+> 지금 단계: **G2b 끝 → 다음 G2c (공동 행동·하루 검증)**
 > Godot 작업을 시작할 때 이 파일부터 읽는다. 게임 규칙은 `md/system.md`에 있고, 여기서는 **규칙 번호만 가리킨다** (같은 내용을 두 곳에 쓰지 않음).
 
 ---
@@ -14,14 +14,14 @@
 | G1a | 데이터 — 변환 첫판 · D1 검사 · `DataLoader` · 시험 | ✅ 2026-12-18 | `048fd9e` |
 | G1b | 루틴 처리 — `tpl` 펼치기 · label → 행 번호 · D2(일부)·D3·D4(label)·D5 | ✅ 2026-12-18 | `34e19f7` |
 | G2a | 시뮬레이션 핵심 — 시계·상태·조건식 평가기·이동·기본 행동·강제 시작 + 디버그 화면 | ✅ 2026-12-18 | `0973536` |
-| G2b | 트리거 — jump·call·bark · 우선순위·보류 · return·복귀 이동 · D2·D3 나머지 · 예약어 label | ⬜ 다음 | |
-| G2c | 공동 행동 · 필이 대상인 행동 · 하루 검증 (도착 시각 대조 · 결정성) | ⬜ | |
+| G2b | 트리거 — jump·call·bark · 우선순위·보류 · return·복귀 이동 · D2·D3 나머지 · 예약어 label | ✅ 2026-12-18 | (이 커밋) |
+| G2c | 공동 행동 · 필이 대상인 행동 · 하루 검증 (도착 시각 대조 · 결정성) | ⬜ 다음 | |
 | G3 | 대화 | ⬜ | |
 | G4 | 레일 + 텍스트 플레이 | ⬜ | |
 | G5 | 회색 박스 맵 (`map/layout.json`에서 생성) | ⬜ | |
 | G6~ | 엿듣기 · 교환·훔치기 · 전투 · 책갈피·저장 · 레일 봇 시험 | ⬜ (그때 제안) | |
 
-**다음 할 일**: G2b
+**다음 할 일**: G2b "결정 대기" 4건 (3장) → G2c
 
 ---
 
@@ -115,6 +115,21 @@ gd_project/
 | 4 | 노라 09:00 출발 = 잡화점 여는 분 → `locked` | **규칙**: FA1 목적지 잠김은 **들어갈 때** 판정 (system FA1) · 실행기 `advance_move` |
 - 반영하며 함께 고친 것: `follow`·`seek`는 상대가 걷는 중이면 상대의 **목적지**로 감 (마못이 걷는 아서를 출발지에서 기다리던 문제)
 
+**G2b ✅ (2026-12-18)** 트리거
+- 한 일: `scripts/core/trigger_runner.gd` — 1분 2·3단계 (조건 평가 → 끊기·처리 구간 이동·보류) · `return`·자동 복귀 이동 · TR11-3/4 · 디버그 화면 구간 칸(⚡트리거·우선순위 · ↩ 복귀 지점 · 보류) · 변환기 `checks.py`(D2·D3 나머지) · 예약어 label 8곳 이름 바꿈 · `tests/test_trigger.tscn`
+- 규칙: TR4(jump·call·bark) · TR5(참이 되는 순간 · 보류) · TR6(once·always·cooldown) · TR7(우선순위 · bark 따로) · TR8(끊김 막기 · force · 컷신) · TR9(resume 네 가지 · 남은 시간 · overtime · 자동 복귀 이동) · TR10(깊이 1 · 끼어든 높은 트리거 · 버려진 트리거 되돌림) · TR11(기준 행 · 일반 = 버림 · force = 대기) · 경계(트리거 없이 `on_` 진입 = 우선순위 0)
+- 검증: 트리거 시험 14개 (가짜 루틴으로 규칙별 — 우선순위·되돌림 · 끊김 막기·force · bark cooldown · TR11-3 · TR11-4 · 복귀 이동 시간 · jump → 본 루틴 · 이동 중 call → continue) · 규칙을 끈 복사본에서 시험이 실패함 · 실제 하루: 바니 23:00 `collapse` → 23:40 `die`가 끼어듦 → `collapse` 보류 뒤 취소 · 로비 필: 아서·마사 `lobby` call → return → 남은 `stay`
+- 단순화 (나중에 맞춤): 이동 중 끊기면 구간의 **가까운 쪽 끝**에서 처리 시작 (TR4-4 길 위 위치 — 오차 ≤ 구간 절반) · 보류 트리거는 노드가 끝난 **다음 분**에 판정 (TR5-2 "노드 종료 시" — 1분 늦음)
+- 예약어 label 이름 바꿈 (4.5): 리타 `return`→`evening`(레일 gate `rita:evening` · plan 9장 표) · `follow`→`with_phil` · 네드 `call`→`boss_call` · 클레어 `call`→`mom_call` · 파티 `open`→`opening` · 묶음 `sleep`→`bedtime` · `free`→`free_talk` · 바니 트리거 id `follow`→`follow_phil`
+
+**G2b 결정 대기** (사용자 확인 뒤 CSV·system 고침 — 그때까지 검사는 경고 `[결정 대기]`, `checks.py` `PENDING`)
+| # | 문제 | ⭐ 제안 |
+|---|---|---|
+| 1 | `stay`에 `anim`도 spot 기본 동작도 없음 **93곳** (4.14 "파이썬 오류") | 규칙을 **경고**로 낮추고 `action.csv` `default_anim`으로 — 동작은 G5 그래픽 때 한꺼번에 채움 |
+| 2 | 브루스 `set phil.stealth` — NPC는 남의 스탯을 못 바꿈 (RS2) | 행 지움 → 돈가방 털기는 필 쪽 행동(`steal` 성공)의 효과로 (G6 훔치기 때 · plan 8.3 은신 +3 그대로) |
+| 3 | 브루스 11:45 `talk tommy`에 `overhear_id` 없음 (`talk`은 required) | 엿듣기 대사 `ov011_change` 추가 (토미 "잔돈 바꿔 주세요" 짧은 두 줄) |
+| 4 | 아서 질식(`choke` 3분)이 끝난 분에 바로 떠나 마사·루시 `follow`가 `absent` (TR13-2 — G2a 2번과 같은 종류) | 아서 `choke` 뒤 `stay` 1분 · cheatsheet 점검 줄을 "도착·떠남 모두"로 |
+
 ### G3 대화
 - 대사 실행기(`?`·`*`·`--`·`->`) · 회색·숨김 선택지 (CH1~CH5) · 기억·효과 · 임시 텍스트 UI
 - 끝나는 기준: 단계 1 대화가 흐름대로 나옴
@@ -151,9 +166,11 @@ gd_project/
 | 조건식 평가기 | `scripts/core/expr_eval.gd` — `칸_x` 식을 `Expression`으로 · 식 안 이름 = 메서드 | 4.5 | G2a |
 | 이동 | `scripts/core/travel.gd` — `place_link` 최단 경로 (시작할 때 계산) | 3.2 TL1~TL3 | G2a |
 | 디버그 화면 | `scenes/debug_sim.tscn` · `scripts/debug/debug_sim.gd` — 시계·속도·NPC 표·기록·루프/단계/필 위치 설정 | RL14-5 | G2a |
-| 시뮬레이션 시험 | `tests/test_sim.tscn` (`-- --dump` = 기록 파일 `user://sim_day.txt`) | — | G2a |
+| 시뮬레이션 시험 | `tests/test_sim.tscn` (`-- --dump` = 기록 파일 `user://sim_day.txt` · `sim_lobby.txt`) | — | G2a |
+| 트리거 | `scripts/core/trigger_runner.gd` (`TriggerRunner`) — 평가·보류·끊기·`return`·복귀 이동 · 처리 구간 상태는 `ActorState`(`handler`·`handler_prio`·`rp`·`pending`·`cut_row`·`forced_wait`) | 4.12 TR4~TR11 | G2b |
+| 트리거 시험 | `tests/test_trigger.tscn` — 가짜 루틴(`ActorState.use_rows` · `Sim.add_actor`)으로 규칙별 | — | G2b |
 
-**1분 처리** (`Sim.step`) — 예약된 세계 변화 → 분 시작 기록 → 강제 시작(TR11) → 노드 실행(이벤트 → NPC, `sheet_num` 순) → 만남 기록 → 다음 분
+**1분 처리** (`Sim.step`) — 예약된 세계 변화 → 분 시작 기록 → 트리거(TR5~TR10) → 강제 시작(TR11) → 노드 실행(이벤트 → NPC, `sheet_num` 순) → 만남 기록 → 다음 분
 - 식은 분 시작 기록을 읽음 — 자기 상태·자기가 이번 분에 쓴 값만 바로 보임 (TR13-1·TR13-2)
 - 같은 분에 다른 사람이 같은 값을 다르게 씀 → 나중 것이 남고 경고 (TR13-3)
 - 판정 순서 4.8: `cond`(→ `else`) → FT1~FT4 → `start` 대기 → FA → 실행 → `next`/`fail` · `clears_fail` 행동은 성공 때 실패 정보를 지움
@@ -226,10 +243,10 @@ gd_project/
 | 묶음 | 구현 | 남은 것 |
 |---|---|---|
 | D1 | ✅ 전체 — 타입·enum · id 형식·중복 · `sheet_num` 중복·999 · 전역 id 중복 · `ref:`(label 제외) · 시트 접두사 · ET1-3 짝 · TR1-3 · 대화 id 중복 · `cfg.` 정의·`set`·미사용(게임 코드의 `cfg_int("…")` 등도 쓴 것으로 셈) | `ref:label`은 G1b |
-| D2 | 첫 줄(식 문법은 이름·괄호만 · 정의 안 된 변수·`mem` · 없는 id) · `mem.` 표기 (4.18) | 예약어 이름 · 상태값 대상 · `target ==` · `set` · `phil_wake`·`phil_cap` 값 등 (G2) |
-| D3 | `label` 3줄 (없음·중복 오류 · 안 가리킴 경고) | 나머지 (G2) |
+| D2 | 첫 줄 (exprs.py) · G2b `checks.py`: 예약어(행동·함수·상태값·식 낱말·enum 값)를 id·변수·label·트리거 id로 · 변수 이름 `.`·id와 같음 · 상태값 대상(필 `.node`·NPC `.active`·이벤트 `.talking`) · 실패 코드 · `set`(타입·`mem`·남의 스탯·관계) · 스탯 이름 · `phil_cap`·`phil_wake reset`·`~N` 그룹 | `target ==` 종류 · `phil_wake` 없는 `end.` 값(exprs가 일부) |
+| D3 | `label` 3줄 · G2b `checks.py`: 0분 고리 · `target`·`param` 종류 · 금지 시간 칸 · `time_required` · `talk`·`overhear` required · NC4·JN6 · `stay` 동작 · `user`·`actor`(ET4) · gather 대상(ET4-5) · 화자(ET4-6) · 이벤트 잠금(ET6-3) | GT5 짝 `join` · GD4 열리지 않은 `release` (G2c) |
 | D4 | ✅ 전체 | — |
-| D5 | ✅ 전체 (`user` 불일치만 G2 D3 `user` 검사와 함께) | `user` |
+| D5 | ✅ 전체 (`user`는 G2b D3) | — |
 | D6~D12 | — | 3장 단계별 (G3 D10 · G4 D11 · G5 D6 · G6~ D8·D9·D12) |
 
 **조건식 다시 쓰기** (G2a · A안) — 조건 칸(`cond`·`start`·`cancel`·`goal`·`unlock_cond` 중 `expr`)마다 `칸_x`를 더함. 원래 식은 오류 메시지용으로 그대로
@@ -284,6 +301,10 @@ gd_project/
 | 2026-12-18 | 예약된 세계 변화(봉인 자동 해제 DL1)는 그 분의 시작 상태에 포함 (기록보다 먼저 적용) | 리타·브루스가 18:00 봉인 해제와 같은 분에 움직임 — CSV 메모도 그 전제 |
 | 2026-12-18 | `.node`는 묶음 안 자동 label을 건너뜀 | `debbie.node == home`이 `go_home` 묶음 안 `sleep` 행에서도 참 |
 | 2026-12-18 | 행동은 이름이 아니라 `action.csv` `base_time`·`end` 뜻·`target` 종류로 처리 | CSV가 바뀌어도 코드가 덜 바뀜 |
+| 2026-12-18 | 트리거는 분 시작 기록으로 평가하고 한 명씩 바로 적용 | 2단계 평가에 쓰는 남의 상태는 모두 분 시작 기록 → 평가와 적용을 나눈 것과 결과가 같음 |
+| 2026-12-18 | 사용자 결정이 필요한 새 검사는 답을 받을 때까지 경고 `[결정 대기]` (`checks.py` `PENDING`) | `--check` 오류 0 규칙을 지키면서 다음 단계를 진행 |
+| 2026-12-18 | `follow`·`seek`는 상대가 걷는 중이면 상대의 목적지로 | 출발지에서 기다리면 따라가는 쪽이 늘 늦음 |
+| 2026-12-18 | 복귀하면 끊긴 노드의 끊김 막기(`interruptible`)도 되돌림 | 처리 구간 마지막 노드 값이 남으면 보류 트리거가 막힌 노드를 끊음 |
 
 ---
 
@@ -320,5 +341,6 @@ gd_project/
 - ~~JSON 모양~~ → 5장 (2026-12-18)
 - ~~조건식을 Godot `Expression`에 넘기는 모양~~ → 5장 "조건식 다시 쓰기" (2026-12-18)
 - (G3) 대사 `ctl` 흐름을 파이썬이 도착 행 번호로 풀지
-- (G2) 묶음 안 label `sleep`(`go_home`)·`free`(`stage_force`)는 예약어(행동 `sleep` · 레일 `go` 값 `free`)와 같음 — D2 예약어 검사를 넣을 때 이름 바꿈 (4.5 "예약어를 label로 못 씀")
+- ~~묶음 안 label `sleep`·`free` 예약어~~ → G2b에서 이름 바꿈 (3장)
+- (G2c) 레일 시트 자체 `label`(`return`·`sleep` 등)은 루틴 label이 아니라 예약어 검사를 하지 않음 — 레일 실행(G4) 때 다시 봄
 - (나중) 내보내기(빌드) 때 `data/*.json`을 넣는 설정 · 한글 글꼴

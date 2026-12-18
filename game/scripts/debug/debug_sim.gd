@@ -1,5 +1,6 @@
 extends Control
-## 디버그 화면 — 시뮬레이션 시계 + NPC별 "지금 장소·구간·행동" 표 + 기록 (md/godot.md G2 · 나중에 디버그 메뉴 RL14-5)
+## 디버그 화면 — 시뮬레이션 시계 + NPC별 "지금 장소·구간·행동" 표 + 기록
+## 구간 칸: ⚡트리거·우선순위 = 처리 구간 중 (↩ = 복귀 지점 있음 call) · 보류 = 기다리는 트리거 (md/godot.md G2 · 나중에 디버그 메뉴 RL14-5)
 ## 화면 구성은 코드로 만든다 (장면 파일은 이 스크립트만 붙임)
 
 const SPEEDS: PackedInt32Array = [1, 20, 200, 2000]
@@ -92,7 +93,12 @@ func _fill_table() -> void:
 		if a.moving:
 			where = "%s → %s %d%%" % [a.leg_from(), a.leg_to(), a.progress(sim.now)]
 		item.set_text(1, where)
-		item.set_text(2, a.node())
+		var node_text: String = a.node()
+		if a.in_handler():
+			node_text += "  ⚡%s·%d%s" % [a.handler if a.handler != "" else "goto", a.handler_prio, " ↩" if not a.rp.is_empty() else ""]
+		if not a.pending.is_empty():
+			node_text += "  보류 " + ",".join(a.pending)
+		item.set_text(2, node_text)
 		item.set_text(3, _doing(a))
 		item.set_text(4, "" if a.fail == "" else "%s %s" % [a.fail, Sim.clock(a.fail_time)])
 		if a.is_event:

@@ -2,7 +2,7 @@
   "sheet": "npc_017",
   "kind": "routine",
   "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
-  "labels": {"festival": 4, "car": 14, "tire": 15, "fixed": 16, "n_late": 18, "quiz": 20, "party": 24, "home": 25, "go_home#1.sleep": 26},
+  "labels": {"festival": 4, "car": 14, "tire": 15, "fixed": 16, "n_late": 18, "quiz": 20, "party": 24, "home": 25, "go_home#1.bedtime": 26},
   "rows": [
     {"_line": 4, "end": 390, "action": "stay", "spot": "bed_1", "next": 1, "else": 1, "fail": 1},
     {"_line": 5, "action": "move", "target": "lodg_dining", "next": 2, "else": 2, "fail": 2},
@@ -30,7 +30,7 @@
     {"_line": 27, "action": "move", "target": "church_hall", "next": 24, "else": 24, "fail": 24},
     {"_line": 28, "label": "party", "action": "join", "target": "party", "talk_id": "tk017_party", "fail": 25, "next": 25, "else": 25},
     {"_line": 29, "action": "move", "target": "lodg_rm2", "_tpl_line": 8, "_tpl": "go_home#1", "label": "home", "next": 26, "else": 26, "fail": 26},
-    {"_line": 29, "label": "go_home#1.sleep", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#1", "next": 27, "else": 27, "fail": 27},
+    {"_line": 29, "label": "go_home#1.bedtime", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#1", "next": 27, "else": 27, "fail": 27},
     {"_line": 29, "action": "end", "_tpl_line": 10, "_tpl": "go_home#1", "next": -1, "else": -1, "fail": -1}
   ]
 }

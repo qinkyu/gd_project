@@ -2,10 +2,10 @@
   "sheet": "event_002",
   "kind": "routine",
   "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
-  "labels": {"open": 1, "open_s": 3, "piano": 4, "piano_empty": 6, "piano_after": 7, "praise": 9, "blessing": 15, "dance": 19, "auction": 20, "auction_s": 22, "p_late": 23, "close": 24, "close_s": 26, "bye": 27, "on_phil_piano": 29},
+  "labels": {"opening": 1, "open_s": 3, "piano": 4, "piano_empty": 6, "piano_after": 7, "praise": 9, "blessing": 15, "dance": 19, "auction": 20, "auction_s": 22, "p_late": 23, "close": 24, "close_s": 26, "bye": 27, "on_phil_piano": 29},
   "rows": [
     {"_line": 4, "start_force": true, "start": 1170, "action": "gather", "target": "arthur?|samuel?|maria?|rita?|nora?|nancy?|lucy?|martha?|ned?|bruce?|fred?|debbie?|frank?|claire?|tommy?", "next": 1, "else": 1, "fail": 1},
-    {"_line": 5, "label": "open", "cond": "near(arthur, party)", "duration": 5, "action": "stay", "actor": "arthur", "overhear_id": "ove002_open_arthur", "else": 3, "anim": "speech", "next": 2, "fail": 2, "cond_x": "near(\"arthur\", \"party\")"},
+    {"_line": 5, "label": "opening", "cond": "near(arthur, party)", "duration": 5, "action": "stay", "actor": "arthur", "overhear_id": "ove002_open_arthur", "else": 3, "anim": "speech", "next": 2, "fail": 2, "cond_x": "near(\"arthur\", \"party\")"},
     {"_line": 6, "action": "goto", "next": 4, "else": 3, "fail": 3},
     {"_line": 7, "label": "open_s", "cond": "near(samuel, party)", "duration": 5, "action": "stay", "actor": "samuel", "overhear_id": "ove002_open_samuel", "anim": "speech", "next": 4, "else": 4, "fail": 4, "cond_x": "near(\"samuel\", \"party\")"},
     {"_line": 8, "label": "piano", "cond": "near(maria, party)", "end": 1190, "action": "stay", "actor": "maria", "overhear_id": "ove002_piano", "else": 6, "anim": "play_piano", "next": 5, "fail": 5, "cond_x": "near(\"maria\", \"party\")"},

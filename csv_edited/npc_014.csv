@@ -6,7 +6,7 @@ string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,re
 ,,,,,unlock,,psych_clinic,,,,,,,,,,,개원 — 단계 3 필이 09:13쯤 도착 (RL11-2 · 09:10 전)
 ,,,,,move,,psych_clinic_office,,,,,,,,,,,08:50 도착
 am,,,,10:20,stay,,,,tk014_counsel,mo014_spring,,,,,seat_doctor,write,정신과에서 서류를 쓰는 클레어를 봤다,"오전 상담 (마을 환자는 루틴 없음 = 의뢰서 정리) · 혼잣말 ""봄이 오면…… 정말 봄이 오면."" / 자유: 필이 말 걸면 상담 tk014_counsel (증거 ①~③ · 증명 *proof → 연구 상담 · 데이트 제안 — 모두 필의 선택지) / 단계 3은 트리거 counsel"
-call,,10:20,1,,stay,,,,,mo014_call,,,,FALSE,seat_doctor,phone_ignore,정신과에서 울리는 전화를 받지 않는 클레어를 봤다,"10:20 어머니 전화 — 받지 않음 · 혼잣말 ""……오늘도 정확하네."" (plan 9.5 ①)"
+mom_call,,10:20,1,,stay,,,,,mo014_call,,,,FALSE,seat_doctor,phone_ignore,정신과에서 울리는 전화를 받지 않는 클레어를 봤다,"10:20 어머니 전화 — 받지 않음 · 혼잣말 ""……오늘도 정확하네."" (plan 9.5 ①)"
 ,"near(claire, phil) && chose(tk014_counsel, predict)",,,10:30,interrupt,,phil,,tk014_recital,,am2,,am2,,,,,"② 필이 전화를 미리 맞힘 → ""우연이거나 조사했겠죠……"" 발표회 이야기 (대사 효과 mem.claire_recital)"
 ,"near(claire, phil)",,,,bark,,,bk014_mom,,,,,,,,,,"""엄마예요. 매일 이 시간에 걸어요."""
 am2,,,,11:51,stay,,,,tk014_counsel,mo014_spring,,,,,seat_doctor,write,정신과에서 서류를 쓰는 클레어를 봤다,단계 3 필은 11:50까지 대기실에서 기다릴 수 있음 (레일 to_van)

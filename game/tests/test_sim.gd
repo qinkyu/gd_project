@@ -56,11 +56,36 @@ func _ready() -> void:
 		f.store_string("\n".join(sim.log_lines) + "\n\n# 도착\n" + "\n".join(sim.arrivals) + "\n")
 		print("  기록 파일: " + ProjectSettings.globalize_path("user://sim_day.txt"))
 
+	# 5. 트리거 call → return (G2b) — 필을 로비에 두면 아서·마사의 lobby call이 걸리고 끊긴 노드로 돌아옴
+	var lobby: Sim = Sim.new()
+	lobby.setup(1, {}, "lodg_lobby")
+	lobby.run_day()
+	var lobby_errors: PackedStringArray = lobby.errors + lobby.eval.errors
+	_check(lobby_errors.is_empty(), "로비 필 하루 — 실행 오류 없음 %s" % str(lobby_errors.slice(0, 5)))
+	var trig_lines: PackedStringArray = []
+	for line: String in lobby.log_lines:
+		if line.contains("트리거") or line.contains("return") or line.contains("처리 구간") or line.contains("보류"):
+			trig_lines.append(line)
+	print("  로비 필 트리거 기록:\n    " + "\n    ".join(trig_lines.slice(0, 40)))
+	_check(_has(trig_lines, "arthur 트리거 lobby → call"), "아서 lobby call 발동")
+	_check(_has(trig_lines, "arthur return →"), "아서 return으로 끊긴 노드 복귀")
+	if OS.get_cmdline_user_args().has("--dump"):
+		var f2: FileAccess = FileAccess.open("user://sim_lobby.txt", FileAccess.WRITE)
+		f2.store_string("\n".join(lobby.log_lines) + "\n\n# 도착\n" + "\n".join(lobby.arrivals) + "\n")
+
 	probe.close()
 	sim.close()
 	again.close()
+	lobby.close()
 	print("시뮬레이션 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
+
+
+func _has(lines: PackedStringArray, part: String) -> bool:
+	for line: String in lines:
+		if line.contains(part):
+			return true
+	return false
 
 
 func _check(ok: bool, label: String) -> void:

@@ -91,7 +91,7 @@ func _test_routines() -> void:
 		"square 첫 행 = command · tk003_square · end 07:18(438)")
 	_check(str(first.get("cond", "")) == "mem.rail_stage == 3" and int(first.get("start", 0)) == 420, "tpl 행의 cond·start가 펼친 첫 행에 붙음")
 	_check(int(first.get("next", -2)) == sq + 2 and int(first.get("fail", -2)) == sq + 2, "_after = 묶음 다음 행 (sq+2)")
-	var free_row: int = Data.label_row("npc_003", "stage_force#1.free")
+	var free_row: int = Data.label_row("npc_003", "stage_force#1.free_talk")
 	_check(free_row == sq + 1 and str(rita[free_row].get("cond", "")) == "near(rita, phil) && !talked(tk003_square)", "묶음 안 label 고유화 · {self.id}·{talk} 대입")
 
 	# go_home = {self.home}·{self.bed} (아서 lodg… 주인방)

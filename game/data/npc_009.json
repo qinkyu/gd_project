@@ -2,7 +2,7 @@
   "sheet": "npc_009",
   "kind": "routine",
   "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
-  "labels": {"prep": 4, "serve_am": 5, "tray": 7, "lunch": 10, "lobby": 13, "dinner": 15, "to_party": 16, "party": 17, "after": 18, "home": 19, "night": 23, "n_sleep": 24, "alone": 26, "go_home#1.sleep": 27, "on_choke": 29},
+  "labels": {"prep": 4, "serve_am": 5, "tray": 7, "lunch": 10, "lobby": 13, "dinner": 15, "to_party": 16, "party": 17, "after": 18, "home": 19, "night": 23, "n_sleep": 24, "alone": 26, "go_home#1.bedtime": 27, "on_choke": 29},
   "rows": [
     {"_line": 4, "end": 363, "action": "stay", "spot": "bed_1", "anim": "dress", "next": 1, "else": 1, "fail": 1},
     {"_line": 5, "action": "move", "target": "restaurant_front", "next": 2, "else": 2, "fail": 2},
@@ -31,7 +31,7 @@
     {"_line": 28, "label": "n_sleep", "action": "sleep", "spot": "bed_1", "next": 25, "else": 25, "fail": 25},
     {"_line": 29, "action": "end", "next": 26, "else": 26, "fail": 26},
     {"_line": 30, "action": "move", "target": "lodg_rm3", "_tpl_line": 8, "_tpl": "go_home#1", "label": "alone", "next": 27, "else": 27, "fail": 27},
-    {"_line": 30, "label": "go_home#1.sleep", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#1", "next": 28, "else": 28, "fail": 28},
+    {"_line": 30, "label": "go_home#1.bedtime", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#1", "next": 28, "else": 28, "fail": 28},
     {"_line": 30, "action": "end", "_tpl_line": 10, "_tpl": "go_home#1", "next": 29, "else": 29, "fail": 29},
     {"_line": 31, "label": "on_choke", "action": "bark", "param": "bk009_choke", "next": 30, "else": 30, "fail": 30},
     {"_line": 32, "cond": "arthur.node != choke", "end": 1170, "action": "wait_until", "interruptible": false, "anim": "panic", "next": 31, "else": 31, "fail": 31, "cond_x": "v(\"arthur\", \"node\") != \"choke\""},

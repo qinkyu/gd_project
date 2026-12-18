@@ -2,7 +2,7 @@
   "sheet": "npc_010",
   "kind": "routine",
   "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
-  "labels": {"snow": 4, "change": 6, "climb": 13, "tree_fall": 14, "run": 16, "party": 20, "home": 21, "go_home#1.sleep": 22, "hurt": 25, "h_alone": 28, "rest": 29, "go_home#2.sleep": 31},
+  "labels": {"snow": 4, "change": 6, "climb": 13, "tree_fall": 14, "run": 16, "party": 20, "home": 21, "go_home#1.bedtime": 22, "hurt": 25, "h_alone": 28, "rest": 29, "go_home#2.bedtime": 31},
   "rows": [
     {"_line": 4, "end": 430, "action": "stay", "spot": "bed_1", "next": 1, "else": 1, "fail": 1},
     {"_line": 5, "action": "move", "target": "piano_acad", "next": 2, "else": 2, "fail": 2},
@@ -26,7 +26,7 @@
     {"_line": 23, "action": "move", "target": "church_hall", "next": 20, "else": 20, "fail": 20},
     {"_line": 24, "label": "party", "action": "join", "target": "party", "talk_id": "tk010_party", "fail": 21, "next": 21, "else": 21},
     {"_line": 25, "action": "move", "target": "piano_acad_tommy", "_tpl_line": 8, "_tpl": "go_home#1", "label": "home", "next": 22, "else": 22, "fail": 22},
-    {"_line": 25, "label": "go_home#1.sleep", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#1", "next": 23, "else": 23, "fail": 23},
+    {"_line": 25, "label": "go_home#1.bedtime", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#1", "next": 23, "else": 23, "fail": 23},
     {"_line": 25, "action": "end", "_tpl_line": 10, "_tpl": "go_home#1", "next": 24, "else": 24, "fail": 24},
     {"_line": 26, "action": "end", "next": 25, "else": 25, "fail": 25},
     {"_line": 27, "label": "hurt", "cond": "near(tommy, maria)", "end": 860, "action": "wait_until", "fail": 28, "spot": "tree", "anim": "cry", "next": 26, "else": 26, "cond_x": "near(\"tommy\", \"maria\")"},
@@ -35,7 +35,7 @@
     {"_line": 30, "label": "h_alone", "action": "move", "target": "piano_acad_tommy", "next": 29, "else": 29, "fail": 29},
     {"_line": 31, "label": "rest", "end": 1290, "action": "stay", "talk_id": "tk010_hurt", "spot": "bed_1", "anim": "cast", "next": 30, "else": 30, "fail": 30},
     {"_line": 32, "action": "move", "target": "piano_acad_tommy", "_tpl_line": 8, "_tpl": "go_home#2", "next": 31, "else": 31, "fail": 31},
-    {"_line": 32, "label": "go_home#2.sleep", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#2", "next": 32, "else": 32, "fail": 32},
+    {"_line": 32, "label": "go_home#2.bedtime", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#2", "next": 32, "else": 32, "fail": 32},
     {"_line": 32, "action": "end", "_tpl_line": 10, "_tpl": "go_home#2", "next": -1, "else": -1, "fail": -1}
   ]
 }

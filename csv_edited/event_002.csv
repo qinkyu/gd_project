@@ -2,7 +2,7 @@ label,cond,start,duration,end,action,actor,target,param,talk_id,overhear_id,next
 string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,ref:dialogue,ref:label,ref:label,ref:label,bool,string,string,string,string
 라벨,조건,시작,지속(분),끝,행동,수행자(이벤트),대상,추가 값,참여 대화,엿듣기 대화,성공 시,조건 거짓 시,실패 시,끊김 가능,위치,동작,일지,메모
 ,,!19:30,,,gather,,arthur?|samuel?|maria?|rita?|nora?|nancy?|lucy?|martha?|ned?|bruce?|fred?|debbie?|frank?|claire?|tommy?,,,,,,,,,,,모두 선택 참여 · 누가 오는지는 각자 루틴 (plan 4.5)
-open,"near(arthur, party)",,5,,stay,arthur,,,,ove002_open_arthur,,open_s,,,,speech,,19:30 그 시각에 아서가 있으면 아서
+opening,"near(arthur, party)",,5,,stay,arthur,,,,ove002_open_arthur,,open_s,,,,speech,,19:30 그 시각에 아서가 있으면 아서
 ,,,,,goto,,,,,,piano,,,,,,,
 open_s,"near(samuel, party)",,5,,stay,samuel,,,,ove002_open_samuel,,,,,,speech,,아서가 없으면 사무엘 대리 사회 (plan 8.5 arthur_choke)
 piano,"near(maria, party)",,,19:50,stay,maria,,,,ove002_piano,,piano_empty,,,,play_piano,,마리아 연주 19:35~19:50 · 필이 치면 event_002_trg → on_phil_piano (plan 8.5 party_piano)

@@ -2,7 +2,7 @@
   "sheet": "npc_013",
   "kind": "routine",
   "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
-  "labels": {"ice_work": 3, "doubt": 6, "wed": 8, "wedding": 10, "w_done": 11, "party": 15, "home": 16, "go_home#1.sleep": 17, "no_wed": 19, "f_alone": 24, "on_flee": 26, "on_caught": 35},
+  "labels": {"ice_work": 3, "doubt": 6, "wed": 8, "wedding": 10, "w_done": 11, "party": 15, "home": 16, "go_home#1.bedtime": 17, "no_wed": 19, "f_alone": 24, "on_flee": 26, "on_caught": 35},
   "rows": [
     {"_line": 4, "end": 590, "action": "stay", "spot": "bed_2", "anim": "dress", "next": 1, "else": 1, "fail": 1},
     {"_line": 5, "action": "unlock", "target": "house_fred", "next": 2, "else": 2, "fail": 2},
@@ -21,7 +21,7 @@
     {"_line": 18, "action": "move", "target": "church_hall", "next": 15, "else": 15, "fail": 15},
     {"_line": 19, "label": "party", "end": 1180, "action": "join", "target": "party", "talk_id": "tk013_party", "next": 16, "fail": 16, "else": 16},
     {"_line": 20, "action": "move", "target": "house_fred_bedroom", "_tpl_line": 8, "_tpl": "go_home#1", "label": "home", "next": 17, "else": 17, "fail": 17},
-    {"_line": 20, "label": "go_home#1.sleep", "action": "sleep", "spot": "bed_2", "_tpl_line": 9, "_tpl": "go_home#1", "next": 18, "else": 18, "fail": 18},
+    {"_line": 20, "label": "go_home#1.bedtime", "action": "sleep", "spot": "bed_2", "_tpl_line": 9, "_tpl": "go_home#1", "next": 18, "else": 18, "fail": 18},
     {"_line": 20, "action": "end", "_tpl_line": 10, "_tpl": "go_home#1", "next": 19, "else": 19, "fail": 19},
     {"_line": 21, "label": "no_wed", "action": "lock", "target": "house_fred", "next": 20, "else": 20, "fail": 20},
     {"_line": 22, "action": "move", "target": "park", "next": 21, "else": 21, "fail": 21},

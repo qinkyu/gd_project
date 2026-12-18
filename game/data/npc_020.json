@@ -2,7 +2,7 @@
   "sheet": "npc_020",
   "kind": "routine",
   "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
-  "labels": {"chapel": 3, "wedding": 5, "w_cancel": 6, "w_after": 7, "prep": 10, "party": 11, "close": 12, "home": 15, "go_home#1.sleep": 16, "on_barney": 18},
+  "labels": {"chapel": 3, "wedding": 5, "w_cancel": 6, "w_after": 7, "prep": 10, "party": 11, "close": 12, "home": 15, "go_home#1.bedtime": 16, "on_barney": 18},
   "rows": [
     {"_line": 4, "end": 450, "action": "stay", "spot": "bed_1", "next": 1, "else": 1, "fail": 1},
     {"_line": 5, "action": "move", "target": "church", "next": 2, "else": 2, "fail": 2},
@@ -20,7 +20,7 @@
     {"_line": 17, "end": 1335, "action": "stay", "spot": "altar", "next": 14, "else": 14, "fail": 14},
     {"_line": 18, "action": "lock", "target": "church", "next": 15, "else": 15, "fail": 15},
     {"_line": 19, "action": "move", "target": "church_rectory", "_tpl_line": 8, "_tpl": "go_home#1", "label": "home", "next": 16, "else": 16, "fail": 16},
-    {"_line": 19, "label": "go_home#1.sleep", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#1", "next": 17, "else": 17, "fail": 17},
+    {"_line": 19, "label": "go_home#1.bedtime", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#1", "next": 17, "else": 17, "fail": 17},
     {"_line": 19, "action": "end", "_tpl_line": 10, "_tpl": "go_home#1", "next": 18, "else": 18, "fail": 18},
     {"_line": 20, "label": "on_barney", "action": "interrupt", "target": "phil", "talk_id": "tk020_barney", "next": 19, "else": 19, "fail": 19},
     {"_line": 21, "action": "return", "next": -1, "else": -1, "fail": -1}

@@ -2,7 +2,7 @@
   "sheet": "npc_016",
   "kind": "routine",
   "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
-  "labels": {"practice": 5, "hurt": 11, "calm": 16, "lesson": 17, "nurse": 22, "go_home#1.sleep": 24, "eve": 27, "prep": 29, "party": 30, "home": 31, "go_home#2.sleep": 32},
+  "labels": {"practice": 5, "hurt": 11, "calm": 16, "lesson": 17, "nurse": 22, "go_home#1.bedtime": 24, "eve": 27, "prep": 29, "party": 30, "home": 31, "go_home#2.bedtime": 32},
   "rows": [
     {"_line": 4, "end": 410, "action": "stay", "spot": "bed_2", "next": 1, "else": 1, "fail": 1},
     {"_line": 5, "action": "move", "target": "piano_acad", "next": 2, "else": 2, "fail": 2},
@@ -28,7 +28,7 @@
     {"_line": 25, "cond": "!tommy_saved", "action": "move", "target": "piano_acad_tommy", "else": 27, "next": 22, "fail": 22, "cond_x": "!day(\"tommy_saved\")"},
     {"_line": 26, "label": "nurse", "end": 1350, "action": "stay", "talk_id": "tk016_nurse", "overhear_id": "mo016_nurse", "next": 23, "else": 23, "fail": 23},
     {"_line": 27, "action": "move", "target": "piano_acad_bedroom", "_tpl_line": 8, "_tpl": "go_home#1", "next": 24, "else": 24, "fail": 24},
-    {"_line": 27, "label": "go_home#1.sleep", "action": "sleep", "spot": "bed_2", "_tpl_line": 9, "_tpl": "go_home#1", "next": 25, "else": 25, "fail": 25},
+    {"_line": 27, "label": "go_home#1.bedtime", "action": "sleep", "spot": "bed_2", "_tpl_line": 9, "_tpl": "go_home#1", "next": 25, "else": 25, "fail": 25},
     {"_line": 27, "action": "end", "_tpl_line": 10, "_tpl": "go_home#1", "next": 26, "else": 26, "fail": 26},
     {"_line": 28, "action": "end", "next": 27, "else": 27, "fail": 27},
     {"_line": 29, "label": "eve", "end": 1135, "action": "stay", "talk_id": "tk016_chat", "overhear_id": "mo016_evening", "next": 28, "else": 28, "fail": 28},
@@ -36,7 +36,7 @@
     {"_line": 31, "label": "prep", "end": 1170, "action": "stay", "talk_id": "tk016_chat", "overhear_id": "mo016_party", "next": 30, "else": 30, "fail": 30},
     {"_line": 32, "label": "party", "action": "join", "target": "party", "talk_id": "tk016_party", "fail": 31, "next": 31, "else": 31},
     {"_line": 33, "action": "move", "target": "piano_acad_bedroom", "_tpl_line": 8, "_tpl": "go_home#2", "label": "home", "next": 32, "else": 32, "fail": 32},
-    {"_line": 33, "label": "go_home#2.sleep", "action": "sleep", "spot": "bed_2", "_tpl_line": 9, "_tpl": "go_home#2", "next": 33, "else": 33, "fail": 33},
+    {"_line": 33, "label": "go_home#2.bedtime", "action": "sleep", "spot": "bed_2", "_tpl_line": 9, "_tpl": "go_home#2", "next": 33, "else": 33, "fail": 33},
     {"_line": 33, "action": "end", "_tpl_line": 10, "_tpl": "go_home#2", "next": -1, "else": -1, "fail": -1}
   ]
 }

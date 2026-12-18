@@ -2,7 +2,7 @@
   "sheet": "npc_011",
   "kind": "routine",
   "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
-  "labels": {"check": 2, "breakfast": 5, "load": 9, "inspect": 12, "change": 15, "depart": 19, "unload": 24, "hurt": 28, "to_bar": 29, "bar": 30, "home": 31, "go_home#1.sleep": 32, "helped": 34, "party": 38, "b_lost": 39, "on_no_tomorrow": 48},
+  "labels": {"check": 2, "breakfast": 5, "load": 9, "inspect": 12, "change": 15, "depart": 19, "unload": 24, "hurt": 28, "to_bar": 29, "bar": 30, "home": 31, "go_home#1.bedtime": 32, "helped": 34, "party": 38, "b_lost": 39, "on_no_tomorrow": 48},
   "rows": [
     {"_line": 4, "end": 377, "action": "stay", "spot": "bed_1", "next": 1, "else": 1, "fail": 1},
     {"_line": 5, "action": "move", "target": "piano_acad_front", "next": 2, "else": 2, "fail": 2},
@@ -36,7 +36,7 @@
     {"_line": 33, "label": "to_bar", "action": "move", "target": "bar", "next": 30, "else": 30, "fail": 30},
     {"_line": 34, "label": "bar", "end": 1320, "action": "stay", "talk_id": "tk011_no_tomorrow", "overhear_id": "ov011_bar", "spot": "seat_bar", "next": 31, "else": 31, "fail": 31},
     {"_line": 35, "action": "move", "target": "piano_acad_bedroom", "_tpl_line": 8, "_tpl": "go_home#1", "label": "home", "next": 32, "else": 32, "fail": 32},
-    {"_line": 35, "label": "go_home#1.sleep", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#1", "next": 33, "else": 33, "fail": 33},
+    {"_line": 35, "label": "go_home#1.bedtime", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#1", "next": 33, "else": 33, "fail": 33},
     {"_line": 35, "action": "end", "_tpl_line": 10, "_tpl": "go_home#1", "next": 34, "else": 34, "fail": 34},
     {"_line": 36, "label": "helped", "action": "bark", "param": "bk011_thanks", "next": 35, "else": 35, "fail": 35},
     {"_line": 37, "action": "move", "target": "piano_acad_bedroom", "next": 36, "else": 36, "fail": 36},

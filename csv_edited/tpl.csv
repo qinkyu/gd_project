@@ -6,8 +6,8 @@ breakfast,work,,,,,,move,,lodg_dining,,,,,,,,,,,숙소 식당에서 아침 먹�
 ,,,,,,,move,,{work},,,,,,,,,,,
 #────────── go_home,,,,,,,,,,,,,,,,,,,,
 go_home,,,,,,,move,,{self.home},,,,,,,,,,,집에 가서 잠 / 루틴 끝
-,,sleep,,,,,sleep,,,,,,,,,,{self.bed},,,day_end까지 자기 침대에서 잠
+,,bedtime,,,,,sleep,,,,,,,,,,{self.bed},,,day_end까지 자기 침대에서 잠
 ,,,,,,,end,,,,,,,,,,,,,
 #────────── stage_force,,,,,,,,,,,,,,,,,,,,
 stage_force,act|place|talk|end|quit,,,,,{end},{act},,phil,{place},{talk},,_after,,_after,,,,,레일 단계 노드 (6.6 RL12) — 부르는 tpl 행의 cond(단계 조건)·start·label이 이 행에 붙음 (TP4) / 조건 참 = 대사 + 강제 행동(command·escort) · 실패(필이 안 따름)도 묶음 다음 행으로
-,,free,"near({self.id}, phil) && !talked({talk})",,,{end},interrupt,,phil,,{talk},,,,{quit},,,,,조건 거짓(다른 단계·자유) = 필이 곁에 있고 아직 안 들었으면 같은 대사만 · 아니면 묶음 다음 행 / 대사의 ->fail = {quit} (_after면 다음 행)
+,,free_talk,"near({self.id}, phil) && !talked({talk})",,,{end},interrupt,,phil,,{talk},,,,{quit},,,,,조건 거짓(다른 단계·자유) = 필이 곁에 있고 아직 안 들었으면 같은 대사만 · 아니면 묶음 다음 행 / 대사의 ->fail = {quit} (_after면 다음 행)

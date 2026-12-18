@@ -14,6 +14,7 @@ var world: WorldState = WorldState.new()
 var travel: Travel = Travel.new()
 var eval: ExprEval
 var runner: RoutineRunner
+var triggers: TriggerRunner
 var actors: Array[ActorState] = []  # 처리 순서: 이벤트 → NPC, sheet_num 오름차순 (TR13-3)
 var phil: ActorState = ActorState.new()  # 필 대역 (G2: 가만히 있는 필)
 var last_end: Dictionary = {}  # 지난 루프 결과 end.값 (4.17)
@@ -29,6 +30,7 @@ var _scheduled: Array[Dictionary] = []  # {time, place, state}
 func _init() -> void:
 	eval = ExprEval.new(self)
 	runner = RoutineRunner.new(self)
+	triggers = TriggerRunner.new(self)
 
 
 ## 하루 준비. mem_override = {"rail_stage": 3} 같은 기억 값 · phil_place = 필 대역 위치
@@ -78,6 +80,7 @@ func _make(id: String, sheet_name: String, start_place: String) -> ActorState:
 	a.place = start_place
 	if Data.sheet_names().has(sheet_name):
 		a.setup_rows(sheet_name)
+		triggers.load_for(a)
 	else:
 		a.phase = ActorState.Phase.DONE
 	actors.append(a)
@@ -89,6 +92,15 @@ func _make(id: String, sheet_name: String, start_place: String) -> ActorState:
 func close() -> void:
 	eval.sim = null
 	runner.sim = null
+	triggers.sim = null
+
+
+## 시험용 — 준비가 끝난 하루에 가짜 루틴 한 명을 더함 (맨 뒤 순서)
+func add_actor(a: ActorState) -> void:
+	a.order = 9000 + actors.size()
+	actors.append(a)
+	_by_id[a.id] = a
+	a.take_snapshot()
 
 
 func actor(id: String) -> ActorState:
@@ -106,8 +118,9 @@ func step() -> bool:
 	for a: ActorState in actors:
 		a.take_snapshot()
 	phil.take_snapshot()
-	# 2·3. 트리거 (G2b) · 강제 시작 ! (TR11)
+	# 2·3. 트리거 (TR5~TR10) · 강제 시작 ! (TR11)
 	for a: ActorState in actors:
+		triggers.run(a)
 		_force_start(a)
 	# 4. 노드 실행
 	for a: ActorState in actors:
@@ -123,25 +136,45 @@ func run_day() -> void:
 		pass
 
 
-## 본 루틴에서 지금 행보다 아래 · 시각이 지난 ! 행 중 가장 아래 행으로 (TR11-1·TR11-2)
+## 기준 행보다 아래 · 시각이 지난 ! 행 중 가장 아래 행으로 (TR11-1·TR11-2)
+## 기준 행 = 지금 본 루틴 행, 처리 구간 중이면 트리거가 끊은 행
 func _force_start(a: ActorState) -> void:
-	if a.phase == ActorState.Phase.DONE and a.pc >= a.rows.size():
+	if a.rows.is_empty():
 		return
+	var base: int = a.cut_row if a.in_handler() else a.pc
 	var target: int = -1
-	if a.pc >= a.first_on:
-		return  # 처리 구간 중은 G2b (TR11-3·TR11-4)
-	for i: int in range(a.pc + 1, a.first_on):
+	for i: int in range(maxi(base + 1, 0), a.first_on):
 		var r: Dictionary = a.rows[i]
 		if bool(r.get("start_force", false)) and int(r.get("start", 0)) <= now and not a.forced_done.has(i):
 			target = i
-	if target < 0:
+	if target < 0 or target == a.forced_wait:
 		return
-	log_event(a, "강제 시작 → %s줄 (지금 노드 중단 · 실패 아님 4.7)" % str(a.rows[target].get("_line", "?")))
+	if a.in_handler():
+		if a.handler_force:
+			a.forced_wait = target  # TR11-4 force 처리 구간이 이김 — 끝나는 순간 시작
+			log_event(a, "강제 시작 %s줄 대기 (force 처리 구간 중 · TR11-4)" % str(a.rows[target].get("_line", "?")))
+			return
+		# TR11-3 일반 처리 구간 → 버림, 그 트리거는 소모 (보류로 되돌리지 않음)
+		log_event(a, "처리 구간 %s 버림 (강제 시작 TR11-3)" % (a.handler if a.handler != "" else "on_"))
+		a.handler = ""
+		a.handler_prio = -1
+		a.handler_force = false
+		a.rp = {}
+		a.cut_row = -1
+		a.returning = {}
+	start_forced(a, target, "지금 노드 중단 · 실패 아님 4.7")
+
+
+func start_forced(a: ActorState, row: int, why: String) -> void:
+	log_event(a, "강제 시작 → %s줄 (%s)" % [str(a.rows[row].get("_line", "?")), why])
 	a.moving = false
 	a.sleeping = false
-	a.pc = target
+	a.busy_until = -1
+	a.chase = ""
+	a.pc = row
 	a.phase = ActorState.Phase.FRESH
-	a.forced_done[target] = true
+	a.skip_late = true
+	a.forced_done[row] = true
 
 
 func schedule_door(time: int, place: String, state: String) -> void:

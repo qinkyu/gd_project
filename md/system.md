@@ -1400,7 +1400,7 @@ label | cond      | action | target    | param
 | TP2 | `params`(첫 행만) = 받는 값 이름 (여러 개는 `\|`). 본문에서 `{work}`로 사용 |
 | TP3 | **예약 이름 `{self.…}`** = 쓰는 NPC의 `character.csv` 값 자동 대입 (예: `{self.home}`, `{self.bed}`, `{self.id}`) |
 | TP4 | `tpl` 행: `target` = 묶음 이름, `param` = `key=value` (여러 개는 `\|`). `tpl` 행의 `cond`·`start`·`label`은 **펼친 첫 행**에 붙음 |
-| TP5 | 묶음 안 `label`은 펼칠 때 자동 고유화 (예: `breakfast#1.sleep`) → 여러 번 써도 충돌 없음 |
+| TP5 | 묶음 안 `label`은 펼칠 때 자동 고유화 (예: `go_home#1.bedtime`) → 여러 번 써도 충돌 없음 |
 | TP6 | 묶음 안에서 다른 묶음 `tpl` 허용, 순환은 오류 |
 | TP7 | `tpl`은 **작성용** — `action.csv`의 런타임 행동이 아님 (아이템 사용 행동 `use`와 다름, 5.4 IA). `data/`에는 펼친 행만 남고, 파이썬이 펼친 결과를 보고서로 출력 |
 | TP8 | 모든 NPC·이벤트가 공유하는 공용 라이브러리. `#` 주석 행으로 묶음 구분 |

@@ -2,7 +2,7 @@
   "sheet": "npc_007",
   "kind": "routine",
   "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
-  "labels": {"guard": 2, "office": 4, "truck": 6, "lunch": 9, "lobby": 15, "lb_miss": 17, "lb_back": 18, "office_pm": 19, "party": 21, "home": 22, "go_home#1.sleep": 23, "probe": 25, "on_chase": 28, "on_report": 30, "on_stop": 32, "on_ar_go": 33, "on_ar_lost": 40, "on_card": 42},
+  "labels": {"guard": 2, "office": 4, "truck": 6, "lunch": 9, "lobby": 15, "lb_miss": 17, "lb_back": 18, "office_pm": 19, "party": 21, "home": 22, "go_home#1.bedtime": 23, "probe": 25, "on_chase": 28, "on_report": 30, "on_stop": 32, "on_ar_go": 33, "on_ar_lost": 40, "on_card": 42},
   "rows": [
     {"_line": 4, "end": 390, "action": "stay", "spot": "bed_1", "anim": "dress", "next": 1, "else": 1, "fail": 1},
     {"_line": 5, "action": "move", "target": "town_square", "next": 2, "else": 2, "fail": 2},
@@ -27,7 +27,7 @@
     {"_line": 24, "action": "move", "target": "church_hall", "next": 21, "else": 21, "fail": 21},
     {"_line": 25, "label": "party", "end": 1180, "action": "join", "target": "party", "talk_id": "tk007_party", "next": 22, "fail": 22, "else": 22},
     {"_line": 26, "action": "move", "target": "house_frank_bedroom", "_tpl_line": 8, "_tpl": "go_home#1", "label": "home", "next": 23, "else": 23, "fail": 23},
-    {"_line": 26, "label": "go_home#1.sleep", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#1", "next": 24, "else": 24, "fail": 24},
+    {"_line": 26, "label": "go_home#1.bedtime", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#1", "next": 24, "else": 24, "fail": 24},
     {"_line": 26, "action": "end", "_tpl_line": 10, "_tpl": "go_home#1", "next": 25, "else": 25, "fail": 25},
     {"_line": 27, "label": "probe", "end": 810, "action": "stay", "talk_id": "tk007_probe", "spot": "truck_side", "anim": "investigate", "journal": "수송차 앞에서 수사하는 프랭크를 봤다", "next": 26, "else": 26, "fail": 26},
     {"_line": 28, "action": "move", "target": "police_station", "next": 27, "else": 27, "fail": 27},

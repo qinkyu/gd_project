@@ -2,7 +2,7 @@
   "sheet": "npc_005",
   "kind": "routine",
   "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
-  "labels": {"lobby": 1, "coffee": 2, "desk": 4, "lunch": 6, "chores": 8, "quiz": 11, "dinner": 12, "to_party": 14, "party": 15, "night": 16, "home": 18, "go_home#1.sleep": 19, "on_lobby": 21, "on_choke": 23, "on_barney": 28},
+  "labels": {"lobby": 1, "coffee": 2, "desk": 4, "lunch": 6, "chores": 8, "quiz": 11, "dinner": 12, "to_party": 14, "party": 15, "night": 16, "home": 18, "go_home#1.bedtime": 19, "on_lobby": 21, "on_choke": 23, "on_barney": 28},
   "rows": [
     {"_line": 4, "action": "move", "target": "lodg_lobby", "next": 1, "else": 1, "fail": 1},
     {"_line": 5, "label": "lobby", "end": 390, "action": "stay", "talk_id": "tk005_morning", "spot": "counter", "next": 2, "else": 2, "fail": 2},
@@ -23,7 +23,7 @@
     {"_line": 20, "label": "night", "action": "move", "target": "lodg_lobby", "next": 17, "else": 17, "fail": 17},
     {"_line": 21, "end": 1440, "action": "stay", "talk_id": "tk005_chat", "spot": "counter", "next": 18, "else": 18, "fail": 18},
     {"_line": 22, "action": "move", "target": "lodg_owner", "_tpl_line": 8, "_tpl": "go_home#1", "label": "home", "next": 19, "else": 19, "fail": 19},
-    {"_line": 22, "label": "go_home#1.sleep", "action": "sleep", "spot": "bed_2", "_tpl_line": 9, "_tpl": "go_home#1", "next": 20, "else": 20, "fail": 20},
+    {"_line": 22, "label": "go_home#1.bedtime", "action": "sleep", "spot": "bed_2", "_tpl_line": 9, "_tpl": "go_home#1", "next": 20, "else": 20, "fail": 20},
     {"_line": 22, "action": "end", "_tpl_line": 10, "_tpl": "go_home#1", "next": 21, "else": 21, "fail": 21},
     {"_line": 23, "label": "on_lobby", "action": "interrupt", "target": "phil", "talk_id": "tk005_morning", "next": 22, "else": 22, "fail": 22},
     {"_line": 24, "action": "return", "next": 23, "else": 23, "fail": 23},

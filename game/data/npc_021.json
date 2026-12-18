@@ -2,7 +2,7 @@
   "sheet": "npc_021",
   "kind": "routine",
   "columns": {"label": "string", "cond": "expr", "start": "time", "duration": "int", "end": "time", "action": "ref:action", "actor": "ref:character", "target": "string", "param": "string", "talk_id": "ref:dialogue", "overhear_id": "ref:dialogue", "next": "ref:label", "else": "ref:label", "fail": "ref:label", "interruptible": "bool", "spot": "string", "anim": "string", "journal": "string"},
-  "labels": {"festival": 4, "snow": 5, "park": 9, "witness": 10, "hurt": 14, "store": 16, "home": 18, "go_home#1.sleep": 20},
+  "labels": {"festival": 4, "snow": 5, "park": 9, "witness": 10, "hurt": 14, "store": 16, "home": 18, "go_home#1.bedtime": 20},
   "rows": [
     {"_line": 4, "end": 398, "action": "stay", "spot": "bed_1", "next": 1, "else": 1, "fail": 1},
     {"_line": 5, "action": "move", "target": "house_gus", "next": 2, "else": 2, "fail": 2},
@@ -24,7 +24,7 @@
     {"_line": 21, "action": "move", "target": "house_gus", "next": 18, "else": 18, "fail": 18},
     {"_line": 22, "label": "home", "end": 1260, "action": "stay", "talk_id": "tk021_chat", "next": 19, "else": 19, "fail": 19},
     {"_line": 23, "action": "move", "target": "house_gus_amy", "_tpl_line": 8, "_tpl": "go_home#1", "next": 20, "else": 20, "fail": 20},
-    {"_line": 23, "label": "go_home#1.sleep", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#1", "next": 21, "else": 21, "fail": 21},
+    {"_line": 23, "label": "go_home#1.bedtime", "action": "sleep", "spot": "bed_1", "_tpl_line": 9, "_tpl": "go_home#1", "next": 21, "else": 21, "fail": 21},
     {"_line": 23, "action": "end", "_tpl_line": 10, "_tpl": "go_home#1", "next": -1, "else": -1, "fail": -1}
   ]
 }

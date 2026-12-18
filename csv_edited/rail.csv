@@ -14,7 +14,7 @@ stage1,,,9,to_lodging,,phil.place == lodg_rm1,09:30,lodg_*,lodg_rm1,auto,,,none,
 stage1,,,10,wait,,time >= 11:40,,lodg_rm1,,,,,none,,11:40,none,,wait,mo001_tut_wait,,기다리기 튜토리얼 — 기다리기 버튼만 보임 → 11:40까지 빨리 감기
 stage1,,,11,to_van,,phil.place == van_front,12:05,,van_front,auto,,,none,,,none,,,,,중계차 앞으로
 stage1,,,12,depart,,phil.place == van,12:28,van_front|van,,,,rita:dp_force,none,,,none,,,,,리타가 태움 (단계 노드 escort 12:25~12:27) → 12:30 봉인 → 눈길 컷신 → 18:00 중계차앞
-stage1,,,13,return,18:00,talked(tk003_return),18:15,van_front,van_front,auto,,rita:return,none,,,none,,,,,"리타가 먼저 말을 걺 (18:05) ""저녁 먹어요"" (tk003_return 단계 1 갈래) / 18:00 봉인이 풀리면 필이 중계차에서 자동으로 내림 (go auto)"
+stage1,,,13,return,18:00,talked(tk003_return),18:15,van_front,van_front,auto,,rita:evening,none,,,none,,,,,"리타가 먼저 말을 걺 (18:05) ""저녁 먹어요"" (tk003_return 단계 1 갈래) / 18:00 봉인이 풀리면 필이 중계차에서 자동으로 내림 (go auto)"
 stage1,,,14,to_dinner,18:20,phil.place == restaurant,18:40,,restaurant,auto,,,none,,,none,,,,,리타와 같이 식당으로 (go auto · from = 리타 출발 18:20 → 18:24 함께 도착)
 stage1,,,15,dinner,,talked(tk003_dinner),19:00,restaurant|restaurant_bath,,,,rita:on_dinner_talk,none,,,none,,,,,"리타가 먼저 말을 걺 (트리거 dinner_talk) ""파티 갈 거예요?"" → 안 감"
 stage1,,,16,shower,,phil.place == lodg_bath,19:40,lodg_*,lodg_bath,auto,lodg_bath:bk001_cold_water,,none,,,none,,,,,숙소 샤워 — 뜨거운 물이 안 나옴
@@ -32,7 +32,7 @@ stage2,,,9,to_lodging,,phil.place == lodg_rm1,09:30,lodg_*,lodg_rm1,auto,,,none,
 stage2,,,10,wait,,time >= 11:40,,lodg_*,,,,,none,,11:40,none,,,,,숙소 안 자유 (로비 아서·마사와 이야기 가능) · 기다리기는 의자(숙소1 의자·로비 소파)에서 안내 없이 — 단계 1보다 한 걸음 풀린 첫 탐색
 stage2,,,11,to_van,,phil.place == van_front,12:05,,van_front,auto,,,none,,,none,,,,,
 stage2,,,12,depart,,phil.place == van,12:28,van_front|van,,,,rita:dp_force,none,,,none,,,,,12:30 봉인 → 18:00 귀환
-stage2,,,13,return,18:00,talked(tk003_return),18:15,van_front,van_front,auto,,rita:return,none,,,none,,,,,"리타가 먼저 말을 걺 (18:05) ""저녁 먹어요"" → 필 ""숙소에 자러 갈래"" (식당 안 감) / 18:00 봉인이 풀리면 필이 중계차에서 자동으로 내림 (go auto)"
+stage2,,,13,return,18:00,talked(tk003_return),18:15,van_front,van_front,auto,,rita:evening,none,,,none,,,,,"리타가 먼저 말을 걺 (18:05) ""저녁 먹어요"" → 필 ""숙소에 자러 갈래"" (식당 안 감) / 18:00 봉인이 풀리면 필이 중계차에서 자동으로 내림 (go auto)"
 stage2,,,14,shower,,phil.place == lodg_bath,18:50,lodg_*,lodg_bath,auto,lodg_bath:bk001_cold_water2,,none,,,none,,,,,또 찬물이야?
 stage2,,,15,pencil,,mem.pencil_broken,20:30,lodg_*,lodg_rm1,auto,lodg_rm1:bk001_pencil_idea,,none,,,none,,act:break_pencil,,,"""내일 확인해 봐야겠어"" → 🎯 책상의 연필 break_pencil만 보임 (집중 모드 FO1 act: · 자동 이동이 끝난 뒤 시작)"
 stage2,,,16,sleep,,phil.sleeping,29:00,lodg_*,lodg_rm1,,,,hurry,,,auto,,,,mem.rail_stage = 3,
@@ -51,7 +51,7 @@ stage3,,,11,to_psych,,phil.place == psych_clinic_office,10:00,,psych_clinic_offi
 stage3,,,12,claire,,talked(tk014_counsel),10:40,psych_clinic|psych_clinic_office,,,,claire:on_counsel,none,,,none,,,,,소득 없는 상담 — 필이 상담실에 오면 다음 분 클레어가 먼저 말을 걺 (트리거 counsel · 09:14~09:54) · 10:20 전화는 기다리는 동안 볼 수 있음 (빨리 감기 중이면 지나칠 수 있음 — 증거 ①은 자유 이후 장면)
 stage3,,,13,to_van,11:50,phil.place == van_front,12:05,psych_clinic*|van_front,van_front,auto,,,none,,11:50,none,,,,,리타를 따라 다시 떠나 보기로 — 11:50까지 정신과에서 기다리기 허용 → 11:50에 자동 이동
 stage3,,,14,depart,,phil.place == van,12:28,van_front|van,,,,rita:dp_force,none,,,none,,,,,또 막힘 — 탈출 실패를 한 번 더
-stage3,,,15,return,18:00,talked(tk003_return),18:15,van_front,van_front,auto,van_front:bk001_stuck_again,rita:return,none,,,none,,,,,귀환 → 리타의 저녁 초대 (tk003_return 단계 3 갈래) → 뿌리침 / 또 막힘 혼잣말 / 18:00 봉인이 풀리면 필이 중계차에서 자동으로 내림 (go auto)
+stage3,,,15,return,18:00,talked(tk003_return),18:15,van_front,van_front,auto,van_front:bk001_stuck_again,rita:evening,none,,,none,,,,,귀환 → 리타의 저녁 초대 (tk003_return 단계 3 갈래) → 뿌리침 / 또 막힘 혼잣말 / 18:00 봉인이 풀리면 필이 중계차에서 자동으로 내림 (go auto)
 stage3,,,16,to_bar,,phil.place == bar,18:40,bar|bar_bath,bar,auto,,,none,,,none,,,,,술집으로 자동 이동 (리타의 저녁 초대는 뿌리친 뒤)
 stage3,,,17,bar_talk,,talked(tk011_no_tomorrow),19:40,bar|bar_bath,,,,bruce:on_no_tomorrow,none,,19:00,none,,,,mem.no_tomorrow = TRUE,"브루스·거스 ""내일이 없다면?"" → 생각의 전환"
 stage3,,,18,rampage,,phil.place == police_station_cell,20:30,bar|bar_front|bar_storage|bar_bath,,,,,execute,bar_rampage,,none,gus|bruce|frank,,,,무전취식·폭행 → 거스 신고 → 프랭크 → 경찰에게도 주문 → 제압 → arrest / 안 하면 20:30에 필이 스스로

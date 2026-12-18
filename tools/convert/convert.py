@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
 from common import ID_RE, PLACEHOLDER_RE, Issues, Sheet, set_cell
+from checks import check_all
 from exprs import add_rewrites, check_exprs
 from routines import process_routines
 
@@ -322,6 +323,7 @@ def main() -> int:
         if isinstance(labels, dict):
             all_labels.update(k for k in labels if "#" not in k)
     used = check_exprs(sheets, ids, all_labels, issues)
+    check_all(sheets, ids, issues)
     check_unused_labels(sheets, refs | used | rail_gate_labels(sheets), issues)
     rewritten = add_rewrites(sheets, ids, all_labels) if not issues.errors else 0
 
