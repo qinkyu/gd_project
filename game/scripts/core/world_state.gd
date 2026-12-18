@@ -9,7 +9,10 @@ var doors: Dictionary[String, String] = {}  # 장소·보관함 → open / locke
 var stats: Dictionary[String, Dictionary] = {}  # 인물 → {스탯: 값}
 var rels: Dictionary[String, Dictionary] = {}  # "from>to" → {관계 종류: 값}
 var keys: Dictionary[String, PackedStringArray] = {}  # 인물 → 열 수 있는 장소·보관함
-var talked_today: Dictionary[String, bool] = {}  # 대화 id → 했음 (G3에서 채움)
+var talked_today: Dictionary[String, bool] = {}  # 대화 id → 이 루프에 끝까지 함 (talked)
+var chosen_today: Dictionary[String, bool] = {}  # "대화|선택지" → 이 루프에 고름 (chose — 고르는 즉시, CH10)
+var talked_ever: Dictionary[String, bool] = {}  # 필 기억 — 루프를 넘는 대화 기록 (ever_talked)
+var chosen_ever: Dictionary[String, bool] = {}  # 필 기억 — 루프를 넘는 선택 기록 (ever_chose)
 var met_today: Dictionary[String, bool] = {}  # "a|b" (이름 순) → 만남
 
 var _snap_vars: Dictionary = {}
@@ -23,6 +26,8 @@ func reset_loop(first_loop: bool) -> void:
 	vars.clear()
 	if first_loop:
 		mem.clear()
+		talked_ever.clear()
+		chosen_ever.clear()
 	for r: Dictionary in Data.sheet("variable"):
 		var value: Variant = _parse_default(r)
 		if str(r.get("scope", "loop")) == "mem":
@@ -36,6 +41,7 @@ func reset_loop(first_loop: bool) -> void:
 	_reset_stats()
 	_reset_keys()
 	talked_today.clear()
+	chosen_today.clear()
 	met_today.clear()
 	begin_minute()
 

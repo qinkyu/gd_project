@@ -1,7 +1,7 @@
 # Godot 프로젝트 진행
 
 > 큰 순서: **① Godot 프로젝트 진행 → ② CSV 구조 확정 → ③ 시트 시스템(구글 시트) 만들기**
-> 지금 단계: **G2 끝 (G2c 2026-12-18) → 다음 G3 (대화)**
+> 지금 단계: **G3a 끝 (2026-12-18) → 다음 G3b (대화를 시뮬레이션에 연결)**
 > Godot 작업을 시작할 때 이 파일부터 읽는다. 게임 규칙은 `md/system.md`에 있고, 여기서는 **규칙 번호만 가리킨다** (같은 내용을 두 곳에 쓰지 않음).
 
 ---
@@ -16,12 +16,13 @@
 | G2a | 시뮬레이션 핵심 — 시계·상태·조건식 평가기·이동·기본 행동·강제 시작 + 디버그 화면 | ✅ 2026-12-18 | `0973536` |
 | G2b | 트리거 — jump·call·bark · 우선순위·보류 · return·복귀 이동 · D2·D3 나머지 · 예약어 label | ✅ 2026-12-18 | `c86958d` |
 | G2c | 공동 행동 · 필이 대상인 행동 · 하루 검증 (도착 시각 대조 · 결정성) | ✅ 2026-12-18 | `f88547a` · `ffb053a` |
-| G3 | 대화 | ⬜ 다음 | |
+| G3a | 대사 실행기 · D10 검사 · 대화 보기 화면 | ✅ 2026-12-18 | (이 커밋) |
+| G3b | 대화를 시뮬레이션에 연결 — `interrupt`·말 걸기·대화 시간·`player_talk`·NPC끼리 `talk` 갈래·효과 | ⬜ 다음 | |
 | G4 | 레일 + 텍스트 플레이 | ⬜ | |
 | G5 | 회색 박스 맵 (`map/layout.json`에서 생성) | ⬜ | |
 | G6~ | 엿듣기 · 교환·훔치기(돈가방 털기 → 은신 `cfg.rob_stealth_gain`) · 전투 · 책갈피·저장 · 레일 봇 시험 | ⬜ (그때 제안) | |
 
-**다음 할 일**: G3 제안 (대화)
+**다음 할 일**: G3b (대화를 시뮬레이션에 연결)
 
 ---
 
@@ -142,8 +143,19 @@ gd_project/
 **G2c 결정 3건 ✅ (2026-12-18, ⭐대로)**: ① `command` 성공 = 필이 마감 안에 시킨 곳으로 **출발**(도착은 기다리지 않음 — system FA4·RL12-4 · `action.csv` `_purpose`) → 리타 08:40 성공 ② 낸시 메모 "인사한 날 06:52 · 안 한 날 06:49" ③ 아서 메모 06:56 · `compare_day.py`는 메모에 갈래별 시각이 여럿이면 가장 가까운 것과 비교 → **실행된 메모 117개 모두 맞음** (차이 0)
 
 ### G3 대화
-- 대사 실행기(`?`·`*`·`--`·`->`) · 회색·숨김 선택지 (CH1~CH5) · 기억·효과 · 임시 텍스트 UI
-- 끝나는 기준: 단계 1 대화가 흐름대로 나옴
+사용자 ⭐ 10건 승인 (2026-12-18): 둘로 나눔(G3a·G3b) · 흐름은 파이썬이 풂 · D10 구조·참조 검사 · 정해진 분 · 효과·기록 시점은 system대로 · `ov` 갈래·효과는 지금(엿듣기 화면은 G6) · 임시 텍스트 화면 둘 · 루프를 넘는 기록은 필 기억에 · 끝나는 기준을 바꿈 · `->back`·소리·표정은 미룸
+- **끝나는 기준** (단계 1 흐름은 레일이 있는 G4에서): 대화 413개를 기본 상태에서 선택지 경로 모두 걸어 실행 오류·고리 0 · 낸시 `tk015_work`·리타 `tk003_breakfast` 화면 확인 · (G3b) 하루 시뮬레이션에서 `interrupt`·말 걸기로 시간이 맞게 흐르고 하루 비교 그대로
+
+**G3a ✅ (2026-12-18)** 대사 실행기 · D10 검사 · 대화 보기 화면
+- 변환 `tools/convert/dialogues.py`: `ctl` 흐름을 대화 안 상대 번호로 풂 — `go`(이 줄 뒤 · 묶음 범위 규칙을 미리 풂) · `menu`/`cases`(묶음 첫 줄에 선택지·갈래 줄들) · `skip`(고를 것이 없을 때) · `jump`/`fail` · `line`(DT1 셀 줄) · `who`(DE1·DE3 · 선택지 = phil) · `pick`(선택지 이름) / `effect` → `effect_x` [{k: var·mem·stat·rel·door, op, x}] · `locked` → `locked_x` [[식, bark]]
+- D10 검사 (오류): 대화 id 모양·번호(ID2·ID3) · 대화 id 없이 시작(DS1) · 모르는 `ctl`·3단계 · 닫을 묶음 없는 `--` · 없는 도착점 · `**` 위 `*` 없음 · 도착점·선택지 이름 중복 · `locked`는 선택지에만(CH3) · 이벤트 첫 줄 `speaker`(DE3) · 거절 bark(PT1 — `npc`·`animal`만, ID5 범위라 라디오 `object`는 뺌) · `voice` 중복 · 새로: `chose()`의 대화·선택지 이름이 있어야 함 · 효과 한 항목 모양 / (경고) 그 외 없는 `?` 묶음(DC9) · 회색만 남을 수 있는 메뉴(CH4 — 회색 조건이 있을 때만, 모두 숨김은 건너뜀이라 정상)
+- 게임 `scripts/dialogue/dialogue_runner.gd` (`DialogueRunner`): `step()` → 줄 / 메뉴 / 끝 · `choose(i)` (회색 = 속마음 bark만, CH5) · `run_through()` · `minutes()` (줄 수 ÷ 2 올림 + `time` 칸 · `minutes=`) · `mem`은 듣는 순간 · `effect`는 끝날 때(`->fail`이어도) · `chose`는 고르는 즉시 · `talked`는 끝날 때
+- 세계 상태: `chosen_today` · 필 기억 `talked_ever`·`chosen_ever` (첫 루프만 비움) → 평가기 `chose`·`ever_chose`·`ever_talked` / `end.ending` 처음 값 = "" (숫자 0이라 문자열 비교 오류)
+- 화면 `scenes/debug_dialogue.tscn`: 대화 찾기·고르기 · 시각 · 상태 칸(`mem.x=TRUE; phil.charm=60; rel(a,b,k)=40`) · 선택지 버튼(회색 🔒) · 끝나면 줄 수·분·효과·일지 · 다음 루프 / 처음부터 · `-- --demo id [N] [--state "…"]`
+- 검증: 대사 시험 33개 (규칙별 + 전체 걸어 보기 — 규칙을 끈 복사본 2개에서 실패 확인) · 틀린 CSV 복사본으로 D10 오류 모두 잡힘
+- **전체 걸어 보기**: [기본] 대화 413 · 경로 549 · 실행 오류 0 · 막힘 0 / [기억·스탯 최대] 경로 1,143 · 오류 0 · 막힘 0 (`tk014_counsel`만 경로 한도 400에 걸림) · 가장 긴 경로 `tk013_work` 64~67분(데비 조각 수업 `time` 칸)
+
+**G3b (다음)**: `interrupt`·말 걸기(디버그 화면 버튼)로 대화 창 · 대화 중 시뮬레이션 정지(PT4) → 끝나면 그 분만큼 진행 · 상대 노드 `player_talk`(`absorb`·`pause`·`block` 거절 bark) · 공동 구간은 주관자 노드(PT2) · `->fail` → 노드 실패(PT5) · NPC끼리 `talk`는 시작할 때 갈래·끝날 때 효과(DC1) · 하루 비교 그대로인지
 
 ### G4 레일 + 텍스트 플레이
 - 레일 실행기 · 자동 이동 · 집중 모드 · 잠 (system 6.6)
@@ -182,6 +194,10 @@ gd_project/
 | 트리거 시험 | `tests/test_trigger.tscn` — 가짜 루틴(`ActorState.use_rows` · `Sim.add_actor`)으로 규칙별 | — | G2b |
 | 공동 행동 | `scripts/core/group_runner.gd` (`GroupRunner`) — 공동 구간 `groups` · 참여자 위치 맞추기 `sync` · `talk` 자동 모이기 · 이벤트 actor · escort 필 따라가기 | 4.10 · GT · TR12 · ET4·ET6 | G2c |
 | 공동 행동 시험 | `tests/test_group.tscn` — 가짜 루틴 여러 명 (주관자 lead · 참여자 p1·p2 · 필 escort·command) | — | G2c |
+| 대사 변환 | `tools/convert/dialogues.py` — `ctl` 흐름 풀기 · D10 검사 · `effect_x`·`locked_x` | 7.7 · 7.8 · D10 | G3a |
+| 대사 실행기 | `scripts/dialogue/dialogue_runner.gd` (`DialogueRunner`) — 줄·메뉴·끝 · 시간 · 기억·효과·기록 | 7.3~7.8 | G3a |
+| 대화 보기 | `scenes/debug_dialogue.tscn` + `scripts/debug/debug_dialogue.gd` — 임시 텍스트 화면 | — | G3a |
+| 대사 시험 | `tests/test_dialogue.tscn` — 낸시·바니·행사 대화로 규칙별 + 413개 전체 걸어 보기 (`-- --dump` → `user://dialogue_walk.txt`) | — | G3a |
 | 하루 검증 | `tools/verify/compare_day.py` — `test_sim -- --dump`의 `arrivals_*`·`visited_*` ↔ 메모 "HH:MM 도착" · 보고서 `tools/verify/report/day.md` | G2 결정 7 | G2c |
 
 **1분 처리** (`Sim.step`) — 예약된 세계 변화 → 분 시작 기록 → 트리거(TR5~TR10) → 강제 시작(TR11) → 노드 실행(이벤트 → NPC, `sheet_num` 순) → 만남 기록 → 다음 분
@@ -261,7 +277,8 @@ gd_project/
 | D3 | `label` 3줄 · G2b `checks.py`: 0분 고리 · `target`·`param` 종류 · 금지 시간 칸 · `time_required` · `talk`·`overhear` required · NC4·JN6 · `stay` 동작 · `user`·`actor`(ET4) · gather 대상(ET4-5) · 화자(ET4-6) · 이벤트 잠금(ET6-3) · G2c: GT5 짝 `join` · GD4 열리지 않은 `release` | — |
 | D4 | ✅ 전체 | — |
 | D5 | ✅ 전체 (`user`는 G2b D3) | — |
-| D6~D12 | — | 3장 단계별 (G3 D10 · G4 D11 · G5 D6 · G6~ D8·D9·D12) |
+| D10 | G3a `dialogues.py`: 구조·참조 오류 전체 · DC9·CH4 경고 · (더함) `chose()` 이름 · 효과 모양 | DC3·DC4 퍼센트·말풍선 · DE4 미리보기 · `--` 빠짐 의심·`->` 남용·행 순서 · `voice` 대본 보고 → G6·③ |
+| D6~D9 · D11 · D12 | — | 3장 단계별 (G4 D11 · G5 D6 · G6~ D8·D9·D12) |
 
 **조건식 다시 쓰기** (G2a · A안) — 조건 칸(`cond`·`start`·`cancel`·`goal`·`unlock_cond` 중 `expr`)마다 `칸_x`를 더함. 원래 식은 오류 메시지용으로 그대로
 | 원래 | `칸_x` |
@@ -324,6 +341,10 @@ gd_project/
 | 2026-12-18 | `escort`·`command` 실패 코드 = `refused` (FA4) | `action.csv` `fail_run` · RL12-4 |
 | 2026-12-18 | 하루 검증은 파이썬이 메모와 대조 (Godot은 도착·시작한 행만 기록) | 메모(`_note`)는 JSON에 없음 · 변환기와 같은 줄 번호 |
 | 2026-12-18 | `command` 성공 = 필이 출발함 (도착 아님) | 식당→숙소1이 21분인데 마감 10분 — 레일 단계 노드는 "필을 보냄"이 목적 (RL12-4) |
+| 2026-12-18 | 대사 흐름 번호는 대화 첫 줄 = 0인 상대 번호 | `Data.dialogue(id)`가 돌려주는 배열을 그대로 따라감 · 조각 시트를 합쳐도 번호가 안 바뀜 |
+| 2026-12-18 | 대화 주인 = 대화 id 번호의 인물·이벤트 · 조건식의 `self` · 효과를 쓰는 사람 | 대화 중 얻은 `mem`이 같은 대화의 다음 조건에 바로 보임 (TR13 자기가 쓴 값) |
+| 2026-12-18 | `tk` 첫 줄 `speaker`가 비면 시트 주인 (DE3를 `tk`까지) · 선택지 줄은 "위와 같음"을 바꾸지 않음 | 낸시 `tk015_work` 갈래 둘째 줄처럼 말하는 사람을 비운 줄 |
+| 2026-12-18 | `->fail`로 끝난 대화도 `talked()` 참 | 대화는 한 것 — 다시 말 걸면 두 번째 인사 |
 
 ---
 
@@ -359,7 +380,7 @@ gd_project/
 
 - ~~JSON 모양~~ → 5장 (2026-12-18)
 - ~~조건식을 Godot `Expression`에 넘기는 모양~~ → 5장 "조건식 다시 쓰기" (2026-12-18)
-- (G3) 대사 `ctl` 흐름을 파이썬이 도착 행 번호로 풀지
+- ~~(G3) 대사 `ctl` 흐름을 파이썬이 도착 행 번호로 풀지~~ → 파이썬이 풂 (G3a `dialogues.py`)
 - ~~묶음 안 label `sleep`·`free` 예약어~~ → G2b에서 이름 바꿈 (3장)
 - (G2c) 레일 시트 자체 `label`(`return`·`sleep` 등)은 루틴 label이 아니라 예약어 검사를 하지 않음 — 레일 실행(G4) 때 다시 봄
 - (나중) 내보내기(빌드) 때 `data/*.json`을 넣는 설정 · 한글 글꼴

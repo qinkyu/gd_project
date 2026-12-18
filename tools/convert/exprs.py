@@ -13,7 +13,7 @@ FUNCTIONS = {
     "equipped", "gifted", "ever_talked", "ever_chose", "ends", "count", "rel",
 }
 COLUMN_WORDS = {("stat", "phil_wake"): {"reset"}}  # 칸 전용 표기 (4.17)
-SKIP_ARG = {("chose", 1), ("ever_chose", 1)}  # 선택지 이름 — 대사 시트의 선택 표기 (G3에서 검사)
+SKIP_ARG = {("chose", 1), ("ever_chose", 1)}  # 선택지 이름 — dialogues.py가 대화의 *이름과 맞춰 봄 (G3a)
 KEYWORDS = {"time", "loop", "self", "target", "true", "false", "TRUE", "FALSE"}
 STATE_VALUES = {
     "place", "node", "moving", "talking", "action", "joined", "shown", "fighting", "sleeping",

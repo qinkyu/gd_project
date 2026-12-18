@@ -5,7 +5,7 @@
 - 출력 폴더: game/data/ (생성물 · 직접 수정 금지)
 - Python 3.9 표준 라이브러리만 사용
 - 규칙: md/system.md 1장(시트 형식)·부록 D(검사) · 진행: md/godot.md 5장
-- 모듈: common.py(시트·값 변환) · routines.py(tpl·label·트리거) · exprs.py(식 이름)
+- 모듈: common.py(시트·값 변환) · routines.py(tpl·label·트리거) · exprs.py(식 이름) · checks.py(D2·D3) · dialogues.py(대사 흐름·D10)
 
 결과
 - 오류: game/data/를 건드리지 않고 시트·줄·열을 출력, 종료 코드 1
@@ -23,7 +23,8 @@ from typing import Dict, List, Optional, Set, Tuple
 
 from common import ID_RE, PLACEHOLDER_RE, Issues, Sheet, set_cell
 from checks import check_all
-from exprs import add_rewrites, check_exprs
+from dialogues import add_dialogue_rewrites, check_dialogues, check_effect_shapes
+from exprs import Names, add_rewrites, check_exprs, rewrite
 from routines import process_routines
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -324,8 +325,13 @@ def main() -> int:
             all_labels.update(k for k in labels if "#" not in k)
     used = check_exprs(sheets, ids, all_labels, issues)
     check_all(sheets, ids, issues)
+    check_dialogues(sheets, ids, issues)
+    check_effect_shapes(sheets, issues)
     check_unused_labels(sheets, refs | used | rail_gate_labels(sheets), issues)
     rewritten = add_rewrites(sheets, ids, all_labels) if not issues.errors else 0
+    if not issues.errors:
+        names = Names(sheets, ids, all_labels)
+        rewritten += add_dialogue_rewrites(sheets, lambda text: rewrite(text, names))
 
     if args.verbose or len(issues.warnings) <= 10:
         for w in issues.warnings:

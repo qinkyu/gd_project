@@ -4,9 +4,9 @@
   "columns": {"dlg": "string", "opt": "string", "ctl": "string", "cond": "expr", "locked": "expr", "speaker": "ref:character", "text": "string", "sound": "string", "voice": "string", "face": "string", "anim": "string", "pct": "int", "time": "int", "mem": "string", "effect": "expr", "journal": "string"},
   "dialogues": {"bk018_squeak": [0, 1], "bk018_busy": [1, 2], "bk018_hit": [2, 3], "bk018_woken": [3, 4]},
   "rows": [
-    {"_line": 4, "dlg": "bk018_squeak", "speaker": "marmot", "text": "찍찍!"},
-    {"_line": 5, "dlg": "bk018_busy", "speaker": "marmot", "text": "찍."},
-    {"_line": 6, "dlg": "bk018_hit", "speaker": "marmot", "text": "찍!!", "face": "shock"},
-    {"_line": 7, "dlg": "bk018_woken", "speaker": "marmot", "text": "찌…… 찍?", "face": "tired"}
+    {"_line": 4, "dlg": "bk018_squeak", "speaker": "marmot", "text": "찍찍!", "line": true, "who": "marmot", "go": -1},
+    {"_line": 5, "dlg": "bk018_busy", "speaker": "marmot", "text": "찍.", "line": true, "who": "marmot", "go": -1},
+    {"_line": 6, "dlg": "bk018_hit", "speaker": "marmot", "text": "찍!!", "face": "shock", "line": true, "who": "marmot", "go": -1},
+    {"_line": 7, "dlg": "bk018_woken", "speaker": "marmot", "text": "찌…… 찍?", "face": "tired", "line": true, "who": "marmot", "go": -1}
   ]
 }

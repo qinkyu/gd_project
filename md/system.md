@@ -2853,7 +2853,7 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 |---|---|---|
 | 대화 id 번호 ≠ 시트 번호 / 대화가 두 시트에 걸침 / 같은 인물 조각 시트끼리 대화 id 중복 | 오류 | ID3 · DS1 · DS2 |
 | 모르는 `ctl` 기호·없는 도착점·닫히지 않은 묶음 / 3단계 이상 | 오류 | 7.7 |
-| 거절 bark `bk{nnn}_busy` 없음 | 오류 | PT1 |
+| 거절 bark `bk{nnn}_busy` 없음 (`npc`·`animal` — ID5 적용 범위) | 오류 | PT1 |
 | 내장 반응 bark(`hit`·`woken`·`caught`·`saw`·`sleeper`)가 ID5 적용 범위만큼 없음 | 경고 | ID5 |
 | 이벤트 대사 첫 줄 `speaker` 빔 | 오류 | DE3 |
 | 빈 `?`(그 외)가 없는 `?` 묶음 | 경고 | DC9 |
@@ -2861,7 +2861,9 @@ dlg, opt, ctl, cond, locked, speaker, text, sound, voice, face, anim, pct, time,
 | `ov` 경로별 퍼센트가 줄어듦 / 경로 수 과다 / 말풍선이 `bubble_min_sec`초 미만 | 경고 | DC3 · DC4 · TS6 |
 | 경로별 1초당 글자 수 / 경로 시간 변화 / 대화를 나무 모양으로 펼친 미리보기 / 전체 대화 목록 | 보고 | DC4 · DT4 · DE4 · 7.8 |
 | `locked`가 선택지(`*`·`**`)가 아닌 줄에 있음 | 오류 | CH3 |
-| 회색만 남을 수 있는 메뉴 (빈 `*`도 `cond` 없는 선택지도 없음) | 경고 | CH4 |
+| `chose()`·`ever_chose()`의 대화가 없거나 그 대화에 그 이름의 선택지(`*이름`)가 없음 | 오류 | 7.7 |
+| `effect` 한 항목이 `대상 = 값`·`대상 +값`·`대상 -값` 모양이 아님 / `locked` 한 항목에 `?`가 둘 이상 | 오류 | PA2 · CH2 |
+| 회색만 남을 수 있는 메뉴 (회색 조건이 있고, 빈 `*`도 `cond`·`locked` 없는 선택지도 없음 — 모두 숨김은 건너뜀이라 정상) | 경고 | CH4 |
 | `voice` id 중복 (대사 시트·`cutscene.csv` 전체) | 오류 | 7.8 |
 | `voice`가 빈 줄 목록 = 녹음 대본 / `voice` id는 있는데 파일 없음 | 보고 | 7.8 |
 

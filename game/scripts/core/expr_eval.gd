@@ -106,7 +106,7 @@ func cfg(name: String) -> Variant:
 
 ## 지난 루프 결과 end.값 (4.17) — G2에서는 첫 루프 값
 func endv(name: String) -> Variant:
-	return sim.last_end.get(name, "none" if name == "reason" else 0)
+	return sim.last_end.get(name, {"reason": "none", "ending": ""}.get(name, 0))
 
 
 ## 같은 장소(이동 중이면 같은 길)에 있는가
@@ -124,16 +124,19 @@ func talked(dlg: String) -> bool:
 
 
 func ever_talked(dlg: String) -> bool:
-	return talked(dlg)  # G3에서 루프를 넘는 기록
+	return sim.world.talked_ever.has(dlg) or talked(dlg)
 
 
-## 아래는 대화·행동·아이템 단계(G3·G6)에서 채움 — 지금은 거짓·0
-func chose(_dlg: String, _option: String) -> bool:
-	return false
+## 이 루프에 그 선택지를 골랐는가 — 고르는 즉시 참 (CH10)
+func chose(dlg: String, option: String) -> bool:
+	return sim.world.chosen_today.has("%s|%s" % [dlg, option])
 
 
-func ever_chose(_dlg: String, _option: String) -> bool:
-	return false
+func ever_chose(dlg: String, option: String) -> bool:
+	return sim.world.chosen_ever.has("%s|%s" % [dlg, option]) or chose(dlg, option)
+
+
+## 아래는 행동·아이템 단계(G6)에서 채움 — 지금은 거짓·0
 
 
 func acted(_act: String, _target: String = "") -> bool:
