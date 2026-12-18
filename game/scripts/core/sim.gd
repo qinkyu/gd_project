@@ -518,6 +518,40 @@ func phil_go(dest: String) -> String:
 	return phil_walk(dest, "walk")
 
 
+## 기다리기 그만 (3D에서 이동 키를 누름 — 텍스트의 phil_go처럼 기다리기를 멈춤)
+func phil_stop_wait() -> void:
+	if phil.action == "wait":
+		_phil_idle("기다리기 멈춤 — 걸음")
+
+
+## 3D에서 필이 장소 경계를 넘음 (G5b · TL5 — 필은 실제로 걸으므로 이동 시간 없이 바로 도착) — "" = 넘음
+## 레일 밖이면 turn_back + 혼잣말 (RL4 — 화면이 문턱에서 되돌림) · 조작을 받을 수 없거나 자동 이동·집중 모드면 거절
+func phil_cross(dest: String) -> String:
+	var why: String = phil_block()
+	if why == "":
+		why = rail.move_block()
+	if why == "" and phil.moving:
+		why = "걷는 중"
+	if why != "":
+		return why
+	if dest == phil.place or dest == "":
+		return ""
+	if not rail.path_ok(PackedStringArray([phil.place, dest])):
+		log_event(phil, "turn_back %s — 레일 %s 밖 (RL4)" % [dest, rail.where()])
+		var bark: String = str(Data.row("player_action", "turn_back").get("bark", ""))
+		if bark != "":
+			phil_bark(bark)
+		return "turn_back"
+	if phil.action == "wait":
+		_phil_idle("기다리기 멈춤 — 걸음")
+	phil.road = ""
+	phil.place = dest
+	log_event(phil, "3D → %s" % dest)
+	record_arrival(phil)
+	rail.on_phil_stop()
+	return ""
+
+
 ## 걷기 시작 (레일 자동 이동·hurry·입력 공용 — 거르지 않음)
 func phil_walk(dest: String, kind: String) -> String:
 	if world.read_door(phil.place, "phil") == "sealed":

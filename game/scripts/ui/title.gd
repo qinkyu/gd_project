@@ -1,8 +1,8 @@
 extends Control
-## 임시 타이틀 (G4b) — 새 게임 · 끝내기만. 정식 타이틀(이어하기·설정·엔딩 목록)은 G5~G6 (md/godot.md 8장)
+## 임시 타이틀 (G4b · G5b) — 새 게임 (3D) · 새 게임 (텍스트) · 끝내기만. 정식 타이틀(이어하기·설정·엔딩 목록)은 G5~G6 (md/godot.md 8장)
 ## 아래 작은 글씨 = 데이터 확인 (시트 수·해시 — G1a 메인 장면에서 옮김) · --headless면 확인만 하고 끝냄
 
-const STAGE: String = "G5a"
+const STAGE: String = "G5b"
 
 
 func _ready() -> void:
@@ -30,11 +30,12 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var sub: Label = Label.new()
-	sub.text = "텍스트 플레이 (임시)"
+	sub.text = "회색 박스 3D · 텍스트 플레이 (임시)"
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_color_override("font_color", Color(0.6, 0.65, 0.75))
 	box.add_child(sub)
-	box.add_child(_button("새 게임", func() -> void: get_tree().change_scene_to_file("res://scenes/play_text.tscn")))
+	box.add_child(_button("새 게임 (3D)", func() -> void: get_tree().change_scene_to_file("res://scenes/play_3d.tscn")))
+	box.add_child(_button("새 게임 (텍스트)", func() -> void: get_tree().change_scene_to_file("res://scenes/play_text.tscn")))
 	box.add_child(_button("끝내기", func() -> void: get_tree().quit()))
 	var info: Label = Label.new()
 	info.text = "단계 %s · %s" % [STAGE, summary]

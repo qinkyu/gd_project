@@ -1,0 +1,249 @@
+extends Node
+## G5b 3D 플레이 시험 — 화면 없이 실행:
+##   Godot --headless --path game res://tests/test_play3d.tscn
+## 1. 3D + idle 봇 단계 1 하루 끝까지 (⭐12) — 집중 모드는 [E] 대표 행동으로 · 필·NPC 자리가 늘 시뮬레이션 장소 안 · 텍스트 idle 하루와 기록 비교(보고)
+## 2. 직접 걷기: 경계 넘기 → 도착 기록 · 잠긴 문 막힘 · 레일 밖 문턱 되돌림 + 혼잣말 · 조작 잠금 · [E] 말 걸기·기다리기 · 자동 이동 보간 · 순간 이동
+## 틀리면 종료 코드 1
+
+const SCENE: String = "res://scenes/play_3d.tscn"
+const DT: float = 1.0 / 30.0
+
+var _fails: int = 0
+var _passes: int = 0
+
+
+func _check(cond: bool, what: String) -> void:
+	if cond:
+		_passes += 1
+		print("  통과 %s" % what)
+	else:
+		_fails += 1
+		print("  실패 %s" % what)
+
+
+func _ready() -> void:
+	await _bot_day()
+	await _walking()
+	print("3D 플레이 시험: 통과 %d · 실패 %d" % [_passes, _fails])
+	get_tree().quit(1 if _fails > 0 else 0)
+
+
+func _open(opening: bool) -> Play3D:
+	var p3: Play3D = load(SCENE).instantiate()
+	p3.auto_input = true
+	p3.play_opening = opening
+	add_child(p3)
+	p3.play.speed = 0  # 시간은 시험이 직접 넘김
+	await get_tree().physics_frame
+	return p3
+
+
+func _close(p3: Play3D) -> void:
+	remove_child(p3)
+	p3.free()
+
+
+func _press_panel(play: PlayText) -> bool:
+	for b: Button in play.panel.buttons():
+		if bool(b.get_meta("open", false)):
+			b.pressed.emit()
+			return true
+	return false
+
+
+# ── 1. 3D + idle 봇 단계 1 ──
+
+func _bot_day() -> void:
+	print("1. 3D + idle 봇 단계 1")
+	var p3: Play3D = await _open(true)
+	var play: PlayText = p3.play
+	var presses: int = 0
+	var guard: int = 0
+	var phil_off: PackedStringArray = []
+	var npc_off: PackedStringArray = []
+	var moved_checked: int = 0
+	while play.overlay != "day_end" and guard < 20000:
+		guard += 1
+		if play.overlay in ["talk", "cut"]:
+			if not _press_panel(play):
+				break
+		elif play.sim.rail.focus_waiting():
+			var r: Dictionary = p3.rep_action()
+			if r.is_empty() or str(r["kind"]) != "focus":
+				print("      집중 모드인데 [E] 대표 행동이 아님 — %s %s" % [Sim.clock(play.sim.now), str(r)])
+				break
+			p3.press_e()
+			presses += 1
+		else:
+			play.advance()
+			play.refresh()
+		p3._update_view(DT)
+		var s: Sim = play.sim
+		if s == null or play.day_over:
+			continue
+		if not s.phil.moving:
+			var at: String = p3.town.layout.place_at_3d(p3.phil_body.position)
+			if at != s.phil.place and phil_off.size() < 5:
+				phil_off.append("%s %s≠%s" % [Sim.clock(s.now), at, s.phil.place])
+		else:
+			moved_checked += 1
+		for a: ActorState in s.actors:
+			if a.is_event or not a.shown or a.moving:
+				continue
+			var stay: String = p3.town.layout.place_at_3d(p3._stay_pos(a))
+			if stay != a.place and npc_off.size() < 5:
+				npc_off.append("%s %s %s≠%s" % [Sim.clock(s.now), a.id, stay, a.place])
+	var sim: Sim = play.sim
+	_check(play.overlay == "day_end" and str(play.last_end.get("reason", "")) == "slept" and int(play.game.mem.get("rail_stage", 0)) == 2,
+		"3D로 단계 1 끝까지 — slept · 단계 1 → 2 (%s · [E] 집중 모드 %d번)" % [str(play.last_end.get("reason", "?")), presses])
+	var errors: PackedStringArray = sim.errors + sim.eval.errors
+	_check(sim.rail.stuck.is_empty() and errors.is_empty(), "막힘 0 · 오류 0 (%s)" % ", ".join(errors.slice(0, 3)))
+	_check(phil_off.is_empty() and moved_checked > 0, "필 3D 자리 = 시뮬레이션 장소 (자동 이동 %d분 보간 · 어긋남 %s)" % [moved_checked, ",".join(phil_off)])
+	_check(npc_off.is_empty(), "NPC 머무는 자리(노드 spot·entry)가 그 장소 안 (%s)" % ",".join(npc_off))
+	# 텍스트 idle 봇 하루와 비교 (⭐12 — 보고만, 같아야 정상)
+	var g: GameState = GameState.new()
+	var ref: Sim = g.start_day("player")
+	var bot: RailBot = RailBot.new("idle")
+	ref.phil_bot = bot.act
+	ref.run_day()
+	var a3: PackedStringArray = _phil_arrivals(sim.arrivals)
+	var at: PackedStringArray = _phil_arrivals(ref.arrivals)
+	var diff: int = 0
+	for i: int in maxi(a3.size(), at.size()):
+		if i >= a3.size() or i >= at.size() or a3[i] != at[i]:
+			diff += 1
+	print("    보고: 필 도착 3D %d · 텍스트 봇 %d · 다른 줄 %d" % [a3.size(), at.size(), diff])
+	ref.close()
+	_close(p3)
+
+
+func _phil_arrivals(lines: PackedStringArray) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for l: String in lines:
+		if l.contains(" phil "):
+			out.append(l.get_slice(" @", 0))
+	return out
+
+
+# ── 2. 직접 걷기 ──
+
+## 내비게이션 경로를 따라 walk_step으로 걸음 — 닿으면 true
+func _walk_to(p3: Play3D, goal: Vector2, max_steps: int = 900) -> bool:
+	var path: PackedVector3Array = p3.town.nav_path(Vector2(p3.phil_body.position.x, p3.phil_body.position.z), goal)
+	if path.is_empty():
+		path = PackedVector3Array([Town.to3(goal)])
+	var i: int = 0
+	for n: int in range(max_steps):
+		var pos: Vector2 = Vector2(p3.phil_body.position.x, p3.phil_body.position.z)
+		while i < path.size() and pos.distance_to(Vector2(path[i].x, path[i].z)) < 0.2:
+			i += 1
+		if i >= path.size():
+			return true
+		var dir: Vector2 = (Vector2(path[i].x, path[i].z) - pos).normalized()
+		if not p3.can_walk():
+			return false
+		p3.walk_step(dir, DT)
+	return false
+
+
+## 곧장 밀기 (문·문턱 시험)
+func _push(p3: Play3D, dir: Vector2, steps: int) -> void:
+	for n: int in range(steps):
+		p3.walk_step(dir.normalized(), DT)
+
+
+func _rail_row(places: String, extra: Dictionary = {}) -> Dictionary:
+	var r: Dictionary = {"_line": 1, "rail": "t", "step": 1, "label": "t1", "late": "none", "sleep": "none", "start_x": "true", "goal_x": "", "places": places}
+	r.merge(extra, true)
+	return r
+
+
+func _walking() -> void:
+	print("2. 직접 걷기")
+	var p3: Play3D = await _open(false)
+	var s: Sim = p3.play.sim
+	var lay: TownLayout = p3.town.layout
+	s.rail.use_rows([])  # 레일 끔 — 자유
+	p3.play.refresh()
+	_check(p3.can_walk() and s.phil.place == "lodg_rm1", "06:00 숙소1에서 걸을 수 있음 (레일 끔)")
+	# 문을 지나 복도 → 도착 기록
+	var ok: bool = _walk_to(p3, lay.ref_point("lodg_hall"))
+	_check(ok and s.phil.place == "lodg_hall" and s.arrivals[s.arrivals.size() - 1].contains("phil lodg_hall"),
+		"숙소1 → 복도 걸어서 넘음 → 도착 기록 (%s · %s)" % [s.phil.place, ",".join(p3.crossings)])
+	p3._update_view(DT)
+	_check(p3.town.is_locked("lodg_rm2") and not p3.town.is_locked("lodg_rm1"), "문 잠금 동기화 — 방 2 잠김 · 방 1은 열쇠 있음 (%s)" % str(s.world.has_key("phil", "lodg_rm1")))
+	# 잠긴 방 2 문으로 밀어도 못 들어감
+	var d2: Dictionary = {}
+	for d: Dictionary in lay.doors:
+		if d["place"] == "lodg_rm2" and not d["ignored"]:
+			d2 = d
+	_walk_to(p3, (d2["mid"] as Vector2) + (d2["normal"] as Vector2) * 0.8)
+	_push(p3, -(d2["normal"] as Vector2), 60)
+	_check(s.phil.place == "lodg_hall" and lay.place_at_3d(p3.phil_body.position) == "lodg_hall", "잠긴 방 2 문은 막힘 (%s)" % lay.place_at_3d(p3.phil_body.position))
+	# 레일 밖: 복도까지만 → 로비로 가면 문턱에서 되돌림 + 혼잣말
+	s.rail.use_rows([_rail_row("lodg_rm1|lodg_hall")])
+	s.rail.update()
+	var barks0: int = s.barks.size()
+	_walk_to(p3, lay.ref_point("lodg_lobby"), 300)
+	_check(s.phil.place == "lodg_hall" and p3.turn_backs >= 1 and s.barks.size() > barks0 and lay.place_at_3d(p3.phil_body.position) == "lodg_hall",
+		"레일 밖 로비 — 문턱에서 되돌림 · 돌아서기 혼잣말 (%d번 · %s)" % [p3.turn_backs, s.barks[s.barks.size() - 1] if s.barks.size() > 0 else "-"])
+	# 집중 모드(기다리기만)면 이동 키 잠금
+	s.rail.use_rows([_rail_row("lodg_rm1|lodg_hall", {"only": "wait", "wait_until": 6 * 60 + 40})])
+	s.rail.update()
+	p3.play.refresh()
+	_check(not p3.can_walk() and s.rail.move_block() != "", "집중 모드면 이동 키 잠금 (%s)" % s.rail.move_block())
+	s.rail.use_rows([])
+	s.rail.update()
+	# [E] 말 걸기: 숙소1의 라디오 곁
+	_walk_to(p3, lay.ref_point("lodg_rm1"))
+	p3._update_view(DT)
+	var radio: Node3D = p3.npc_nodes.get("radio", null)
+	var talk_kind: String = ""
+	if radio != null:
+		_walk_to(p3, Vector2(radio.position.x, radio.position.z) + Vector2(0.9, 0.0))
+		talk_kind = str(p3.rep_action().get("kind", ""))
+	_check(talk_kind == "talk" and p3.nearest_person() == "radio", "라디오 곁 [E] = 말 걸기 (%s)" % talk_kind)
+	# [E] 기다리기: 의자 근처에서만
+	var seat: Vector2 = lay.spot_pos("lodg_rm1", "seat_chair")
+	_walk_to(p3, seat + Vector2(0.0, 0.8))
+	p3.update_near()
+	var rep: Dictionary = p3.rep_action()
+	_check(p3.play.seat_near and str(rep.get("kind", "")) == "wait", "의자 근처 [E] = 기다리기 (%s)" % str(rep.get("label", "-")))
+	p3.press_e()
+	_check(s.phil.action == "wait" and not p3.can_walk(), "기다리는 중 — 이동 키 잠금 (%s)" % s.phil.action)
+	p3.move_input = Vector2(1, 0)
+	p3._physics_process(DT)
+	p3.move_input = Vector2.ZERO
+	_check(s.phil.action == "idle", "기다리다 이동 키 → 기다리기 멈춤")
+	_walk_to(p3, lay.ref_point("lodg_rm1") + Vector2(0.0, 3.5))
+	p3.update_near()
+	p3.play.refresh()
+	var far_wait: bool = false
+	for c: Node in p3.play._acts.get_children():
+		if c is Button and (c as Button).text.contains("의자 가까이"):
+			far_wait = (c as Button).disabled
+	_check(not p3.play.seat_near and far_wait, "의자에서 멀면 목록의 기다리기 버튼이 꺼짐 (의자 가까이)")
+	# 자동 이동 보간 (레일 go = auto와 같은 phil_walk) — 걷는 동안 이동 키 잠금 · 끝나면 도착 장소 안
+	s.phil_walk("lodg_lobby", "auto")
+	var mid_ok: bool = false
+	var steps: int = 0
+	var goal: Vector2 = lay.ref_point("lodg_lobby")
+	var last_d: float = INF
+	var closer: bool = true
+	while s.phil.moving and steps < 30:
+		steps += 1
+		var d: float = Vector2(p3.phil_body.position.x, p3.phil_body.position.z).distance_to(goal)
+		closer = closer and d <= last_d + 0.01
+		last_d = d
+		mid_ok = mid_ok or (not p3.can_walk())
+		s.step()
+		p3._update_view(DT)
+	p3._update_view(DT)
+	_check(mid_ok and closer and s.phil.place == "lodg_lobby" and lay.place_at_3d(p3.phil_body.position) == "lodg_lobby",
+		"자동 이동 — 걷는 동안 잠금 · 경로 보간 · 끝나면 로비 안 (%d분)" % steps)
+	# 순간 이동 (효과 인물.place = 장소와 같음) → entry로 옮김
+	s.phil.place = "police_station"
+	p3._update_view(DT)
+	_check(lay.place_at_3d(p3.phil_body.position) == "police_station", "순간 이동 → 그 장소 entry (%s)" % lay.place_at_3d(p3.phil_body.position))
+	_close(p3)
+

@@ -1,0 +1,491 @@
+class_name Play3D
+extends Node3D
+## 3D 플레이 (G5b) — 회색 박스 마을(Town) 위에서 필을 직접 걷게 함 · 시간·규칙·창은 PlayText(3D 모드)를 그대로 겹쳐 씀 (⭐11)
+## 규칙은 새로 만들지 않음 — 입력은 Sim의 필 함수만: 경계 넘기 phil_cross · 말 걸기·행동·기다리기·잠은 PlayText press_*
+##  - 카메라: 약 55° 비스듬히 따라가는 3인칭 · 휠 확대 (⭐6)
+##  - 조작: WASD·화살표 4 m/s · 벽·잠긴 문짝은 충돌 (⭐7) · 대화·컷신·자동 이동·hurry·집중 모드·기다리기·잠 중에는 이동 키 잠금 (⭐8)
+##  - 필 위치: 서 있는 곳의 장소(RM10)가 바뀌면 phil_cross → 도착 기록 / 레일 밖이면 문턱에서 되돌리고 돌아서기 혼잣말 (⭐8)
+##    시뮬레이션이 필을 걷게 하면(자동 이동·hurry·escort) 내비게이션 경로 위로 보간 · 순간 이동(체포 등)은 그 장소 entry로
+##  - NPC: 캡슐 + 이름표 · 머묾 = 노드 spot(없으면 entry) · 걷기 = 경로 위 진행률 (1분 처리 결과만 따름, ⭐9)
+##  - [E] 짧게 = 대표 행동 · 길게 = 사람·행동 목록 창 · 기다리기는 의자 근처, 잠은 침대 근처 (⭐10)
+## 실행 인자: PlayText와 같음 (-- --skip-opening · --stage N · --to HH:MM · --stop-at-talk) + --list = 목록 창을 연 채
+
+const WALK_SPEED: float = 4.0
+const HOLD_SEC: float = 0.35  # 이보다 길게 누르면 목록 창
+const TALK_RANGE: float = 3.0
+const NEAR_SPOT: float = 2.0  # 의자·침대 근처
+const TURN_COOL: float = 1.5  # 돌아서기 혼잣말 간격 (초)
+const SETTLE_SPEED: float = 6.0  # 머물 자리로 다가가는 속도
+
+var town: Town
+var play: PlayText
+var phil_body: CharacterBody3D
+var cam: Camera3D
+var cam_dist: float = 14.0
+var cam_pitch: float = 55.0
+var prompt: Label
+var npc_nodes: Dictionary[String, Node3D] = {}
+var turn_backs: int = 0  # 문턱에서 돌아선 횟수 (시험)
+var crossings: PackedStringArray = []  # 경계 넘기 기록 "HH:MM 장소" (시험)
+var move_input: Vector2 = Vector2.ZERO  # 시험이 직접 넣는 이동 입력 (비면 키보드)
+var auto_input: bool = false  # 시험 — 키보드를 읽지 않음
+var play_opening: bool = true  # 새 게임 컷신 (시험은 끔)
+
+var _last_ok: Vector3 = Vector3.ZERO
+var _turn_cool: float = 0.0
+var _legs: Dictionary[String, Dictionary] = {}  # 인물 id → {key, path: PackedVector3Array, len}
+var _e_down: float = -1.0
+var _e_long_done: bool = false
+var _seat_near: bool = false
+var _bed_near: bool = false
+
+
+func _ready() -> void:
+	town = Town.new()
+	add_child(town)
+	town.build(TownLayout.from_data())
+	_add_light()
+	phil_body = _make_phil()
+	add_child(phil_body)
+	cam = Camera3D.new()
+	cam.far = 500.0
+	cam.fov = 50.0
+	add_child(cam)
+	var ui: CanvasLayer = CanvasLayer.new()
+	add_child(ui)
+	play = PlayText.new()
+	play.mode_3d = true
+	play.play_opening = play_opening
+	ui.add_child(play)
+	# CanvasLayer 아래 Control은 크기가 0으로 남음 — 화면 크기에 맞춤 (덮는 창·패널 배경)
+	play.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	play.size = get_viewport().get_visible_rect().size
+	get_viewport().size_changed.connect(func() -> void: play.size = get_viewport().get_visible_rect().size)
+	prompt = Label.new()
+	prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	prompt.anchor_left = 0.34
+	prompt.anchor_right = 1.0
+	prompt.offset_top = -64
+	prompt.offset_bottom = -24
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt.add_theme_font_size_override("font_size", 20)
+	prompt.add_theme_color_override("font_outline_color", Color.BLACK)
+	prompt.add_theme_constant_override("outline_size", 8)
+	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(prompt)
+	_snap_phil()
+	_update_view(0.0)
+	if OS.get_cmdline_user_args().has("--list"):
+		toggle_list()  # 화면 확인용 — 목록 창을 연 채 시작
+
+
+func _add_light() -> void:
+	var sun: DirectionalLight3D = DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-60, 30, 0)
+	add_child(sun)
+	var env: WorldEnvironment = WorldEnvironment.new()
+	var e: Environment = Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.18, 0.2, 0.22)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.7, 0.7, 0.7)
+	env.environment = e
+	add_child(env)
+
+
+func _make_phil() -> CharacterBody3D:
+	var body: CharacterBody3D = CharacterBody3D.new()
+	body.name = "Phil"
+	body.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	body.collision_layer = 0
+	body.collision_mask = 1 << (Town.LAYER_WALL - 1)
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	var cap: CapsuleShape3D = CapsuleShape3D.new()
+	cap.radius = 0.3
+	cap.height = 1.7
+	shape.shape = cap
+	shape.position.y = 0.85
+	body.add_child(shape)
+	body.add_child(_figure("필", Color(0.25, 0.45, 0.95)))
+	return body
+
+
+## 캡슐 + 이름표 (필·NPC 공용)
+func _figure(label: String, c: Color) -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "Figure"
+	var mi: MeshInstance3D = MeshInstance3D.new()
+	var cm: CapsuleMesh = CapsuleMesh.new()
+	cm.radius = 0.3
+	cm.height = 1.7
+	mi.mesh = cm
+	var m: StandardMaterial3D = StandardMaterial3D.new()
+	m.albedo_color = c
+	mi.material_override = m
+	mi.position.y = 0.85
+	root.add_child(mi)
+	var l: Label3D = Label3D.new()
+	l.name = "Name"
+	l.text = label
+	l.font_size = 64
+	l.pixel_size = 0.006
+	l.position.y = 2.1
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.outline_size = 10
+	l.no_depth_test = true
+	root.add_child(l)
+	return root
+
+
+func sim() -> Sim:
+	return play.sim
+
+
+# ── 매 물리 프레임: 이동 · 경계 · 보간 ──
+
+func _physics_process(delta: float) -> void:
+	if play.sim == null:
+		return
+	_sync_doors()
+	var dir: Vector2 = move_input if auto_input else _read_keys()
+	if dir != Vector2.ZERO and can_walk():
+		walk_step(dir, delta)
+	elif dir != Vector2.ZERO and play.sim.phil.action == "wait" and play.overlay == "":
+		play.sim.phil_stop_wait()  # 기다리다 걸음 — 텍스트의 phil_go처럼 멈춤
+		play.refresh()
+	else:
+		phil_body.velocity = Vector3.ZERO
+	_update_view(delta)
+
+
+func _process(_delta: float) -> void:
+	if play.sim == null:
+		return
+	_update_prompt()
+	if _e_down >= 0.0 and not _e_long_done and Time.get_ticks_msec() / 1000.0 - _e_down >= HOLD_SEC:
+		_e_long_done = true
+		toggle_list()
+
+
+func _read_keys() -> Vector2:
+	var v: Vector2 = Vector2.ZERO
+	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+		v.x -= 1
+	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+		v.x += 1
+	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
+		v.y -= 1
+	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
+		v.y += 1
+	return v.normalized()
+
+
+## 필이 직접 걸을 수 있는가 (⭐8 — 창·하루 끝·대화·컷신·데려감·행동·잠 · 시뮬레이션이 걷게 함 · 자동 이동 구간 · 집중 모드 · 기다리기)
+func can_walk() -> bool:
+	var s: Sim = play.sim
+	if play.overlay != "" or play.day_over or s.phil_block() != "" or s.phil.moving:
+		return false
+	if s.rail.move_block() != "":
+		return false
+	return s.phil.action not in ["wait", "sleep"]
+
+
+## 이동 한 걸음 (키보드·시험 공용) — 충돌 뒤 장소가 바뀌었으면 phil_cross
+func walk_step(dir: Vector2, delta: float) -> void:
+	_turn_cool = maxf(0.0, _turn_cool - delta)
+	phil_body.velocity = Vector3(dir.x, 0, dir.y).normalized() * WALK_SPEED
+	var motion: Vector3 = phil_body.velocity * delta
+	var col: KinematicCollision3D = phil_body.move_and_collide(motion)
+	if col != null:
+		# 벽을 따라 미끄러짐
+		var rest: Vector3 = col.get_remainder().slide(col.get_normal())
+		rest.y = 0.0
+		phil_body.move_and_collide(rest)
+	phil_body.position.y = 0.0
+	if Vector2(dir.x, dir.y) != Vector2.ZERO:
+		(phil_body.get_node("Figure") as Node3D).rotation.y = atan2(-dir.x, -dir.y)
+	_check_cross()
+
+
+## 서 있는 곳의 장소(RM10)가 시뮬레이션의 필 장소와 다르면 넘김 — 거절이면 문턱 안쪽으로 되돌림
+func _check_cross() -> void:
+	var s: Sim = play.sim
+	var here: String = town.layout.place_at_3d(phil_body.position)
+	if here == s.phil.place:
+		_last_ok = phil_body.position
+		return
+	if here == "" or _turn_cool > 0.0:
+		phil_body.position = _last_ok  # 걸을 곳 밖(맵 가장자리) · 방금 돌아섬
+		return
+	var r: String = s.phil_cross(here)
+	if r == "":
+		_last_ok = phil_body.position
+		crossings.append("%s %s" % [Sim.clock(s.now), here])
+		play._collect()
+		play.refresh()
+		return
+	phil_body.position = _last_ok
+	if r == "turn_back":
+		turn_backs += 1
+		_turn_cool = TURN_COOL
+		play._collect()
+		play.refresh()
+
+
+## 잠긴 장소의 문짝만 충돌 — 필이 열쇠를 가졌거나 그 장소 안에 있으면(안에서는 열고 나감) 열림 (system 3.1 · KY)
+func _sync_doors() -> void:
+	var s: Sim = play.sim
+	var inside: String = s.phil.place
+	for pid: String in town.door_bodies:
+		var state: String = str(s.world.doors.get(pid, "open"))
+		var locked: bool = state == "sealed" or (state == "locked" and not s.world.has_key("phil", pid))
+		if inside == pid:
+			locked = false
+		if town.is_locked(pid) != locked:
+			town.set_locked(pid, locked)
+
+
+# ── 보간 (⭐9) ──
+
+func _update_view(delta: float) -> void:
+	var s: Sim = play.sim
+	if s == null:
+		return
+	var frac: float = play.minute_frac()
+	# 필 — 시뮬레이션이 걷게 하면 경로 위로, 순간 이동이면 entry로, 기다리기·잠은 의자·침대로
+	if s.phil.moving:
+		phil_body.position = _leg_pos(s.phil, phil_body.position, frac)
+		_last_ok = phil_body.position
+	else:
+		_legs.erase("phil")
+		var here: String = town.layout.place_at_3d(phil_body.position)
+		if here != s.phil.place:
+			_snap_phil()
+		else:
+			var rest: String = ""
+			if s.phil.sleeping:
+				rest = "bed_"
+			elif s.phil.action == "wait":
+				rest = "seat_"
+			if rest != "":
+				var spot: Vector3 = _nearest_spot(s.phil.place, rest, phil_body.position)
+				if not is_nan(spot.x):
+					phil_body.position = phil_body.position.move_toward(spot, SETTLE_SPEED * maxf(delta, 0.016))
+					_last_ok = phil_body.position
+	# NPC
+	var slot: Dictionary[String, int] = {}
+	for a: ActorState in s.actors:
+		if a.is_event:
+			continue
+		var node: Node3D = _npc_node(a.id)
+		node.visible = a.shown
+		if not a.shown:
+			continue
+		if a.moving:
+			node.position = _leg_pos(a, node.position, frac)
+		else:
+			_legs.erase(a.id)
+			var target: Vector3 = _stay_pos(a)
+			var key: String = "%.2f,%.2f" % [target.x, target.z]
+			var n: int = slot.get(key, 0)
+			slot[key] = n + 1
+			if n > 0:
+				target += Vector3(0.7, 0, 0).rotated(Vector3.UP, n * 2.1)
+			if node.position.distance_to(target) > 30.0 or delta == 0.0:
+				node.position = target
+			else:
+				node.position = node.position.move_toward(target, SETTLE_SPEED * maxf(delta, 0.016))
+	# 카메라 (⭐6)
+	var back: Vector3 = Vector3(0, sin(deg_to_rad(cam_pitch)), cos(deg_to_rad(cam_pitch))) * cam_dist
+	cam.position = phil_body.position + back
+	cam.look_at(phil_body.position + Vector3(0, 1.0, 0), Vector3.UP)
+
+
+func _npc_node(id: String) -> Node3D:
+	if not npc_nodes.has(id):
+		var n: Node3D = _figure(PlayNames.person(id), Color(0.85, 0.45, 0.3))
+		n.name = "Npc_" + id
+		add_child(n)
+		npc_nodes[id] = n
+		var a: ActorState = play.sim.actor(id)
+		n.position = _stay_pos(a) if a != null else Vector3.ZERO
+	return npc_nodes[id]
+
+
+## 머무는 자리 — 지금 노드의 spot (없으면 entry) · {self.bed}는 그 사람 침대
+func _stay_pos(a: ActorState) -> Vector3:
+	var spot: String = ""
+	if a.pc >= 0 and a.pc < a.rows.size():
+		spot = str(a.rows[a.pc].get("spot", ""))
+	if spot == "{self.bed}":
+		spot = a.bed
+	return town.spot_3d(a.place, spot if spot != "" else "entry")
+
+
+## 걷는 사람의 위치 — 이번 구간 경로(지금 위치 → 도착 장소 entry) 위 진행률
+func _leg_pos(a: ActorState, current: Vector3, frac: float) -> Vector3:
+	var key: String = "%s|%d|%d|%d" % [a.leg_to(), a.path_i, a.leg_start, a.leg_end]
+	var leg: Dictionary = _legs.get(a.id, {})
+	if leg.is_empty() or str(leg["key"]) != key:
+		var to: Vector2 = town.layout.ref_point(a.leg_to())
+		var path: PackedVector3Array = town.nav_path(Vector2(current.x, current.z), to)
+		if path.is_empty():
+			path = PackedVector3Array([current, Town.to3(to)])
+		var total: float = 0.0
+		for i: int in range(1, path.size()):
+			total += path[i - 1].distance_to(path[i])
+		leg = {"key": key, "path": path, "len": total}
+		_legs[a.id] = leg
+	var span: float = maxf(1.0, float(a.leg_end - a.leg_start))
+	var t: float = clampf((float(play.sim.now - a.leg_start) + frac) / span, 0.0, 1.0)
+	return _along(leg["path"], float(leg["len"]) * t)
+
+
+static func _along(path: PackedVector3Array, d: float) -> Vector3:
+	var left: float = d
+	for i: int in range(1, path.size()):
+		var seg: float = path[i - 1].distance_to(path[i])
+		if left <= seg and seg > 0.0:
+			var p: Vector3 = path[i - 1].lerp(path[i], left / seg)
+			return Vector3(p.x, 0, p.z)
+		left -= seg
+	var last: Vector3 = path[path.size() - 1]
+	return Vector3(last.x, 0, last.z)
+
+
+## 필을 시뮬레이션 장소로 옮김 (새 하루·순간 이동) — 자는 중이면 침대, 아니면 entry
+func _snap_phil() -> void:
+	var s: Sim = play.sim
+	if s == null:
+		return
+	var pos: Vector3 = town.spot_3d(s.phil.place, "entry")
+	if s.phil.sleeping:
+		var bed: Vector3 = _nearest_spot(s.phil.place, "bed_", pos)
+		if not is_nan(bed.x):
+			pos = bed
+	phil_body.position = pos
+	_last_ok = pos
+
+
+## 그 장소에서 이름이 prefix로 시작하는 가장 가까운 spot (없으면 NAN)
+func _nearest_spot(pid: String, prefix: String, from: Vector3) -> Vector3:
+	var best: Vector3 = Vector3(NAN, NAN, NAN)
+	var best_d: float = INF
+	for sp: Dictionary in town.layout.spots:
+		if sp["place"] != pid or not str(sp["name"]).begins_with(prefix):
+			continue
+		var p: Vector3 = Town.to3(sp["pos"])
+		var d: float = p.distance_to(from)
+		if d < best_d:
+			best_d = d
+			best = p
+	return best
+
+
+# ── 상호작용 (⭐10) ──
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		var mb: InputEventMouseButton = event
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+			cam_dist = maxf(5.0, cam_dist * 0.9)
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			cam_dist = minf(45.0, cam_dist * 1.1)
+	elif event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_E and not event.is_echo():
+		if event.is_pressed():
+			_e_down = Time.get_ticks_msec() / 1000.0
+			_e_long_done = false
+		else:
+			if _e_down >= 0.0 and not _e_long_done:
+				press_e()
+			_e_down = -1.0
+
+
+## 사람·행동 목록 창 열기/닫기
+func toggle_list() -> void:
+	play.list_open = not play.list_open
+	play.refresh()
+
+
+## 대표 행동 — {label, kind, arg} (없으면 빈 사전)
+## 순서: 집중 모드 허용 행동 → 가까운 사람에게 말 걸기 → 의자 근처면 기다리기 → 침대 근처면 잠 → 문 앞(장소 대상) 행동
+func rep_action() -> Dictionary:
+	var s: Sim = play.sim
+	if s == null or play.overlay != "" or play.day_over:
+		return {}
+	if s.phil.sleeping:
+		return {"label": "일어나기", "kind": "wake"} if s.rail.can_wake() else {}
+	if s.phil_block() != "" or s.phil.moving:
+		return {}
+	if s.rail.focus_waiting() and not play.focus_buttons.is_empty():
+		return {"label": play.focus_buttons[0].text.trim_prefix("🎯 "), "kind": "focus"}
+	var who: String = nearest_person()
+	if who != "":
+		return {"label": "%s에게 말 걸기" % PlayNames.person(who), "kind": "talk", "arg": who}
+	var o: Dictionary = s.phil_options()
+	var wait: int = int(o["wait"])
+	if _seat_near and wait != -1 and bool(o["seat"]):
+		var until: int = wait if wait >= 0 else s.now + 30
+		return {"label": "%s까지 기다리기" % Sim.clock(until), "kind": "wait", "arg": until}
+	if _bed_near and str(o["sleep"]) != "none":
+		return {"label": "잠자기", "kind": "sleep"}
+	for a: Dictionary in s.phil_actions():
+		if str(a["gray"]) == "" and str(a["target"]) != s.phil.place and town.layout.places.has(str(a["target"])):
+			return {"label": "%s → %s" % [a["name"], PlayNames.target(str(a["target"]))], "kind": "act", "arg": a["id"], "target": a["target"]}
+	return {}
+
+
+func press_e() -> void:
+	var r: Dictionary = rep_action()
+	if r.is_empty():
+		toggle_list()
+		return
+	match str(r["kind"]):
+		"focus":
+			play.focus_buttons[0].pressed.emit()
+		"talk":
+			play.press_talk(str(r["arg"]))
+		"wait":
+			play.press_wait(int(r["arg"]))
+		"sleep":
+			play.press_sleep(-1)
+		"wake":
+			play.press_wake()
+		"act":
+			play.press_act(str(r["arg"]), str(r["target"]))
+
+
+## 곁(같은 장소, sim.people_near)이면서 3D로 TALK_RANGE 안의 가장 가까운 사람
+func nearest_person() -> String:
+	var best: String = ""
+	var best_d: float = TALK_RANGE
+	for id: String in play.sim.people_near():
+		if not npc_nodes.has(id):
+			continue
+		var d: float = npc_nodes[id].position.distance_to(phil_body.position)
+		if d <= best_d:
+			best_d = d
+			best = id
+	return best
+
+
+func _update_prompt() -> void:
+	var s: Sim = play.sim
+	var seat: Vector3 = _nearest_spot(s.phil.place, "seat_", phil_body.position)
+	var bed: Vector3 = _nearest_spot(s.phil.place, "bed_", phil_body.position)
+	var seat_near: bool = not is_nan(seat.x) and seat.distance_to(phil_body.position) <= NEAR_SPOT
+	var bed_near: bool = not is_nan(bed.x) and bed.distance_to(phil_body.position) <= NEAR_SPOT
+	if seat_near != _seat_near or bed_near != _bed_near:
+		_seat_near = seat_near
+		_bed_near = bed_near
+		play.seat_near = seat_near
+		play.bed_near = bed_near
+		play.refresh()
+	var r: Dictionary = rep_action()
+	var tail: String = "길게 = 목록 %s" % ("닫기" if play.list_open else "")
+	prompt.text = ("[E] %s   ·   %s" % [r["label"], tail]) if not r.is_empty() else ("[E] %s" % tail if play.overlay == "" and not play.day_over else "")
+
+
+## 시험용: 근처 판정을 바로 갱신
+func update_near() -> void:
+	_update_prompt()

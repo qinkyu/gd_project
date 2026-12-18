@@ -6,6 +6,8 @@ extends Control
 ## 새 게임 = 컷신 opening → 루프 1, 06:00 숙소1 · 저장 없음(G6)
 ## 시험(test_play)은 press_*()·advance()와 버튼(focus_buttons · panel.buttons())을 직접 누름
 ## 실행 인자 (화면 확인용): -- --skip-opening · --stage N · --to HH:MM
+## 3D 모드 (G5b ⭐11 — Play3D가 겹쳐 씀): 왼쪽 반투명 패널 · 갈 곳 버튼 없음(필이 직접 걸음) · 사람·행동은 목록 창(list_open)에서만 ·
+##   기다리기는 의자(seat_) 근처, 잠은 침대(bed_) 근처에서만 (집중 모드면 어디서나 — 누르면 Play3D가 그 자리로 걸어감)
 
 const SPEEDS: PackedInt32Array = [0, 1, 4, 20]
 const MAX_STEPS_PER_FRAME: int = 400
@@ -19,6 +21,10 @@ var day_over: bool = false
 var last_end: Dictionary = {}
 var focus_buttons: Array[Button] = []  # 집중 모드에서 허용된 버튼 (강조)
 var said: PackedStringArray = []  # 화면 기록 (시험·확인용)
+var mode_3d: bool = false  # 3D 위에 겹침 (add_child 전에 정함)
+var list_open: bool = false  # 3D — 사람·행동 목록 창
+var seat_near: bool = true  # 3D — 의자 근처인가 (텍스트 모드는 늘 참)
+var bed_near: bool = true  # 3D — 침대 근처인가
 
 var _acc: float = 0.0
 var _barks_seen: int = 0
@@ -81,6 +87,16 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if sim != null:
 		sim.close()
+
+
+## 이번 분 안에서 흐른 비율 0~1 (3D 보간용)
+func minute_frac() -> float:
+	if overlay != "" or speed == 0 or day_over or sim == null:
+		return 0.0
+	var per_min: float = Data.cfg_float("sec_per_min") / float(speed)
+	if sim.phil.action in ["wait", "sleep"]:
+		per_min /= float(Data.cfg_int("fast_forward_mul"))
+	return clampf(_acc / per_min, 0.0, 1.0)
 
 
 func _start_day() -> void:
@@ -302,6 +318,10 @@ func refresh() -> void:
 	_fill_moves(o)
 	_fill_people(people, focus)
 	_fill_acts(o, focus)
+	if mode_3d:
+		_moves.visible = false
+		_people.visible = _people.visible and list_open
+		_acts.visible = list_open
 
 
 func _status() -> String:
@@ -369,11 +389,12 @@ func _fill_acts(o: Dictionary, focus: PackedStringArray) -> void:
 			var nb: Button = _btn(_acts, "🪑 기다리기 (앉을 곳 없음)", func() -> void: pass)
 			nb.disabled = true
 		elif wait >= 0:
-			_mark(_btn(_acts, "🪑 %s까지 기다리기" % Sim.clock(wait), func() -> void: press_wait(wait)), focus.has("wait")).disabled = blocked
+			var far: bool = not seat_near and not focus.has("wait")
+			_mark(_btn(_acts, "🪑 %s까지 기다리기%s" % [Sim.clock(wait), " (의자 가까이)" if far else ""], func() -> void: press_wait(wait)), focus.has("wait")).disabled = blocked or far
 		else:
 			for m: int in [10, 30, 60]:
 				var until: int = sim.now + m
-				_btn(_acts, "🪑 +%s" % ("%d분" % m if m < 60 else "1시간"), func() -> void: press_wait(until)).disabled = blocked
+				_btn(_acts, "🪑 +%s%s" % ["%d분" % m if m < 60 else "1시간", "" if seat_near else " (의자 가까이)"], func() -> void: press_wait(until)).disabled = blocked or not seat_near
 	elif focus.has("wait"):
 		pass
 	# 잠 (G4b 결정 6) — 자는 중이면 일어나기만
@@ -387,12 +408,14 @@ func _fill_acts(o: Dictionary, focus: PackedStringArray) -> void:
 		for f: String in focus:
 			want = want or f.begins_with("sleep")
 		if mode != "none" and bed_ok:
+			var far_bed: bool = not bed_near and not want
+			var tail: String = " (침대 가까이)" if far_bed else ""
 			if mode.begins_with("fixed:"):
-				_mark(_btn(_acts, "💤 잠자기 (%s분)" % mode.substr(6), func() -> void: press_sleep(-1)), want).disabled = blocked
+				_mark(_btn(_acts, "💤 잠자기 (%s분)%s" % [mode.substr(6), tail], func() -> void: press_sleep(-1)), want).disabled = blocked or far_bed
 			else:
-				_mark(_btn(_acts, "💤 아침까지 자기", func() -> void: press_sleep(-1)), want).disabled = blocked
+				_mark(_btn(_acts, "💤 아침까지 자기" + tail, func() -> void: press_sleep(-1)), want).disabled = blocked or far_bed
 				if mode == "window":
-					_btn(_acts, "💤 1시간 자기", func() -> void: press_sleep(60)).disabled = blocked
+					_btn(_acts, "💤 1시간 자기" + tail, func() -> void: press_sleep(60)).disabled = blocked or far_bed
 	# 상호작용 행동 (G4b 결정 4)
 	for a: Dictionary in sim.phil_actions():
 		var id: String = str(a["id"])
@@ -429,6 +452,14 @@ func _build_ui() -> void:
 	add_child(bg)
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	if mode_3d:
+		# 3D 위 — 왼쪽 반투명 패널만, 나머지는 마우스가 3D로 (휠 확대)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bg.color = Color(0.06, 0.07, 0.09, 0.88)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bg.anchor_right = 0.34
+		margin.anchor_right = 0.34
 	for side: String in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 16)
 	add_child(margin)
@@ -474,6 +505,7 @@ func _build_ui() -> void:
 	_log.scroll_following = true
 	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_log.custom_minimum_size = Vector2(0, 120)
+	_log.mouse_filter = Control.MOUSE_FILTER_PASS
 	box.add_child(_log)
 	for line: String in said:
 		_log.add_text(line + "\n")
