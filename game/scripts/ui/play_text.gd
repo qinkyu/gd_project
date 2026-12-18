@@ -16,7 +16,8 @@ var game: GameState
 var sim: Sim
 var play_opening: bool = true  # 시험은 끄고 시작할 수 있음
 var speed: int = 1
-var overlay: String = ""  # "" · talk · cut · day_end
+var overlay: String = ""  # "" · talk · cut · day_end · sleep(잠 시간 창 SL3)
+var sleep_buttons: Array[Button] = []  # 잠 시간 창의 칸 (시험용 · 마지막 = [취소])
 var day_over: bool = false
 var last_end: Dictionary = {}
 var focus_buttons: Array[Button] = []  # 집중 모드에서 허용된 버튼 (강조)
@@ -62,7 +63,7 @@ func _ready() -> void:
 		sim.play_cut("opening")  # 새 게임에서 한 번 (CS · G4 결정 9)
 	_check_overlay()
 	refresh()
-	# 화면 확인용: -- --skip-opening --to 09:05 = 그 시각까지 (창은 첫 버튼으로 넘김 · --stop-at-talk면 창에서 멈춤) · --stage N = 레일 단계 N부터
+	# 화면 확인용: -- --skip-opening --to 09:05 = 그 시각까지 (--sleep = 그때 잠 시간 창) (창은 첫 버튼으로 넘김 · --stop-at-talk면 창에서 멈춤) · --stage N = 레일 단계 N부터
 	var to: int = args.find("--to")
 	if to >= 0 and to + 1 < args.size():
 		var hm: PackedStringArray = args[to + 1].split(":")
@@ -70,7 +71,9 @@ func _ready() -> void:
 		var guard: int = 0
 		while sim.now < until and not day_over and guard < 5000:
 			guard += 1
-			if overlay in ["talk", "cut"]:
+			if overlay == "sleep":
+				sleep_buttons[sleep_buttons.size() - 2].pressed.emit()  # 가장 긴 칸
+			elif overlay in ["talk", "cut"]:
 				if args.has("--stop-at-talk"):
 					break
 				for b: Button in panel.buttons():
@@ -83,6 +86,8 @@ func _ready() -> void:
 				focus_buttons[0].pressed.emit()
 			refresh()
 		refresh()
+	if args.has("--sleep"):
+		open_sleep_window()  # 화면 확인용: 잠 시간 창 (SL3)
 
 
 func _exit_tree() -> void:
@@ -95,10 +100,10 @@ func paused() -> bool:
 	return overlay != "" or speed == 0 or day_over or sim == null or (mode_3d and list_open)
 
 
-## 실제 몇 초에 1분인가 (지금 속도 · ⏸면 마지막 속도 · 기다리기·잠은 fast_forward_mul배)
+## 실제 몇 초에 1분인가 (지금 속도 · ⏸면 마지막 속도 · 기다리기는 fast_forward_mul배 TS3 — 잠은 한 번에 SL4)
 func _per_min() -> float:
 	var per_min: float = Data.cfg_float("sec_per_min") / float(speed if speed > 0 else _run_speed)
-	if sim != null and sim.phil.action in ["wait", "sleep"]:
+	if sim != null and sim.phil.action == "wait":
 		per_min /= float(Data.cfg_int("fast_forward_mul"))
 	return per_min
 
@@ -129,11 +134,11 @@ func _start_day() -> void:
 func _process(delta: float) -> void:
 	if paused():
 		return
-	if phil_sealed():
-		skip_blocked_time()  # 컷신 없이 봉인된 곳에 있게 된 경우도 (VH3)
+	if phil_sealed() or sim.phil.sleeping:
+		skip_blocked_time()  # 컷신 없이 봉인된 곳 (VH3) · 레일 안전장치가 재운 잠 (SL4)
 		refresh()
 		return
-	var fast: bool = sim.phil.action in ["wait", "sleep"]
+	var fast: bool = sim.phil.action == "wait"
 	var per_min: float = Data.cfg_float("sec_per_min") / float(speed)
 	if fast:
 		per_min /= float(Data.cfg_int("fast_forward_mul"))
@@ -148,7 +153,7 @@ func _process(delta: float) -> void:
 			_acc = 0.0
 			break
 		moved = moved or sim.now != before
-		if fast and sim.phil.action not in ["wait", "sleep"]:
+		if fast and sim.phil.action != "wait":
 			_acc = 0.0  # 빨리 감기 끝 — 다음 프레임부터 보통 속도
 			break
 	if n > 0:
@@ -186,12 +191,76 @@ func press_wait(until: int) -> void:
 	_result(sim.phil_wait(until), "기다리기")
 
 
-func press_sleep(minutes: int) -> void:
-	_result(sim.phil_sleep(minutes), "잠")
+## 잠 시간 창 열기 (SL3) — 떠 있는 동안 시간 정지 · 칸 = 깰 시각 · [취소]
+func open_sleep_window() -> void:
+	if overlay != "" or day_over:
+		return
+	var why: String = sim.phil_block()
+	var choices: PackedInt32Array = sim.phil_sleep_choices()
+	if why == "" and choices.is_empty():
+		why = "잘 수 없음 (RL6)"
+	if why != "":
+		_result(why, "잠")
+		return
+	overlay = "sleep"
+	_cover.visible = true
+	_panel_box.visible = true
+	panel.visible = false
+	_day_box.visible = true
+	_clear_day_box()
+	sleep_buttons.clear()
+	var head: Label = Label.new()
+	head.add_theme_font_size_override("font_size", 22)
+	head.text = "💤 언제 일어날까? (지금 %s)" % Sim.clock(sim.now)
+	_day_box.add_child(head)
+	var grid: GridContainer = GridContainer.new()  # 칸이 최대 25개 — 4열로 한 화면에
+	grid.columns = 4 if choices.size() > 4 else 1
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_day_box.add_child(grid)
+	for t: int in choices:
+		var until: int = t
+		var b: Button = Button.new()
+		b.text = sleep_label(until)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func() -> void: press_sleep(until))
+		grid.add_child(b)
+		sleep_buttons.append(b)
+	var cancel: Button = Button.new()
+	cancel.text = "취소"
+	cancel.pressed.connect(close_sleep_window)
+	_day_box.add_child(cancel)
+	sleep_buttons.append(cancel)
+	refresh()
 
 
-func press_wake() -> void:
-	_result(sim.phil_wake_up(), "일어나기")
+## 칸 이름 — "1시간 30분 → 20:10" · day_end는 "06:00 = 그대로 마감" (SL3 — 24시를 넘는 시각은 05:30처럼)
+func sleep_label(until: int) -> String:
+	if until >= sim.day_end:
+		return "%s = 그대로 마감" % Sim.clock(sim.day_end % 1440)
+	var m: int = until - sim.now
+	var dur: String = ("%d시간" % (m / 60) if m >= 60 else "") + (" %d분" % (m % 60) if m % 60 != 0 else "")
+	return "%s → %s" % [dur.strip_edges(), Sim.clock(until % 1440)]
+
+
+func close_sleep_window() -> void:
+	if overlay != "sleep":
+		return
+	overlay = ""
+	_cover.visible = false
+	_panel_box.visible = false
+	_day_box.visible = false
+	sleep_buttons.clear()
+	refresh()
+
+
+## 잠 — 고른 깰 시각까지 한 번에 경과 (SL4 · 2026-12-18 사용자 결정: 빨리 감기 대신)
+func press_sleep(until: int) -> void:
+	close_sleep_window()
+	var r: String = sim.phil_sleep(until)
+	_result(r, "잠")
+	if r == "":
+		skip_blocked_time()
+		refresh()
 
 
 func press_talk(id: String) -> void:
@@ -277,11 +346,15 @@ func _on_panel_closed() -> void:
 ## 필이 아무것도 할 수 없는 시간은 한 번에 경과 — 1분 처리를 그 자리에서 돌림 (처리 횟수·순서는 그대로라 하루 결과는 같고 시계만 넘어감)
 ##  - 대화를 마친 뒤 대화 분 수만큼 (system 7.6 "마치면 그만큼 한 번에 경과")
 ##  - 봉인된 차 안 (VH3 — 차가 마을 밖으로 나감 · 중계차 12:30 → 18:00 복귀 컷신까지)
+##  - 잠 (SL4 — 고른 깰 시각까지 · 침대 주인·깨우는 사건으로 일찍 깨면 거기서 멈춤)
 ## 다른 창(대화·컷신)이 뜨거나 하루가 끝나면 멈춤 (2026-12-18 사용자 발견: 전에는 평소 속도로 흘렀음)
 func skip_blocked_time() -> void:
 	var guard: int = 0
-	while (sim.phil.talk_until > sim.now or phil_sealed()) and overlay == "" and not day_over and guard < Sim.DAY_LENGTH:
+	while (sim.phil.talk_until > sim.now or phil_sealed() or sim.phil.sleeping) and overlay == "" and not day_over and guard < Sim.DAY_LENGTH:
 		guard += 1
+		if sim.phil.sleeping and sim.phil.action == "sleep" and sim.now >= sim.phil.busy_until:
+			sim.phil_wake_up()  # 고른 시각 = 깨어 있는 첫 분 — Sim이 그 분 처리 맨 앞에서 하는 깨우기와 같은 기록 (화면 시계가 고른 시각에 멈춤)
+			break
 		if not advance():
 			break
 	_acc = 0.0
@@ -300,9 +373,7 @@ func _end_day() -> void:
 	_panel_box.visible = true
 	panel.visible = false
 	_day_box.visible = true
-	for c: Node in _day_box.get_children():
-		_day_box.remove_child(c)
-		c.queue_free()
+	_clear_day_box()
 	var head: Label = Label.new()
 	head.add_theme_font_size_override("font_size", 24)
 	head.text = "하루 끝 — 루프 %d" % (game.loop - 1)
@@ -320,6 +391,12 @@ func _end_day() -> void:
 	_day_box.add_child(b)
 	_say("── 하루 끝: %s ──" % why, Color(0.7, 0.8, 1.0))
 	refresh()
+
+
+func _clear_day_box() -> void:
+	for c: Node in _day_box.get_children():
+		_day_box.remove_child(c)
+		c.queue_free()
 
 
 func next_day() -> void:
@@ -438,25 +515,16 @@ func _fill_acts(o: Dictionary, focus: PackedStringArray) -> void:
 				_btn(_acts, "🪑 +%s%s" % ["%d분" % m if m < 60 else "1시간", "" if seat_near else " (의자 가까이)"], func() -> void: press_wait(until)).disabled = blocked or not seat_near
 	elif focus.has("wait"):
 		pass
-	# 잠 (G4b 결정 6) — 자는 중이면 일어나기만
-	if p.sleeping:
-		if bool(o["can_wake"]):
-			_btn(_acts, "☀ 일어나기", func() -> void: press_wake())
-	else:
-		var mode: String = str(o["sleep"])
+	# 잠 (SL3 — 버튼 하나 → 시간 창 · 2026-12-18 결정: [일어나기] 없음 · 잠은 한 번에 경과)
+	if not p.sleeping:
+		var choices: PackedInt32Array = o["sleep_choices"]
 		var bed_ok: bool = sim.eval.test(str(Data.row("player_action", "sleep").get("cond_x", "")), "phil", "", "player_action:sleep cond")
 		var want: bool = false
 		for f: String in focus:
 			want = want or f.begins_with("sleep")
-		if mode != "none" and bed_ok:
+		if not choices.is_empty() and bed_ok:
 			var far_bed: bool = not bed_near and not want
-			var tail: String = " (침대 가까이)" if far_bed else ""
-			if mode.begins_with("fixed:"):
-				_mark(_btn(_acts, "💤 잠자기 (%s분)%s" % [mode.substr(6), tail], func() -> void: press_sleep(-1)), want).disabled = blocked or far_bed
-			else:
-				_mark(_btn(_acts, "💤 아침까지 자기" + tail, func() -> void: press_sleep(-1)), want).disabled = blocked or far_bed
-				if mode == "window":
-					_btn(_acts, "💤 1시간 자기" + tail, func() -> void: press_sleep(60)).disabled = blocked or far_bed
+			_mark(_btn(_acts, "💤 잠자기…" + (" (침대 가까이)" if far_bed else ""), func() -> void: open_sleep_window()), want).disabled = blocked or far_bed
 	# 상호작용 행동 (G4b 결정 4)
 	for a: Dictionary in sim.phil_actions():
 		var id: String = str(a["id"])

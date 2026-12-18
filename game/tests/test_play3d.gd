@@ -25,6 +25,7 @@ func _ready() -> void:
 	await _bot_day()
 	await _walking()
 	await _list_pause()
+	await _sleep_e()
 	print("3D 플레이 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -65,7 +66,9 @@ func _bot_day() -> void:
 	var moved_checked: int = 0
 	while play.overlay != "day_end" and guard < 20000:
 		guard += 1
-		if play.overlay in ["talk", "cut"]:
+		if play.overlay == "sleep":
+			play.sleep_buttons[play.sleep_buttons.size() - 2].pressed.emit()  # 가장 긴 칸 (봇과 같음)
+		elif play.overlay in ["talk", "cut"]:
 			if not _press_panel(play):
 				break
 		elif play.sim.rail.focus_waiting():
@@ -309,4 +312,26 @@ func _list_pause() -> void:
 	if wait_btn != null:
 		wait_btn.pressed.emit()
 	_check(wait_btn != null and s.phil.action == "wait" and not p3.play.list_open, "목록에서 행동(기다리기 +10분) → 목록 닫힘 · 시간 다시 흐름")
+	_close(p3)
+
+
+# ── 4. 침대 근처 [E] 잠자기 → 시간 창 (SL3 · 2026-12-18 결정 — [일어나기] 없음) ──
+
+func _sleep_e() -> void:
+	print("4. 침대 [E] → 잠 시간 창")
+	var p3: Play3D = await _open(false)
+	var play: PlayText = p3.play
+	var s: Sim = play.sim
+	s.rail.use_rows([_rail_row("", {"sleep": "window"})])
+	s.step()
+	s.now = 20 * 60
+	p3._snap_phil()
+	p3._bed_near = true
+	play.refresh()
+	var r: Dictionary = p3.rep_action()
+	p3.press_e()
+	var opened: bool = play.overlay == "sleep" and play.sleep_buttons.size() > 2
+	play.sleep_buttons[1].pressed.emit()  # 1시간 → 21:00
+	_check(str(r.get("kind", "")) == "sleep" and opened and s.now == 21 * 60 and not s.phil.sleeping and p3.rep_action().get("kind", "") != "wake",
+		"침대 근처 [E] 「%s」 → 시간 창 → 「1시간」 → 누르자마자 %s · 깨어남" % [str(r.get("label", "")), Sim.clock(s.now)])
 	_close(p3)

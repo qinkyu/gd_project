@@ -3,7 +3,7 @@ string,enum:time|combat|move|trade|steal|item|dialog|ui|body|save|grow|story,enu
 아이디,분야,타입,값,단위,설명(메모)
 sec_per_min,time,float,1.5,초,TS1 게임 1분의 실제 길이
 combat_clock_pct,time,int,20,%,CB7 전투 중 시계 속도
-fast_forward_mul,time,int,20,배,TS3 기다리기·잠자기 빨리 감기
+fast_forward_mul,time,int,20,배,TS3 기다리기 빨리 감기 (잠은 고른 시간만큼 한 번에 SL4)
 bubble_min_sec,ui,float,1.5,초,TS6 말풍선 한 줄 최소 시간 (미만이면 경고)
 interact_range,ui,float,1.5,m,PA1 range 기본값
 prio_talk,ui,int,50,,XC1 대화 대표 순위

@@ -137,16 +137,29 @@ func _rules() -> void:
 		"RL6 기다리기 — 없으면 거절(%s) · 06:30까지로 자름(%s) · 복도는 앉을 곳 없음(%s)" % [no_wait, Sim.clock(until), no_seat])
 	sim.close()
 
-	# RL6 잠 — none 숨김 · auto = day_end까지
+	# RL6 잠 — none 숨김 · auto = 시간 창에 마감 한 칸
 	sim = _day([_row("b", 1, "s", {"start_x": "true", "goal_x": "", "sleep": "none"})])
 	sim.step()
-	var no_sleep: String = sim.phil_sleep(60)
+	var no_sleep: String = sim.phil_sleep(-1)
 	sim.close()
 	sim = _day([_row("b", 1, "s", {"start_x": "true", "goal_x": "", "sleep": "auto"})])
 	sim.step()
-	sim.phil_sleep(60)
-	_check(no_sleep.contains("RL6") and sim.phil.sleeping and sim.phil.busy_until == sim.day_end,
-		"RL6 잠 — none 거절(%s) · auto는 day_end까지 (%s)" % [no_sleep, Sim.clock(sim.phil.busy_until)])
+	var auto_choices: PackedInt32Array = sim.phil_sleep_choices()
+	var odd: String = sim.phil_sleep(sim.now + 60)
+	sim.phil_sleep(sim.day_end)
+	_check(no_sleep.contains("RL6") and auto_choices == PackedInt32Array([sim.day_end]) and odd.contains("SL3") and sim.phil.sleeping and sim.phil.busy_until == sim.day_end,
+		"RL6 잠 — none 거절(%s) · auto는 마감 한 칸 %s · 다른 시각 거절(%s)" % [no_sleep, str(auto_choices), odd])
+	sim.close()
+
+	# SL3 시간 창 — 30분 단위 · 최대 12시간 · day_end를 넘는 칸은 "06:00 = 그대로 마감" 한 칸으로 묶음
+	sim = _day([_row("b", 1, "s", {"start_x": "true", "goal_x": "", "sleep": "window"})])
+	sim.now = T.call(20, 0)
+	var late: PackedInt32Array = sim.phil_sleep_choices()
+	sim.now = T.call(8, 0)
+	var morning: PackedInt32Array = sim.phil_sleep_choices()
+	_check(late.size() == 20 and late[0] == T.call(20, 30) and late[18] == T.call(29, 30) and late[19] == sim.day_end
+		and morning.size() == 24 and morning[23] == T.call(20, 0),
+		"SL3 시간 창 — 20:00이면 20:30…29:30 + 마감 = %d칸 · 08:00이면 08:30…20:00 = %d칸 (마감 칸 없음)" % [late.size(), morning.size()])
 	sim.close()
 
 	# FO1·FO2·FO3 — 집중 모드: 허용 행동을 시작할 때까지 시간 정지 · 이동·다른 행동 거절
@@ -174,13 +187,23 @@ func _rules() -> void:
 		"FO4·FO7 — 아서의 말 걸기가 집중 모드가 풀린 뒤로 미뤄짐 (%s)" % first_talk)
 	sim.close()
 
-	# FO6 — 집중 모드의 잠: sleep:N 시간 고정 · goal 전 [일어나기] 숨김
+	# FO6 — 집중 모드의 잠: 시간 창에 가장 긴 칸 하나만 (sleep:N이면 그 분 · sleep이면 최대 또는 마감)
 	sim = _day([_row("b", 1, "nap", {"start_x": "true", "goal_x": "", "places": "lodg_rm1", "only": "sleep:60"})])
 	sim.step()
-	sim.phil_sleep(600)
-	var wake_no: String = sim.phil_wake_up()
-	_check(sim.phil.busy_until == sim.day_start + 60 and wake_no.contains("FO6"),
-		"FO6 — 잠 60분 고정 (%s) · 일어나기 거절 (%s)" % [Sim.clock(sim.phil.busy_until), wake_no])
+	var nap: PackedInt32Array = sim.phil_sleep_choices()
+	var long_no: String = sim.phil_sleep(sim.now + 600)
+	sim.phil_sleep(nap[0])
+	_check(nap == PackedInt32Array([sim.day_start + 60]) and long_no.contains("SL3") and sim.phil.busy_until == sim.day_start + 60,
+		"FO6 — sleep:60 = 한 칸 %s · 다른 시각 거절(%s)" % [Sim.clock(nap[0]) if nap.size() == 1 else str(nap), long_no])
+	sim.close()
+	sim = _day([_row("b", 1, "nap", {"start_x": "true", "goal_x": "", "places": "lodg_rm1", "only": "sleep", "sleep": "window"})])
+	sim.step()
+	sim.now = T.call(20, 0)
+	var night: PackedInt32Array = sim.phil_sleep_choices()
+	sim.now = T.call(8, 0)
+	var day: PackedInt32Array = sim.phil_sleep_choices()
+	_check(night == PackedInt32Array([sim.day_end]) and day == PackedInt32Array([T.call(20, 0)]),
+		"FO6 — only sleep = 가장 긴 한 칸 (20:00 → 마감 %s · 08:00 → 12시간 %s)" % [str(night), str(day)])
 	sim.close()
 
 	# RL13 막힘 — 개발판 경고만 / 출시판(skip_stuck) effect 적용 뒤 넘어감

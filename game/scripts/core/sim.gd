@@ -181,6 +181,8 @@ func step() -> bool:
 	phil.take_snapshot()
 	# 플레이어 입력 자리 — 레일(필 쪽) → 봇·화면 입력 · 집중 모드는 허용 행동을 시작할 때까지 시간 정지 (FO3)
 	if phil_mode == "player":
+		if phil.sleeping and phil.action == "sleep" and now >= phil.busy_until:
+			phil_wake_up()  # 고른 깰 시각 = 깨어 있는 첫 분 (SL3) — 레일이 같은 분에 goal을 봄 · 화면이 미리 깨워도 같은 기록
 		if phil.talk_until <= now:
 			rail.update()
 		if phil_bot.is_valid():
@@ -457,7 +459,7 @@ func _tick_phil() -> void:
 				_phil_idle("기다리기 끝")
 		"sleep":
 			if now >= phil.busy_until:
-				phil_wake_up(true)
+				phil_wake_up()
 		"act", "execute":
 			if now >= phil.busy_until:
 				_phil_idle("행동 끝")
@@ -593,22 +595,27 @@ func phil_wait(until: int) -> String:
 	return ""
 
 
-## 잠 (SL) — minutes < 0 = day_end까지 · 레일의 sleep 칸·집중 모드대로 (RL6 · FO1 · FO6)
-func phil_sleep(minutes: int, forced: bool = false) -> String:
+## 잠 시간 창의 칸 = 깰 시각 목록 (SL3 · RL6 · FO6) — 빈 배열 = 잘 수 없음
+func phil_sleep_choices() -> PackedInt32Array:
+	return rail.sleep_choices(now, day_end)
+
+
+## 잠 (SL) — until = 시간 창에서 고른 깰 시각 (-1 = 가장 긴 칸 · 봇·안전장치) · 화면은 고른 시각까지 한 번에 넘김 (SL4)
+## forced(레일 hurry 안전장치) = 시간 창을 거르지 않음 — 칸이 없으면 day_end까지
+func phil_sleep(until: int = -1, forced: bool = false) -> String:
 	if not forced:
 		var why: String = phil_block()
 		if why != "":
 			return why
 		if phil.moving:
 			return "걷는 중"
-	var mode: String = rail.sleep_mode()
-	if not forced and mode == "none":
+	var choices: PackedInt32Array = phil_sleep_choices()
+	if not forced and choices.is_empty():
 		return "잘 수 없음 (RL6)"
-	var until: int = day_end
-	if mode.begins_with("fixed:"):
-		until = now + int(mode.substr(6))
-	elif mode == "window" and minutes >= 0:
-		until = now + clampi(minutes, Data.cfg_int("sleep_step_minutes"), Data.cfg_int("sleep_max_minutes"))
+	if until < 0 or forced:
+		until = choices[choices.size() - 1] if not choices.is_empty() else day_end
+	elif not choices.has(until):
+		return "고를 수 없는 시각 (SL3)"
 	phil.moving = false
 	phil.sleeping = true
 	phil.action = "sleep"
@@ -618,11 +625,10 @@ func phil_sleep(minutes: int, forced: bool = false) -> String:
 	return ""
 
 
-func phil_wake_up(forced: bool = false) -> String:
+## 깨우기 — 고른 시각이 됨·안전장치·깨우는 사건만 (SL8). 플레이어의 [일어나기]는 없음 (SL5 · 2026-12-18 결정)
+func phil_wake_up() -> String:
 	if not phil.sleeping:
 		return "깨어 있음"
-	if not forced and not rail.can_wake():
-		return "일어날 수 없음 (FO6)"
 	phil.sleeping = false
 	_phil_idle("깨어남")
 	return ""
@@ -787,7 +793,7 @@ func phil_options() -> Dictionary:
 	for other: String in travel.neighbors(phil.place):
 		moves.append({"place": other, "minutes": travel.leg_minutes(phil.place, other), "ok": rail.path_ok(PackedStringArray([phil.place, other]))})
 	return {"block": phil_block(), "move_block": rail.move_block(), "moves": moves, "people": people_near(),
-		"wait": rail.wait_limit(), "seat": _seats.has(phil.place), "sleep": rail.sleep_mode(), "can_wake": rail.can_wake(),
+		"wait": rail.wait_limit(), "seat": _seats.has(phil.place), "sleep": rail.sleep_mode(), "sleep_choices": phil_sleep_choices(),
 		"focus": rail.focus_list(), "hint": rail.hint(), "rail": rail.where()}
 
 

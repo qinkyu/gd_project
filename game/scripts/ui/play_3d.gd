@@ -416,7 +416,7 @@ func rep_action() -> Dictionary:
 	if s == null or play.overlay != "" or play.day_over:
 		return {}
 	if s.phil.sleeping:
-		return {"label": "일어나기", "kind": "wake"} if s.rail.can_wake() else {}
+		return {}  # [일어나기] 없음 — 잠은 한 번에 경과 (SL4·SL5 2026-12-18)
 	if s.phil_block() != "" or s.phil.moving:
 		return {}
 	if s.rail.focus_waiting() and not play.focus_buttons.is_empty():
@@ -429,8 +429,8 @@ func rep_action() -> Dictionary:
 	if _seat_near and wait != -1 and bool(o["seat"]):
 		var until: int = wait if wait >= 0 else s.now + 30
 		return {"label": "%s까지 기다리기" % Sim.clock(until), "kind": "wait", "arg": until}
-	if _bed_near and str(o["sleep"]) != "none":
-		return {"label": "잠자기", "kind": "sleep"}
+	if _bed_near and not (o["sleep_choices"] as PackedInt32Array).is_empty():
+		return {"label": "잠자기…", "kind": "sleep"}
 	for a: Dictionary in s.phil_actions():
 		if str(a["gray"]) == "" and str(a["target"]) != s.phil.place and town.layout.places.has(str(a["target"])):
 			return {"label": "%s → %s" % [a["name"], PlayNames.target(str(a["target"]))], "kind": "act", "arg": a["id"], "target": a["target"]}
@@ -450,9 +450,7 @@ func press_e() -> void:
 		"wait":
 			play.press_wait(int(r["arg"]))
 		"sleep":
-			play.press_sleep(-1)
-		"wake":
-			play.press_wake()
+			play.open_sleep_window()  # 시간 창 (SL3)
 		"act":
 			play.press_act(str(r["arg"]), str(r["target"]))
 

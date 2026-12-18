@@ -194,7 +194,7 @@ func _auto(r: Dictionary) -> void:
 				sim.rail_talk(person, m.get_string(1))
 			return
 	if ph.sleeping:
-		sim.phil_wake_up(true)
+		sim.phil_wake_up()
 	if ph.moving or ph.place == dest:
 		return
 	sim.phil_walk(dest, "auto")
@@ -353,12 +353,35 @@ func sleep_mode() -> String:
 	return str(r.get("sleep", "none"))
 
 
-## FO6 — 집중 모드의 잠은 goal 전에 [일어나기] 숨김
-func can_wake() -> bool:
+## 잠 시간 창의 칸 = 깰 시각 목록 (SL3 · 2026-12-18 사용자 결정) — 빈 배열 = 잘 수 없음
+## window: sleep_step_minutes 단위, 최대 sleep_max_minutes, day_end를 넘는 칸은 마지막 한 칸 day_end("06:00 = 그대로 마감")로 묶음
+## 가장 긴 칸 하나만: 집중 모드의 잠(FO6 — sleep:분이면 그 분 · sleep이면 최대) · 레일 auto(마감 한 칸 · RL6)
+func sleep_choices(now: int, day_end: int) -> PackedInt32Array:
+	var out: PackedInt32Array = []
+	var mode: String = sleep_mode()
+	if mode == "none" or now >= day_end:
+		return out
+	if not cur().is_empty() and _goal_met(cur()):
+		return out  # goal을 막 이룸 — 다음 분 처리에서 다음 구간으로 넘어감 (깬 직후 같은 잠을 다시 고르지 않게 · 단계 4 잠 1)
+	var step: int = Data.cfg_int("sleep_step_minutes")
+	var most: int = Data.cfg_int("sleep_max_minutes")
+	var focus_sleep: bool = false
 	for o: String in focus_list():
-		if o.begins_with("sleep"):
-			return false
-	return true
+		focus_sleep = focus_sleep or o.begins_with("sleep")
+	if mode.begins_with("fixed:"):
+		out.append(mini(now + int(mode.substr(6)), day_end))
+	elif mode == "auto":
+		out.append(day_end)
+	elif focus_sleep:
+		out.append(mini(now + most, day_end))
+	else:
+		var m: int = step
+		while m <= most and now + m < day_end:
+			out.append(now + m)
+			m += step
+		if now + most >= day_end:
+			out.append(day_end)
+	return out
 
 
 func talk_ok(id: String) -> bool:

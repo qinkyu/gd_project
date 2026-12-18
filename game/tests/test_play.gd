@@ -18,6 +18,8 @@ func _ready() -> void:
 	_screen_parts()
 	_talk_time()
 	_van_time()
+	_sleep_window()
+	_stage4_sleep()
 	print("플레이 화면 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -53,7 +55,9 @@ func _play_stage1() -> void:
 	var guard: int = 0
 	while play.overlay != "day_end" and guard < 20000:
 		guard += 1
-		if play.overlay in ["talk", "cut"]:
+		if play.overlay == "sleep":
+			play.sleep_buttons[play.sleep_buttons.size() - 2].pressed.emit()  # 가장 긴 칸 (봇과 같음)
+		elif play.overlay in ["talk", "cut"]:
 			if not _press_panel(play):
 				break
 			panels += 1
@@ -248,4 +252,110 @@ func _van_time() -> void:
 		_press_panel(play)
 	_check(play.overlay == "cut" and sim.cut != null and sim.cut.id == "van_return" and Sim.clock(sim.now) == "18:00",
 		"출발 컷신(%s)을 닫으면 봉인된 차 안 시간이 한 번에 지나 18:00 복귀 컷신 (%s · %s)" % [opened, Sim.clock(sim.now), sim.cut.id if sim.cut != null else play.overlay])
+	_close(play)
+
+
+# ── 5. 잠 시간 창 (SL3·SL4 — 고른 깰 시각까지 한 번에 · [일어나기] 없음 · 2026-12-18 사용자 결정) ──
+
+func _btn_texts(play: PlayText) -> String:
+	var out: PackedStringArray = []
+	for b: Node in play._acts.get_children():
+		if b is Button:
+			out.append((b as Button).text)
+	return " | ".join(out)
+
+
+func _sleep_window() -> void:
+	var T: Callable = func(h: int, m: int) -> int: return h * 60 + m
+	# window — 20:00 숙소1: 20:30 … 29:30 + "06:00 = 그대로 마감" + [취소]
+	var play: PlayText = _open(false)
+	play.set_speed(1)
+	var sim: Sim = play.sim
+	sim.rail.use_rows([_row("t", 1, "s", {"start_x": "true", "goal_x": "", "sleep": "window"})])
+	sim.step()
+	sim.now = T.call(20, 0)
+	play.refresh()
+	var has_btn: bool = _btn_texts(play).contains("💤 잠자기…")
+	play.open_sleep_window()
+	var texts: PackedStringArray = []
+	for b: Button in play.sleep_buttons:
+		texts.append(b.text)
+	var t0: int = sim.now
+	play._process(30.0)
+	_check(has_btn and play.overlay == "sleep" and texts.size() == 21 and texts[0] == "30분 → 20:30" and texts[1] == "1시간 → 21:00"
+		and texts[19] == "06:00 = 그대로 마감" and texts[20] == "취소" and sim.now == t0 and play.paused(),
+		"SL3 시간 창 — [잠자기…] → %d칸 (%s · %s · %s) · 떠 있는 동안 시간 멈춤" % [texts.size(), texts[0] if texts.size() > 0 else "", texts[1] if texts.size() > 1 else "", texts[19] if texts.size() > 19 else ""])
+	play.sleep_buttons[play.sleep_buttons.size() - 1].pressed.emit()
+	_check(play.overlay == "" and not sim.phil.sleeping and sim.now == t0, "[취소] → 창 닫힘 · 잠들지 않음 · 시계 그대로")
+	# 1시간 30분 → 21:30 — 누르자마자 그 시각 · 깨어 있음 · [일어나기] 없음
+	play.open_sleep_window()
+	play.sleep_buttons[2].pressed.emit()
+	var woke: bool = not sim.phil.sleeping and sim.now == T.call(21, 30)
+	_check(woke and play.overlay == "" and not _btn_texts(play).contains("일어나기"),
+		"「1시간 30분 → 21:30」 → 누르자마자 %s · 깨어남 (SL4 한 번에) · [일어나기] 버튼 없음" % Sim.clock(sim.now))
+	# 마감 칸 → 그대로 하루 끝 (slept)
+	play.open_sleep_window()
+	play.sleep_buttons[play.sleep_buttons.size() - 2].pressed.emit()
+	_check(play.overlay == "day_end" and str(play.last_end.get("reason", "")) == "slept", "「06:00 = 그대로 마감」 → 바로 하루 끝 (%s)" % str(play.last_end.get("reason", "")))
+	_close(play)
+	# 집중 모드 sleep:600 (단계 4 잠 1처럼) — 한 칸 "10시간 → 18:28"
+	play = _open(false)
+	sim = play.sim
+	sim.rail.use_rows([_row("t", 1, "s", {"start_x": "true", "goal_x": "time >= 1080 && !phil.sleeping", "places": "lodg_rm1", "sleep": "window", "only": "sleep:600"})])
+	sim.step()
+	sim.now = T.call(8, 28)
+	play.refresh()
+	var focus_btn: bool = not play.focus_buttons.is_empty() and play.focus_buttons[0].text.contains("잠자기")
+	play.focus_buttons[0].pressed.emit()
+	var one: String = play.sleep_buttons[0].text if play.sleep_buttons.size() == 2 else "%d칸" % play.sleep_buttons.size()
+	play.sleep_buttons[0].pressed.emit()
+	_check(focus_btn and one == "10시간 → 18:28" and sim.now == T.call(18, 28) and not sim.phil.sleeping,
+		"FO6 집중 모드 잠 — 창에 한 칸 「%s」 → 누르자마자 %s" % [one, Sim.clock(sim.now)])
+	_close(play)
+	# 레일 auto (단계 1~3 마지막 잠) — 한 칸 "06:00 = 그대로 마감"
+	play = _open(false)
+	sim = play.sim
+	sim.rail.use_rows([_row("t", 1, "s", {"start_x": "true", "goal_x": "phil.sleeping", "sleep": "auto"})])
+	sim.step()
+	play.refresh()
+	play.open_sleep_window()
+	var auto_one: String = play.sleep_buttons[0].text if play.sleep_buttons.size() == 2 else "%d칸" % play.sleep_buttons.size()
+	_check(auto_one == "06:00 = 그대로 마감", "RL6 auto 잠 — 창에 한 칸 「%s」" % auto_one)
+	_close(play)
+
+
+# ── 6. 단계 4 잠 튜토리얼을 화면으로 (잠 1 = 10시간 한 칸 → 깬 직후 잠 2 = 마감 한 칸 → slept) ──
+
+func _stage4_sleep() -> void:
+	var play: PlayText = _open(false)
+	play.set_speed(0)
+	play.game.mem["rail_stage"] = 4
+	play._start_day()
+	play.refresh()
+	var windows: PackedStringArray = []
+	var guard: int = 0
+	while play.overlay != "day_end" and guard < 20000:
+		guard += 1
+		if play.overlay == "sleep":
+			var labels: PackedStringArray = []
+			for b: Button in play.sleep_buttons:
+				labels.append(b.text)
+			windows.append("%s [%s]" % [Sim.clock(play.sim.now), " / ".join(labels.slice(0, labels.size() - 1))])
+			play.sleep_buttons[play.sleep_buttons.size() - 2].pressed.emit()
+			if windows.size() == 1:
+				windows.append("깬 뒤 %s %s · 잠 칸 %d" % [Sim.clock(play.sim.now), play.sim.rail.where(), play.sim.phil_sleep_choices().size()])
+		elif play.overlay in ["talk", "cut"]:
+			if not _press_panel(play):
+				break
+		elif play.sim.rail.focus_waiting():
+			if play.focus_buttons.is_empty():
+				break
+			play.focus_buttons[0].pressed.emit()
+		else:
+			play.advance()
+			play.refresh()
+	var ok: bool = windows.size() == 3 and windows[0].ends_with("[10시간 → %s]" % windows[0].substr(0, 5).replace(windows[0].substr(0, 2), "%02d" % ((int(windows[0].substr(0, 2)) + 10) % 24)))
+	_check(ok and windows[1].contains("sleep1 · 잠 칸 0") and windows[2].ends_with("[06:00 = 그대로 마감]")
+		and str(play.last_end.get("reason", "")) == "slept" and int(play.game.mem.get("rail_stage", 0)) == 5,
+		"단계 4 잠 튜토리얼 화면 — %s → %s" % [" · ".join(windows), str(play.last_end.get("reason", "?"))])
 	_close(play)
