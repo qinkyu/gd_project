@@ -265,8 +265,20 @@ func _on_panel_closed() -> void:
 	_cover.visible = false
 	_panel_box.visible = false
 	_collect()
-	_check_overlay()  # 컷신 뒤 곧바로 대화가 이어질 수 있음
+	if not _check_overlay():  # 컷신 뒤 곧바로 대화가 이어질 수 있음
+		skip_talk_time()
 	refresh()
+
+
+## 대화를 마치면 그 분 수만큼 한 번에 경과 (system 7.6) — 필이 풀리는 분까지 1분 처리를 그 자리에서 돌림
+## 처리 횟수·순서는 그대로라 하루 결과는 같고 시계만 한 번에 넘어감 (2026-12-18 사용자 발견: 전에는 평소 속도로 흘렀음)
+func skip_talk_time() -> void:
+	var guard: int = 0
+	while sim.phil.talk_until > sim.now and overlay == "" and not day_over and guard < 240:
+		guard += 1
+		if not advance():
+			break
+	_acc = 0.0
 
 
 func _end_day() -> void:

@@ -16,6 +16,7 @@ var _passes: int = 0
 func _ready() -> void:
 	_play_stage1()
 	_screen_parts()
+	_talk_time()
 	print("플레이 화면 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -198,3 +199,26 @@ func _check(ok: bool, what: String) -> void:
 	else:
 		_fails += 1
 		print("  ✗ " + what)
+
+
+# ── 3. 대화 시간 (system 7.6 — 마치면 그만큼 한 번에 경과 · 2026-12-18 사용자 발견) ──
+
+func _talk_time() -> void:
+	var play: PlayText = _open(false)
+	play.set_speed(0)
+	var g: int = 0
+	while play.overlay != "talk" and g < 3000:
+		g += 1
+		play.advance()
+	var sim: Sim = play.sim
+	var opened: String = Sim.clock(sim.now)
+	var guard: int = 0
+	while play.overlay == "talk" and guard < 50:
+		guard += 1
+		_press_panel(play)
+	var last: String = sim.talks[sim.talks.size() - 1]
+	var mins: int = int(last.get_slice(" · ", 1).get_slice("분", 0))
+	var at: int = int(last.substr(0, 2)) * 60 + int(last.substr(3, 2))
+	_check(play.overlay == "" and sim.now == at + mins and sim.phil.talk_until <= sim.now and sim.phil_block() == "",
+		"대화를 닫으면 대화 시간만큼 바로 경과 — %s 열림 · %s %d분 → 닫자마자 %s (필 풀림)" % [opened, last.substr(0, 5), mins, Sim.clock(sim.now)])
+	_close(play)
