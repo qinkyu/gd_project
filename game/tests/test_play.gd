@@ -17,6 +17,7 @@ func _ready() -> void:
 	_play_stage1()
 	_screen_parts()
 	_talk_time()
+	_van_time()
 	print("플레이 화면 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -221,4 +222,30 @@ func _talk_time() -> void:
 	var at: int = int(last.substr(0, 2)) * 60 + int(last.substr(3, 2))
 	_check(play.overlay == "" and sim.now == at + mins and sim.phil.talk_until <= sim.now and sim.phil_block() == "",
 		"대화를 닫으면 대화 시간만큼 바로 경과 — %s 열림 · %s %d분 → 닫자마자 %s (필 풀림)" % [opened, last.substr(0, 5), mins, Sim.clock(sim.now)])
+	_close(play)
+
+
+# ── 4. 봉인된 차 안 (VH3 — 중계차 12:30 → 18:00 · 2026-12-18 사용자 발견) ──
+
+func _van_time() -> void:
+	var play: PlayText = _open(false)
+	play.set_speed(0)
+	var sim: Sim = play.sim
+	var g: int = 0
+	while not (play.overlay == "cut" and sim.cut != null and sim.cut.id == "van_leave") and g < 3000:
+		g += 1
+		play.refresh()
+		if play.overlay == "talk":
+			_press_panel(play)
+		elif sim.rail.focus_waiting() and not play.focus_buttons.is_empty():
+			play.focus_buttons[0].pressed.emit()
+		else:
+			play.advance()
+	var opened: String = Sim.clock(sim.now)
+	var guard: int = 0
+	while play.overlay == "cut" and sim.cut != null and sim.cut.id == "van_leave" and guard < 50:
+		guard += 1
+		_press_panel(play)
+	_check(play.overlay == "cut" and sim.cut != null and sim.cut.id == "van_return" and Sim.clock(sim.now) == "18:00",
+		"출발 컷신(%s)을 닫으면 봉인된 차 안 시간이 한 번에 지나 18:00 복귀 컷신 (%s · %s)" % [opened, Sim.clock(sim.now), sim.cut.id if sim.cut != null else play.overlay])
 	_close(play)

@@ -129,6 +129,10 @@ func _start_day() -> void:
 func _process(delta: float) -> void:
 	if paused():
 		return
+	if phil_sealed():
+		skip_blocked_time()  # 컷신 없이 봉인된 곳에 있게 된 경우도 (VH3)
+		refresh()
+		return
 	var fast: bool = sim.phil.action in ["wait", "sleep"]
 	var per_min: float = Data.cfg_float("sec_per_min") / float(speed)
 	if fast:
@@ -266,19 +270,26 @@ func _on_panel_closed() -> void:
 	_panel_box.visible = false
 	_collect()
 	if not _check_overlay():  # 컷신 뒤 곧바로 대화가 이어질 수 있음
-		skip_talk_time()
+		skip_blocked_time()
 	refresh()
 
 
-## 대화를 마치면 그 분 수만큼 한 번에 경과 (system 7.6) — 필이 풀리는 분까지 1분 처리를 그 자리에서 돌림
-## 처리 횟수·순서는 그대로라 하루 결과는 같고 시계만 한 번에 넘어감 (2026-12-18 사용자 발견: 전에는 평소 속도로 흘렀음)
-func skip_talk_time() -> void:
+## 필이 아무것도 할 수 없는 시간은 한 번에 경과 — 1분 처리를 그 자리에서 돌림 (처리 횟수·순서는 그대로라 하루 결과는 같고 시계만 넘어감)
+##  - 대화를 마친 뒤 대화 분 수만큼 (system 7.6 "마치면 그만큼 한 번에 경과")
+##  - 봉인된 차 안 (VH3 — 차가 마을 밖으로 나감 · 중계차 12:30 → 18:00 복귀 컷신까지)
+## 다른 창(대화·컷신)이 뜨거나 하루가 끝나면 멈춤 (2026-12-18 사용자 발견: 전에는 평소 속도로 흘렀음)
+func skip_blocked_time() -> void:
 	var guard: int = 0
-	while sim.phil.talk_until > sim.now and overlay == "" and not day_over and guard < 240:
+	while (sim.phil.talk_until > sim.now or phil_sealed()) and overlay == "" and not day_over and guard < Sim.DAY_LENGTH:
 		guard += 1
 		if not advance():
 			break
 	_acc = 0.0
+
+
+## 필이 봉인된 장소(떠난 차) 안에 있는가 (VH3)
+func phil_sealed() -> bool:
+	return sim != null and not sim.phil.moving and str(sim.world.doors.get(sim.phil.place, "open")) == "sealed"
 
 
 func _end_day() -> void:
