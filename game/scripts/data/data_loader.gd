@@ -12,6 +12,8 @@ const GLOBAL_ID_SHEETS: PackedStringArray = ["character", "event", "place", "ite
 var data_hash: String = ""
 ## 읽다가 생긴 문제 (비어 있어야 정상)
 var load_errors: PackedStringArray = []
+## 마을 배치 (map/layout.json 복사본 — G5a TownLayout이 읽음)
+var layout: Dictionary = {}
 
 var _sheets: Dictionary[String, Dictionary] = {}  # 시트 이름 → JSON 전체 (rows는 Array[Dictionary])
 var _by_id: Dictionary[String, Dictionary] = {}  # 시트 이름 → {id: 행}
@@ -37,6 +39,12 @@ func load_all() -> bool:
 		return false
 	var man: Dictionary = manifest
 	data_hash = str(man.get("data_hash", ""))
+	var layout_name: String = str(man.get("layout", ""))
+	layout = {}
+	if layout_name != "":
+		var parsed_layout: Variant = _read_json(DATA_DIR + layout_name)
+		if parsed_layout is Dictionary:
+			layout = parsed_layout
 	var entries: Array = man.get("sheets", [])
 	for entry: Variant in entries:
 		var info: Dictionary = entry

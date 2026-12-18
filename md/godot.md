@@ -1,7 +1,7 @@
 # Godot 프로젝트 진행
 
 > 큰 순서: **① Godot 프로젝트 진행 → ② CSV 구조 확정 → ③ 시트 시스템(구글 시트) 만들기**
-> 지금 단계: **G4 끝 (G4b 2026-12-18) → 사용자가 텍스트 플레이로 단계 1 해 보기 → 다음 G5 (회색 박스 맵)**
+> 지금 단계: **G5a 끝 (맵 생성·이동 시간 2026-12-18) → 결정 대기 1건 → 다음 G5b (3D 플레이)**
 > Godot 작업을 시작할 때 이 파일부터 읽는다. 게임 규칙은 `md/system.md`에 있고, 여기서는 **규칙 번호만 가리킨다** (같은 내용을 두 곳에 쓰지 않음).
 
 ---
@@ -21,10 +21,11 @@
 | G4a | 레일 실행기 · 플레이어 필(`phil_*`) · 루프 넘기기(`GameState`) · D11·D12 · 봇 시험 `test_rail` (idle·ideal 단계 1~4 끝까지 · 5·6은 책갈피 G6에서 멈춤) | ✅ 2026-12-18 | `751f0c7` |
 | G4a 결정 | 레일 단계 06:00 · 끝난 레일 그날 다시 안 켜짐 · hurry 뒤 잠 · `bk001_turn_back` | ✅ 2026-12-18 | `0122fd7` |
 | G4b | 텍스트 플레이 화면 — 임시 타이틀 · 갈 곳·사람·행동 버튼 · 대화·컷신·하루 끝 창 · 속도 · `wander` 봇 · `test_play` | ✅ 2026-12-18 | `1ee5164` |
-| G5 | 회색 박스 맵 (`map/layout.json`에서 생성) | ⬜ 다음 | |
+| G5a | 회색 박스 맵 생성 (`layout.json` → 켤 때 생성) · 장소 영역·위치 인식 · 내비게이션 · 이동 시간 보고 · `test_world` · 맵 보기 화면 | ✅ 2026-12-18 | (이 커밋) |
+| G5b | 3D 플레이 — 카메라·조작 · 필 위치 ↔ 시뮬레이션 · NPC 표시 · 상호작용 · 3D idle 봇 | ⬜ 다음 | |
 | G6~ | 엿듣기 · 교환·훔치기(돈가방 털기 → 은신 `cfg.rob_stealth_gain`) · 전투 · 책갈피·저장 · 레일 봇 시험 | ⬜ (그때 제안) | |
 
-**다음 할 일**: 사용자가 텍스트 플레이(`res://scenes/title.tscn` = 메인 장면)로 단계 1을 직접 해 보고 의견 → 3장 G4b "해 보고 나온 것"에 모아 G5 전에 반영 · 그다음 G5 제안
+**다음 할 일**: 3장 G5a 결정 대기 1건(이동 시간 반영) 답 → G5b 시작 · 텍스트 플레이 의견이 오면 먼저 반영 (3장 G4b "해 보고 나온 것")
 
 ---
 
@@ -54,7 +55,7 @@ gd_project/
    │  ├─ dialogue/            대사 실행기
    │  └─ rail/                레일 실행기
    ├─ scenes/                 main.tscn · 디버그 화면 · (나중에) 맵·인물
-   ├─ addons/                 에디터 도구 (layout.json → 회색 박스 맵, G5)
+   │  └─ world/               마을 배치·3D 맵 생성·이동 시간 (G5a — 에디터 도구 없이 켤 때 생성)
    └─ tests/                  화면 없이 돌리는 시험
 ```
 
@@ -218,12 +219,48 @@ gd_project/
 - (아직 없음)
 
 ### G5 회색 박스 맵
-- 에디터 도구: `map/layout.json` → 장소 바닥·벽 상자·장소 영역(`Area3D`, RM10) · 길 · 문 구멍·문 노드(문짝 없음 = 열린 통로 RM8) · spot `Marker3D` · 건물 안 방 (`place.csv` `parent`)
-- 내비게이션 메쉬 → 이동 시간 → `travel_auto.csv` (system 3.2 — `build_map.py` 임시 계산을 대신함)
-- 기본값: 벽 3 m · 모두 1층 · spot은 장소 가운데를 바라봄 · 가구 없음(spot 이름 표시) · 차는 작은 상자 + 문
-- 배치 수정은 계속 맵 에디터에서 → 생성 도구를 다시 돌림
-- 필 조작 · NPC 이동 · 임시 타이틀 화면
-- 끝나는 기준: 단계 1을 3D 회색 박스에서 플레이
+사용자 ⭐ 12건 승인 (2026-12-18):
+1. 둘로 나눔 — **G5a** 맵 생성·이동 시간 (끝 = 생성 검사 오류 0 + 이동 시간 보고서) / **G5b** 3D 플레이 (끝 = 사용자가 3D로 단계 1 + 3D idle 봇 단계 1 끝까지·막힘 0)
+2. 게임을 켤 때 `layout.json`에서 바로 생성 — 에디터 도구·장면 파일 없음 (`convert.py`가 `map/layout.json` → `game/data/_layout.json` 복사, 데이터 해시에 넣음)
+3. 생김새: 바닥 판(장소 종류별 색) · 벽 3 m · 지붕 없음 · 문 = 구멍 + 얇은 문짝 (열린 통로 = 구멍만) · spot = 기둥 + 이름 · 장소 이름 = 바닥 글자 · 차 = 제자리 상자 · 모두 1층
+4. 장소 영역 `Area3D` · 필 = 가장 작은 영역 · 길 위 = 가장 가까운 야외 장소 (W6)
+5. 이동 시간 = 내비게이션 경로 ÷ (`walk_speed` × `sec_per_min`) 올림 → `map/travel_auto.csv` · G5a는 `build_map.py` 값(= `place_link` `auto`)과 차이 보고만, `place_link` 반영은 따로 결정
+6. `test_world`: 영역·문·spot 수 · spot이 자기 영역 안 · `place_link`마다 경로 · 잠긴 문 막힘
+7. (G5b) 카메라: 약 55° 비스듬히 따라가는 3인칭 · 휠 확대
+8. (G5b) 조작: WASD 4 m/s · 잠긴 문은 충돌로 막음
+9. (G5b) 필 위치 ↔ 시뮬레이션: 3D에서 장소가 바뀌면 도착 기록 · 레일 밖 영역은 문턱에서 막고 돌아서기 혼잣말 · 자동 이동·`hurry`는 내비게이션이 걷게 하고 조작 잠금 · 집중 모드는 이동 키 잠금 · 3D에서는 `phil_go`를 쓰지 않음
+10. (G5b) NPC: 캡슐 + 이름표 · 머묾 = 노드 spot(없으면 `entry`) · 걷기 = 경로 위 진행률로 보간 · 1분 처리 결과만 따름
+11. (G5b) 상호작용 `[E]`: 짧게 = 대표 행동 · 길게 = 목록 창 (원형 메뉴 G6) · 기다리기는 `seat_` 근처, 잠은 침대 근처
+12. (G5b) PlayText UI를 3D 위에 겹침 · 타이틀 [새 게임 (3D)]·[새 게임 (텍스트)] · 3D 필 + idle 봇 단계 1 headless (도착 시각 차이는 보고만)
+
+**G5a ✅ (2026-12-18)** 맵 생성·이동 시간
+- 변환: `convert.py`가 `map/layout.json`을 `game/data/_layout.json`으로 복사 (`_manifest.json` `layout` · 해시에 넣음) · `Data.layout`
+- `scripts/world/town_layout.gd` (`TownLayout`): 배치 + `place.csv` → 장소 사각형·길·문(선분·바깥 방향·너머 장소)·spot · 울타리 야외(W3a — 입구를 그린 야외, `_front` 제외) · 문 앞 spot `door_…` 계산(SP17 — 자기 쪽 `door_{이름|너머}`, 너머 쪽 `door_{자기}`, 문에서 0.6 m) · `place_at`(RM10: 실내 가장 작은 것 → 야외 가장 작은 것 → 길이면 0.5 m 격자 BFS로 가장 가까운 야외 장소, 울타리는 입구로만 — `build_map.py` `outdoor_owner`와 같은 방식) · 거리 기준점 `ref_point`(W7) · `link_opening`(TL7)
+- `scripts/world/town.gd` (`Town`): `build(layout)` — 길·장소 바닥(깊이마다 1 cm씩 올려 겹침 깜빡임 방지) · 장소 노드 `Places/{id}/`(`Area` · `Spots` · `ItemSpots`(`i_`) · `DoorSpots` · 바닥 이름) · 벽 = 실내 장소 네 변에서 **같은 선 위 모든 문 구간을 뺀** 상자(문은 자식 면에 그려지므로 parent 쪽 벽도 뚫림) · 울타리 1.2 m · 차 벽 1.8 m · 문짝 = 잠금이면 충돌 켬(`set_locked`, 장소 단위 system 3.1 — 처음 값 `lock_init`) · 내비게이션 메쉬를 켤 때 구움(바닥 판 y = 0 + 벽 상자 · 문짝은 넣지 않음 = 모두 열린 것 · 칸 0.1 m · 반지름 0.3 m) · `nav_path`·`nav_distance`·`spot_3d`
+- `scripts/world/travel_measure.gd` (`TravelMeasure`): `place_link` 행마다 기준점 ↔ 기준점 경로 → 분 → `map/travel_auto.csv`(`from,to,auto,opening,meters` — Godot만 씀) · 보고서 `tools/verify/report/travel.md`
+- 맵 보기 `scenes/debug_map.tscn` (WASD·휠·Q/E · N = 내비 메쉬 · 마우스 아래 장소 · `-- --look x,z,거리,각도 --nav`)
+- `project.godot`: 내비 칸 0.1 m · `map_use_async_iterations` 끔 (켜 두면 첫 갱신이 비어 경로가 안 나옴)
+- 검증: 맵 시험 24개 — 장소 78 · 영역 = 배치 사각형 · 문짝 55 · 열린 통로 1 · spot Marker3D 233 = 배치 · `spot.csv`·`entry`·`i_entry` 빠짐 0 (D6 SP15) · spot 233개 자기 장소 안 · 문 앞 spot 114개 겹침 0 · 길 위 15714칸 모두 장소 · 울타리(park) · 연결 96행 모두 경로 · 잠긴 문 막힘·연 문 지나감·열린 통로·벽 / 규칙을 끈 복사본 4개(문 구멍·처음 잠금·울타리 칸·울타리 벽)에서 실패 확인 · 다른 시험 8종·하루 비교(117) 그대로 · 화면 찍어 확인(전체 · 숙소 · 내비 메쉬 · spot 기둥)
+- **이동 시간 결과**: 연결 96 — 같음 85 · 다름 11 (모두 ±1분 — 내비 경로는 격자보다 곧고, 반지름 0.3 m만큼 모서리를 돌아 조금 길어지기도 함) · 경로 없음 0 · 열린 통로 다름 0. 맵 생성 약 0.2초
+
+| 연결 | `auto` → 내비 |
+|---|---|
+| `house_ned_bath` ↔ `house_ned` | 3 → 2 |
+| `house_claire_bedroom` ↔ `house_claire` | 2 → 1 |
+| `church_rectory` ↔ `church` | 2 → 3 |
+| `church_tower` ↔ `church` | 4 → 3 |
+| `house_ned_front` ↔ `park` | 6 → 7 |
+| `house_claire_front` ↔ `hospital_front` | 5 → 4 |
+| `restaurant_front` ↔ `church_front` | 6 → 5 |
+| `hospital_front` ↔ `house_fred_front` | 3 → 2 |
+| `bar_front` ↔ `house_claire_front` | 3 → 2 |
+| `park` ↔ `cliff` | 8 → 7 |
+| `cliff` ↔ `house_fred_front` | 6 → 5 |
+
+**G5a 결정 대기 ⭐**
+| # | 내용 | ⭐ 추천 |
+|---|---|---|
+| 1 | 내비 이동 시간 11곳을 `place_link` `auto`에 넣을까 — 임시로 넣어 보니 레일·플레이 시험은 그대로, 하루 비교는 117 → 114 (클레어 `npc_014` 08:48·08:50·17:25 도착이 2분 빨라짐) | **지금은 넣지 않음** — `travel_auto.csv`만 두고, 파이썬이 읽어 `auto`를 갱신·`fixed` 우선·변경 보고하는 단계(TL6)는 ② CSV 구조 확정 때 · G5b NPC 걷기는 `place_link` 분에 맞춰 보간하므로 3D에서도 어긋나지 않음 |
 
 ---
 
@@ -262,6 +299,11 @@ gd_project/
 | 레일 시험 | `tests/test_rail.tscn` — 가짜 레일(`rail.use_rows`) 규칙별 + 봇 단계 1~6 · 기준표 `tools/verify/report/rail_bot.md` (`-- --dump` → `user://rail_stage{n}.txt`) | RL14 | G4a |
 | 텍스트 플레이 | `scenes/play_text.tscn` · `scripts/ui/play_text.gd` (`PlayText`) · 대화·컷신 창 `scripts/ui/talk_panel.gd` (`TalkPanel`) · 이름 `scripts/ui/play_names.gd` | PT · FO · TS · CS | G4b |
 | 플레이 화면 시험 | `tests/test_play.tscn` — 화면 버튼으로 단계 1 하루 + 화면 요소 | — | G4b |
+| 마을 배치 | `scripts/world/town_layout.gd` (`TownLayout`) — 장소·문·spot·문 앞 spot · `place_at` · 기준점 | W1~W7 · RM10 · RM11 · SP17 | G5a |
+| 3D 맵 | `scripts/world/town.gd` (`Town`) — 켤 때 생성 · 벽·문짝·영역·spot · 잠금 · 내비게이션 | RM8 · RM10 · 3.1 | G5a |
+| 이동 시간 측정 | `scripts/world/travel_measure.gd` (`TravelMeasure`) → `map/travel_auto.csv` · 보고서 `tools/verify/report/travel.md` | 3.2 TL1·TL7 | G5a |
+| 맵 보기 | `scenes/debug_map.tscn` · `scripts/debug/debug_map.gd` | — | G5a |
+| 맵 시험 | `tests/test_world.tscn` (`-- --write` = 이동 시간 파일·보고서 쓰기) | D6 | G5a |
 
 **1분 처리** (`Sim.step`) — 예약된 세계 변화 → 분 시작 기록 → 트리거(TR5~TR10) → 강제 시작(TR11) → 노드 실행(이벤트 → NPC, `sheet_num` 순) → 만남 기록 → 다음 분
 - 식은 분 시작 기록을 읽음 — 자기 상태·자기가 이번 분에 쓴 값만 바로 보임 (TR13-1·TR13-2)
@@ -330,7 +372,8 @@ gd_project/
 ```
 - `kind`: `table` · `routine` · `trigger` · `dialogue` · `rail` · `cutscene` / `_line` = 원본 CSV 줄 번호 (오류 추적, system 1.1)
 - 찾아보기표: 대사 `dialogues` · `rail.csv` `rails` · `cutscene.csv` `cutscenes` · (G1b) 루틴 `labels`
-- `_manifest.json`: 원본 폴더 · `data_hash`(출력 전체의 SHA-256 앞 16자리) · 시트별 종류·행 수 — 시각을 넣지 않아 같은 CSV면 같은 결과
+- `_manifest.json`: 원본 폴더 · `data_hash`(출력 전체 + 배치의 SHA-256 앞 16자리) · 시트별 종류·행 수 · `layout` — 시각을 넣지 않아 같은 CSV면 같은 결과
+- `_layout.json` (G5a): `map/layout.json` 그대로 복사 — 게임이 켤 때 3D 맵을 만듦
 
 **구현한 검사** (부록 D)
 | 묶음 | 구현 | 남은 것 |
@@ -343,7 +386,8 @@ gd_project/
 | D10 | G3a `dialogues.py`: 구조·참조 오류 전체 · DC9·CH4 경고 · (더함) `chose()` 이름 · 효과 모양 | DC3·DC4 퍼센트·말풍선 · DE4 미리보기 · `--` 빠짐 의심·`->` 남용·행 순서 · `voice` 대본 보고 → G6·③ |
 | D11 | G4a `rails.py`: 구조·참조·값 모양 (3장 G4a) · 레일 안 label 중복 | 루틴 시각·NPC 위치 대조(RL11·RL12-5)는 봇 시험 `test_rail` |
 | D12 | G4a `rails.py`: 구조 (첫 줄 `speaker` · `?` 닫힘 · 그림 id · 쓰는 곳) | 그림 파일 있는지 → G6 |
-| D6~D9 | — | 3장 단계별 (G5 D6 · G6~ D8·D9) |
+| D6 | G5a `test_world`(Godot): Marker3D = 배치 spot · `spot.csv`·`entry`·`i_entry`가 맵에 있음 · `i_` = ItemSpots · 문 앞 spot 겹침·spot 이름과 겹침 · 연결마다 경로 · 배치에 없는 장소(SC3) | `fixed`·`auto` 차이 경고 · `auto` 변화 보고 · `travel_auto.csv` → `auto` 갱신(TL6) → ② · KY6 · RM8 lock 대상 |
+| D7~D9 | — | 3장 단계별 (G6~ D8·D9) |
 
 **조건식 다시 쓰기** (G2a · A안) — 조건 칸(`cond`·`start`·`cancel`·`goal`·`unlock_cond` 중 `expr`)마다 `칸_x`를 더함. 원래 식은 오류 메시지용으로 그대로
 | 원래 | `칸_x` |
@@ -424,6 +468,11 @@ gd_project/
 | 2026-12-18 | 텍스트 화면 버튼 = `Sim` 필 입력 함수만 · 시험은 화면 하루 = 봇 하루 | 화면이 규칙을 새로 만들지 않게 — 결과가 다르면 화면 버그 |
 | 2026-12-18 | 장소 대상 행동은 바로 붙은 장소(문 앞)만 | 지금 있는 방의 문을 두드리는 버튼이 생김 |
 | 2026-12-18 | 대화·컷신 창은 하나(`TalkPanel`)를 디버그 화면과 함께 씀 | 같은 코드 두 벌 방지 |
+| 2026-12-18 | 3D 맵은 켤 때 `layout.json`에서 바로 생성 (에디터 도구·장면 파일 없음) | 배치를 고치면 변환만 다시 — 생성 장면을 따로 커밋하지 않음 · 0.2초 |
+| 2026-12-18 | 벽 = 장소 네 변 − 같은 선 위 모든 문 구간 | 문은 자식 면에만 그려지므로 parent·이웃 쪽 벽도 함께 뚫어야 함 |
+| 2026-12-18 | 내비게이션은 문짝을 넣지 않고 굽고, 잠금은 문짝 충돌이 막음 | 잠금은 하루에도 바뀜 — 메쉬를 다시 굽지 않음 · 이동 시간은 모두 열린 것으로 잼 |
+| 2026-12-18 | 길 위 장소 나누기는 `build_map.py`와 같은 0.5 m 격자 BFS | W6 이웃 판정과 같은 결과 · 울타리는 입구로만 |
+| 2026-12-18 | 이동 시간은 `travel_auto.csv`까지만, `place_link` 반영은 결정 대기 | 루틴 시각을 맞춘 값 — 하루 비교가 흔들림 |
 
 ---
 

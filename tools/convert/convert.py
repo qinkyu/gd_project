@@ -31,6 +31,8 @@ from routines import process_routines
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_DIR = ROOT / "csv_edited"  # 시트 시스템 뒤 ROOT / "csv"
 OUT_DIR = ROOT / "game" / "data"
+LAYOUT_SRC = ROOT / "map" / "layout.json"  # 마을 배치 (편집기가 씀)
+LAYOUT_OUT = "_layout.json"
 REPORT_DIR = ROOT / "tools" / "convert" / "report"
 
 # 접두사 없이 이름 그대로인 표 시트 (ET1-2 — 이 밖의 이름은 아래 패턴에 맞아야 함)
@@ -374,7 +376,11 @@ def main() -> int:
         (args.out / f"{name}.json").write_text(text, encoding="utf-8")
         digest.update(text.encode("utf-8"))
         manifest_sheets.append({"sheet": name, "kind": built["kind"], "rows": len(sheets[name].out_rows)})
-    manifest = {"source": args.src.name, "data_hash": digest.hexdigest()[:16], "sheets": manifest_sheets}
+    # 마을 배치 (G5a) — map/layout.json을 그대로 복사. 게임이 켤 때 3D 맵을 만듦 · 해시에 넣음
+    layout_text = LAYOUT_SRC.read_text(encoding="utf-8")
+    (args.out / LAYOUT_OUT).write_text(layout_text, encoding="utf-8")
+    digest.update(layout_text.encode("utf-8"))
+    manifest = {"source": args.src.name, "data_hash": digest.hexdigest()[:16], "sheets": manifest_sheets, "layout": LAYOUT_OUT}
     (args.out / "_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"출력 {args.out.relative_to(ROOT)} · JSON {len(out_names)}개 + _manifest.json (작성용 {', '.join(sorted(AUTHOR_SHEETS))} 제외) · 해시 {manifest['data_hash']} · 다시 쓴 조건식 {rewritten}칸")
     return 0

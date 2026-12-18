@@ -2,7 +2,7 @@ extends Control
 ## 임시 타이틀 (G4b) — 새 게임 · 끝내기만. 정식 타이틀(이어하기·설정·엔딩 목록)은 G5~G6 (md/godot.md 8장)
 ## 아래 작은 글씨 = 데이터 확인 (시트 수·해시 — G1a 메인 장면에서 옮김) · --headless면 확인만 하고 끝냄
 
-const STAGE: String = "G4b"
+const STAGE: String = "G5a"
 
 
 func _ready() -> void:

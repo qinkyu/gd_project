@@ -2,6 +2,7 @@
 
 실제 맵 제작 전에 **장소 배치·길·문·spot**을 잡고, 그 배치로 `csv_edited/place_link.csv`의 임시 이동 시간을 계산하는 폴더.
 실제 맵이 생기면 이동 시간은 Godot 도구가 계산한다 (`md/system.md` 3.2). 이 폴더는 그 전까지 쓰는 도구.
+Godot 게임은 켤 때 이 `layout.json`(변환 때 `game/data/_layout.json`으로 복사)에서 회색 박스 3D 맵을 만든다 (G5a) — 배치를 고친 뒤 `python3 tools/convert/convert.py`를 다시 돌림.
 
 ## 파일
 
@@ -10,6 +11,7 @@
 | `layout.json` | 배치 데이터 (장소·길·문·spot, 단위 m) — 편집기가 읽고 씀 |
 | `editor/` | 배치 편집기 (`serve.py` 로컬 서버 + `index.html`·`editor.js`·`editor.css`) |
 | `build_map.py` | 배치 → 길찾기·연결·이동 시간·검사 · `town_map.svg/png` · `place_link.csv` 쓰기 |
+| `travel_auto.csv` | **Godot이 만든 이동 시간** (G5a — 내비게이션 경로, `place_link` 행마다 · 사람이 고치지 않음). `Godot --headless --path game res://tests/test_world.tscn -- --write`로 다시 만듦 · 아직 `place_link`에 반영하지 않음 (md/godot.md 3장 G5a) |
 | `town_map.svg` / `town_map.png` | 생성된 지도 그림 |
 | `map.png` | 처음 손으로 그린 배치 (편집기 밑그림) |
 | `backup/` | 저장할 때마다 이전 `layout.json` (최근 20개), `place_link.csv` 쓰기 전 파일 |
