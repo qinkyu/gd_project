@@ -2,6 +2,8 @@ extends Control
 ## 디버그 화면 — 시뮬레이션 시계 + NPC별 "지금 장소·구간·행동" 표 + 기록
 ## 구간 칸: ⚡트리거·우선순위 = 처리 구간 중 (↩ = 복귀 지점 있음 call) · 보류 = 기다리는 트리거 (md/godot.md G2 · 나중에 디버그 메뉴 RL14-5)
 ## 화면 구성은 코드로 만든다 (장면 파일은 이 스크립트만 붙임)
+## 대화 (G3b): 필 곁의 NPC에 "💬 말 걸기" · NPC가 interrupt하면 대화 창이 뜨고 시뮬레이션이 멈춤 (PT4) · 닫으면 대화 시간만큼 필과 상대가 묶임
+## -- --talk-demo : 필을 식당·따르는 필로 두고 리타가 말을 걸 때까지 진행 (화면 확인용)
 
 const SPEEDS: PackedInt32Array = [1, 20, 200, 2000]
 const LOG_KEEP: int = 300
@@ -21,11 +23,24 @@ var _stage_box: SpinBox
 var _phil_box: OptionButton
 var _mode_box: OptionButton  # 필 대역: 가만히 / 따름 (G2c)
 var _play_btn: Button
+var _talk_bar: HBoxContainer  # 💬 말 걸기 버튼 (필과 같은 장소의 NPC)
+var _talk_panel: VBoxContainer  # 대화 창
+var _talk_log: RichTextLabel
+var _talk_choices: VBoxContainer
 
 
 func _ready() -> void:
 	_build_ui()
 	_restart()
+	if OS.get_cmdline_user_args().has("--talk-demo"):
+		_mode_box.select(1)
+		for i: int in _phil_box.item_count:
+			if _phil_box.get_item_text(i) == "restaurant":
+				_phil_box.select(i)
+		_restart()
+		while sim.talk == null and sim.step():
+			pass
+		_refresh()
 	if OS.get_cmdline_user_args().has("--autoplay"):  # 화면 확인용: 바로 ×2000 재생
 		_speed = 2000
 		_paused = false
@@ -38,7 +53,7 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	if _paused or sim == null:
+	if _paused or sim == null or sim.talk != null:
 		return
 	_acc += delta
 	var per_min: float = Data.cfg_float("sec_per_min") / float(_speed)
@@ -50,6 +65,8 @@ func _process(delta: float) -> void:
 			_paused = true
 			_play_btn.text = "▶ 재생"
 			break
+		if sim.talk != null:
+			break  # 대화 창 — 닫을 때까지 멈춤
 	if stepped:
 		_refresh()
 
@@ -63,6 +80,8 @@ func _restart() -> void:
 		mem["rail_stage"] = int(_stage_box.value)
 	var place: String = _phil_box.get_item_text(_phil_box.selected) if _phil_box.selected >= 0 else "lodg_rm1"
 	sim.setup(int(_loop_box.value), mem, place, "follow" if _mode_box.selected == 1 else "idle")
+	sim.talk_auto = OS.get_cmdline_user_args().has("--autoplay")  # 화면에서는 대화를 직접 고름
+	_talk_panel.visible = false
 	_log.clear()
 	_log_shown = 0
 	_acc = 0.0
@@ -71,7 +90,7 @@ func _restart() -> void:
 
 func _step(minutes: int) -> void:
 	for i: int in minutes:
-		if not sim.step():
+		if not sim.step() or sim.talk != null:
 			break
 	_refresh()
 
@@ -82,6 +101,9 @@ func _refresh() -> void:
 		sim.loop, sim.phil.place, " (이동 중)" if sim.phil.moving or sim.phil.mirror_of != "" else "", _speed, sim.errors.size() + sim.eval.errors.size(), sim.warnings.size()]
 	_fill_table()
 	_append_log()
+	_fill_talk_bar()
+	if sim.talk != null and not _talk_panel.visible:
+		_open_talk_panel()
 
 
 func _fill_table() -> void:
@@ -198,6 +220,18 @@ func _build_ui() -> void:
 
 	_status = _label("")
 	box.add_child(_status)
+	_talk_bar = HBoxContainer.new()
+	box.add_child(_talk_bar)
+	_talk_panel = VBoxContainer.new()
+	_talk_panel.visible = false
+	box.add_child(_talk_panel)
+	_talk_log = RichTextLabel.new()
+	_talk_log.bbcode_enabled = true
+	_talk_log.scroll_following = true
+	_talk_log.custom_minimum_size = Vector2(0, 150)
+	_talk_panel.add_child(_talk_log)
+	_talk_choices = VBoxContainer.new()
+	_talk_panel.add_child(_talk_choices)
 
 	var split: VSplitContainer = VSplitContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -219,6 +253,81 @@ func _build_ui() -> void:
 	_log.scroll_following = true
 	_log.custom_minimum_size = Vector2(0, 180)
 	split.add_child(_log)
+
+
+# ── 대화 (G3b) ──
+
+func _fill_talk_bar() -> void:
+	for c: Node in _talk_bar.get_children():
+		c.queue_free()
+	var near: Array[ActorState] = []
+	for a: ActorState in sim.actors:
+		if not a.is_event and sim.near(a.id, "phil", "phil"):
+			near.append(a)
+	_talk_bar.add_child(_label("필 곁 (%s):" % sim.phil.place if near.size() > 0 else "필 곁에 아무도 없음 (%s)" % sim.phil.place))
+	for a: ActorState in near:
+		var id: String = a.id
+		var b: Button = _button(_talk_bar, "💬 %s%s" % [str(Data.row("character", id).get("name", id)), " (대화 중)" if a.talk_until > sim.now else ""], func() -> void: _on_player_talk(id))
+		b.disabled = sim.talk != null or a.talk_until > sim.now
+
+
+func _on_player_talk(id: String) -> void:
+	var said: String = sim.player_talk(id)
+	if said != "":
+		_log.push_color(Color(0.7, 0.8, 1.0))
+		_log.add_text("%s %s: %s\n" % [Sim.clock(sim.now), id, said])
+		_log.pop()
+	_refresh()
+
+
+func _open_talk_panel() -> void:
+	_talk_panel.visible = true
+	_talk_log.clear()
+	_talk_log.append_text("[b]▶ %s[/b] [color=gray](%s · %s)[/color]\n" % [sim.talk.id, sim.talk.me, Sim.clock(int(sim.talk_req.get("at", sim.now)))])
+	_talk_advance()
+
+
+func _talk_advance() -> void:
+	for c: Node in _talk_choices.get_children():
+		c.queue_free()
+	var d: DialogueRunner = sim.talk
+	while d != null:
+		var s: Dictionary = d.step()
+		match str(s.get("kind", "")):
+			"line":
+				_talk_line(s)
+			"menu":
+				for i: int in d.menu.size():
+					var o: Dictionary = d.menu[i]
+					var index: int = i
+					var b: Button = _button(_talk_choices, ("🔒 " if bool(o["gray"]) else "") + "* " + str(o["text"]), func() -> void: _talk_pick(index))
+					b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+					if bool(o["gray"]):
+						b.modulate = Color(0.6, 0.6, 0.6)
+				return
+			"end":
+				_talk_log.append_text("[color=yellow]■ %s · %d분[/color]\n" % ["끝" if str(s["result"]) == "end" else "실패 " + str(s["code"]), int(s["minutes"])])
+				_button(_talk_choices, "닫기 — 대화 시간만큼 진행", func() -> void:
+					sim.finish_talk()
+					_talk_panel.visible = false
+					_refresh())
+				return
+
+
+func _talk_pick(index: int) -> void:
+	var s: Dictionary = sim.talk.choose(index)
+	if str(s.get("kind", "")) == "gray":
+		_talk_log.append_text("[color=gray]  (속마음) %s[/color]\n" % str(s["text"]))
+		return
+	if str(s.get("kind", "")) == "line":
+		_talk_line(s)
+	_talk_advance()
+
+
+func _talk_line(s: Dictionary) -> void:
+	var who: String = str(s["who"])
+	var text: String = str(s["text"]) if str(s["text"]) != "" else "[i](%s)[/i]" % str(s["anim"])
+	_talk_log.append_text("[color=%s]%s[/color]  %s\n" % ["skyblue" if who == "phil" else "white", str(Data.row("character", who).get("name", who)), text])
 
 
 func _button(parent: Control, text: String, on_press: Callable) -> Button:

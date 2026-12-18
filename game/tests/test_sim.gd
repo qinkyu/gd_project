@@ -89,6 +89,8 @@ func _ready() -> void:
 		if line.split(" ")[1] == "phil":
 			phil_moves += 1
 	_check(phil_moves > 0, "따르는 필이 움직임 (도착 %d번)" % phil_moves)
+	print("  따르는 필 대화:\n    " + "\n    ".join(follow.talks))
+	_check(follow.talks.size() >= 4 and follow.talk == null, "따르는 필 하루 — 리타가 말을 건 대화가 열리고 끝남 (G3b)")
 	var follow2: Sim = Sim.new()
 	follow2.setup(1, {}, "restaurant", "follow")
 	follow2.run_day()

@@ -26,6 +26,11 @@ var arrivals: PackedStringArray = []  # 장소 도착 기록 "HH:MM 인물 장�
 var visited: Dictionary[String, bool] = {}  # 시작한 행 "시트:줄" (하루 검증 — 갈래를 탔는지)
 var errors: PackedStringArray = []  # 데이터·실행 오류 (시험 실패)
 var warnings: PackedStringArray = []  # 실행 로그 경고 (TR13-3 같은 분 충돌 등)
+var talk: DialogueRunner = null  # 지금 필과의 대화 — 화면 모드에서는 끝날 때까지 시뮬레이션 정지 (PT4)
+var talk_auto: bool = true  # 자동 모드(시험·하루 검증): 메뉴에서 talk_choose(없으면 고를 수 있는 첫 선택지)로 바로 끝까지
+var talk_choose: Callable = Callable()  # (메뉴: Array) -> 선택지 번호
+var talk_req: Dictionary = {}  # 열 대화 {owner, dlg, kind: interrupt|player, mode: absorb|pause, frozen, at}
+var talks: PackedStringArray = []  # 대화 기록 "HH:MM 대화 시작·끝 …" (시험·화면)
 var _by_id: Dictionary[String, ActorState] = {}
 var _scheduled: Array[Dictionary] = []  # {time, place, state}
 
@@ -96,6 +101,13 @@ func _make(id: String, sheet_name: String, start_place: String) -> ActorState:
 
 ## 다 쓴 뒤 부름 — 평가기·실행기와 서로 붙잡은 고리를 끊음 (RefCounted 누수 방지)
 func close() -> void:
+	if talk != null:
+		talk.sim = null  # 대사 실행기 ↔ Sim 순환 참조 끊기
+	talk = null
+	for a: ActorState in actors:
+		if a.ov != null:
+			a.ov.sim = null
+		a.ov = null
 	eval.sim = null
 	runner.sim = null
 	triggers.sim = null
@@ -116,6 +128,8 @@ func actor(id: String) -> ActorState:
 
 ## 1분 진행. 하루가 끝났으면 false
 func step() -> bool:
+	if talk != null:
+		return true  # 대화 중 — 세상이 멈춤 (PT4) · 화면이 finish_talk()를 부를 때까지
 	if now >= day_end:
 		return false
 	# 1. 예약된 세계 변화 (seal 자동 해제 DL1) — 그 분의 시작 상태에 포함되도록 기록보다 먼저
@@ -125,17 +139,24 @@ func step() -> bool:
 	for a: ActorState in actors:
 		a.take_snapshot()
 	phil.take_snapshot()
-	# 2·3. 트리거 (TR5~TR10) · 강제 시작 ! (TR11)
+	# 2·3. 트리거 (TR5~TR10) · 강제 시작 ! (TR11) — 필과 대화 중인 인물은 대화가 끝날 때까지 정지 (7.6)
 	for a: ActorState in actors:
+		if a.talk_until > now:
+			continue
 		triggers.run(a)
 		_force_start(a)
 	# 4. 노드 실행 — 필 대역의 걸음(command)이 먼저 (플레이어 입력 자리)
-	if phil.mirror_of == "":
-		runner.advance_move(phil)
+	if phil.talk_until <= now:
+		phil.talking = false
+		if phil.mirror_of == "":
+			runner.advance_move(phil)
 	for a: ActorState in actors:
 		runner.run(a)
 	groups.sync()
 	_update_met()
+	# 4-2. 이번 분에 요청된 필과의 대화 — 모든 노드를 처리한 뒤 엶 (자동·화면 모드 결과가 같게)
+	if not talk_req.is_empty():
+		_open_talk()
 	# 5. 다음 분
 	now += 1
 	return now < day_end
@@ -144,6 +165,96 @@ func step() -> bool:
 func run_day() -> void:
 	while step():
 		pass
+
+
+# ── 필과의 대화 (G3b · 7.6) ──
+
+## 필이 대화 중이거나 대화가 잡혀 있음 — 다른 NPC의 대화 노드는 다음 분에 다시 (RL12-6)
+func phil_busy() -> bool:
+	return talk != null or not talk_req.is_empty() or phil.talk_until > now
+
+
+## 대화 요청 — NPC 노드(interrupt 등)는 이번 분 끝에 열림 · 필의 말 걸기는 바로
+func request_talk(owner: ActorState, dlg: String, kind: String, mode: String, frozen: PackedStringArray) -> void:
+	talk_req = {"owner": owner.id, "dlg": dlg, "kind": kind, "mode": mode, "frozen": frozen, "at": now}
+
+
+func _open_talk() -> void:
+	talk = DialogueRunner.new(self, str(talk_req["dlg"]))
+	talks.append("%s 대화 시작 %s (%s · %s)" % [clock(now), talk_req["dlg"], talk_req["owner"], talk_req["kind"]])
+	log_event(phil, "대화 %s (%s)" % [talk_req["dlg"], talk_req["owner"]])
+	if talk_auto:
+		talk.run_through(talk_choose)
+		finish_talk()
+
+
+## 대화가 끝남 — 그 분 수만큼 필과 상대가 묶임 (absorb = 노드 시간에 포함 · pause = 노드를 그만큼 미룸, 7.6)
+func finish_talk() -> void:
+	if talk == null:
+		return
+	if talk.result == "":
+		talk.run_through(talk_choose)  # 화면에서 닫으면 남은 흐름을 자동으로
+	var n: int = talk.minutes()
+	var until: int = int(talk_req["at"]) + n
+	var owner: ActorState = actor(str(talk_req["owner"]))
+	var ids: Array = Array(talk_req["frozen"]) + ["phil"]
+	for id: Variant in ids:
+		var a: ActorState = phil if str(id) == "phil" else actor(str(id))
+		if a == null:
+			continue
+		a.talk_until = until
+		a.talking = true
+		if a.moving and (a == phil or str(talk_req["mode"]) == "pause"):
+			a.leg_start += n  # 걷던 중이면 그만큼 늦게 도착 (pause)
+			a.leg_end += n
+	if owner != null:
+		if str(talk_req["mode"]) == "pause" and owner.busy_until >= 0:
+			owner.busy_until += n
+		if talk.result == "fail":
+			owner.talk_fail = talk.fail_code if talk.fail_code != "" else "dlg_failed"  # PT5
+	talks.append("%s 대화 끝 %s — %s%s · %d분 (%d줄)" % [clock(int(talk_req["at"])), talk.id, talk.result,
+		"" if talk.fail_code == "" else " " + talk.fail_code, n, talk.lines])
+	talk = null
+	talk_req = {}
+
+
+## 필이 말을 걺 (7.6) — 하루 사이(분 처리 전)에 부름. 돌려줌: "" = 대화 열림 / 그 밖 = 거절 bark·이유
+func player_talk(id: String) -> String:
+	var a: ActorState = actor(id)
+	if a == null or a.is_event:
+		return "없는 인물"
+	if phil_busy() or a.talk_until > now:
+		return "대화 중"
+	if not near(id, "phil", "phil"):
+		return "곁에 없음"
+	var owner: ActorState = a
+	if a.group_of != "" and actor(a.group_of) != null:
+		owner = actor(a.group_of)  # 공동 구간 = 주관자 노드의 대화·시간 처리 (PT2)
+	var r: Dictionary = owner.rows[owner.pc] if owner.pc >= 0 and owner.pc < owner.rows.size() else {}
+	var act: String = str(r.get("action", "end"))
+	var mode: String = str(Data.row("action", act).get("player_talk", "absorb"))
+	var dlg: String = str(r.get("talk_id", ""))
+	if dlg == "" or mode == "block" or not Data.has_dialogue(dlg) or a.sleeping:
+		var bark: String = busy_bark(a.id)
+		log_event(a, "말 걸기 거절 (%s) — %s" % [act if dlg != "" else "talk_id 없음", bark])  # PT1
+		return bark if bark != "" else "거절"
+	var frozen: PackedStringArray = [owner.id]
+	if groups.is_open(owner.id):
+		for m: Variant in groups.groups[owner.id]["members"]:
+			frozen.append(str(m))
+	request_talk(owner, dlg, "player", "pause" if mode == "pause" else "absorb", frozen)
+	_open_talk()
+	return ""
+
+
+## 거절 bark bk{nnn}_busy의 대사 (PT1 · ID4)
+func busy_bark(id: String) -> String:
+	var num: int = int(Data.row("character", id).get("sheet_num", 0))
+	var bark: String = "bk%03d_busy" % num
+	if not Data.has_dialogue(bark):
+		return ""
+	var rows: Array[Dictionary] = Data.dialogue(bark)
+	return str(rows[0].get("text", "")) if not rows.is_empty() else ""
 
 
 ## 기준 행보다 아래 · 시각이 지난 ! 행 중 가장 아래 행으로 (TR11-1·TR11-2)

@@ -1,7 +1,7 @@
 # Godot 프로젝트 진행
 
 > 큰 순서: **① Godot 프로젝트 진행 → ② CSV 구조 확정 → ③ 시트 시스템(구글 시트) 만들기**
-> 지금 단계: **G3a 끝 (2026-12-18) → 다음 G3b (대화를 시뮬레이션에 연결)**
+> 지금 단계: **G3 끝 (G3b 2026-12-18) → 다음 G4 (레일 + 텍스트 플레이)**
 > Godot 작업을 시작할 때 이 파일부터 읽는다. 게임 규칙은 `md/system.md`에 있고, 여기서는 **규칙 번호만 가리킨다** (같은 내용을 두 곳에 쓰지 않음).
 
 ---
@@ -17,12 +17,12 @@
 | G2b | 트리거 — jump·call·bark · 우선순위·보류 · return·복귀 이동 · D2·D3 나머지 · 예약어 label | ✅ 2026-12-18 | `c86958d` |
 | G2c | 공동 행동 · 필이 대상인 행동 · 하루 검증 (도착 시각 대조 · 결정성) | ✅ 2026-12-18 | `f88547a` · `ffb053a` |
 | G3a | 대사 실행기 · D10 검사 · 대화 보기 화면 | ✅ 2026-12-18 | `1b4b875` |
-| G3b | 대화를 시뮬레이션에 연결 — `interrupt`·말 걸기·대화 시간·`player_talk`·NPC끼리 `talk` 갈래·효과 | ⬜ 다음 | |
-| G4 | 레일 + 텍스트 플레이 | ⬜ | |
+| G3b | 대화를 시뮬레이션에 연결 — `interrupt`·말 걸기·대화 시간·`player_talk`·NPC끼리 `talk` 갈래·효과 | ✅ 2026-12-18 | (이 커밋) |
+| G4 | 레일 + 텍스트 플레이 | ⬜ 다음 | |
 | G5 | 회색 박스 맵 (`map/layout.json`에서 생성) | ⬜ | |
 | G6~ | 엿듣기 · 교환·훔치기(돈가방 털기 → 은신 `cfg.rob_stealth_gain`) · 전투 · 책갈피·저장 · 레일 봇 시험 | ⬜ (그때 제안) | |
 
-**다음 할 일**: G3b (대화를 시뮬레이션에 연결)
+**다음 할 일**: G3b "결정 대기" 1건 (3장) → G4 제안
 
 ---
 
@@ -155,7 +155,20 @@ gd_project/
 - 검증: 대사 시험 33개 (규칙별 + 전체 걸어 보기 — 규칙을 끈 복사본 2개에서 실패 확인) · 틀린 CSV 복사본으로 D10 오류 모두 잡힘
 - **전체 걸어 보기**: [기본] 대화 413 · 경로 549 · 실행 오류 0 · 막힘 0 / [기억·스탯 최대] 경로 1,143 · 오류 0 · 막힘 0 (`tk014_counsel`만 경로 한도 400에 걸림) · 가장 긴 경로 `tk013_work` 64~67분(데비 조각 수업 `time` 칸)
 
-**G3b (다음)**: `interrupt`·말 걸기(디버그 화면 버튼)로 대화 창 · 대화 중 시뮬레이션 정지(PT4) → 끝나면 그 분만큼 진행 · 상대 노드 `player_talk`(`absorb`·`pause`·`block` 거절 bark) · 공동 구간은 주관자 노드(PT2) · `->fail` → 노드 실패(PT5) · NPC끼리 `talk`는 시작할 때 갈래·끝날 때 효과(DC1) · 하루 비교 그대로인지
+**G3b ✅ (2026-12-18)** 대화를 시뮬레이션에 연결 (7.6)
+- `Sim`: 대화 요청 `request_talk` → **그 분의 노드를 모두 처리한 뒤** 엶 (자동·화면 모드 결과가 같게) · 자동 모드(`talk_auto`, 시험·하루 검증) = `talk_choose`(없으면 고를 수 있는 첫 선택지)로 바로 끝까지 · 화면 모드 = 대화가 열려 있는 동안 `step()`이 시간을 멈춤(PT4) → `finish_talk()` · 대화 기록 `talks`
+- 시간: 대화 N분 동안 필과 상대(공동 구간이면 주관자·참여자 모두, 이벤트면 수행자도)가 묶임(`talk_until` — 노드·트리거·강제 시작 정지) · 다른 NPC는 그대로 · `absorb` = 노드 시간에 포함(넘치면 대화가 끝나는 순간 노드 끝) · `pause` = 끝 시각·걸음을 N분 미룸 · 필도 걷던 중이면 미룸
+- NPC가 거는 대화: `interrupt`·`command`·`escort`에 `talk_id`가 있으면 대화 먼저(block · 노드 시간 = 대화 시간) → 끝나면 `interrupt` 성공 / `command`·`escort` 시작 · 대화가 `->fail` → 노드 fail(코드 = 대화 실패 코드, PT5) · 필이 다른 대화 중이면 다음 분에 `cond`부터 다시 판정(RL12-6)
+- 필이 거는 대화 `player_talk(id)`: 곁에 있어야 · 지금 노드의 `talk_id` · 공동 구간 참여자면 주관자 노드(PT2) · `talk_id`가 없거나 `block`·잠 = 거절 bark `bk{nnn}_busy`(PT1) · `->fail`이면 대화가 끝나는 분에 상대 노드 fail
+- NPC끼리 `talk`: `overhear_id`(`ov`)의 갈래를 노드 시작에 정하고(필이 듣지 않는 `quiet` 실행 — 기억은 G6 엿듣기) 효과·`talked`는 노드가 **성공으로 끝날 때** `commit()`(DC1) · 트리거로 끊기거나 실패하면 버림(DC2 · 4.5) — 지금 데이터의 `ov`에는 세상을 바꾸는 효과가 없음(기억만)
+- 디버그 화면: 필 곁 NPC마다 "💬 말 걸기" · NPC가 말을 걸면 대화 창(선택지·회색 속마음) → "닫기" = 대화 시간만큼 진행 · `-- --talk-demo`(식당·따르는 필 · 리타가 말을 걸 때까지)
+- 검증: 대화 연결 시험 26개(규칙을 끈 복사본 3개에서 실패 확인) · 따르는 필 하루: 08:05 리타 `tk003_dinner` 2분 · 08:40 `tk003_breakfast` 1분 → `command` 08:41 · 하루 비교 그대로 117개 맞음 · 순환 참조(대사 실행기 ↔ `Sim`)는 `close()`에서 끊음
+- 단순화: 대화는 그 분 끝에 열림(같은 분 다른 NPC는 대화 전 상태를 봄) · 대화 중 묶인 인물의 트리거는 풀린 뒤 평가(TR5 거짓→참 판정은 그대로)
+
+**G3b 결정 대기** (사용자 확인 뒤 고침)
+| # | 문제 | ⭐ 제안 |
+|---|---|---|
+| 1 | 리타 `npc_003_trg` `dinner_talk` 조건 `rita.place == restaurant && near(rita, phil) && time <= 18:58 && !talked(tk003_dinner)` — 시작 시각이 없어 **아침 08:05 식당에서도** "파티 갈 거예요?" (G2c까지는 대화가 실행되지 않아 안 보였음) | 조건에 `rita.node == dinner`를 더함 (저녁 식당 구간 label `dinner`, 18:20~) |
 
 ### G4 레일 + 텍스트 플레이
 - 레일 실행기 · 자동 이동 · 집중 모드 · 잠 (system 6.6)
@@ -188,7 +201,7 @@ gd_project/
 | 행동 실행 | `scripts/core/routine_runner.gd` — `action.csv`의 `base_time`·`end` 뜻·`target` 종류로 처리 | 4.7 · 4.8 · 4.11 | G2a |
 | 조건식 평가기 | `scripts/core/expr_eval.gd` — `칸_x` 식을 `Expression`으로 · 식 안 이름 = 메서드 | 4.5 | G2a |
 | 이동 | `scripts/core/travel.gd` — `place_link` 최단 경로 (시작할 때 계산) | 3.2 TL1~TL3 | G2a |
-| 디버그 화면 | `scenes/debug_sim.tscn` · `scripts/debug/debug_sim.gd` — 시계·속도·NPC 표·기록·루프/단계/필 위치 설정 | RL14-5 | G2a |
+| 디버그 화면 | `scenes/debug_sim.tscn` · `scripts/debug/debug_sim.gd` — 시계·속도·NPC 표·기록·루프/단계/필 위치 설정 · (G3b) 말 걸기·대화 창 | RL14-5 | G2a |
 | 시뮬레이션 시험 | `tests/test_sim.tscn` (`-- --dump` = 기록 파일 `user://sim_day.txt` · `sim_lobby.txt`) | — | G2a |
 | 트리거 | `scripts/core/trigger_runner.gd` (`TriggerRunner`) — 평가·보류·끊기·`return`·복귀 이동 · 처리 구간 상태는 `ActorState`(`handler`·`handler_prio`·`rp`·`pending`·`cut_row`·`forced_wait`) | 4.12 TR4~TR11 | G2b |
 | 트리거 시험 | `tests/test_trigger.tscn` — 가짜 루틴(`ActorState.use_rows` · `Sim.add_actor`)으로 규칙별 | — | G2b |
@@ -198,6 +211,7 @@ gd_project/
 | 대사 실행기 | `scripts/dialogue/dialogue_runner.gd` (`DialogueRunner`) — 줄·메뉴·끝 · 시간 · 기억·효과·기록 | 7.3~7.8 | G3a |
 | 대화 보기 | `scenes/debug_dialogue.tscn` + `scripts/debug/debug_dialogue.gd` — 임시 텍스트 화면 | — | G3a |
 | 대사 시험 | `tests/test_dialogue.tscn` — 낸시·바니·행사 대화로 규칙별 + 413개 전체 걸어 보기 (`-- --dump` → `user://dialogue_walk.txt`) | — | G3a |
+| 대화 연결 시험 | `tests/test_talk.tscn` — 가짜 루틴 n1·n2 + 가짜 대화(`Data.add_test_dialogue`)로 7.6 규칙별 | — | G3b |
 | 하루 검증 | `tools/verify/compare_day.py` — `test_sim -- --dump`의 `arrivals_*`·`visited_*` ↔ 메모 "HH:MM 도착" · 보고서 `tools/verify/report/day.md` | G2 결정 7 | G2c |
 
 **1분 처리** (`Sim.step`) — 예약된 세계 변화 → 분 시작 기록 → 트리거(TR5~TR10) → 강제 시작(TR11) → 노드 실행(이벤트 → NPC, `sheet_num` 순) → 만남 기록 → 다음 분
@@ -345,6 +359,9 @@ gd_project/
 | 2026-12-18 | 대화 주인 = 대화 id 번호의 인물·이벤트 · 조건식의 `self` · 효과를 쓰는 사람 | 대화 중 얻은 `mem`이 같은 대화의 다음 조건에 바로 보임 (TR13 자기가 쓴 값) |
 | 2026-12-18 | `tk` 첫 줄 `speaker`가 비면 시트 주인 (DE3를 `tk`까지) · 선택지 줄은 "위와 같음"을 바꾸지 않음 | 낸시 `tk015_work` 갈래 둘째 줄처럼 말하는 사람을 비운 줄 |
 | 2026-12-18 | `->fail`로 끝난 대화도 `talked()` 참 | 대화는 한 것 — 다시 말 걸면 두 번째 인사 |
+| 2026-12-18 | 필과의 대화는 그 분의 노드를 모두 처리한 뒤 엶 | 자동 모드(그 자리에서 끝까지)와 화면 모드(여러 프레임) 결과가 같아야 결정성 유지 |
+| 2026-12-18 | 대화 시간 동안 필·상대만 묶고 세상은 1분씩 진행 | 7.6 "그만큼 한 번에 경과" — 다른 NPC의 하루는 그대로 흐름 |
+| 2026-12-18 | `talk_id`가 있는 `command`·`escort`는 대화 먼저, 행동은 대화가 끝난 뒤 | 단계 노드(RL12-3) "대사 + 강제" 순서 |
 
 ---
 

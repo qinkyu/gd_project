@@ -99,6 +99,13 @@ func has_dialogue(id: String) -> bool:
 	return _dialogue_at.has(id)
 
 
+## 시험용 대화 더하기 (변환기가 풀어 둔 모양 그대로 — go·menu·line·who·effect_x …)
+func add_test_dialogue(id: String, rows: Array[Dictionary]) -> void:
+	var name: String = "test_dlg_" + id
+	_sheets[name] = {"sheet": name, "kind": "dialogue", "rows": rows}
+	_dialogue_at[id] = [name, 0, rows.size()]
+
+
 func cfg_int(name: String) -> int:
 	return int(_cfg_value(name))
 

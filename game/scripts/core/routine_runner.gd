@@ -18,6 +18,13 @@ func _init(owner: Sim) -> void:
 
 ## 한 명의 이번 분 노드 실행 (TR13 단계 4) — 0분 노드는 이어서, 시간이 드는 노드에서 멈춤
 func run(a: ActorState) -> void:
+	if a.talk_until > sim.now:
+		return  # 필과 대화 중 (7.6) — 노드 정지
+	a.talking = false
+	if a.talk_fail != "" and not a.talk_wait and a.phase != ActorState.Phase.DONE:
+		var code: String = a.talk_fail
+		a.talk_fail = ""
+		_fail(a, a.rows[a.pc], code)  # 말 걸기 대화가 ->fail (PT5 · FD1)
 	if a.group_of == "":
 		advance_move(a)  # 공동 구간 참여자는 주관자를 따름 (GroupRunner.sync)
 	var limit: int = Data.cfg_int("zero_loop_max")
@@ -100,6 +107,7 @@ func _begin(a: ActorState, r: Dictionary) -> bool:
 	a.phase = ActorState.Phase.RUNNING
 	a.busy_until = -1
 	a.chase = ""
+	a.ov = null  # 끊긴 NPC끼리 대화는 버림 (DC2)
 	var own: Variant = r.get("interruptible", null)  # 비우면 action.csv 기본값 (TR8-1)
 	a.cur_int = bool(own) if own != null else bool(info.get("interruptible", true))
 	if info.is_empty():
@@ -139,6 +147,8 @@ func _begin(a: ActorState, r: Dictionary) -> bool:
 
 ## 이번 분: 실행 중인 노드가 끝났는지
 func _tick(a: ActorState, r: Dictionary) -> bool:
+	if a.talk_wait:
+		return _after_talk(a, r)
 	match a.action:
 		"return_move":
 			return tick_return(a)
@@ -283,12 +293,40 @@ func _begin_player(a: ActorState, r: Dictionary, act: String) -> bool:
 		who = str(r.get("actor", ""))
 	if not sim.near(who, "phil", a.id):
 		return _fail(a, r, "absent", "phil")  # FA2
+	var dlg: String = str(r.get("talk_id", ""))
+	if dlg != "" and Data.has_dialogue(dlg) and act in ["interrupt", "command", "escort"]:
+		if sim.phil_busy():
+			a.phase = ActorState.Phase.FRESH  # 필이 다른 대화 중 — 다음 분에 cond부터 다시 판정 (RL12-6)
+			a.skip_late = true
+			a.action = ""
+			return false
+		var frozen: PackedStringArray = [a.id]
+		if who != a.id:
+			frozen.append(who)  # 이벤트 수행자도 함께
+		sim.request_talk(a, dlg, act, "block", frozen)
+		a.talk_wait = true
+		return false  # 대화가 끝나면 _after_talk
+	return _player_act(a, r, act)
+
+
+## 대화(talk_id) 뒤 행동 — interrupt는 성공 · command·escort는 그때 시작 · 대화가 ->fail이면 노드 fail (PT5)
+func _after_talk(a: ActorState, r: Dictionary) -> bool:
+	a.talk_wait = false
+	if a.talk_fail != "":
+		var code: String = a.talk_fail
+		a.talk_fail = ""
+		return _fail(a, r, code)
+	return _player_act(a, r, a.action)
+
+
+func _player_act(a: ActorState, r: Dictionary, act: String) -> bool:
 	match act:
 		"escort":
 			return _begin_escort(a, r)
 		"command":
 			return _begin_command(a, r)
-	sim.log_event(a, "%s → 필 (대화는 G3 · 상황은 G4 — 지금은 받아 준 것으로)" % act)
+	if str(r.get("talk_id", "")) == "":
+		sim.log_event(a, "%s → 필 (대사 없음 · execute 상황은 G4)" % act)
 	return _success(a, r)
 
 
@@ -434,6 +472,10 @@ func _self(a: ActorState, who: String) -> String:
 
 func _success(a: ActorState, r: Dictionary) -> bool:
 	if str(r.get("action", "")) == "talk":
+		if a.ov != null and a.ov_pc == a.pc:
+			a.ov.commit()  # NPC끼리 대화 효과 — talk 노드가 끝날 때 (DC1)
+			sim.log_event(a, "대화 %s 끝 — 효과 적용" % a.ov.id)
+		a.ov = null
 		sim.groups.end_talk(a)
 	if bool(_actions.get(str(r.get("action", "")), {}).get("clears_fail", false)):
 		a.fail = ""
@@ -445,6 +487,7 @@ func _success(a: ActorState, r: Dictionary) -> bool:
 
 func _fail(a: ActorState, r: Dictionary, code: String, who: String = "") -> bool:
 	if str(r.get("action", "")) == "talk":
+		a.ov = null
 		sim.groups.end_talk(a)
 	a.fail = code
 	a.fail_node = a.node()

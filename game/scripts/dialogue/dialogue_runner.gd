@@ -22,6 +22,7 @@ var journal: PackedStringArray = []
 var picked: PackedStringArray = []  # 고른 선택지 이름
 var menu: Array[Dictionary] = []  # 지금 메뉴 [{row, text, gray, bark, pick}]
 var steps: int = 0  # 끝나지 않는 고리 감시
+var quiet: bool = false  # NPC끼리 대화 (G3b): 필이 듣지 않음 — mem 없음 · 효과·talked는 talk 노드가 성공으로 끝날 때 commit() (DC1)
 var _fail_next: String = ""
 
 const MAX_STEPS: int = 2000
@@ -174,6 +175,8 @@ func _play(r: Dictionary) -> Dictionary:
 		lines += 1
 	for m: String in str(r.get("mem", "")).split("/", false):
 		var key: String = m.strip_edges()
+		if quiet:
+			continue  # 엿듣기로 얻는 기억은 G6
 		sim.world.write("mem", key, true, me)  # 듣는 순간 (7.4)
 		gained.append(key)
 	for e: Variant in r.get("effect_x", []):
@@ -188,12 +191,18 @@ func _finish(how: String, code: String) -> Dictionary:
 	result = how
 	fail_code = code
 	menu = []
+	if not quiet and code != "loop":
+		commit()
+	return _end_info()
+
+
+## 효과 적용 + talked 기록 — 필과의 대화는 끝나는 순간 · NPC끼리는 talk 노드가 성공으로 끝날 때 (DC1 · 끊기면 버림 DC2)
+func commit() -> void:
 	for e: Dictionary in effects:
 		_apply(e)  # 대화가 끝날 때 한꺼번에 (DC1 · 7.7)
-	if how == "end" or code != "loop":
-		sim.world.talked_today[id] = true
-		sim.world.talked_ever[id] = true
-	return _end_info()
+	effects = []
+	sim.world.talked_today[id] = true
+	sim.world.talked_ever[id] = true
 
 
 func _end_info() -> Dictionary:

@@ -205,13 +205,27 @@ func leave(p: ActorState, why: String) -> void:
 func begin_talk(a: ActorState, r: Dictionary) -> bool:
 	var t: String = str(r.get("target", ""))
 	if is_open(a.id) and (groups[a.id]["members"] as Dictionary).has(t):
+		_start_ov(a, r)
 		return sim.runner.begin_time(a, r, "talk")  # GT4 — 구간 안 참여자와 대화
 	var code: String = _ready_code(a, t)
 	if code != "":
 		return sim.runner.fail_at(a, r, code, t)
 	groups[a.id] = {"members": {}, "listed": {t: true}, "talk": true}
 	_add_member(a, sim.actor(t), true)
+	_start_ov(a, r)
 	return sim.runner.begin_time(a, r, "talk")
+
+
+## NPC끼리 대화의 갈래는 talk 노드가 시작할 때 한 번 (7.3) — 효과는 성공으로 끝날 때 (RoutineRunner._success)
+func _start_ov(a: ActorState, r: Dictionary) -> void:
+	var ov: String = str(r.get("overhear_id", ""))
+	if not ov.begins_with("ov") or not Data.has_dialogue(ov):
+		return
+	var d: DialogueRunner = DialogueRunner.new(sim, ov, a.id)
+	d.quiet = true
+	d.run_through()
+	a.ov = d
+	a.ov_pc = a.pc
 
 
 ## talk 노드가 끝남 — 자동으로 연 구간이면 해산
