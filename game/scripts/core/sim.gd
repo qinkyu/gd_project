@@ -15,6 +15,7 @@ var travel: Travel = Travel.new()
 var eval: ExprEval
 var runner: RoutineRunner
 var triggers: TriggerRunner
+var groups: GroupRunner
 var actors: Array[ActorState] = []  # 처리 순서: 이벤트 → NPC, sheet_num 오름차순 (TR13-3)
 var phil: ActorState = ActorState.new()  # 필 대역 (G2: 가만히 있는 필)
 var last_end: Dictionary = {}  # 지난 루프 결과 end.값 (4.17)
@@ -31,6 +32,7 @@ func _init() -> void:
 	eval = ExprEval.new(self)
 	runner = RoutineRunner.new(self)
 	triggers = TriggerRunner.new(self)
+	groups = GroupRunner.new(self)
 
 
 ## 하루 준비. mem_override = {"rail_stage": 3} 같은 기억 값 · phil_place = 필 대역 위치
@@ -93,6 +95,7 @@ func close() -> void:
 	eval.sim = null
 	runner.sim = null
 	triggers.sim = null
+	groups.sim = null
 
 
 ## 시험용 — 준비가 끝난 하루에 가짜 루틴 한 명을 더함 (맨 뒤 순서)
@@ -125,6 +128,7 @@ func step() -> bool:
 	# 4. 노드 실행
 	for a: ActorState in actors:
 		runner.run(a)
+	groups.sync()
 	_update_met()
 	# 5. 다음 분
 	now += 1
@@ -156,6 +160,8 @@ func _force_start(a: ActorState) -> void:
 			return
 		# TR11-3 일반 처리 구간 → 버림, 그 트리거는 소모 (보류로 되돌리지 않음)
 		log_event(a, "처리 구간 %s 버림 (강제 시작 TR11-3)" % (a.handler if a.handler != "" else "on_"))
+		if not a.rp.is_empty() and groups.is_open(a.id):
+			groups.cancel(a, "주관자 call 구간이 강제 시작에 버려짐 — TR12-5")
 		a.handler = ""
 		a.handler_prio = -1
 		a.handler_force = false
@@ -166,6 +172,8 @@ func _force_start(a: ActorState) -> void:
 
 
 func start_forced(a: ActorState, row: int, why: String) -> void:
+	if a.group_of != "" or a.join_wait != "":
+		groups.leave(a, "강제 시작 — TR12-3")
 	log_event(a, "강제 시작 → %s줄 (%s)" % [str(a.rows[row].get("_line", "?")), why])
 	a.moving = false
 	a.sleeping = false

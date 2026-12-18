@@ -338,10 +338,55 @@ def _zero_loops(sheet: Sheet, actions: Dict[str, Row], issues: Issues) -> None:
             visit(i)
 
 
+def check_groups(sheets: Dict[str, Sheet], issues: Issues) -> None:
+    """GT5 밖 talk의 상대 시트에 짝 join · GD4 열리지 않은 구간의 release (G2c)."""
+    owner_of = _sheet_owner(sheets)
+    sheet_of = {v: k for k, v in owner_of.items()}
+    for sheet in _routines(sheets):
+        me = owner_of.get(sheet.name, "")
+        rows = sheet.out_rows
+        has_gather = any(r.get("action") == "gather" for r in rows)
+        for r in rows:
+            if r.get("action") != "talk" or has_gather:
+                continue  # 공동 구간 안 talk(GT4)는 그 구간 참여자가 대상
+            target = str(r.get("target", "") or "")
+            other = sheets.get(sheet_of.get(target, ""))
+            if other is None:
+                continue
+            if not any(x.get("action") == "join" and x.get("target") == me for x in other.out_rows):
+                issues.error(where_of(sheet.name, r, "target"),
+                             f"공동 구간 밖 talk의 상대 {target} 시트에 join {me}가 없음 (GT5 — busy로 절대 성립 안 함)")
+        # GD4 — gather 실패 갈래에서만 닿는 release
+        for i, r in enumerate(rows):
+            if r.get("action") != "gather":
+                continue
+            ok_path = _reach(rows, r.get("next"))
+            fail_path = _reach(rows, r.get("fail"))
+            for j in sorted(fail_path - ok_path):
+                if rows[j].get("action") == "release":
+                    issues.warn(where_of(sheet.name, rows[j]), "gather 실패 갈래의 release — 열리지 않은 구간이라 아무 일도 없음 (GD4)")
+
+
+def _reach(rows: List[Row], start: object) -> Set[int]:
+    """start 행에서 next·else·fail로 닿는 행 (gather를 다시 만나면 멈춤)."""
+    seen: Set[int] = set()
+    todo = [start] if isinstance(start, int) else []
+    while todo:
+        i = todo.pop()
+        if not isinstance(i, int) or i < 0 or i >= len(rows) or i in seen:
+            continue
+        seen.add(i)
+        if rows[i].get("action") in ("gather", "end"):
+            continue
+        todo += [rows[i].get(k) for k in ("next", "else", "fail")]
+    return seen
+
+
 def check_all(sheets: Dict[str, Sheet], ids: Dict[str, Set[str]], issues: Issues) -> None:
     check_reserved(sheets, ids, issues)
     check_state_targets(sheets, ids, issues)
     check_sets(sheets, issues)
     check_stats(sheets, issues)
     check_routine_cells(sheets, ids, issues)
+    check_groups(sheets, issues)
 

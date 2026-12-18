@@ -58,6 +58,12 @@ var skip_pre: bool = false  # 다음 FRESH 판정에서 cond·FT1을 건너뜀 (
 var cur_int: bool = true  # 지금(마지막으로 시작한) 노드가 끊길 수 있는가 (TR8 · start 대기는 앞 노드를 따름 TR8-6)
 var returning: Dictionary = {}  # 자동 복귀 이동 중 (TR9-6)
 
+# ── 공동 행동 (4.10 · G2c) ──
+var group_of: String = ""  # 따르고 있는 주관자 (공동 구간 참여자 · 상태값 joined)
+var join_wait: String = ""  # join으로 기다리는 주관자 (아직 구간 밖 · GB2)
+var join_result: String = ""  # 주관자가 정해 준 결과: released · cancelled (GD1·GD3)
+var mirror_of: String = ""  # 위치를 그대로 따르는 사람 (필이 escort로 끌려갈 때 · KY2)
+
 
 func setup_rows(sheet_name: String) -> void:
 	use_rows(sheet_name, Data.sheet(sheet_name))
@@ -108,7 +114,8 @@ func public_state() -> Dictionary:
 		"dest": path[path.size() - 1] if moving else place,
 		"node": node(), "action": action, "talking": talking, "sleeping": sleeping,
 		"shown": shown, "fail": fail, "fail_node": fail_node, "fail_time": fail_time,
-		"fail_who": fail_who, "joined": "", "fighting": "", "active": phase != Phase.DONE,
+		"fail_who": fail_who, "joined": group_of, "join_wait": join_wait, "fighting": "",
+		"active": phase != Phase.DONE,
 	}
 
 

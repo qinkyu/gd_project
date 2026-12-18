@@ -117,6 +117,12 @@ func _doing(a: ActorState) -> String:
 			return "끝 (%s)" % a.action
 		ActorState.Phase.WAITING:
 			return "%s까지 대기 · %s줄" % [Sim.clock(a.wait_start), line]
+	if a.group_of != "":
+		return "%s 따라감 (공동 구간) · %s줄" % [a.group_of, line]
+	if a.join_wait != "":
+		return "%s 기다림 (join) · %s줄" % [a.join_wait, line]
+	if sim.groups.is_open(a.id):
+		line += " · 구간 %d명" % (sim.groups.groups[a.id]["members"] as Dictionary).size()
 	var left: String = ""
 	if a.busy_until >= 0 and a.busy_until < sim.day_end:
 		left = " · ~%s" % Sim.clock(a.busy_until)

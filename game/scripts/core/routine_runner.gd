@@ -18,7 +18,8 @@ func _init(owner: Sim) -> void:
 
 ## 한 명의 이번 분 노드 실행 (TR13 단계 4) — 0분 노드는 이어서, 시간이 드는 노드에서 멈춤
 func run(a: ActorState) -> void:
-	advance_move(a)
+	if a.group_of == "":
+		advance_move(a)  # 공동 구간 참여자는 주관자를 따름 (GroupRunner.sync)
 	var limit: int = Data.cfg_int("zero_loop_max")
 	for _guard: int in limit:
 		if a.phase == ActorState.Phase.DONE:
@@ -103,8 +104,21 @@ func _begin(a: ActorState, r: Dictionary) -> bool:
 	if info.is_empty():
 		sim.error("%s 없는 행동 %s" % [_where(a), act])
 		return _success(a, r)
+	# 이벤트 수행자 — 실행 순간 참여자로 같은 장소에 있어야 함 (ET4-4)
+	var actor: String = str(r.get("actor", ""))
+	if a.is_event and actor != "" and act in ["interrupt", "command", "bark", "lock", "unlock", "seal"]:
+		if not sim.groups.actor_ready(a, actor):
+			return _fail(a, r, "absent", actor)
 	if str(info.get("target", "")) == "phil":
 		return _begin_player(a, r, act)
+	match act:
+		"gather":
+			return sim.groups.begin_gather(a, r)
+		"release":
+			sim.groups.release(a, r)
+			return _success(a, r)
+		"talk":
+			return sim.groups.begin_talk(a, r)
 	match str(info.get("base_time", "zero")):
 		"travel":
 			return _begin_travel(a, r, act)
@@ -116,8 +130,7 @@ func _begin(a: ActorState, r: Dictionary) -> bool:
 			a.phase = ActorState.Phase.DONE  # end — 그 자리에 머묾
 			return false
 		"leader":
-			sim.log_event(a, "join — 공동 행동은 G2c (지금은 end까지 제자리)")
-			return _begin_time(a, r, act)
+			return sim.groups.begin_join(a, r)
 		_:
 			sim.log_event(a, "%s — 나중 단계에서 구현 (0분 성공)" % act)
 			return _success(a, r)
@@ -128,6 +141,10 @@ func _tick(a: ActorState, r: Dictionary) -> bool:
 	match a.action:
 		"return_move":
 			return tick_return(a)
+		"gather":
+			return sim.groups.tick_gather(a, r)
+		"join":
+			return sim.groups.tick_join(a, r)
 		"wait_until":
 			if sim.eval.test(str(r.get("cond_x", "")), a.id, _target(r), _where(a)):
 				return _success(a, r)
@@ -138,6 +155,8 @@ func _tick(a: ActorState, r: Dictionary) -> bool:
 			if a.blocked != "":
 				sim.log_event(a, "%s 앞에서 막힘" % a.blocked)
 				a.blocked = ""
+				if sim.groups.is_open(a.id):
+					sim.groups.cancel(a, "구간 안 move 잠김 GC6")
 				return _fail(a, r, "locked")  # FA1
 			if a.action == "seek":
 				if sim.near(a.id, a.chase, a.id):
@@ -210,6 +229,14 @@ func _chase_step(a: ActorState) -> void:
 			start_path(a, p)
 
 
+func begin_time(a: ActorState, r: Dictionary, act: String) -> bool:
+	return _begin_time(a, r, act)
+
+
+func succeed(a: ActorState, r: Dictionary) -> bool:
+	return _success(a, r)
+
+
 func _begin_time(a: ActorState, r: Dictionary, act: String) -> bool:
 	var dur: int = int(r.get("duration", -1))
 	var end: int = int(r.get("end", -1))
@@ -247,7 +274,8 @@ func _do_zero(a: ActorState, r: Dictionary, act: String) -> bool:
 			if why != "":
 				return _fail(a, r, why)
 		"bark":
-			sim.log_event(a, "bark %s" % str(r.get("param", "")))
+			var speaker: String = str(r.get("actor", ""))
+			sim.log_event(a, "bark %s%s" % [str(r.get("param", "")), "" if speaker == "" else " (%s)" % speaker])
 		"show":
 			a.shown = true
 		"hide":
@@ -262,14 +290,19 @@ func _do_zero(a: ActorState, r: Dictionary, act: String) -> bool:
 
 
 ## lock·unlock·seal — FA7 지금 장소 또는 바로 붙은 장소 · FA6 열쇠 (3.1)
+## 이벤트: actor의 위치·열쇠로 (ET6-2) · actor가 없으면 세계 차원 잠금 — 검사 없음 (ET6-3)
 func _lock(a: ActorState, r: Dictionary, act: String) -> String:
 	var p: String = str(r.get("target", ""))
-	var here: Dictionary = Data.row("place", a.place)
-	var there: Dictionary = Data.row("place", p)
-	if p != a.place and str(there.get("parent", "")) != a.place and str(here.get("parent", "")) != p:
-		return "far"
-	if not sim.world.has_key(a.id, p):
-		return "no_key"
+	var who: ActorState = a
+	if a.is_event:
+		who = sim.actor(str(r.get("actor", "")))
+	if who != null:
+		var here: Dictionary = Data.row("place", who.place)
+		var there: Dictionary = Data.row("place", p)
+		if p != who.place and str(there.get("parent", "")) != who.place and str(here.get("parent", "")) != p:
+			return "far"
+		if not sim.world.has_key(who.id, p):
+			return "no_key"
 	var state: String = {"lock": "locked", "unlock": "open", "seal": "sealed"}[act]
 	_warn(sim.world.write("door", p, state, a.id))
 	sim.log_event(a, "%s %s → %s" % [act, p, state])
@@ -331,6 +364,8 @@ func _self(a: ActorState, who: String) -> String:
 
 
 func _success(a: ActorState, r: Dictionary) -> bool:
+	if str(r.get("action", "")) == "talk":
+		sim.groups.end_talk(a)
 	if bool(_actions.get(str(r.get("action", "")), {}).get("clears_fail", false)):
 		a.fail = ""
 		a.fail_node = ""
@@ -339,12 +374,15 @@ func _success(a: ActorState, r: Dictionary) -> bool:
 	return _jump(a, r, "next")
 
 
-func _fail(a: ActorState, r: Dictionary, code: String) -> bool:
+func _fail(a: ActorState, r: Dictionary, code: String, who: String = "") -> bool:
+	if str(r.get("action", "")) == "talk":
+		sim.groups.end_talk(a)
 	a.fail = code
 	a.fail_node = a.node()
 	a.fail_time = sim.now
+	a.fail_who = who
 	a.moving = false
-	sim.log_event(a, "실패 %s (%s)" % [code, str(r.get("action", ""))])
+	sim.log_event(a, "실패 %s (%s)%s" % [code, str(r.get("action", "")), "" if who == "" else " — " + who])
 	return _jump(a, r, "fail")
 
 
@@ -386,8 +424,8 @@ func tick_return(a: ActorState) -> bool:
 	return _tick(a, row)
 
 
-func fail_at(a: ActorState, r: Dictionary, code: String) -> bool:
-	return _fail(a, r, code)
+func fail_at(a: ActorState, r: Dictionary, code: String, who: String = "") -> bool:
+	return _fail(a, r, code, who)
 
 
 func _target(r: Dictionary) -> String:

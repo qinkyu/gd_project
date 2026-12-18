@@ -100,6 +100,11 @@ func _can_cut(a: ActorState, t: Dictionary) -> bool:
 	var force: bool = bool(t.get("force", false))
 	if a.in_handler() and int(t.get("priority", 0)) <= a.handler_prio:
 		return false
+	# 공동 구간 참여자 — 주관자 지금 노드가 끊김 금지면 보류 (GC3 표)
+	if a.group_of != "" and not force:
+		var l: ActorState = sim.actor(a.group_of)
+		if l != null and not l.cur_int and l.phase != ActorState.Phase.DONE:
+			return false
 	if a.phase != ActorState.Phase.DONE and a.action == "scene":
 		return false  # TR8-4
 	if not a.cur_int and not force and a.phase != ActorState.Phase.DONE:
@@ -110,6 +115,13 @@ func _can_cut(a: ActorState, t: Dictionary) -> bool:
 func _fire(a: ActorState, t: Dictionary) -> void:
 	var mode: String = str(t["mode"])
 	var was_handler: bool = a.in_handler()
+	# 공동 행동: 참여자는 빠짐 (GC1) · 주관자 jump = 구간 취소 (GC2) / call = 일시 정지 (TR12-1)
+	if a.group_of != "" or a.join_wait != "":
+		sim.groups.leave(a, "트리거 %s" % t["id"])
+	if mode == "jump" and sim.groups.is_open(a.id):
+		sim.groups.cancel(a, "주관자 jump %s — GC2" % t["id"])
+	if sim.phil.mirror_of == a.id:
+		sim.phil.mirror_of = ""  # 데려가던 필을 놓음
 	# 버려지는 처리 구간의 트리거는 발동 안 한 것으로 되돌려 보류 (TR10-5)
 	if was_handler and a.handler != "":
 		a.trig_used.erase(a.handler)
@@ -161,6 +173,8 @@ func _stop_on_road(a: ActorState) -> void:
 func end_handler(a: ActorState, why: String) -> void:
 	if not a.in_handler():
 		return
+	if why != "return" and not a.rp.is_empty() and sim.groups.is_open(a.id):
+		sim.groups.cancel(a, "주관자 call 구간이 본 루틴으로 나감 — TR12-5")
 	sim.log_event(a, "처리 구간 끝 (%s)" % why)
 	a.handler = ""
 	a.handler_prio = -1

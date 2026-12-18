@@ -7,7 +7,7 @@ string,expr,time,int,time,ref:action,ref:character,string,string,ref:dialogue,re
 ,,,,,move,,town_square,,,,,,,,,,,07:52 도착 — 축제 해산(07:50) 직후
 snow,,,,11:32,stay,,,,tk010_chat,ov010_snow,,,,,,throw_snow,,"광장 눈싸움 — 에이미와 (에이미 루틴에 넘김) ""눈 진짜 많다! 슝!"" · 필에게 ""아저씨! 눈 맞을래요? 슝!"""
 ,,,,,move,,piano_acad_front,,,,,,,,,,,"11:43 도착 — ""사탕 기계…… 오늘은 빨간 거!"""
-change,,,,11:47,stay,,,,,,,,,,,,,"""아빠! 잔돈 좀 바꿔 줘! 빨리!"" — 11:45 브루스 talk tommy tk011_change의 상대 (돈가방 1분 틈 · plan 8.3) / 토미는 기다리기만"
+change,,,,11:47,join,,bruce,,,,,,,,,,,"""아빠! 잔돈 좀 바꿔 줘! 빨리!"" — 11:45 브루스 talk tommy tk011_change의 상대 (돈가방 1분 틈 · plan 8.3) / 토미는 join으로 기다림 (GT3·GT5 — 브루스 talk가 자동으로 모음)"
 ,,,,,move,,general_store,,,,,,,,,,,11:55 도착 (잡화점 09:00~19:00 올리브)
 ,,,,12:10,stay,,,,tk010_chat,,,,,,,candy,,사탕 기계 (대사로만 — 동전 아이템 없음 · plan 8.4)
 ,,,,,move,,piano_acad,,,,,,,,,,,12:19 도착

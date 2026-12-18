@@ -10,7 +10,7 @@
     {"_line": 7, "action": "move", "target": "town_square", "next": 4, "else": 4, "fail": 4},
     {"_line": 8, "label": "snow", "end": 692, "action": "stay", "talk_id": "tk010_chat", "overhear_id": "ov010_snow", "anim": "throw_snow", "next": 5, "else": 5, "fail": 5},
     {"_line": 9, "action": "move", "target": "piano_acad_front", "next": 6, "else": 6, "fail": 6},
-    {"_line": 10, "label": "change", "end": 707, "action": "stay", "next": 7, "else": 7, "fail": 7},
+    {"_line": 10, "label": "change", "end": 707, "action": "join", "target": "bruce", "next": 7, "else": 7, "fail": 7},
     {"_line": 11, "action": "move", "target": "general_store", "next": 8, "else": 8, "fail": 8},
     {"_line": 12, "end": 730, "action": "stay", "talk_id": "tk010_chat", "anim": "candy", "next": 9, "else": 9, "fail": 9},
     {"_line": 13, "action": "move", "target": "piano_acad", "next": 10, "else": 10, "fail": 10},
