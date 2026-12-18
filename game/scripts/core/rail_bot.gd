@@ -3,10 +3,13 @@ extends RefCounted
 ## 레일 봇 시험의 필 역할 (system RL14-3) — 매분 Sim.phil_bot으로 불려 플레이어와 같은 입력 함수(phil_*)를 씀
 ## idle  = 아무것도 안 함 · 집중 모드에서는 허용 버튼만 누름 (합격 기준: 이 봇으로 모든 단계가 끝까지 감)
 ## ideal = 목표를 바로 이룸 — 걸어갈 곳이면 걸어가고 · 기다릴 수 있으면 기다리고 · 잘 구간이면 침대로 가서 잠
-## (wander = G4b · chaos = G6)
+## wander = 계속 레일 밖으로 나가려 함 (10분마다 레일 밖 이웃 장소로 걸음 → turn_back 확인) · 그 밖은 idle과 같음 (G4b)
+## (chaos = G6)
 
 var kind: String = "idle"
 var log: PackedStringArray = []  # 봇이 한 입력 "HH:MM 입력 → 결과"
+var turn_backs: int = 0  # wander — 돌아선 횟수
+var _next_try: int = -1
 
 
 func _init(bot_kind: String = "idle") -> void:
@@ -23,6 +26,22 @@ func act(sim: Sim) -> void:
 		return
 	if kind == "ideal":
 		_ideal(sim)
+	elif kind == "wander":
+		_wander(sim)
+
+
+## 레일 밖 이웃 장소로 가 봄 — 레일이 돌려세워야 함 (RL4)
+func _wander(sim: Sim) -> void:
+	if sim.now < _next_try or sim.phil.moving or sim.phil.sleeping or sim.phil.action != "idle" or sim.rail.move_block() != "":
+		return
+	_next_try = sim.now + 10
+	for other: String in sim.travel.neighbors(sim.phil.place):
+		if not sim.rail.path_ok(PackedStringArray([sim.phil.place, other])):
+			var r: String = sim.phil_go(other)
+			_note(sim, "go " + other, r)
+			if r == "turn_back":
+				turn_backs += 1
+			return
 
 
 ## 집중 모드 — 허용 행동 하나를 누름 (FO1)

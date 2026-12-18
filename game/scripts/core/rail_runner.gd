@@ -40,6 +40,9 @@ func _init(owner: Sim) -> void:
 func use_rows(given: Array[Dictionary]) -> void:
 	rails.clear()
 	order.clear()
+	rail_id = ""  # 이미 켜진 레일(start_now)도 끄고 새 표로
+	rows.clear()
+	idx = -1
 	for r: Dictionary in given:
 		var id: String = str(r.get("rail", ""))
 		if not rails.has(id):
@@ -83,6 +86,12 @@ func update() -> void:
 			return
 		_enter(idx + 1)
 	_tick(cur())
+
+
+## 하루를 시작하며 켜기만 미리 (화면이 06:00 첫 화면에 레일 상태를 보이게 — 같은 분의 update()는 켜진 레일을 이어 감)
+func start_now() -> void:
+	if rail_id == "":
+		_try_start()
 
 
 func _try_start() -> void:
@@ -355,6 +364,13 @@ func can_wake() -> bool:
 func talk_ok(id: String) -> bool:
 	var list: PackedStringArray = focus_list()
 	return list.is_empty() or list.has("talk:" + id)
+
+
+## RL6 숨기는 행동 — 레일이 켜진 동안 자물쇠 따기·스스로 죽음은 버튼이 안 보임 (훔치기는 교환 화면 G6 · 타격 strike는 G6)
+func act_hidden(row: Dictionary) -> bool:
+	if not is_on():
+		return false
+	return str(row.get("ends_loop", "none")) == "suicide" or str(row.get("id", "")) == "pick_lock"
 
 
 func act_ok(id: String) -> bool:

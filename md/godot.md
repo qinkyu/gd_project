@@ -1,7 +1,7 @@
 # Godot 프로젝트 진행
 
 > 큰 순서: **① Godot 프로젝트 진행 → ② CSV 구조 확정 → ③ 시트 시스템(구글 시트) 만들기**
-> 지금 단계: **G4a 끝 (2026-12-18) → 다음 G4b (텍스트 플레이 화면)**
+> 지금 단계: **G4 끝 (G4b 2026-12-18) → 사용자가 텍스트 플레이로 단계 1 해 보기 → 다음 G5 (회색 박스 맵)**
 > Godot 작업을 시작할 때 이 파일부터 읽는다. 게임 규칙은 `md/system.md`에 있고, 여기서는 **규칙 번호만 가리킨다** (같은 내용을 두 곳에 쓰지 않음).
 
 ---
@@ -20,11 +20,11 @@
 | G3b | 대화를 시뮬레이션에 연결 — `interrupt`·말 걸기·대화 시간·`player_talk`·NPC끼리 `talk` 갈래·효과 | ✅ 2026-12-18 | `1c81b20` |
 | G4a | 레일 실행기 · 플레이어 필(`phil_*`) · 루프 넘기기(`GameState`) · D11·D12 · 봇 시험 `test_rail` (idle·ideal 단계 1~4 끝까지 · 5·6은 책갈피 G6에서 멈춤) | ✅ 2026-12-18 | `751f0c7` |
 | G4a 결정 | 레일 단계 06:00 · 끝난 레일 그날 다시 안 켜짐 · hurry 뒤 잠 · `bk001_turn_back` | ✅ 2026-12-18 | `0122fd7` |
-| G4b | 텍스트 플레이 화면 | ⬜ 다음 | |
-| G5 | 회색 박스 맵 (`map/layout.json`에서 생성) | ⬜ | |
+| G4b | 텍스트 플레이 화면 — 임시 타이틀 · 갈 곳·사람·행동 버튼 · 대화·컷신·하루 끝 창 · 속도 · `wander` 봇 · `test_play` | ✅ 2026-12-18 | (이 커밋) |
+| G5 | 회색 박스 맵 (`map/layout.json`에서 생성) | ⬜ 다음 | |
 | G6~ | 엿듣기 · 교환·훔치기(돈가방 털기 → 은신 `cfg.rob_stealth_gain`) · 전투 · 책갈피·저장 · 레일 봇 시험 | ⬜ (그때 제안) | |
 
-**다음 할 일**: G4b 진행 (텍스트 플레이 화면 — 3장 G4 결정 1·6·7·9)
+**다음 할 일**: 사용자가 텍스트 플레이(`res://scenes/title.tscn` = 메인 장면)로 단계 1을 직접 해 보고 의견 → 3장 G4b "해 보고 나온 것"에 모아 G5 전에 반영 · 그다음 G5 제안
 
 ---
 
@@ -197,6 +197,25 @@ gd_project/
 - 판단: 집중 모드는 필이 걸음을 마친 뒤 시작(이동 중 `goal`이 먼저 참이면 교착) · 길 위에서 트리거로 멈춘 사람은 그 길과 끝 장소 둘 다에서 곁(`road`, TR4-4 — 같이 걷던 필과 엇갈려 `absent`가 나던 것) · `acted()`·`saw()`는 `witness` = always만 (은신 판정은 G6)
 
 **G4a 결정 4건 ✅ (2026-12-18, ⭐대로)** — system 반영: ① 레일 단계(`mem.rail_stage`)는 06:00에만 켜짐(RL1) ② 그날 끝났거나 풀린 레일은 그날 다시 안 켜짐(RL1) ③ `hurry`로 잠 구간에 도착하면 바로 잠(RL5) ④ `turn_back` 혼잣말 `bk001_turn_back` 추가(`dlg_001` · `player_action.csv` `bark`, RL4)
+**G4b ✅ (2026-12-18)** 텍스트 플레이 화면 (⭐11건 승인)
+- 장면: 메인 장면 = 임시 타이틀 `scenes/title.tscn`(새 게임 · 끝내기 · 아래 작은 글씨로 단계·시트 수·해시 — G1a 메인 장면을 옮기고 `main.*`는 지움) → `scenes/play_text.tscn`
+- `scripts/ui/play_text.gd` (`PlayText`): 위 줄(시각·루프·⏸ ×1 ×4 ×20) · 🎯 집중 모드 띠 · 📍 장소·곁의 사람 · 필 상태(걷는 중 %·기다림·잠) · 💭 안내 · 갈 곳(바로 붙은 장소 + 분, 레일 밖도 보이고 누르면 돌아섬) · 사람(💬) · 행동(기다리기·잠·상호작용) · 기록 창(혼잣말·도착·대화 요약) · 덮는 창(대화·컷신·하루 끝 → [다음 날])
+  - 시간: `sec_per_min`초에 1분 ÷ 속도 · 기다리기·잠은 `fast_forward_mul`배 · 덮는 창·집중 모드 대기 중 멈춤 · 한 프레임 최대 400분
+  - 버튼은 `press_*()` → `Sim` 필 입력 함수만 부름 (화면은 규칙을 새로 만들지 않음) · 거절 이유는 회색 글씨 · 집중 모드 허용 버튼은 🎯 강조(나머지도 보이고 누르면 거절)
+  - 새 게임 = 컷신 `opening` → 루프 1 · 하루 시작 때 레일 켜기만 미리(`rail.start_now()` — 06:00 첫 화면에 레일 상태가 보이게)
+  - 실행 인자(화면 확인용): `-- --skip-opening` · `--stage N` · `--to HH:MM`(창은 첫 버튼으로 넘김) · `--stop-at-talk`
+- `scripts/ui/talk_panel.gd` (`TalkPanel`): 대화·컷신 공용 창 — 디버그 화면도 이것을 씀 · 컷신은 [다음]으로 한 줄씩, 그림 id는 `[그림 opening_01]` 글자 · `scripts/ui/play_names.gd` (`PlayNames`): 장소·인물·대상 이름(비면 id)
+- 행동 버튼 `Sim.phil_actions()`: `player_action` interact 중 `cond` 참 · 대상이 곁에(인물 = 곁의 사람 · 장소 = 바로 붙은 장소(문 앞) · 아이템 = 이 장소 `item_init` · 보관함 = 이 장소 `container`) · 회색 `locked_x`(🔒, 누르면 혼잣말 — 변환기가 `player_action` `locked`도 `locked_x`로) · 레일이 숨기는 것(RL6 자물쇠 따기·스스로 죽음 `rail.act_hidden`) · 죽음(`ends_loop`)은 G6까지 숨김 · 잠은 잠 버튼 · 타격(strike)은 G6
+- `wander` 봇 (`RailBot`): 10분마다 레일 밖 이웃 장소로 가 봄 → `test_rail`에서 단계 1~4 끝까지 (turn_back 15·15·65·9번)
+- 검증: 플레이 화면 시험 16개 — **화면 버튼으로 단계 1 하루 끝까지 = idle 봇 하루와 기록 160줄 같음** · opening·중계차 컷신 창 · 하루 끝 → 루프 2 stage2 · 속도·정지·빨리 감기 · 돌아서기 · 행동 버튼(장소 조건·회색·숨김) / 규칙을 끈 복사본 2개에서 실패 확인 · 레일 시험 45개 · 다른 시험·하루 비교 그대로 · 화면 찍어 확인(타이틀 · 06:00 · opening · 대화 · 09:03 집중 모드 · 하루 끝 · 디버그 대화 창)
+
+**G4b 결정 대기 ⭐**
+| # | 내용 | ⭐ 추천 |
+|---|---|---|
+| 1 | `player_action` `compliment`(칭찬하기)의 `cond`가 비어 라디오(`character` `kind` = object)도 대상이 됨 — "칭찬하기 → 라디오" 버튼 | ⭐ `cond`에 `tgt != "radio"` (CSV 한 칸) |
+
+**G4b 해 보고 나온 것** (사용자가 텍스트 플레이로 해 본 뒤 여기에 모음 → G5 전에 반영)
+- (아직 없음)
 
 ### G5 회색 박스 맵
 - 에디터 도구: `map/layout.json` → 장소 바닥·벽 상자·장소 영역(`Area3D`, RM10) · 길 · 문 구멍·문 노드(문짝 없음 = 열린 통로 RM8) · spot `Marker3D` · 건물 안 방 (`place.csv` `parent`)
@@ -214,7 +233,7 @@ gd_project/
 
 | 부분 | 파일 | 규칙 | 상태 |
 |---|---|---|---|
-| 메인 장면 | `scripts/main.gd` | — | G1a (시트 수·해시 표시) |
+| 타이틀 (메인 장면) | `scenes/title.tscn` · `scripts/ui/title.gd` — 새 게임·끝내기 · 시트 수·해시 표시 | — | G1a → G4b |
 | 데이터 로더 (autoload `Data`) | `scripts/data/data_loader.gd` | 1.1 · 1.3 · 1.5 | G1a |
 | 데이터 시험 | `tests/test_data.tscn` · `test_data.gd` | — | G1a |
 | 하루 시뮬레이션 | `scripts/core/sim.gd` (`Sim` — autoload 아님, 하루마다 `Sim.new()` · 다 쓰면 `close()`) | 4.4 · TR13 · TR11 | G2a |
@@ -241,6 +260,8 @@ gd_project/
 | 루프 넘기기 | `scripts/core/game_state.gd` (`GameState`) | 6.2 · LE6 · 4.17 | G4a |
 | 레일 봇 | `scripts/core/rail_bot.gd` (`RailBot` — `idle`·`ideal`) | RL14-3 | G4a |
 | 레일 시험 | `tests/test_rail.tscn` — 가짜 레일(`rail.use_rows`) 규칙별 + 봇 단계 1~6 · 기준표 `tools/verify/report/rail_bot.md` (`-- --dump` → `user://rail_stage{n}.txt`) | RL14 | G4a |
+| 텍스트 플레이 | `scenes/play_text.tscn` · `scripts/ui/play_text.gd` (`PlayText`) · 대화·컷신 창 `scripts/ui/talk_panel.gd` (`TalkPanel`) · 이름 `scripts/ui/play_names.gd` | PT · FO · TS · CS | G4b |
+| 플레이 화면 시험 | `tests/test_play.tscn` — 화면 버튼으로 단계 1 하루 + 화면 요소 | — | G4b |
 
 **1분 처리** (`Sim.step`) — 예약된 세계 변화 → 분 시작 기록 → 트리거(TR5~TR10) → 강제 시작(TR11) → 노드 실행(이벤트 → NPC, `sheet_num` 순) → 만남 기록 → 다음 분
 - 식은 분 시작 기록을 읽음 — 자기 상태·자기가 이번 분에 쓴 값만 바로 보임 (TR13-1·TR13-2)
@@ -399,6 +420,10 @@ gd_project/
 | 2026-12-18 | `acted()`·`saw()`는 지금 `witness` = always만 | 은신 판정은 G6 |
 | 2026-12-18 | `인물.place = 장소` 효과 = 순간 이동 (도착 기록 포함) | 단계 3 체포 → 유치장 |
 | 2026-12-18 | 레일 단계는 06:00에만 · 끝난 레일은 그날 다시 안 켜짐 · hurry 뒤 잠 · `bk001_turn_back` | G4a 결정 4건 (system RL1·RL4·RL5) |
+| 2026-12-18 | 메인 장면 = 임시 타이틀 (G1a 메인 장면은 지움) | 실행하면 바로 게임 · 데이터 확인 글씨는 타이틀 아래로 |
+| 2026-12-18 | 텍스트 화면 버튼 = `Sim` 필 입력 함수만 · 시험은 화면 하루 = 봇 하루 | 화면이 규칙을 새로 만들지 않게 — 결과가 다르면 화면 버그 |
+| 2026-12-18 | 장소 대상 행동은 바로 붙은 장소(문 앞)만 | 지금 있는 방의 문을 두드리는 버튼이 생김 |
+| 2026-12-18 | 대화·컷신 창은 하나(`TalkPanel`)를 디버그 화면과 함께 씀 | 같은 코드 두 벌 방지 |
 
 ---
 

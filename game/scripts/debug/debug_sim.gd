@@ -29,9 +29,7 @@ var _game: GameState
 var _bot: RailBot
 var _play_btn: Button
 var _talk_bar: HBoxContainer  # 💬 말 걸기 버튼 (필과 같은 장소의 NPC)
-var _talk_panel: VBoxContainer  # 대화 창
-var _talk_log: RichTextLabel
-var _talk_choices: VBoxContainer
+var _talk_panel: TalkPanel  # 대화 창 (G4b — 텍스트 플레이 화면과 공용)
 
 
 func _ready() -> void:
@@ -279,16 +277,13 @@ func _build_ui() -> void:
 	box.add_child(_rail_line)
 	_talk_bar = HBoxContainer.new()
 	box.add_child(_talk_bar)
-	_talk_panel = VBoxContainer.new()
+	_talk_panel = TalkPanel.new()
 	_talk_panel.visible = false
+	_talk_panel.size_flags_vertical = Control.SIZE_FILL
+	_talk_panel.closed.connect(func() -> void:
+		_talk_panel.visible = false
+		_refresh())
 	box.add_child(_talk_panel)
-	_talk_log = RichTextLabel.new()
-	_talk_log.bbcode_enabled = true
-	_talk_log.scroll_following = true
-	_talk_log.custom_minimum_size = Vector2(0, 150)
-	_talk_panel.add_child(_talk_log)
-	_talk_choices = VBoxContainer.new()
-	_talk_panel.add_child(_talk_choices)
 
 	var split: VSplitContainer = VSplitContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -339,52 +334,7 @@ func _on_player_talk(id: String) -> void:
 
 func _open_talk_panel() -> void:
 	_talk_panel.visible = true
-	_talk_log.clear()
-	_talk_log.append_text("[b]▶ %s[/b] [color=gray](%s · %s)[/color]\n" % [sim.talk.id, sim.talk.me, Sim.clock(int(sim.talk_req.get("at", sim.now)))])
-	_talk_advance()
-
-
-func _talk_advance() -> void:
-	for c: Node in _talk_choices.get_children():
-		c.queue_free()
-	var d: DialogueRunner = sim.talk
-	while d != null:
-		var s: Dictionary = d.step()
-		match str(s.get("kind", "")):
-			"line":
-				_talk_line(s)
-			"menu":
-				for i: int in d.menu.size():
-					var o: Dictionary = d.menu[i]
-					var index: int = i
-					var b: Button = _button(_talk_choices, ("🔒 " if bool(o["gray"]) else "") + "* " + str(o["text"]), func() -> void: _talk_pick(index))
-					b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-					if bool(o["gray"]):
-						b.modulate = Color(0.6, 0.6, 0.6)
-				return
-			"end":
-				_talk_log.append_text("[color=yellow]■ %s · %d분[/color]\n" % ["끝" if str(s["result"]) == "end" else "실패 " + str(s["code"]), int(s["minutes"])])
-				_button(_talk_choices, "닫기 — 대화 시간만큼 진행", func() -> void:
-					sim.finish_talk()
-					_talk_panel.visible = false
-					_refresh())
-				return
-
-
-func _talk_pick(index: int) -> void:
-	var s: Dictionary = sim.talk.choose(index)
-	if str(s.get("kind", "")) == "gray":
-		_talk_log.append_text("[color=gray]  (속마음) %s[/color]\n" % str(s["text"]))
-		return
-	if str(s.get("kind", "")) == "line":
-		_talk_line(s)
-	_talk_advance()
-
-
-func _talk_line(s: Dictionary) -> void:
-	var who: String = str(s["who"])
-	var text: String = str(s["text"]) if str(s["text"]) != "" else "[i](%s)[/i]" % str(s["anim"])
-	_talk_log.append_text("[color=%s]%s[/color]  %s\n" % ["skyblue" if who == "phil" else "white", str(Data.row("character", who).get("name", who)), text])
+	_talk_panel.open(sim)
 
 
 func _button(parent: Control, text: String, on_press: Callable) -> Button:

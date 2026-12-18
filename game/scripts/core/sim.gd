@@ -602,16 +602,33 @@ func phil_act(id: String, target: String = "") -> String:
 	var why: String = phil_block()
 	if why != "":
 		return why
+	if rail.act_hidden(row):
+		return "레일 중에는 못 함 (RL6)"
 	if not rail.act_ok(id):
 		return "집중 모드 (FO1)"
 	if not eval.test(str(row.get("cond_x", "")), "phil", target, "player_action:%s cond" % id):
 		return "조건이 안 맞음"
+	var gray: String = act_gray(row, target)
+	if gray != "":
+		if gray != "-":
+			phil_bark(gray)
+		return "회색"
 	_do_act(row, target, "act")
 	rail.note_action("act:" + id)
 	return ""
 
 
-## 행동 대상 후보 — item = 이 장소에 놓인 아이템(item_init · 바닥 아이템은 G6) · character = 곁의 인물 · none = [""]
+## 회색 조건 (player_action locked_x) — "" = 아님 · "-" = 회색(혼잣말 없음) · 그 밖 = 혼잣말 bark id
+func act_gray(row: Dictionary, target: String) -> String:
+	for it: Variant in row.get("locked_x", []):
+		var item: Array = it
+		if eval.test(str(item[0]), "phil", target, "player_action:%s locked" % str(row.get("id", ""))):
+			return str(item[1]) if str(item[1]) != "" else "-"
+	return ""
+
+
+## 행동 대상 후보 — item = 이 장소에 놓인 아이템(item_init · 바닥 아이템은 G6) · character = 곁의 인물
+## place = 바로 붙은 장소(그 문 앞) · container = 이 장소의 보관함 · none = [""]
 func phil_act_targets(id: String) -> PackedStringArray:
 	var row: Dictionary = Data.row("player_action", id)
 	var out: PackedStringArray = []
@@ -622,6 +639,12 @@ func phil_act_targets(id: String) -> PackedStringArray:
 					out.append(str(r["item"]))
 		"character":
 			out = people_near()
+		"place":
+			out.append_array(travel.neighbors(phil.place))  # 문 앞 = 바로 붙은 장소 (자기 방 문을 두드리지 않게)
+		"container":
+			for r: Dictionary in Data.sheet("container"):
+				if str(r.get("place", "")) == phil.place:
+					out.append(str(r["id"]))
 		_:
 			out.append("")
 	return out
@@ -703,6 +726,25 @@ func dialogue_text(id: String) -> String:
 		return ""
 	var rows: Array[Dictionary] = Data.dialogue(id)
 	return str(rows[0].get("text", "")) if not rows.is_empty() else ""
+
+
+## 화면에 보일 상호작용 행동 (G4b 결정 4) — 조건이 참이고 대상이 곁에 있는 것 · 회색은 gray에 bark
+## 잠은 따로(잠 버튼) · 죽음(ends_loop)은 G6 · 레일이 숨기는 것(RL6) 뺌 · spot까지 거리는 G5
+func phil_actions() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if phil.moving:
+		return out
+	for row: Dictionary in Data.sheet("player_action"):
+		var id: String = str(row["id"])
+		if str(row.get("kind", "")) != "interact" or id == "sleep":
+			continue
+		if str(row.get("ends_loop", "none")) not in ["", "none"] or rail.act_hidden(row):
+			continue
+		for t: String in phil_act_targets(id):
+			if not eval.test(str(row.get("cond_x", "")), "phil", t, "player_action:%s cond" % id):
+				continue
+			out.append({"id": id, "target": t, "name": str(row.get("name", id)), "minutes": int(row.get("minutes", 0)), "gray": act_gray(row, t)})
+	return out
 
 
 ## 화면·봇이 보는 지금 할 수 있는 것

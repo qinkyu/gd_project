@@ -1,0 +1,199 @@
+extends Node
+## G4b 텍스트 플레이 화면 시험 — 화면 없이 실행:
+##   Godot --headless --path game res://tests/test_play.tscn
+## 화면(PlayText)을 띄운 채 버튼을 눌러 진행 — 화면이 규칙을 새로 만들지 않고 Sim의 필 입력 함수만 부르는지 확인
+## 1. 단계 1 하루를 화면으로 끝까지 (집중 모드면 강조된 버튼 · 대화는 고를 수 있는 첫 선택지 · 컷신은 다음 → 닫기)
+##    → idle 봇(talk_auto) 하루와 기록이 같아야 함 (결정 10)
+## 2. 화면 요소: 시간 흐름(속도·정지·빨리 감기) · 갈 곳·돌아서기 · 행동 버튼(회색·숨김) · 하루 끝 → 다음 날
+## 틀리면 종료 코드 1
+
+const SCENE: String = "res://scenes/play_text.tscn"
+
+var _fails: int = 0
+var _passes: int = 0
+
+
+func _ready() -> void:
+	_play_stage1()
+	_screen_parts()
+	print("플레이 화면 시험: 통과 %d · 실패 %d" % [_passes, _fails])
+	get_tree().quit(1 if _fails > 0 else 0)
+
+
+func _open(opening: bool) -> PlayText:
+	var play: PlayText = load(SCENE).instantiate()
+	play.play_opening = opening
+	add_child(play)
+	return play
+
+
+func _close(play: PlayText) -> void:
+	remove_child(play)
+	play.free()
+
+
+## 덮는 창의 버튼 하나 누름 — 선택지면 고를 수 있는 첫 것 (talk_auto의 first_open과 같음)
+func _press_panel(play: PlayText) -> bool:
+	for b: Button in play.panel.buttons():
+		if bool(b.get_meta("open", false)):
+			b.pressed.emit()
+			return true
+	return false
+
+
+# ── 1. 단계 1 하루 ──
+
+func _play_stage1() -> void:
+	var play: PlayText = _open(true)
+	var opening: bool = play.overlay == "cut" and play.sim.cut != null and play.sim.cut.id == "opening"
+	var presses: int = 0
+	var panels: int = 0
+	var guard: int = 0
+	while play.overlay != "day_end" and guard < 20000:
+		guard += 1
+		if play.overlay in ["talk", "cut"]:
+			if not _press_panel(play):
+				break
+			panels += 1
+		elif play.sim.rail.focus_waiting():
+			if play.focus_buttons.is_empty():
+				print("      집중 모드인데 강조된 버튼 없음 — %s %s" % [Sim.clock(play.sim.now), ",".join(play.sim.rail.focus_list())])
+				break
+			play.focus_buttons[0].pressed.emit()
+			presses += 1
+		else:
+			play.advance()
+			play.refresh()
+	var sim: Sim = play.sim
+	var errors: PackedStringArray = sim.errors + sim.eval.errors
+	_check(opening, "새 게임 → 컷신 opening이 먼저 뜸 (G4 결정 9)")
+	_check(play.overlay == "day_end" and str(play.last_end.get("reason", "")) == "slept" and int(play.game.mem.get("rail_stage", 0)) == 2,
+		"화면으로 단계 1 끝까지 — slept · 단계 1 → 2 (%s · 집중 모드 버튼 %d번 · 창 버튼 %d번)" % [str(play.last_end.get("reason", "?")), presses, panels])
+	_check(sim.rail.stuck.is_empty() and errors.is_empty(), "막힘 0 · 오류 0 (%s)" % ", ".join(errors.slice(0, 3)))
+	var cuts: String = ",".join(sim.cuts)
+	_check(cuts.contains("van_leave") and cuts.contains("van_return"), "중계차 컷신이 창으로 뜸 (%s)" % cuts)
+	var said: String = "\n".join(play.said)
+	_check(said.contains("뜨거운 물이 안 나오잖아") and said.contains("📍"), "기록 창에 혼잣말·도착이 쌓임")
+	# 봇 하루와 같은가 (컷신 줄 빼고)
+	var g: GameState = GameState.new()
+	var ref: Sim = g.start_day("player")
+	var bot: RailBot = RailBot.new("idle")
+	ref.phil_bot = bot.act
+	ref.run_day()
+	var a: PackedStringArray = _no_cut(sim.log_lines)
+	var b: PackedStringArray = _no_cut(ref.log_lines)
+	var first_diff: String = ""
+	for i: int in mini(a.size(), b.size()):
+		if a[i] != b[i]:
+			first_diff = "화면 「%s」 · 봇 「%s」" % [a[i], b[i]]
+			break
+	_check(a.size() == b.size() and first_diff == "", "화면 하루 = idle 봇 하루 (기록 %d줄 · %d줄 %s)" % [a.size(), b.size(), first_diff])
+	ref.close()
+	# 하루 끝 → 다음 날
+	var day_end_text: String = ""
+	for c: Node in play._day_box.get_children():
+		if c is Label:
+			day_end_text += (c as Label).text + " "
+	_check(day_end_text.contains("레일 단계 1 → 2"), "하루 끝 창 — %s" % day_end_text.strip_edges().replace("\n", " · "))
+	for c: Node in play._day_box.get_children():
+		if c is Button:
+			(c as Button).pressed.emit()
+	play.advance()
+	_check(play.overlay == "" and play.game.loop == 2 and play.sim.rail.rail_id == "stage2", "[다음 날] → 루프 2 · 06:00 stage2 켜짐 (%s)" % play.sim.rail.where())
+	_close(play)
+
+
+func _no_cut(lines: PackedStringArray) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for l: String in lines:
+		if not l.contains("컷신"):
+			out.append(l)
+	return out
+
+
+# ── 2. 화면 요소 ──
+
+func _row(rail: String, step: int, label: String, extra: Dictionary = {}) -> Dictionary:
+	var r: Dictionary = {"_line": step, "rail": rail, "step": step, "label": label, "late": "none", "sleep": "none"}
+	r.merge(extra, true)
+	return r
+
+
+func _screen_parts() -> void:
+	# 시간: ×1 = sec_per_min초에 1분 · 정지 · 기다리기는 fast_forward_mul배
+	var play: PlayText = _open(false)
+	var spm: float = Data.cfg_float("sec_per_min")
+	var t0: int = play.sim.now
+	play.set_speed(1)
+	play._process(spm * 3.0 + 0.01)
+	var after1: int = play.sim.now
+	play.set_speed(0)
+	play._process(10.0)
+	_check(after1 == t0 + 3 and play.sim.now == after1, "×1 = %.1f초에 1분 (%s → %s) · ⏸ 정지" % [spm, Sim.clock(t0), Sim.clock(after1)])
+	_close(play)
+
+	# 갈 곳 버튼 · 돌아서기 · 기다리기 빨리 감기 (가짜 레일: 숙소1에 묶임 · 06:30까지 기다리기)
+	play = _open(false)
+	play.sim.rail.use_rows([_row("t", 1, "room", {"start_x": "true", "goal_x": "", "places": "lodg_rm1", "wait_until": 6 * 60 + 30})])
+	play.advance()
+	play.refresh()
+	var move_btns: int = 0
+	for c: Node in play._moves.get_children():
+		if c is Button:
+			move_btns += 1
+	var out_place: String = play.sim.travel.neighbors("lodg_rm1")[0]
+	play.press_move(out_place)
+	var said: String = "\n".join(play.said)
+	_check(move_btns == play.sim.travel.neighbors("lodg_rm1").size() and play.sim.phil.place == "lodg_rm1" and not play.sim.phil.moving
+		and said.contains(play.sim.dialogue_text("bk001_turn_back")),
+		"갈 곳 버튼 %d개 · 레일 밖 %s 누르면 돌아서며 혼잣말 (RL4)" % [move_btns, out_place])
+	var wait_btn: Button = null
+	for c: Node in play._acts.get_children():
+		if c is Button and (c as Button).text.contains("06:30까지 기다리기"):
+			wait_btn = c
+	_check(wait_btn != null, "기다리기 버튼 = 레일 wait_until 시각 하나 (G4b 결정 5)")
+	if wait_btn != null:
+		wait_btn.pressed.emit()
+		var w0: int = play.sim.now
+		play.set_speed(1)
+		play._process(spm / float(Data.cfg_int("fast_forward_mul")) * 5.0 + 0.0001)
+		_check(play.sim.now - w0 == 5, "기다리는 동안 ×%d 빨리 감기 (%d분)" % [Data.cfg_int("fast_forward_mul"), play.sim.now - w0])
+	_close(play)
+
+	# 행동 버튼 — 장소 조건 · 회색 · 레일 숨김(RL6) · 죽음은 G6
+	play = _open(false)
+	play.sim.rail.use_rows([])
+	play.sim.phil.place = "lodg_bath"
+	play.sim.phil.take_snapshot()
+	play.advance()
+	play.refresh()
+	var ids: PackedStringArray = []
+	for a: Dictionary in play.sim.phil_actions():
+		ids.append(str(a["id"]))
+	_check(ids.has("practice_speech") and not ids.has("toaster_bath") and not ids.has("exercise"),
+		"욕실 행동 = 말하기 연습 · 공원 운동은 안 보임 · 죽음 행동은 G6까지 숨김 (%s)" % ",".join(ids))
+	var speech_btn: Button = null
+	for c: Node in play._acts.get_children():
+		if c is Button and (c as Button).text.contains(str(Data.row("player_action", "practice_speech")["name"])):
+			speech_btn = c
+	if speech_btn != null:
+		speech_btn.pressed.emit()
+	_check(play.sim.phil.action == "act" and play.sim.phil.busy_until == play.sim.now + 30, "행동 버튼 → 30분 행동 (%s)" % play.sim.phil.action)
+	var pick: Dictionary = Data.row("player_action", "pick_lock")
+	var hidden_free: bool = play.sim.rail.act_hidden(pick)
+	play.sim.rail.use_rows([_row("t", 1, "x", {"start_x": "true", "goal_x": ""})])
+	play.sim.rail.update()
+	_check(not hidden_free and play.sim.rail.act_hidden(pick) and play.sim.rail.act_hidden(Data.row("player_action", "shoot_self")),
+		"RL6 — 레일이 켜지면 자물쇠 따기·스스로 죽음 숨김")
+	play.sim.world.stats["phil"]["speech"] = 0
+	_check(play.sim.act_gray(Data.row("player_action", "compliment"), "rita") == "bk001_speech_low", "회색 조건 — 화술이 모자라면 칭찬하기 🔒 + 혼잣말 bk001_speech_low")
+	_close(play)
+
+
+func _check(ok: bool, what: String) -> void:
+	if ok:
+		_passes += 1
+		print("  ✓ " + what)
+	else:
+		_fails += 1
+		print("  ✗ " + what)

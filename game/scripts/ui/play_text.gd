@@ -1,0 +1,531 @@
+class_name PlayText
+extends Control
+## 텍스트 플레이 화면 (G4b) — 그래픽 없이 글자와 버튼으로 하루를 직접 함
+## 규칙은 새로 만들지 않음: 버튼 = Sim의 필 입력 함수(phil_go·phil_wait·phil_sleep·phil_act·phil_talk) · 거르기는 레일(G4a)
+## 시간: 실제 시간 + 속도(⏸ · ×1 = sec_per_min · ×4 · ×20) · 기다리기·잠은 fast_forward_mul배 · 대화·컷신·하루 끝 창과 집중 모드 대기 중에는 멈춤
+## 새 게임 = 컷신 opening → 루프 1, 06:00 숙소1 · 저장 없음(G6)
+## 시험(test_play)은 press_*()·advance()와 버튼(focus_buttons · panel.buttons())을 직접 누름
+## 실행 인자 (화면 확인용): -- --skip-opening · --stage N · --to HH:MM
+
+const SPEEDS: PackedInt32Array = [0, 1, 4, 20]
+const MAX_STEPS_PER_FRAME: int = 400
+
+var game: GameState
+var sim: Sim
+var play_opening: bool = true  # 시험은 끄고 시작할 수 있음
+var speed: int = 1
+var overlay: String = ""  # "" · talk · cut · day_end
+var day_over: bool = false
+var last_end: Dictionary = {}
+var focus_buttons: Array[Button] = []  # 집중 모드에서 허용된 버튼 (강조)
+var said: PackedStringArray = []  # 화면 기록 (시험·확인용)
+
+var _acc: float = 0.0
+var _barks_seen: int = 0
+var _talks_seen: int = 0
+var _last_place: String = ""
+var _clock: Label
+var _loop_label: Label
+var _speed_btns: Array[Button] = []
+var _focus_bar: Label
+var _place_label: Label
+var _status_label: Label
+var _hint_label: Label
+var _moves: HFlowContainer
+var _people: HFlowContainer
+var _acts: HFlowContainer
+var _log: RichTextLabel
+var _cover: ColorRect
+var _panel_box: PanelContainer
+var panel: TalkPanel
+var _day_box: VBoxContainer
+
+
+func _ready() -> void:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if args.has("--skip-opening"):
+		play_opening = false
+	_build_ui()
+	game = GameState.new()
+	var st: int = args.find("--stage")
+	if st >= 0 and st + 1 < args.size():
+		game.mem["rail_stage"] = int(args[st + 1])
+	_start_day()
+	if play_opening and Data.has_cutscene("opening"):
+		sim.play_cut("opening")  # 새 게임에서 한 번 (CS · G4 결정 9)
+	_check_overlay()
+	refresh()
+	# 화면 확인용: -- --skip-opening --to 09:05 = 그 시각까지 (창은 첫 버튼으로 넘김 · --stop-at-talk면 창에서 멈춤) · --stage N = 레일 단계 N부터
+	var to: int = args.find("--to")
+	if to >= 0 and to + 1 < args.size():
+		var hm: PackedStringArray = args[to + 1].split(":")
+		var until: int = int(hm[0]) * 60 + int(hm[1])
+		var guard: int = 0
+		while sim.now < until and not day_over and guard < 5000:
+			guard += 1
+			if overlay in ["talk", "cut"]:
+				if args.has("--stop-at-talk"):
+					break
+				for b: Button in panel.buttons():
+					if bool(b.get_meta("open", false)):
+						b.pressed.emit()
+						break
+			elif not advance() and sim.rail.focus_waiting() and sim.now >= until - 1:
+				break
+			elif sim.rail.focus_waiting() and not focus_buttons.is_empty():
+				focus_buttons[0].pressed.emit()
+			refresh()
+		refresh()
+
+
+func _exit_tree() -> void:
+	if sim != null:
+		sim.close()
+
+
+func _start_day() -> void:
+	if sim != null:
+		sim.close()
+	sim = game.start_day("player")
+	sim.talk_auto = false  # 대화·컷신은 창에서
+	sim.rail.start_now()
+	day_over = false
+	_barks_seen = 0
+	_talks_seen = 0
+	_last_place = sim.phil.place
+	_acc = 0.0
+	_say("── 루프 %d · %s · %s ──" % [game.loop, Sim.clock(sim.now), PlayNames.place(sim.phil.place)], Color(0.7, 0.8, 1.0))
+
+
+# ── 시간 ──
+
+func _process(delta: float) -> void:
+	if overlay != "" or speed == 0 or day_over or sim == null:
+		return
+	var fast: bool = sim.phil.action in ["wait", "sleep"]
+	var per_min: float = Data.cfg_float("sec_per_min") / float(speed)
+	if fast:
+		per_min /= float(Data.cfg_int("fast_forward_mul"))
+	_acc += delta
+	var n: int = 0
+	var moved: bool = false
+	while _acc >= per_min and n < MAX_STEPS_PER_FRAME:
+		_acc -= per_min
+		n += 1
+		var before: int = sim.now
+		if not advance():
+			_acc = 0.0
+			break
+		moved = moved or sim.now != before
+		if fast and sim.phil.action not in ["wait", "sleep"]:
+			_acc = 0.0  # 빨리 감기 끝 — 다음 프레임부터 보통 속도
+			break
+	if n > 0:
+		refresh()
+
+
+## 1분 진행 — 계속 갈 수 있으면 true (대화·컷신·하루 끝·집중 모드 대기면 false)
+func advance() -> bool:
+	var before: int = sim.now
+	var going: bool = sim.step()
+	_collect()
+	if _check_overlay():
+		return false
+	if not going:
+		_end_day()
+		return false
+	return sim.now != before  # 집중 모드 대기 (FO3) — 시간이 멈춤
+
+
+func _check_overlay() -> bool:
+	if sim.cut != null or sim.talk != null:
+		if overlay == "":
+			_open_panel()
+		return true
+	return overlay != ""
+
+
+# ── 입력 (버튼과 시험이 함께 씀) ──
+
+func press_move(place: String) -> void:
+	_result(sim.phil_go(place), "→ " + PlayNames.place(place))
+
+
+func press_wait(until: int) -> void:
+	_result(sim.phil_wait(until), "기다리기")
+
+
+func press_sleep(minutes: int) -> void:
+	_result(sim.phil_sleep(minutes), "잠")
+
+
+func press_wake() -> void:
+	_result(sim.phil_wake_up(), "일어나기")
+
+
+func press_talk(id: String) -> void:
+	var r: String = sim.phil_talk(id)
+	if r != "" and r not in ["집중 모드 (FO1)", "자는 중", "없는 인물", "대화 중", "곁에 없음", "거절"]:
+		_say("%s: %s" % [PlayNames.person(id), r])  # 거절 bark (PT1)
+		r = ""
+	_result(r, "말 걸기")
+
+
+func press_act(id: String, target: String) -> void:
+	_result(sim.phil_act(id, target), str(Data.row("player_action", id).get("name", id)))
+
+
+func set_speed(s: int) -> void:
+	speed = s
+	_acc = 0.0
+	refresh()
+
+
+## 입력 결과 — "" = 됨 · turn_back·회색은 혼잣말로 보임 · 그 밖은 거절 이유를 회색 글씨로
+func _result(r: String, what: String) -> void:
+	_collect()
+	if r != "" and r != "turn_back" and r != "회색":
+		_say("(%s — %s)" % [what, r], Color(0.6, 0.6, 0.6))
+	_check_overlay()
+	refresh()
+
+
+# ── 기록 ──
+
+func _collect() -> void:
+	while _barks_seen < sim.barks.size():
+		var b: String = sim.barks[_barks_seen]
+		_barks_seen += 1
+		var text: String = b.get_slice(" — ", 1)
+		_say("💭 " + (text if text != "" else b), Color(0.75, 0.85, 1.0))
+	while _talks_seen < sim.talks.size():
+		var t: String = sim.talks[_talks_seen]
+		_talks_seen += 1
+		if t.contains(" 대화 끝 "):
+			_say("💬 " + t.substr(6), Color(0.6, 0.6, 0.6))
+	if not sim.phil.moving and sim.phil.place != _last_place:
+		_last_place = sim.phil.place
+		_say("%s 📍 %s" % [Sim.clock(sim.now), PlayNames.place(_last_place)], Color(0.85, 0.85, 0.85))
+
+
+func _say(text: String, color: Color = Color(0.9, 0.9, 0.9)) -> void:
+	said.append(text)
+	if _log == null:
+		return
+	_log.push_color(color)
+	_log.add_text(text + "\n")
+	_log.pop()
+
+
+# ── 덮는 창 ──
+
+func _open_panel() -> void:
+	overlay = "cut" if sim.cut != null else "talk"
+	_cover.visible = true
+	_panel_box.visible = true
+	panel.visible = true
+	_day_box.visible = false
+	panel.open(sim)
+
+
+func _on_panel_closed() -> void:
+	overlay = ""
+	_cover.visible = false
+	_panel_box.visible = false
+	_collect()
+	_check_overlay()  # 컷신 뒤 곧바로 대화가 이어질 수 있음
+	refresh()
+
+
+func _end_day() -> void:
+	day_over = true
+	last_end = game.finish_day(sim)
+	overlay = "day_end"
+	_cover.visible = true
+	_panel_box.visible = true
+	panel.visible = false
+	_day_box.visible = true
+	for c: Node in _day_box.get_children():
+		_day_box.remove_child(c)
+		c.queue_free()
+	var head: Label = Label.new()
+	head.add_theme_font_size_override("font_size", 24)
+	head.text = "하루 끝 — 루프 %d" % (game.loop - 1)
+	_day_box.add_child(head)
+	var why: String = {"slept": "잠든 채 아침이 옴", "stayed_up": "깨어 있는 채 아침이 옴"}.get(str(last_end["reason"]), str(last_end["reason"]))
+	var lines: PackedStringArray = [why, "레일 단계 %s → %s" % [str(sim.stage_at_start), str(game.mem.get("rail_stage", "?"))]]
+	if str(last_end.get("ending", "")) != "":
+		lines.append("엔딩: %s (연출은 G6)" % str(Data.row("ending", str(last_end["ending"])).get("name", last_end["ending"])))
+	var body: Label = Label.new()
+	body.text = "\n".join(lines)
+	_day_box.add_child(body)
+	var b: Button = Button.new()
+	b.text = "다음 날 ▶"
+	b.pressed.connect(next_day)
+	_day_box.add_child(b)
+	_say("── 하루 끝: %s ──" % why, Color(0.7, 0.8, 1.0))
+	refresh()
+
+
+func next_day() -> void:
+	overlay = ""
+	_cover.visible = false
+	_panel_box.visible = false
+	_start_day()
+	_check_overlay()
+	refresh()
+
+
+# ── 화면 갱신 ──
+
+func refresh() -> void:
+	if sim == null or _clock == null:
+		return
+	_clock.text = Sim.clock(mini(sim.now, sim.day_end))
+	_loop_label.text = "루프 %d" % game.loop if not day_over else "루프 %d 끝" % (game.loop - 1)
+	for i: int in _speed_btns.size():
+		_speed_btns[i].button_pressed = SPEEDS[i] == speed
+	var o: Dictionary = sim.phil_options()
+	var focus: PackedStringArray = o["focus"]
+	_focus_bar.visible = not focus.is_empty()
+	if _focus_bar.visible:
+		_focus_bar.text = "🎯 지금 할 일 — %s%s" % [_focus_words(focus), "  (시간이 멈춤)" if sim.rail.focus_waiting() else ""]
+	_hint_label.text = "💭 " + str(o["hint"]) if str(o["hint"]) != "" else ""
+	_hint_label.visible = _hint_label.text != ""
+	var people: PackedStringArray = o["people"]
+	var names: PackedStringArray = []
+	for p: String in people:
+		names.append(PlayNames.person(p))
+	_place_label.text = "📍 %s%s" % [PlayNames.place(sim.phil.place), "" if names.is_empty() else "   ·   곁에: " + ", ".join(names)]
+	_status_label.text = _status()
+	focus_buttons.clear()
+	_fill_moves(o)
+	_fill_people(people, focus)
+	_fill_acts(o, focus)
+
+
+func _status() -> String:
+	var p: ActorState = sim.phil
+	if p.moving:
+		return "🚶 %s(으)로 걷는 중 %d%%%s" % [PlayNames.place(p.leg_to()), p.progress(sim.now), " (자동)" if p.action in ["auto", "hurry"] else ""]
+	match p.action:
+		"wait":
+			return "🪑 기다리는 중 ~%s" % Sim.clock(p.busy_until)
+		"sleep":
+			return "💤 자는 중 ~%s" % Sim.clock(p.busy_until)
+		"act", "execute":
+			return "✋ 행동 중 ~%s" % Sim.clock(p.busy_until)
+	if p.mirror_of != "":
+		return "🚶 %s을(를) 따라가는 중" % PlayNames.person(p.mirror_of)
+	return ""
+
+
+func _focus_words(focus: PackedStringArray) -> String:
+	var out: PackedStringArray = []
+	for f: String in focus:
+		if f == "wait":
+			out.append("기다리기")
+		elif f.begins_with("sleep"):
+			out.append("잠자기")
+		elif f.begins_with("talk:"):
+			out.append("%s에게 말 걸기" % PlayNames.person(f.substr(5)))
+		elif f.begins_with("act:"):
+			out.append(str(Data.row("player_action", f.substr(4)).get("name", f.substr(4))))
+		else:
+			out.append(f)
+	return " · ".join(out)
+
+
+func _fill_moves(o: Dictionary) -> void:
+	_clear(_moves)
+	_moves.add_child(_tag("갈 곳"))
+	var locked: bool = sim.phil.moving or str(o["block"]) != "" or str(o["move_block"]).begins_with("자동")
+	for m: Dictionary in o["moves"]:
+		var dest: String = str(m["place"])
+		var b: Button = _btn(_moves, "%s (%d분)" % [PlayNames.place(dest), int(m["minutes"])], func() -> void: press_move(dest))
+		b.disabled = locked
+
+
+func _fill_people(people: PackedStringArray, focus: PackedStringArray) -> void:
+	_clear(_people)
+	_people.visible = not people.is_empty()
+	_people.add_child(_tag("사람"))
+	for p: String in people:
+		var id: String = p
+		var b: Button = _btn(_people, "💬 " + PlayNames.person(id), func() -> void: press_talk(id))
+		b.disabled = sim.phil_block() != "" or sim.phil.moving
+		_mark(b, focus.has("talk:" + id))
+
+
+func _fill_acts(o: Dictionary, focus: PackedStringArray) -> void:
+	_clear(_acts)
+	_acts.add_child(_tag("행동"))
+	var p: ActorState = sim.phil
+	var blocked: bool = str(o["block"]) != "" or p.moving
+	# 기다리기 (G4b 결정 5)
+	var wait: int = int(o["wait"])
+	if wait != -1:
+		if not bool(o["seat"]):
+			var nb: Button = _btn(_acts, "🪑 기다리기 (앉을 곳 없음)", func() -> void: pass)
+			nb.disabled = true
+		elif wait >= 0:
+			_mark(_btn(_acts, "🪑 %s까지 기다리기" % Sim.clock(wait), func() -> void: press_wait(wait)), focus.has("wait")).disabled = blocked
+		else:
+			for m: int in [10, 30, 60]:
+				var until: int = sim.now + m
+				_btn(_acts, "🪑 +%s" % ("%d분" % m if m < 60 else "1시간"), func() -> void: press_wait(until)).disabled = blocked
+	elif focus.has("wait"):
+		pass
+	# 잠 (G4b 결정 6) — 자는 중이면 일어나기만
+	if p.sleeping:
+		if bool(o["can_wake"]):
+			_btn(_acts, "☀ 일어나기", func() -> void: press_wake())
+	else:
+		var mode: String = str(o["sleep"])
+		var bed_ok: bool = sim.eval.test(str(Data.row("player_action", "sleep").get("cond_x", "")), "phil", "", "player_action:sleep cond")
+		var want: bool = false
+		for f: String in focus:
+			want = want or f.begins_with("sleep")
+		if mode != "none" and bed_ok:
+			if mode.begins_with("fixed:"):
+				_mark(_btn(_acts, "💤 잠자기 (%s분)" % mode.substr(6), func() -> void: press_sleep(-1)), want).disabled = blocked
+			else:
+				_mark(_btn(_acts, "💤 아침까지 자기", func() -> void: press_sleep(-1)), want).disabled = blocked
+				if mode == "window":
+					_btn(_acts, "💤 1시간 자기", func() -> void: press_sleep(60)).disabled = blocked
+	# 상호작용 행동 (G4b 결정 4)
+	for a: Dictionary in sim.phil_actions():
+		var id: String = str(a["id"])
+		var t: String = str(a["target"])
+		var label: String = str(a["name"])
+		if t != "" and t != sim.phil.place:
+			label += " → " + PlayNames.target(t)
+		if int(a["minutes"]) > 0:
+			label += " (%d분)" % int(a["minutes"])
+		var gray: bool = str(a["gray"]) != ""
+		var b: Button = _btn(_acts, ("🔒 " if gray else "✋ ") + label, func() -> void: press_act(id, t))
+		b.disabled = blocked
+		if gray:
+			b.modulate = Color(0.65, 0.65, 0.65)
+		_mark(b, focus.has("act:" + id))
+
+
+## 집중 모드에서 허용된 버튼 — 강조하고 목록에 넣음 (나머지 버튼은 눌러도 거절 문구, G4b 결정 7)
+func _mark(b: Button, on: bool) -> Button:
+	if on:
+		b.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4))
+		b.text = "🎯 " + b.text
+		focus_buttons.append(b)
+	return b
+
+
+# ── 화면 만들기 (컨테이너 배치 — 창 크기가 바뀌어도 맞게, G4b 결정 9) ──
+
+func _build_ui() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bg: ColorRect = ColorRect.new()
+	bg.color = Color(0.09, 0.1, 0.12)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	var margin: MarginContainer = MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for side: String in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 16)
+	add_child(margin)
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	margin.add_child(box)
+
+	var top: HBoxContainer = HBoxContainer.new()
+	box.add_child(top)
+	_clock = Label.new()
+	_clock.add_theme_font_size_override("font_size", 32)
+	top.add_child(_clock)
+	_loop_label = Label.new()
+	_loop_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(_loop_label)
+	for s: int in SPEEDS:
+		var sp: int = s
+		var b: Button = _btn(top, "⏸" if s == 0 else "×%d" % s, func() -> void: set_speed(sp))
+		b.toggle_mode = true
+		_speed_btns.append(b)
+
+	_focus_bar = Label.new()
+	_focus_bar.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4))
+	_focus_bar.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_focus_bar)
+	_place_label = Label.new()
+	_place_label.add_theme_font_size_override("font_size", 22)
+	_place_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_place_label)
+	_status_label = Label.new()
+	box.add_child(_status_label)
+	_hint_label = Label.new()
+	_hint_label.add_theme_color_override("font_color", Color(0.75, 0.85, 1.0))
+	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_hint_label)
+	_moves = HFlowContainer.new()
+	box.add_child(_moves)
+	_people = HFlowContainer.new()
+	box.add_child(_people)
+	_acts = HFlowContainer.new()
+	box.add_child(_acts)
+	_log = RichTextLabel.new()
+	_log.scroll_following = true
+	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_log.custom_minimum_size = Vector2(0, 120)
+	box.add_child(_log)
+	for line: String in said:
+		_log.add_text(line + "\n")
+
+	# 덮는 창 — 대화·컷신·하루 끝 (떠 있는 동안 시간이 멈춤)
+	_cover = ColorRect.new()
+	_cover.color = Color(0, 0, 0, 0.55)
+	_cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cover.visible = false
+	add_child(_cover)
+	_panel_box = PanelContainer.new()
+	_panel_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_panel_box.anchor_left = 0.1
+	_panel_box.anchor_right = 0.9
+	_panel_box.anchor_top = 0.12
+	_panel_box.anchor_bottom = 0.88
+	_panel_box.visible = false
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.13, 0.14, 0.17)
+	style.set_corner_radius_all(6)
+	_panel_box.add_theme_stylebox_override("panel", style)
+	add_child(_panel_box)
+	var inner: MarginContainer = MarginContainer.new()
+	for side: String in ["left", "right", "top", "bottom"]:
+		inner.add_theme_constant_override("margin_" + side, 20)
+	_panel_box.add_child(inner)
+	var stack: VBoxContainer = VBoxContainer.new()
+	inner.add_child(stack)
+	panel = TalkPanel.new()
+	panel.closed.connect(_on_panel_closed)
+	stack.add_child(panel)
+	_day_box = VBoxContainer.new()
+	_day_box.add_theme_constant_override("separation", 12)
+	stack.add_child(_day_box)
+
+
+func _btn(parent: Control, text: String, on_press: Callable) -> Button:
+	var b: Button = Button.new()
+	b.text = text
+	b.pressed.connect(on_press)
+	parent.add_child(b)
+	return b
+
+
+func _tag(text: String) -> Label:
+	var l: Label = Label.new()
+	l.text = text + "  "
+	l.add_theme_color_override("font_color", Color(0.55, 0.55, 0.6))
+	return l
+
+
+func _clear(c: Control) -> void:
+	for n: Node in c.get_children():
+		c.remove_child(n)
+		n.queue_free()

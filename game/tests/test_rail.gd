@@ -269,6 +269,12 @@ func _bots() -> void:
 				_check(b.contains("bk001_hurry1") and b.contains("bk001_hurry2") and b.contains("bk001_cold_water"),
 					"RL7 단계 1 혼잣말 3개 (광장 가는 길 2 · 샤워 1)")
 			(res["sim"] as Sim).close()
+	# wander (G4b) — 레일 밖으로 가려 해도 돌려세워지고 단계 1~4가 끝까지 감
+	for stage: int in range(1, 5):
+		var w: Dictionary = _bot_day("wander", stage)
+		_check(w["passed"] == w["total"] and w["stuck"] == 0 and int(w["next"]) == stage + 1 and int(w["turn_backs"]) > 0,
+			"RL14-3 wander 봇 단계 %d 끝까지 (%d/%d구간 · turn_back %d번 · 막힘 %d)" % [stage, w["passed"], w["total"], w["turn_backs"], w["stuck"]])
+		(w["sim"] as Sim).close()
 	var again: Dictionary = _bot_day("idle", 1)
 	(again["sim"] as Sim).close()
 	_check(again["log"] == first, "결정성 — idle 봇 단계 1을 두 번 돌린 기록이 같음")
@@ -311,7 +317,7 @@ func _bot_day(kind: String, stage: int) -> Dictionary:
 		f.store_string("\n".join(sim.log_lines) + "\n\n# 대화\n" + "\n".join(sim.talks) + "\n# 혼잣말\n" + "\n".join(sim.barks) + "\n# 봇\n" + "\n".join(bot.log) + "\n")
 		f.close()
 	return {"sim": sim, "passed": passed, "total": total, "at": at, "stuck": sim.rail.stuck.size(), "errors": errors,
-		"reason": end["reason"], "next": g.mem.get("rail_stage"), "report": lines, "log": "\n".join(sim.log_lines)}
+		"reason": end["reason"], "next": g.mem.get("rail_stage"), "report": lines, "log": "\n".join(sim.log_lines), "turn_backs": bot.turn_backs}
 
 
 func _check(ok: bool, what: String) -> void:

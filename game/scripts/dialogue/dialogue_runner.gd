@@ -55,7 +55,7 @@ static func _owner_of(dlg: String) -> String:
 	return ""
 
 
-## 다음 보여 줄 것: {kind: line, who, text, face, anim, line} / {kind: menu, options} / {kind: end, result, code, minutes}
+## 다음 보여 줄 것: {kind: line, who, text, face, anim, pic(컷신 그림 id), line} / {kind: menu, options} / {kind: end, result, code, minutes}
 func step() -> Dictionary:
 	if result != "":
 		return _end_info()
@@ -186,7 +186,7 @@ func _play(r: Dictionary) -> Dictionary:
 	if str(r.get("journal", "")) != "":
 		journal.append(str(r["journal"]))
 	return {"kind": "line", "who": str(r.get("who", "")), "text": str(r.get("text", "")),
-		"face": str(r.get("face", "")), "anim": str(r.get("anim", "")), "line": int(r.get("_line", 0))}
+		"face": str(r.get("face", "")), "anim": str(r.get("anim", "")), "pic": str(r.get("pic", "")), "line": int(r.get("_line", 0))}
 
 
 func _finish(how: String, code: String) -> Dictionary:

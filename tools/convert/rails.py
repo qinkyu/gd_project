@@ -207,6 +207,7 @@ def check_effects(sheets: Dict[str, Sheet], issues: Issues) -> None:
 
 
 def add_effect_rewrites(sheets: Dict[str, Sheet], rewrite_fn) -> int:  # type: ignore[no-untyped-def]
+    """rail·player_action effect → effect_x · player_action locked → locked_x. 바꾼 칸 수."""
     count = 0
     for name in ("rail", "player_action"):
         if name not in sheets:
@@ -215,6 +216,15 @@ def add_effect_rewrites(sheets: Dict[str, Sheet], rewrite_fn) -> int:  # type: i
             eff = r.get("effect")
             if isinstance(eff, str) and eff:
                 r["effect_x"] = [_effect(it.strip(), rewrite_fn) for it in eff.split(" / ") if it.strip()]
+                count += 1
+            lk = r.get("locked")
+            if name == "player_action" and isinstance(lk, str) and lk:
+                # 회색 조건 (PA · CH2와 같은 모양) → locked_x [[식, bark]] · bark가 없으면 "" (G4b 행동 버튼)
+                items = []
+                for it in lk.split(" / "):
+                    cond, _, bark = it.partition(" ? ")
+                    items.append([rewrite_fn(cond.strip()), bark.strip()])
+                r["locked_x"] = items
                 count += 1
     return count
 
