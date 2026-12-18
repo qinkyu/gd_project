@@ -73,10 +73,41 @@ func _ready() -> void:
 		var f2: FileAccess = FileAccess.open("user://sim_lobby.txt", FileAccess.WRITE)
 		f2.store_string("\n".join(lobby.log_lines) + "\n\n# 도착\n" + "\n".join(lobby.arrivals) + "\n")
 
+	# 6. 따르는 필 (G2c) — NPC가 데려가거나(escort) 시키면(command) 따름 · 식당에서 시작 (리타 08:40 command)
+	var follow: Sim = Sim.new()
+	follow.setup(1, {}, "restaurant", "follow")
+	follow.run_day()
+	var follow_errors: PackedStringArray = follow.errors + follow.eval.errors
+	_check(follow_errors.is_empty(), "따르는 필 하루 — 실행 오류 없음 %s" % str(follow_errors.slice(0, 5)))
+	var phil_lines: PackedStringArray = []
+	for line: String in follow.log_lines:
+		if line.contains("escort") or line.contains("command") or line.contains("필"):
+			phil_lines.append(line)
+	print("  따르는 필 기록:\n    " + "\n    ".join(phil_lines.slice(0, 30)))
+	var phil_moves: int = 0
+	for line: String in follow.arrivals:
+		if line.split(" ")[1] == "phil":
+			phil_moves += 1
+	_check(phil_moves > 0, "따르는 필이 움직임 (도착 %d번)" % phil_moves)
+	var follow2: Sim = Sim.new()
+	follow2.setup(1, {}, "restaurant", "follow")
+	follow2.run_day()
+	_check(("\n".join(follow.log_lines) + "\n".join(follow.arrivals)).hash() == ("\n".join(follow2.log_lines) + "\n".join(follow2.arrivals)).hash(), "따르는 필 결정성")
+	if OS.get_cmdline_user_args().has("--dump"):
+		for pair: Array in [["idle", sim], ["follow", follow]]:
+			var fa: FileAccess = FileAccess.open("user://arrivals_%s.txt" % pair[0], FileAccess.WRITE)
+			fa.store_string("\n".join((pair[1] as Sim).arrivals) + "\n")
+			var fv: FileAccess = FileAccess.open("user://visited_%s.txt" % pair[0], FileAccess.WRITE)
+			fv.store_string("\n".join(PackedStringArray((pair[1] as Sim).visited.keys())) + "\n")
+		var ff: FileAccess = FileAccess.open("user://sim_follow.txt", FileAccess.WRITE)
+		ff.store_string("\n".join(follow.log_lines) + "\n")
+
 	probe.close()
 	sim.close()
 	again.close()
 	lobby.close()
+	follow.close()
+	follow2.close()
 	print("시뮬레이션 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 

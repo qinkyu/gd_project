@@ -21,6 +21,7 @@ func _ready() -> void:
 	_late_join()
 	_talk_auto_group()
 	_event_actor()
+	_phil_escort_command()
 	print("공동 행동 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -144,11 +145,40 @@ func _event_actor() -> void:
 	sim.close()
 
 
+## 필이 대상인 escort·command — 따르는 필은 따라감 / 가만히 있는 필은 refused (FA4) · 곁에 없으면 absent (FA2)
+func _phil_escort_command() -> void:
+	var routines: Dictionary = {
+		"lead": [_row("escort", {"target": "phil", "param": DINING, "end": _t("06:30")}), _row("bark", {"param": "esc_done"}),
+			_row("stay", {"duration": 1}),
+			_row("command", {"target": "phil", "param": "lodg_rm1", "end": _t("07:00")}), _row("bark", {"param": "cmd_done"}), _row("end")],
+	}
+	for mode: String in ["follow", "idle"]:
+		var sim: Sim = Sim.new()
+		sim.setup(1, {}, LOBBY, mode)
+		_add(sim, routines, {})
+		var log: PackedStringArray = _drive(sim, {}, "07:30")
+		if mode == "follow":
+			var lead_at: int = _arrival(sim, "lead", DINING)
+			_check(lead_at > 0 and lead_at == _arrival(sim, "phil", DINING), "escort — 필이 같은 분에 식당 도착")
+			_expect(log, ["lead escort → 필을", "lead bark esc_done", "lead command → 필이 lodg_rm1로 감", "lead bark cmd_done"],
+				"따르는 필: escort·command 성공")
+		else:
+			_expect(log, ["06:30 lead 실패 refused (escort)", "07:00 lead 실패 refused (command)"],
+				"가만히 있는 필: escort·command 모두 refused (FA4)")
+			_check(sim.phil.place == LOBBY, "가만히 있는 필은 그 자리")
+		sim.close()
+
+
 # ── 도우미 ──
 
 func _sim(routines: Dictionary, places: Dictionary, trigs: Dictionary = {}) -> Sim:
 	var sim: Sim = Sim.new()
 	sim.setup()
+	_add(sim, routines, places, trigs)
+	return sim
+
+
+func _add(sim: Sim, routines: Dictionary, places: Dictionary, trigs: Dictionary = {}) -> void:
 	for id: Variant in routines:
 		var a: ActorState = ActorState.new()
 		a.id = str(id)
@@ -169,7 +199,6 @@ func _sim(routines: Dictionary, places: Dictionary, trigs: Dictionary = {}) -> S
 			tl.append(t)
 		sim.triggers.use_trigs(a, tl)
 		sim.add_actor(a)
-	return sim
 
 
 func _run(routines: Dictionary, places: Dictionary, until: String, trigs: Dictionary = {}, plan: Dictionary = {}) -> PackedStringArray:

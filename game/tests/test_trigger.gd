@@ -253,7 +253,8 @@ func _minute_of(log: PackedStringArray, part: String) -> int:
 
 func _arrived(sim: Sim, id: String, place: String) -> bool:
 	for line: String in sim.arrivals:
-		if line.ends_with(" %s %s" % [id, place]):
+		var parts: PackedStringArray = line.split(" ")
+		if parts.size() >= 3 and parts[1] == id and parts[2] == place:
 			return true
 	return false
 

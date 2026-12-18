@@ -19,9 +19,11 @@ var groups: GroupRunner
 var actors: Array[ActorState] = []  # 처리 순서: 이벤트 → NPC, sheet_num 오름차순 (TR13-3)
 var phil: ActorState = ActorState.new()  # 필 대역 (G2: 가만히 있는 필)
 var last_end: Dictionary = {}  # 지난 루프 결과 end.값 (4.17)
+var phil_mode: String = "idle"  # 필 대역: idle = 가만히 있는 필 · follow = NPC가 데려가거나 시키면 따르는 필 (G2c)
 
 var log_lines: PackedStringArray = []  # 사건 기록 "HH:MM 인물 내용"
-var arrivals: PackedStringArray = []  # 장소 도착 기록 "HH:MM 인물 장소" (G2c 검증)
+var arrivals: PackedStringArray = []  # 장소 도착 기록 "HH:MM 인물 장소 @시트:줄" (G2c 하루 검증)
+var visited: Dictionary[String, bool] = {}  # 시작한 행 "시트:줄" (하루 검증 — 갈래를 탔는지)
 var errors: PackedStringArray = []  # 데이터·실행 오류 (시험 실패)
 var warnings: PackedStringArray = []  # 실행 로그 경고 (TR13-3 같은 분 충돌 등)
 var _by_id: Dictionary[String, ActorState] = {}
@@ -36,8 +38,9 @@ func _init() -> void:
 
 
 ## 하루 준비. mem_override = {"rail_stage": 3} 같은 기억 값 · phil_place = 필 대역 위치
-func setup(loop_no: int = 1, mem_override: Dictionary = {}, phil_place: String = "lodg_rm1") -> void:
+func setup(loop_no: int = 1, mem_override: Dictionary = {}, phil_place: String = "lodg_rm1", mode: String = "idle") -> void:
 	loop = loop_no
+	phil_mode = mode
 	day_end = Data.cfg_time("day_end")
 	day_start = day_end - DAY_LENGTH  # 06:00 (LE1 — 루프 마감 30:00 = 다음 날 06:00)
 	now = day_start
@@ -49,6 +52,7 @@ func setup(loop_no: int = 1, mem_override: Dictionary = {}, phil_place: String =
 	_by_id.clear()
 	log_lines.clear()
 	arrivals.clear()
+	visited.clear()
 	errors.clear()
 	warnings.clear()
 	_scheduled.clear()
@@ -125,7 +129,9 @@ func step() -> bool:
 	for a: ActorState in actors:
 		triggers.run(a)
 		_force_start(a)
-	# 4. 노드 실행
+	# 4. 노드 실행 — 필 대역의 걸음(command)이 먼저 (플레이어 입력 자리)
+	if phil.mirror_of == "":
+		runner.advance_move(phil)
 	for a: ActorState in actors:
 		runner.run(a)
 	groups.sync()
@@ -237,8 +243,10 @@ func _update_met() -> void:
 				world.met_today[pair] = true
 
 
+## "HH:MM 인물 장소 @시트:줄" — 줄 = 그때 실행 중인 행 (하루 검증이 메모의 도착 시각과 맞춰 봄)
 func record_arrival(a: ActorState) -> void:
-	arrivals.append("%s %s %s" % [clock(now), a.id, a.place])
+	var line: String = str(a.rows[a.pc].get("_line", "-")) if a.pc >= 0 and a.pc < a.rows.size() else "-"
+	arrivals.append("%s %s %s @%s:%s" % [clock(now), a.id, a.place, a.sheet if a.sheet != "" else "-", line])
 
 
 func log_event(a: ActorState, msg: String) -> void:

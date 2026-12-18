@@ -1,7 +1,7 @@
 # Godot 프로젝트 진행
 
 > 큰 순서: **① Godot 프로젝트 진행 → ② CSV 구조 확정 → ③ 시트 시스템(구글 시트) 만들기**
-> 지금 단계: **G2b 끝 → 다음 G2c (공동 행동·하루 검증)**
+> 지금 단계: **G2 끝 (G2c 2026-12-18) → 다음 G3 (대화)**
 > Godot 작업을 시작할 때 이 파일부터 읽는다. 게임 규칙은 `md/system.md`에 있고, 여기서는 **규칙 번호만 가리킨다** (같은 내용을 두 곳에 쓰지 않음).
 
 ---
@@ -15,13 +15,13 @@
 | G1b | 루틴 처리 — `tpl` 펼치기 · label → 행 번호 · D2(일부)·D3·D4(label)·D5 | ✅ 2026-12-18 | `34e19f7` |
 | G2a | 시뮬레이션 핵심 — 시계·상태·조건식 평가기·이동·기본 행동·강제 시작 + 디버그 화면 | ✅ 2026-12-18 | `0973536` |
 | G2b | 트리거 — jump·call·bark · 우선순위·보류 · return·복귀 이동 · D2·D3 나머지 · 예약어 label | ✅ 2026-12-18 | `c86958d` |
-| G2c | 공동 행동 · 필이 대상인 행동 · 하루 검증 (도착 시각 대조 · 결정성) | ⬜ 다음 | |
-| G3 | 대화 | ⬜ | |
+| G2c | 공동 행동 · 필이 대상인 행동 · 하루 검증 (도착 시각 대조 · 결정성) | ✅ 2026-12-18 | `f88547a` · (이 커밋) |
+| G3 | 대화 | ⬜ 다음 | |
 | G4 | 레일 + 텍스트 플레이 | ⬜ | |
 | G5 | 회색 박스 맵 (`map/layout.json`에서 생성) | ⬜ | |
 | G6~ | 엿듣기 · 교환·훔치기(돈가방 털기 → 은신 `cfg.rob_stealth_gain`) · 전투 · 책갈피·저장 · 레일 봇 시험 | ⬜ (그때 제안) | |
 
-**다음 할 일**: G2c 제안 (공동 행동 · 필이 대상인 행동 · 하루 검증)
+**다음 할 일**: G2c "결정 대기" 3건 (3장) → G3 제안
 
 ---
 
@@ -131,6 +131,21 @@ gd_project/
 | 4 | 아서 질식이 끝난 분에 떠남 → 마사·루시 `follow` 실패 | `npc_004` `after_choke` (`stay` 1분 · 새 label이라 `.node`가 바뀜) · cheatsheet 점검 줄 "도착·떠남 모두" |
 - `checks.py` `PENDING`은 비움 — 2·3번 검사는 오류로 돌아감
 
+**G2c ✅ (2026-12-18)** 공동 행동 · 필이 대상인 행동 · 하루 검증 (사용자 ⭐ 7건 승인: 한 묶음 커밋 둘 · 필 대역 두 가지 · `interrupt` 0분 · ±1분 · 차이는 보고만 · 토미 `join bruce` · TR12 지금)
+- ① 공동 행동 (`f88547a`): `scripts/core/group_runner.gd` — `gather`(필수·선택 · `end`까지 대기 · `absent`/`busy` + `fail_who`) · `join`(기다림 → 주관자를 따름 → `released`면 `next` / `cancelled`면 `fail`) · `release`(대상만·모두 · 열리지 않은 구간은 아무 일 없음) · 늦은 합류(GB4·GB5) · 모이기 실패 → 기다리던 참여자 바로 `cancelled`(GD3) · 참여자가 트리거·강제 시작으로 빠짐(GC1·TR12-3, 필수면 주관자 `absent`) · 주관자 끊김 막기면 참여자 트리거 보류(GC3) · 주관자 `jump` = 취소(GC2) / `call`·복귀 이동 = 일시 정지(TR12-1·2) · call 구간이 본 루틴으로 나가거나 버려지면 취소(TR12-5) · 구간 안 `move`는 함께·잠기면 취소(GC6) · NPC끼리 `talk` = 자동 모이기·해산(GT3·GT4) · 이벤트 `actor`가 참여자로 같은 장소에 있어야 함(ET4-4) · 이벤트 잠금은 `actor` 열쇠·없으면 세계 차원(ET6) · 검사 GT5·GD4 · 토미 `change` → `join bruce`
+- ② 필이 대상인 행동: 필 대역 `Sim.setup(…, mode)` = `idle`(가만히) · `follow`(따름) — 디버그 화면 선택 · `escort` = 데려가는 사람과 같은 길(KY2) / 가만히면 `end`에 `refused` · `command` = 필이 스스로 걸어감(필의 열쇠) / 시간 안에 못 오면 `refused` (FA4) · 곁에 없으면 `absent` `fail_who` = phil · `interrupt`는 0분(G3) · `execute`는 G4
+- ③ 하루 검증: 도착 기록에 그때 행 `@시트:줄` · 시작한 행 `Sim.visited` → `tools/verify/compare_day.py`가 메모 "HH:MM 도착" 146개와 비교 (보고서 `tools/verify/report/day.md`, 커밋 안 함)
+- 검증: 공동 행동 시험 16개(규칙을 끈 복사본에서 실패 확인) · 트리거 14 · 하루 11 · 데이터 24 · 실제 하루: 마못 행사 3명 · 파티 6명 모임·해산 · 결혼식은 데비가 안 오는 기본 하루라 `absent` → 프레드·사무엘 `cancelled`(CSV대로) · 브루스→토미 대화 11:45~11:46
+- **하루 비교 (가만히 · 따르는 필 같음)**: 메모 146개 — **맞음 115** · 차이 2 · 갈래 안 탐 26(털린 날·구한 날·약속한 날 등 모두 정상 갈래) · 도착 기록 없음 3(이동 행이 아닌 곳의 메모)
+- 단순화: 공동 구간이 열렸는지는 그 분의 지금 상태로 봄(같은 분 늦은 합류 가능 — TR13 분 시작 기록과 1분 차이) · 필 대역은 레일 자동 이동이 없어 `escort`·`command` 자리에 거의 못 감 → 실제 확인은 G4 레일 봇
+
+**G2c 결정 대기** (사용자 확인 뒤 고침)
+| # | 문제 | ⭐ 제안 |
+|---|---|---|
+| 1 | 리타 `bf_force` `command` 08:40 숙소1로 · 마감 08:50 — 식당→숙소1이 21분이라 따르는 필도 못 닿아 `refused` | 규칙: `command` 성공 = **필이 시킨 곳으로 출발함**(마감 안에 따르기 시작) · 도착은 기다리지 않음 (RL12-4 "필이 안 가면 refused"와 맞음 · `action.csv` `_purpose` · system 4.11 문구) |
+| 2 | 낸시 광장 도착 메모 06:52 ↔ 실제 06:49 — 필과 인사 안 한 날은 06:40에 바로 출발 | 메모를 "인사한 날 06:52 · 안 한 날 06:49"로 |
+| 3 | 아서 광장 도착 메모 06:58 ↔ 실제 06:56 — 마못이 이미 굴에 있어 `wait_until`이 06:51에 끝남 | 메모를 06:56으로 (행사 `gather` 07:00 전이라 영향 없음) |
+
 ### G3 대화
 - 대사 실행기(`?`·`*`·`--`·`->`) · 회색·숨김 선택지 (CH1~CH5) · 기억·효과 · 임시 텍스트 UI
 - 끝나는 기준: 단계 1 대화가 흐름대로 나옴
@@ -170,6 +185,9 @@ gd_project/
 | 시뮬레이션 시험 | `tests/test_sim.tscn` (`-- --dump` = 기록 파일 `user://sim_day.txt` · `sim_lobby.txt`) | — | G2a |
 | 트리거 | `scripts/core/trigger_runner.gd` (`TriggerRunner`) — 평가·보류·끊기·`return`·복귀 이동 · 처리 구간 상태는 `ActorState`(`handler`·`handler_prio`·`rp`·`pending`·`cut_row`·`forced_wait`) | 4.12 TR4~TR11 | G2b |
 | 트리거 시험 | `tests/test_trigger.tscn` — 가짜 루틴(`ActorState.use_rows` · `Sim.add_actor`)으로 규칙별 | — | G2b |
+| 공동 행동 | `scripts/core/group_runner.gd` (`GroupRunner`) — 공동 구간 `groups` · 참여자 위치 맞추기 `sync` · `talk` 자동 모이기 · 이벤트 actor · escort 필 따라가기 | 4.10 · GT · TR12 · ET4·ET6 | G2c |
+| 공동 행동 시험 | `tests/test_group.tscn` — 가짜 루틴 여러 명 (주관자 lead · 참여자 p1·p2 · 필 escort·command) | — | G2c |
+| 하루 검증 | `tools/verify/compare_day.py` — `test_sim -- --dump`의 `arrivals_*`·`visited_*` ↔ 메모 "HH:MM 도착" · 보고서 `tools/verify/report/day.md` | G2 결정 7 | G2c |
 
 **1분 처리** (`Sim.step`) — 예약된 세계 변화 → 분 시작 기록 → 트리거(TR5~TR10) → 강제 시작(TR11) → 노드 실행(이벤트 → NPC, `sheet_num` 순) → 만남 기록 → 다음 분
 - 식은 분 시작 기록을 읽음 — 자기 상태·자기가 이번 분에 쓴 값만 바로 보임 (TR13-1·TR13-2)
@@ -245,7 +263,7 @@ gd_project/
 |---|---|---|
 | D1 | ✅ 전체 — 타입·enum · id 형식·중복 · `sheet_num` 중복·999 · 전역 id 중복 · `ref:`(label 제외) · 시트 접두사 · ET1-3 짝 · TR1-3 · 대화 id 중복 · `cfg.` 정의·`set`·미사용(게임 코드의 `cfg_int("…")` 등도 쓴 것으로 셈) | `ref:label`은 G1b |
 | D2 | 첫 줄 (exprs.py) · G2b `checks.py`: 예약어(행동·함수·상태값·식 낱말·enum 값)를 id·변수·label·트리거 id로 · 변수 이름 `.`·id와 같음 · 상태값 대상(필 `.node`·NPC `.active`·이벤트 `.talking`) · 실패 코드 · `set`(타입·`mem`·남의 스탯·관계) · 스탯 이름 · `phil_cap`·`phil_wake reset`·`~N` 그룹 | `target ==` 종류 · `phil_wake` 없는 `end.` 값(exprs가 일부) |
-| D3 | `label` 3줄 · G2b `checks.py`: 0분 고리 · `target`·`param` 종류 · 금지 시간 칸 · `time_required` · `talk`·`overhear` required · NC4·JN6 · `stay` 동작 · `user`·`actor`(ET4) · gather 대상(ET4-5) · 화자(ET4-6) · 이벤트 잠금(ET6-3) | GT5 짝 `join` · GD4 열리지 않은 `release` (G2c) |
+| D3 | `label` 3줄 · G2b `checks.py`: 0분 고리 · `target`·`param` 종류 · 금지 시간 칸 · `time_required` · `talk`·`overhear` required · NC4·JN6 · `stay` 동작 · `user`·`actor`(ET4) · gather 대상(ET4-5) · 화자(ET4-6) · 이벤트 잠금(ET6-3) · G2c: GT5 짝 `join` · GD4 열리지 않은 `release` | — |
 | D4 | ✅ 전체 | — |
 | D5 | ✅ 전체 (`user`는 G2b D3) | — |
 | D6~D12 | — | 3장 단계별 (G3 D10 · G4 D11 · G5 D6 · G6~ D8·D9·D12) |
@@ -306,6 +324,10 @@ gd_project/
 | 2026-12-18 | 사용자 결정이 필요한 새 검사는 답을 받을 때까지 경고 `[결정 대기]` (`checks.py` `PENDING`) | `--check` 오류 0 규칙을 지키면서 다음 단계를 진행 |
 | 2026-12-18 | `follow`·`seek`는 상대가 걷는 중이면 상대의 목적지로 | 출발지에서 기다리면 따라가는 쪽이 늘 늦음 |
 | 2026-12-18 | 복귀하면 끊긴 노드의 끊김 막기(`interruptible`)도 되돌림 | 처리 구간 마지막 노드 값이 남으면 보류 트리거가 막힌 노드를 끊음 |
+| 2026-12-18 | 공동 구간 참여자는 자기 이동을 하지 않고 1분 끝에 주관자 위치를 그대로 따름 (`sync`) | 처리 순서(이벤트 → NPC)와 무관하게 같은 결과 · 참여자 열쇠로 막히지 않음 (KY2) |
+| 2026-12-18 | 주관자 call 처리 중 + 복귀 이동 중 = 일시 정지 | 복귀 이동 중 따라가면 참여자가 순간 이동함 (시험에서 발견) |
+| 2026-12-18 | `escort`·`command` 실패 코드 = `refused` (FA4) | `action.csv` `fail_run` · RL12-4 |
+| 2026-12-18 | 하루 검증은 파이썬이 메모와 대조 (Godot은 도착·시작한 행만 기록) | 메모(`_note`)는 JSON에 없음 · 변환기와 같은 줄 번호 |
 
 ---
 

@@ -19,6 +19,7 @@ var _log: RichTextLabel
 var _loop_box: SpinBox
 var _stage_box: SpinBox
 var _phil_box: OptionButton
+var _mode_box: OptionButton  # 필 대역: 가만히 / 따름 (G2c)
 var _play_btn: Button
 
 
@@ -61,7 +62,7 @@ func _restart() -> void:
 	if _stage_box.value > 0:
 		mem["rail_stage"] = int(_stage_box.value)
 	var place: String = _phil_box.get_item_text(_phil_box.selected) if _phil_box.selected >= 0 else "lodg_rm1"
-	sim.setup(int(_loop_box.value), mem, place)
+	sim.setup(int(_loop_box.value), mem, place, "follow" if _mode_box.selected == 1 else "idle")
 	_log.clear()
 	_log_shown = 0
 	_acc = 0.0
@@ -77,8 +78,8 @@ func _step(minutes: int) -> void:
 
 func _refresh() -> void:
 	_clock.text = Sim.clock(sim.now)
-	_status.text = "루프 %d · 필 %s · 속도 ×%d · 오류 %d · 경고 %d" % [
-		sim.loop, sim.phil.place, _speed, sim.errors.size() + sim.eval.errors.size(), sim.warnings.size()]
+	_status.text = "루프 %d · 필 %s%s · 속도 ×%d · 오류 %d · 경고 %d" % [
+		sim.loop, sim.phil.place, " (이동 중)" if sim.phil.moving or sim.phil.mirror_of != "" else "", _speed, sim.errors.size() + sim.eval.errors.size(), sim.warnings.size()]
 	_fill_table()
 	_append_log()
 
@@ -176,19 +177,24 @@ func _build_ui() -> void:
 	_button(bar, "+1분", func() -> void: _step(1))
 	_button(bar, "+10분", func() -> void: _step(10))
 	_button(bar, "+1시간", func() -> void: _step(60))
-	bar.add_child(VSeparator.new())
-	bar.add_child(_label("루프"))
-	_loop_box = _spin(bar, 1, 99, 1)
-	bar.add_child(_label("레일 단계 (0 = 기본값)"))
-	_stage_box = _spin(bar, 0, 9, 0)
-	bar.add_child(_label("필 위치"))
+	var bar2: HBoxContainer = HBoxContainer.new()  # 둘째 줄 — 하루 설정
+	box.add_child(bar2)
+	bar2.add_child(_label("루프"))
+	_loop_box = _spin(bar2, 1, 99, 1)
+	bar2.add_child(_label("레일 단계 (0 = 기본값)"))
+	_stage_box = _spin(bar2, 0, 9, 0)
+	bar2.add_child(_label("필 위치"))
 	_phil_box = OptionButton.new()
 	for r: Dictionary in Data.sheet("place"):
 		_phil_box.add_item(str(r["id"]))
 		if str(r["id"]) == "lodg_rm1":
 			_phil_box.select(_phil_box.item_count - 1)
-	bar.add_child(_phil_box)
-	_button(bar, "처음부터", func() -> void: _restart())
+	bar2.add_child(_phil_box)
+	_mode_box = OptionButton.new()
+	_mode_box.add_item("가만히 있는 필")
+	_mode_box.add_item("따르는 필")
+	bar2.add_child(_mode_box)
+	_button(bar2, "처음부터", func() -> void: _restart())
 
 	_status = _label("")
 	box.add_child(_status)

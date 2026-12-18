@@ -95,6 +95,7 @@ func _begin(a: ActorState, r: Dictionary) -> bool:
 	var info: Dictionary = _actions.get(act, {})
 	a.forced_done[a.pc] = true
 	a.began = sim.now
+	sim.visited["%s:%s" % [a.sheet, str(r.get("_line", "?"))]] = true
 	a.action = act
 	a.phase = ActorState.Phase.RUNNING
 	a.busy_until = -1
@@ -170,6 +171,23 @@ func _tick(a: ActorState, r: Dictionary) -> bool:
 			return false if a.moving else _success(a, r)
 		"follow":
 			_chase_step(a)
+		"escort":
+			if sim.phil.mirror_of != a.id:  # 가만히 있는 필 — 따르지 않음
+				return _fail(a, r, "refused") if sim.now >= a.busy_until else false
+			if a.blocked != "":
+				a.blocked = ""
+				sim.phil.mirror_of = ""
+				return _fail(a, r, "locked")
+			if a.moving:
+				return false
+			sim.groups.mirror(sim.phil, a)  # 마지막 걸음까지 맞춘 뒤 놓음
+			sim.phil.mirror_of = ""
+			return _success(a, r)
+		"command":
+			var dest: String = str(r.get("param", ""))
+			if sim.phil.place == dest and not sim.phil.moving:
+				return _success(a, r)
+			return _fail(a, r, "refused") if sim.now >= a.busy_until else false
 	if a.busy_until >= 0 and sim.now >= a.busy_until:
 		return _success(a, r)
 	return false
@@ -257,12 +275,55 @@ func _begin_time(a: ActorState, r: Dictionary, act: String) -> bool:
 	return _tick(a, r)
 
 
-## 필이 대상인 행동 (interrupt·escort·command·execute·fight) — G2a: 곁에 없으면 absent, 있으면 받아 준 것으로
+## 필이 대상인 행동 — 곁에 없으면 absent (FA2) · escort·command는 필 대역 모드대로 (FA4) · 나머지는 받아 준 것으로
+## 이벤트는 actor가 필 곁에 있어야 함 (ET4)
 func _begin_player(a: ActorState, r: Dictionary, act: String) -> bool:
-	if not sim.near(a.id, "phil", a.id):
-		return _fail(a, r, "absent")  # FA2
-	sim.log_event(a, "%s → 필 (대화·강제 처리는 G3·G4 — 지금은 받아 준 것으로)" % act)
+	var who: String = a.id
+	if a.is_event and str(r.get("actor", "")) != "":
+		who = str(r.get("actor", ""))
+	if not sim.near(who, "phil", a.id):
+		return _fail(a, r, "absent", "phil")  # FA2
+	match act:
+		"escort":
+			return _begin_escort(a, r)
+		"command":
+			return _begin_command(a, r)
+	sim.log_event(a, "%s → 필 (대화는 G3 · 상황은 G4 — 지금은 받아 준 것으로)" % act)
 	return _success(a, r)
+
+
+## escort — 따르는 필: 데려가는 사람과 같은 길로 (KY2 데려가는 사람의 열쇠) / 가만히 있는 필: end까지 기다리다 refused (FA4)
+func _begin_escort(a: ActorState, r: Dictionary) -> bool:
+	var dest: String = str(r.get("param", ""))
+	var end: int = int(r.get("end", -1))
+	a.busy_until = end if end >= 0 else sim.now
+	if sim.phil_mode != "follow":
+		sim.log_event(a, "escort → 필이 따르지 않음 (가만히 있는 필)")
+		return _tick(a, r)
+	if dest == a.place:
+		return _success(a, r)
+	var p: PackedStringArray = sim.travel.path(a.place, dest)
+	if p.size() < 2 or sim.world.read_door(a.place, a.id) == "sealed":
+		return _fail(a, r, "locked")
+	start_path(a, p)
+	sim.phil.mirror_of = a.id
+	sim.log_event(a, "escort → 필을 %s로 데려감" % dest)
+	return false
+
+
+## command — 따르는 필: 시킨 장소로 스스로 걸어감 (필의 열쇠) / 시간 안에 오지 않으면 refused (FA4)
+func _begin_command(a: ActorState, r: Dictionary) -> bool:
+	var dest: String = str(r.get("param", ""))
+	var dur: int = int(r.get("duration", -1))
+	var end: int = int(r.get("end", -1))
+	a.busy_until = sim.now + dur if dur >= 0 else (end if end >= 0 else sim.now)
+	var ph: ActorState = sim.phil
+	if sim.phil_mode == "follow" and ph.place != dest and not ph.moving:
+		var p: PackedStringArray = sim.travel.path(ph.place, dest)
+		if p.size() >= 2:
+			start_path(ph, p)
+			sim.log_event(a, "command → 필이 %s로 감" % dest)
+	return _tick(a, r)
 
 
 func _do_zero(a: ActorState, r: Dictionary, act: String) -> bool:

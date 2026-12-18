@@ -234,6 +234,10 @@ func actor_ready(event: ActorState, actor_id: String) -> bool:
 
 ## 구간 참여자는 주관자와 같은 위치·같은 길 (GC6) · 주관자 call 중이면 일시 정지 (TR12-1)
 func sync() -> void:
+	if sim.phil.mirror_of != "":
+		var who: ActorState = sim.actor(sim.phil.mirror_of)
+		if who != null:
+			mirror(sim.phil, who)  # escort — 필은 데려가는 사람과 같은 길
 	for leader: String in _absent_due.keys():
 		var l: ActorState = sim.actor(leader)
 		var who: String = _absent_due[leader]
