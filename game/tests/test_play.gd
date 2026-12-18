@@ -186,6 +186,7 @@ func _screen_parts() -> void:
 	_check(not hidden_free and play.sim.rail.act_hidden(pick) and play.sim.rail.act_hidden(Data.row("player_action", "shoot_self")),
 		"RL6 — 레일이 켜지면 자물쇠 따기·스스로 죽음 숨김")
 	play.sim.world.stats["phil"]["speech"] = 0
+	_check(not play.sim.eval.test(str(Data.row("player_action", "compliment").get("cond_x", "")), "phil", "radio", "t"), "칭찬하기는 라디오를 대상으로 안 함 (2026-12-18 결정)")
 	_check(play.sim.act_gray(Data.row("player_action", "compliment"), "rita") == "bk001_speech_low", "회색 조건 — 화술이 모자라면 칭찬하기 🔒 + 혼잣말 bk001_speech_low")
 	_close(play)
 

@@ -212,7 +212,7 @@ gd_project/
 **G4b 결정 대기 ⭐**
 | # | 내용 | ⭐ 추천 |
 |---|---|---|
-| 1 | `player_action` `compliment`(칭찬하기)의 `cond`가 비어 라디오(`character` `kind` = object)도 대상이 됨 — "칭찬하기 → 라디오" 버튼 | ⭐ `cond`에 `tgt != "radio"` (CSV 한 칸) |
+| 1 | ✅ (2026-12-18 ⭐대로) `player_action` `compliment`(칭찬하기)의 `cond`가 비어 라디오도 대상이 됨 | `cond` = `target != radio` (CSV 한 칸) |
 
 **G4b 해 보고 나온 것** (사용자가 텍스트 플레이로 해 본 뒤 여기에 모음 → G5 전에 반영)
 - (아직 없음)
