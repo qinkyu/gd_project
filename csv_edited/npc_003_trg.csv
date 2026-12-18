@@ -4,6 +4,6 @@ string,expr,enum:jump|call|bark,ref:label,ref:bark,ref:character,int,enum:once|a
 help_tommy,"saw(rita, catch_child)",call,on_helped,,,20,once,,,토미 받기를 봄 (plan 9.7 진심 뒤 같이 다니기)
 help_tire,"saw(rita, fix_tire)",call,on_helped,,,20,once,,,노라 타이어를 봄
 help_wedding,"wedding_done && near(rita, phil) && phil.place == church && time <= 15:40",call,on_helped,,,20,once,,,결혼식에서 곁에 있었음 / 필도 교회에 있어야 함 (다른 곳에서 결혼식이 열리면 아님 · 2026-12-16)
-dinner_talk,"rita.place == restaurant && near(rita, phil) && time <= 18:58 && !talked(tk003_dinner)",call,on_dinner_talk,,,20,once,,,식당에 온 필에게 리타가 먼저 말을 걺 — 레일 단계 1 dinner gate (마감 19:00 · RL12)
+dinner_talk,"rita.node == dinner && rita.place == restaurant && near(rita, phil) && time <= 18:58 && !talked(tk003_dinner)",call,on_dinner_talk,,,20,once,,,식당에 온 필에게 리타가 먼저 말을 걺 — 레일 단계 1 dinner gate (마감 19:00 · RL12)
 jealous,"nancy_party_date && near(rita, phil) && party.active",call,on_jealous,,,20,once,,,파티에서 낸시와 붙어 있는 필을 봄 (plan 9.2)
 together,rita_together,jump,on_together,,,60,once,,,숙소1에서 같이 잠 (plan 9.7 rita_sleep)
