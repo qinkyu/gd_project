@@ -46,6 +46,7 @@ var _items_root: Node3D
 
 
 func _ready() -> void:
+	Settings.ensure()  # 이동·상호작용 키 (G6f-2)
 	town = Town.new()
 	add_child(town)
 	town.build(TownLayout.from_data())
@@ -298,13 +299,13 @@ func nearest_box() -> String:
 
 func _read_keys() -> Vector2:
 	var v: Vector2 = Vector2.ZERO
-	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+	if Input.is_action_pressed("move_left"):
 		v.x -= 1
-	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+	if Input.is_action_pressed("move_right"):
 		v.x += 1
-	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
+	if Input.is_action_pressed("move_up"):
 		v.y -= 1
-	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
+	if Input.is_action_pressed("move_down"):
 		v.y += 1
 	return v.normalized()
 
@@ -525,15 +526,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			cam_dist = minf(45.0, cam_dist * 1.1)
 	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
-		match (event as InputEventKey).physical_keycode:
-			KEY_E:
-				press_e()
-			KEY_R:
-				press_r()
-			KEY_F:
-				play.combat_key("attack")  # 전투 — 다음 합에 공격 (G6d ⭐4)
-			KEY_SPACE:
-				play.combat_key("dodge")  # 전투 — 다음 합에 구르기 (방어는 [G]를 누르는 동안)
+		if event.is_action_pressed("interact"):  # 입력 동작 (G6f-2 — 설정에서 키를 바꿈)
+			press_e()
+		elif event.is_action_pressed("list"):
+			press_r()
+		elif event.is_action_pressed("attack"):
+			play.combat_key("attack")  # 전투 — 다음 합에 공격 (G6d ⭐4)
+		elif event.is_action_pressed("dodge"):
+			play.combat_key("dodge")  # 전투 — 다음 합에 구르기 (방어는 누르는 동안)
 
 
 ## [R] — 목록 창 열기/닫기 (대화·컷신·하루 끝 창이 떠 있으면 무시)
@@ -636,10 +636,10 @@ func _update_prompt() -> void:
 		prompt.text = ""
 		return
 	if s.combat.active():
-		prompt.text = "⚔ [F] 공격 · [G] 방어(누르는 동안) · [Space] 피하기 · %dm 벗어나면 도망   ·   [R] 목록" % Data.cfg_int("flee_distance")
+		prompt.text = "⚔ [%s] 공격 · [%s] 방어(누르는 동안) · [%s] 피하기 · %dm 벗어나면 도망   ·   [%s] 목록" % [Settings.key_name("attack"), Settings.key_name("guard"), Settings.key_name("dodge"), Data.cfg_int("flee_distance"), Settings.key_name("list")]
 		return
-	var tail: String = "[R] 목록 %s" % ("닫기" if play.list_open else "")
-	prompt.text = ("[E] %s   ·   %s" % [r["label"], tail]) if not r.is_empty() else tail
+	var tail: String = "[%s] 목록 %s" % [Settings.key_name("list"), "닫기" if play.list_open else ""]
+	prompt.text = ("[%s] %s   ·   %s" % [Settings.key_name("interact"), r["label"], tail]) if not r.is_empty() else tail
 
 
 # ── 전투 (G6d-2 · CB6·CB7) ──

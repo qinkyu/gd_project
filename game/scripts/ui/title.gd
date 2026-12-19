@@ -17,6 +17,7 @@ func _ready() -> void:
 	if DisplayServer.get_name() == "headless":
 		get_tree().quit()
 		return
+	Settings.ensure()  # 전체 화면·글자 크기·키 (G6f-2)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg: ColorRect = ColorRect.new()
 	bg.color = Color(0.07, 0.08, 0.11)
@@ -36,6 +37,8 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--profiles") or SaveStore.open_profiles:
 		SaveStore.open_profiles = false
 		_profiles()  # 화면 확인용 · 엔딩 뒤 [처음부터] (ED6)
+	if OS.get_cmdline_user_args().has("--settings"):
+		_settings()  # 화면 확인용
 	if OS.get_cmdline_user_args().has("--endings"):
 		_endings()  # 화면 확인용
 	var info: Label = Label.new()
@@ -82,9 +85,19 @@ func _main_menu() -> void:
 		_box.add_child(b)
 		_heading("프로필 %d — %s" % [last, SaveStore.summary(d)], 13, Color(0.55, 0.6, 0.7))
 	_box.add_child(_button("새 게임 · 프로필", func() -> void: _profiles()))
+	_box.add_child(_button("설정", func() -> void: _settings()))
 	if not SaveStore.endings_seen_all().is_empty():
 		_box.add_child(_button("엔딩 목록", func() -> void: _endings()))  # 하나라도 본 뒤 나타남 (godot.md 8장)
 	_box.add_child(_button("끝내기", func() -> void: get_tree().quit()))
+
+
+## 설정 — 일시정지 메뉴 [⚙ 설정] 탭과 같은 패널 (G6f-2)
+func _settings() -> void:
+	_clear()
+	var sp: SettingsPanel = SettingsPanel.new()
+	sp.custom_minimum_size.x = 620
+	_box.add_child(sp)
+	_box.add_child(_button("돌아가기", func() -> void: _main_menu()))
 
 
 ## 엔딩 목록 — 세 프로필에서 본 것 합침 · 못 본 것은 ??? (ED5)

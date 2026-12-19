@@ -47,6 +47,9 @@ var _bm_cover: ColorRect
 var _bm_box: VBoxContainer
 var sleep_buttons: Array[Button] = []  # 잠 시간 창의 칸 (시험용 · 마지막 = [취소])
 var day_over: bool = false
+var _key_btns: Array = []  # [버튼, 글자, 동작] — 상단 메뉴 버튼 (G6f-2)
+var last_menu_tab: String = "journal"  # [Esc]로 메뉴를 열면 마지막 탭
+const MENU_TABS: Array = [["journal", "📔 일지"], ["stats", "📊 스탯"], ["bag", "🎒 소지품"], ["bookmarks", "📖 책갈피"], ["settings", "⚙ 설정"]]
 var end_fx_stage: int = -1  # 하루 끝 연출 (WK2 · G6f-1): 0 끝 효과 · 1 시계 05:59→06:00 · -1 없음
 var end_caption: String = ""  # 끝 효과 글귀 (시험·화면)
 var _end_fx_t: float = 0.0
@@ -92,6 +95,7 @@ func _ready() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if args.has("--skip-opening"):
 		play_opening = false
+	Settings.ensure()  # 키(입력 동작)·음량·화면 (G6f-2)
 	_build_ui()
 	profile = SaveStore.profile
 	_fit_bookmarks()
@@ -189,6 +193,9 @@ func _ready() -> void:
 			if overlay == "overhear":
 				panel._ov_next(true)
 		refresh()
+	var mi: int = args.find("--menu")
+	if mi >= 0:
+		open_menu(args[mi + 1] if mi + 1 < args.size() else "")  # 화면 확인용: 일시정지 메뉴 탭
 	if args.has("--journal"):
 		open_journal()  # 화면 확인용: 일지 창 (--to와 함께 · 그때까지의 일지)
 	if args.has("--stats"):
@@ -541,7 +548,7 @@ func _fight_3d(delta: float) -> void:
 		n += 1
 		var choice: String = combat_pending
 		if choice == "":
-			choice = "guard" if Input.is_physical_key_pressed(KEY_G) else "idle"
+			choice = "guard" if Input.is_action_pressed("guard") else "idle"
 		combat_pending = ""
 		sim.phil_combat(choice)
 		_after_round()
@@ -1093,10 +1100,10 @@ func _build_ui() -> void:
 	_loop_label = Label.new()
 	_loop_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(_loop_label)
-	_btn(top, "🎒 소지품 [I]", func() -> void: open_bag())
-	_btn(top, "📖 책갈피 [B]", func() -> void: open_bookmarks())
-	_btn(top, "📔 일지 [J]", func() -> void: open_journal())
-	_btn(top, "📊 스탯 [K]", func() -> void: open_stats())
+	for t: Array in [["bag", "🎒 소지품"], ["bookmarks", "📖 책갈피"], ["journal", "📔 일지"], ["stats", "📊 스탯"], ["menu", "☰ 메뉴"]]:
+		var tab: String = t[0]
+		_key_btns.append([_btn(top, "", func() -> void: open_menu("" if tab == "menu" else tab)), str(t[1]), tab])
+	_relabel()
 	for s: int in SPEEDS:
 		var sp: int = s
 		var b: Button = _btn(top, "⏸" if s == 0 else "×%d" % s, func() -> void: set_speed(sp))
@@ -1218,6 +1225,12 @@ func _build_ui() -> void:
 	it_scroll.add_child(_it_box)
 
 
+## 상단 버튼 글자에 지금 키 (설정에서 바꾸면 따라감)
+func _relabel() -> void:
+	for kb: Array in _key_btns:
+		(kb[0] as Button).text = "%s [%s]" % [kb[1], Settings.key_name(kb[2])]
+
+
 func _btn(parent: Control, text: String, on_press: Callable) -> Button:
 	var b: Button = Button.new()
 	b.text = text
@@ -1244,27 +1257,22 @@ func _clear(c: Control) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
-	match (event as InputEventKey).physical_keycode:
-		KEY_B:
-			if bookmark_open:
-				close_bookmarks()
+	if event.is_action_pressed("menu"):
+		if menu_tab() != "" or item_open != "":
+			close_menu()  # 보관함·교환 창도 [Esc]로 닫힘
+		else:
+			open_menu()
+		return
+	for tab: String in ["bag", "bookmarks", "journal", "stats"]:
+		if event.is_action_pressed(tab):
+			if menu_tab() == tab:
+				close_menu()
+			elif item_open != "" and menu_tab() == "":
+				if tab == "bag":
+					close_items()  # 보관함·교환 창은 [I]로도 닫힘 (예전처럼)
 			else:
-				open_bookmarks()
-		KEY_I:
-			if item_open != "":
-				close_items()
-			else:
-				open_bag()
-		KEY_J:
-			if item_open == "journal":
-				close_items()
-			elif item_open == "":
-				open_journal()
-		KEY_K:
-			if item_open == "stats":
-				close_items()
-			elif item_open == "":
-				open_stats()
+				open_menu(tab)
+			return
 
 
 func _fit_bookmarks() -> void:
@@ -1417,11 +1425,8 @@ func open_bookmarks() -> void:
 		bookmark_buttons["load%d" % i] = lb
 		bookmark_buttons["erase%d" % i] = eb
 		_bm_box.add_child(row)
-	var close: Button = Button.new()
-	close.text = "닫기 [B]"
-	close.pressed.connect(close_bookmarks)
-	_bm_box.add_child(close)
-	bookmark_buttons["close"] = close
+	_menu_bar(_bm_box)
+	_menu_foot(_bm_box)
 	refresh()
 
 
@@ -1582,11 +1587,98 @@ func _render_items() -> void:
 		_render_journal()
 	elif item_open == "stats":
 		_render_stats()
+	elif item_open == "settings":
+		var sp: SettingsPanel = SettingsPanel.new()
+		sp.name = "Settings"
+		sp.changed.connect(func() -> void:
+			_relabel()
+			refresh())
+		_it_box.add_child(sp)
 	else:
 		_render_box(item_open)
-	var close: Button = _btn(_it_box, {"bag": "닫기 [I]", "journal": "닫기 [J]", "stats": "닫기 [K]"}.get(item_open, "닫기"), func() -> void: close_items())
-	item_buttons["close"] = close
+	if menu_tab() != "":
+		_menu_bar(_it_box)
+		_menu_foot(_it_box)
+	else:
+		item_buttons["close"] = _btn(_it_box, "닫기", func() -> void: close_items())
 	refresh()
+
+
+# ── 일시정지 메뉴 (G6f-2 · godot.md 8장) — 탭 일지·스탯·소지품·책갈피·설정 · [Esc]·[☰] · I·B·J·K는 그 탭 · 떠 있는 동안 시간 멈춤 ──
+
+## 지금 떠 있는 메뉴 탭 ("" = 메뉴 아님 — 보관함·교환 창 등)
+func menu_tab() -> String:
+	if bookmark_open:
+		return "bookmarks"
+	for t: Array in MENU_TABS:
+		if item_open == t[0]:
+			return item_open
+	return ""
+
+
+func open_menu(tab: String = "") -> void:
+	if sim == null or overlay != "" or day_over or (item_open != "" and menu_tab() == ""):
+		return
+	var t: String = tab if tab != "" else last_menu_tab
+	last_menu_tab = t
+	if bookmark_open:
+		bookmark_open = false
+		_bm_cover.visible = false
+	item_open = ""
+	match t:
+		"bookmarks":
+			open_bookmarks()
+		"bag":
+			open_bag()
+		"journal":
+			open_journal()
+		"stats":
+			open_stats()
+		_:
+			item_open = "settings"
+			_render_items()
+
+
+func close_menu() -> void:
+	if bookmark_open:
+		close_bookmarks()
+	if item_open != "":
+		close_items()
+
+
+## 탭 줄 — 창 맨 위에
+func _menu_bar(box: VBoxContainer) -> void:
+	var bar: HBoxContainer = HBoxContainer.new()
+	bar.name = "MenuBar"
+	var cur: String = menu_tab()
+	for t: Array in MENU_TABS:
+		var id: String = t[0]
+		var key: String = "" if id == "settings" else " [%s]" % Settings.key_name(id)
+		var b: Button = _btn(bar, str(t[1]) + key, func() -> void: open_menu(id))
+		b.toggle_mode = true
+		b.button_pressed = id == cur
+	box.add_child(bar)
+	box.move_child(bar, 0)
+
+
+## 아래 줄 — [계속하기] · [타이틀로](저장) · [끝내기](저장)
+func _menu_foot(box: VBoxContainer) -> void:
+	var foot: HBoxContainer = HBoxContainer.new()
+	foot.name = "MenuFoot"
+	var go: Button = _btn(foot, "계속하기 [%s]" % Settings.key_name("menu"), func() -> void: close_menu())
+	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	item_buttons["close"] = go
+	bookmark_buttons["close"] = go
+	_btn(foot, "타이틀로", func() -> void: leave_to_title())
+	_btn(foot, "끝내기", func() -> void:
+		save_now(true)
+		get_tree().quit())
+	box.add_child(foot)
+
+
+func leave_to_title() -> void:
+	save_now(true)  # 메뉴는 대화·컷신 밖에서만 열림
+	get_tree().change_scene_to_file("res://scenes/title.tscn")
 
 
 func _it_head(text: String) -> void:

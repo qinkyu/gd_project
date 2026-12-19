@@ -14,6 +14,9 @@ var _passes: int = 0
 
 
 func _ready() -> void:
+	Settings.path = "user://test_settings.cfg"  # 사용자 설정을 건드리지 않음 (G6f-2)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.path))
+	Settings.load_file()
 	_play_stage1()
 	_screen_parts()
 	_talk_time()
@@ -28,6 +31,9 @@ func _ready() -> void:
 	_journal_screen()
 	_end_fx_reasons()
 	_ending_flow()
+	_pause_menu()
+	_settings_keys()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.path))
 	print("플레이 화면 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -737,4 +743,94 @@ func _ending_flow() -> void:
 		go.pressed.emit()
 	_check(ending == "good_end" and Array(cuts) == ["end_radio", "end_good"] and credits and play.game.loop == 2 and not play.day_over,
 		"ED5·ED6 엔딩 %s → end_radio → 엔딩 컷신 → 크레디트([이어서 놀기]·[처음부터]) → 다음 루프 06:00 (컷신 %s)" % [ending, str(cuts)])
+	_close(play)
+
+
+func _key(kc: Key) -> InputEventKey:
+	var k: InputEventKey = InputEventKey.new()
+	k.physical_keycode = kc
+	k.pressed = true
+	return k
+
+
+func _menu_button(box: Control, text: String) -> Button:
+	var bar: Node = box.get_node_or_null("MenuBar")
+	if bar == null:
+		return null
+	for c: Node in bar.get_children():
+		if c is Button and (c as Button).text.begins_with(text):
+			return c
+	return null
+
+
+## G6f-2 일시정지 메뉴 — [Esc] 열고 닫기 · 탭 줄로 오가기 · I·B·J·K는 그 탭 · 떠 있는 동안 시간 멈춤 · 보관함 창도 [Esc]로 닫힘
+func _pause_menu() -> void:
+	var play: PlayText = _open(false)
+	play.game.mem["rail_stage"] = 7
+	play._start_day()
+	play.set_speed(1)
+	var got: PackedStringArray = []
+	play._unhandled_key_input(_key(KEY_ESCAPE))
+	got.append("Esc:%s:%s:%s" % [play.menu_tab(), play.paused(), play._it_box.get_node_or_null("MenuBar") != null])
+	_menu_button(play._it_box, "📊 스탯").pressed.emit()
+	got.append("탭:%s" % play.menu_tab())
+	_menu_button(play._it_box, "📖 책갈피").pressed.emit()
+	got.append("책갈피:%s:%s:%s" % [play.menu_tab(), play.item_open, play._bm_box.get_node_or_null("MenuBar") != null])
+	play._unhandled_key_input(_key(KEY_J))
+	got.append("J:%s:%s" % [play.menu_tab(), play.bookmark_open])
+	play._unhandled_key_input(_key(KEY_J))
+	got.append("J닫음:%s:%s" % [play.menu_tab(), play.paused()])
+	play._unhandled_key_input(_key(KEY_ESCAPE))
+	got.append("다시:%s" % play.menu_tab())  # 마지막 탭(일지)
+	(play.item_buttons["close"] as Button).pressed.emit()
+	got.append("계속:%s" % play.menu_tab())
+	play.open_box("box_lodg_rm1_safe")
+	var box_open: bool = play.item_open != "" and play.menu_tab() == "" and play._it_box.get_node_or_null("MenuBar") == null
+	play._unhandled_key_input(_key(KEY_K))
+	var k_blocked: bool = play.menu_tab() == ""
+	play._unhandled_key_input(_key(KEY_ESCAPE))
+	got.append("보관함:%s:%s:%s" % [box_open, k_blocked, play.item_open == ""])
+	var j: String = " · ".join(got)
+	_check(j == "Esc:journal:true:true · 탭:stats · 책갈피:bookmarks::true · J:journal:false · J닫음::false · 다시:journal · 계속: · 보관함:true:true:true",
+		"일시정지 메뉴 — [Esc]·탭 줄·I·B·J·K·[계속하기] · 시간 멈춤 · 보관함 창은 탭 없음·[Esc]로 닫힘 (%s)" % j)
+	_close(play)
+
+
+## G6f-2 설정·키 — 키 바꾸기(새 키로 동작 · 겹치면 맞바꿈) · 상단 버튼 글자 따라감 · 파일 저장·다시 읽기 · 음량 → 버스 · [기본값으로]
+func _settings_keys() -> void:
+	var play: PlayText = _open(false)
+	play.game.mem["rail_stage"] = 7
+	play._start_day()
+	play.open_menu("settings")
+	var sp: SettingsPanel = play._it_box.get_node_or_null("Settings")
+	var got: PackedStringArray = ["패널:%s" % (sp != null)]
+	sp.press_key("journal")
+	sp.feed(_key(KEY_L))
+	play.close_menu()
+	play._unhandled_key_input(_key(KEY_J))
+	got.append("J:%s" % play.menu_tab())
+	play._unhandled_key_input(_key(KEY_L))
+	got.append("L:%s" % play.menu_tab())
+	play.close_menu()
+	play.open_menu("settings")
+	sp = play._it_box.get_node_or_null("Settings")
+	sp.press_key("journal")
+	sp.feed(_key(KEY_K))
+	got.append("맞바꿈:%s:%s:%s" % [Settings.key_name("journal"), Settings.key_name("stats"), sp.note.contains("맞바꿈")])
+	var top: String = ""
+	for kb: Array in play._key_btns:
+		top += (kb[0] as Button).text + " "
+	got.append("상단:%s" % (top.contains("일지 [K]") and top.contains("스탯 [L]")))
+	sp.build()
+	(sp.get_children().filter(func(c: Node) -> bool: return c is HBoxContainer)[0].get_child(1) as HSlider).value = 40
+	Settings.load_file()  # 파일에서 다시
+	var bus: float = AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Master"))
+	got.append("다시 읽기:%s:%s:%d:%s" % [Settings.key_name("journal"), Settings.key_name("stats"), int(Settings.values["master"]), absf(bus - linear_to_db(0.4)) < 0.01 and AudioServer.get_bus_index("SFX") >= 0])
+	Settings.reset()
+	play.close_menu()
+	play._unhandled_key_input(_key(KEY_J))
+	got.append("기본값:%s" % play.menu_tab())
+	var j: String = " · ".join(got)
+	_check(j == "패널:true · J: · L:journal · 맞바꿈:K:L:true · 상단:true · 다시 읽기:K:L:40:true · 기본값:journal",
+		"설정 — 키 바꾸기 뒤 새 키로 동작 · 겹치면 맞바꿈 · 상단 글자 · 파일 저장·다시 읽기 · 음량 → 버스 · 기본값 (%s)" % j)
 	_close(play)
