@@ -305,6 +305,7 @@ func _bots() -> void:
 		_check(w["passed"] == w["total"] and w["stuck"] == 0 and int(w["next"]) == stage + 1 and int(w["turn_backs"]) > 0,
 			"RL14-3 wander 봇 단계 %d 끝까지 (%d/%d구간 · turn_back %d번 · 막힘 %d)" % [stage, w["passed"], w["total"], w["turn_backs"], w["stuck"]])
 		(w["sim"] as Sim).close()
+	_chaos(report)
 	var again: Dictionary = _bot_day("idle", 1)
 	(again["sim"] as Sim).close()
 	_check(again["log"] == first, "결정성 — idle 봇 단계 1을 두 번 돌린 기록이 같음")
@@ -317,7 +318,7 @@ func _bots() -> void:
 		print("  기준표: " + path)
 
 
-func _bot_day(kind: String, stage: int) -> Dictionary:
+func _bot_day(kind: String, stage: int, inject: PackedStringArray = [], seed: int = -1) -> Dictionary:
 	var g: GameState = GameState.new()
 	g.mem["rail_stage"] = stage
 	if stage >= 5:
@@ -326,7 +327,7 @@ func _bot_day(kind: String, stage: int) -> Dictionary:
 	if stage >= 6:
 		g.mem["nancy_wrong"] = true  # 단계 6을 따로 돌릴 때 — 단계 5에서 얻은 기억
 	var sim: Sim = g.start_day("player")
-	var bot: RailBot = RailBot.new(kind)
+	var bot: RailBot = RailBot.new(kind, inject, seed)
 	sim.phil_bot = bot.act
 	sim.talk_choose = bot.choose
 	# 책갈피 (G6a-2) — 저장은 그 자리에서 · 불러오기는 이 하루를 멈추고 rewound로 끝낸 뒤 새 하루 (불러오기 3번까지 · 책갈피가 없으면 멈춤)
@@ -350,10 +351,10 @@ func _bot_day(kind: String, stage: int) -> Dictionary:
 		sim = res["sim"]
 		sim.bookmark_handler = handler
 		ctx["game0"] = bm["game0"]
-		(ctx["notes"] as PackedStringArray).append_array(res["notes"])
+		ctx["notes"] = (ctx["notes"] as PackedStringArray) + (res["notes"] as PackedStringArray)  # 값 타입 — 복사본에 덧붙이면 사라짐 (G6g에서 찾음)
 	var at: String = sim.rail.where()
 	var rid: String = "stage%d" % stage
-	var total: int = sim.rail.rails[rid].size()
+	var total: int = (sim.rail.rails.get(rid, []) as Array).size()
 	var passed: int = 0
 	var lines: PackedStringArray = ["## %s 봇 · 단계 %d" % [kind, stage], "", "| 구간 | 들어감 | 넘김 | 방법 | gate (넘길 때) |", "|---|---|---|---|---|"]
 	for p: Dictionary in sim.rail.passed:
@@ -373,7 +374,7 @@ func _bot_day(kind: String, stage: int) -> Dictionary:
 		f.close()
 	return {"sim": sim, "passed": passed, "total": total, "at": at, "stuck": sim.rail.stuck.size(), "errors": errors,
 		"reason": end["reason"], "next": g.mem.get("rail_stage"), "report": lines, "log": "\n".join(sim.log_lines), "turn_backs": bot.turn_backs,
-		"loads": int(ctx["loads"]), "notes": ctx["notes"], "rewound": int(g.ends.get("rewound", 0)), "marks": (ctx["marks"] as Array).size()}
+		"loads": int(ctx["loads"]), "notes": ctx["notes"], "rewound": int(g.ends.get("rewound", 0)), "marks": (ctx["marks"] as Array).size(), "bot": bot, "g": g}
 
 
 func _check(ok: bool, what: String) -> void:
@@ -383,3 +384,62 @@ func _check(ok: bool, what: String) -> void:
 	else:
 		_fails += 1
 		print("  ✗ " + what)
+
+
+## G6g chaos 봇 (RL14-3·RL14-4) — 시험 목록대로 일을 일으킴 · 아무 입력(고정 시드) · 결과는 기준표 끝에
+## [이름, 단계, inject, 시드]
+const CHAOS_CASES: Array = [
+	["kill", 1, ["kill@08:00"], -1],
+	["absent", 1, ["absent:rita"], -1],
+	["absent_release", 1, ["absent:rita", "release"], -1],
+	["rail_noise_1", 1, [], 11],
+	["rail_noise_3", 3, [], 13],
+	["free_1", 7, [], 1],
+	["free_2", 7, [], 2],
+	["free_3", 7, [], 3],
+	["free_load", 7, ["save@09:00", "load@13:00"], 4],
+]
+
+
+func _chaos(report: PackedStringArray) -> void:
+	report.append_array(["## chaos 봇 (G6g)", "", "| 시험 | 단계 | inject · 시드 | 끝 | 단계 → | 넘긴 구간 | 막힘 | 오류 | 입력 (종류 시도/됨) |", "|---|---|---|---|---|---|---|---|---|"])
+	var res_by: Dictionary = {}
+	for c: Array in CHAOS_CASES:
+		var res: Dictionary = _bot_day("chaos", int(c[1]), PackedStringArray(c[2]), int(c[3]))
+		res_by[c[0]] = res
+		var bot: RailBot = res["bot"]
+		var cnt: PackedStringArray = []
+		for k: String in bot.counts:
+			cnt.append("%s %d/%d" % [k, bot.counts[k][0], bot.counts[k][1]])
+		var errs: PackedStringArray = res["errors"]
+		print("  [chaos %s] 멈춘 곳 %s · 막힘 %s" % [c[0], res["at"], str((res["sim"] as Sim).rail.stuck)])
+		print("  [chaos %s] 끝 %s · 단계 → %s · 구간 %d/%d · 막힘 %d · 오류 %d · 불러오기 %d · %s" % [c[0], res["reason"], str(res["next"]), res["passed"], res["total"], res["stuck"], errs.size(), res["loads"], " ".join(cnt)])
+		for e: String in errs.slice(0, 5):
+			print("      오류: " + e)
+		report.append("| %s | %d | %s %s | %s | %s | %d/%d | %d | %d | %s |" % [c[0], c[1], " ".join(PackedStringArray(c[2])), "" if int(c[3]) < 0 else "시드 %d" % c[3], res["reason"], str(res["next"]), res["passed"], res["total"], res["stuck"], errs.size(), " · ".join(cnt)])
+		for e: String in errs.slice(0, 3):
+			report.append("|  |  | 오류: %s |  |  |  |  |  |  |" % e.replace("|", "/"))
+		(res["sim"] as Sim).close()
+	report.append("")
+	var k: Dictionary = res_by["kill"]
+	_check(k["reason"] == "died" and int(k["next"]) == 1 and (k["errors"] as PackedStringArray).is_empty() and int((k["g"] as GameState).ends.get("died", 0)) == 1,
+		"chaos kill@08:00 단계 1 → died · 단계 그대로 1 (RL3 — 죽으면 같은 단계를 다시) · 오류 0 (%s → %s)" % [k["reason"], str(k["next"])])
+	var a: Dictionary = res_by["absent"]
+	_check((a["errors"] as PackedStringArray).is_empty() and str(a["reason"]) in ["slept", "stayed_up", "passed_out"],
+		"chaos absent:rita 단계 1 — 리타가 없어도 하루가 끝까지 감 (멈춤·오류 0 · 끝 %s · 구간 %d/%d · 막힘 %d · 단계 → %s)" % [a["reason"], a["passed"], a["total"], a["stuck"], str(a["next"])])
+	var ar: Dictionary = res_by["absent_release"]
+	_check((ar["errors"] as PackedStringArray).is_empty() and int(ar["stuck"]) >= 1 and int(ar["passed"]) > int(a["passed"]),
+		"chaos absent:rita + 출시판(RL13 막히면 넘어감) — 막힌 구간을 넘어 더 나아감 (구간 %d/%d · 막힘 %d · 단계 → %s)" % [ar["passed"], ar["total"], ar["stuck"], str(ar["next"])])
+	for name: String in ["rail_noise_1", "rail_noise_3", "free_1", "free_2", "free_3"]:
+		var r: Dictionary = res_by[name]
+		var n: int = 0
+		for kk: String in (r["bot"] as RailBot).counts:
+			n += int((r["bot"] as RailBot).counts[kk][0])
+		_check((r["errors"] as PackedStringArray).is_empty() and str(r["reason"]) != "" and n >= 20,
+			"chaos %s — 아무 입력 %d번에도 실행 오류·시간 멈춤 0 · 하루 끝 %s" % [name, n, r["reason"]])
+	var again: Dictionary = _bot_day("chaos", 7, [], 1)
+	(again["sim"] as Sim).close()
+	_check(again["log"] == res_by["free_1"]["log"], "chaos 결정성 — 같은 시드(1)면 같은 하루")
+	var l: Dictionary = res_by["free_load"]
+	_check(int(l["loads"]) == 1 and int(l["rewound"]) == 1 and (l["notes"] as PackedStringArray).is_empty() and (l["errors"] as PackedStringArray).is_empty(),
+		"chaos save@09:00·load@13:00 (자유 · 시드 4) — 되감기 재현이 아무 입력에서도 맞음 (불러오기 %d · 알림 %s)" % [l["loads"], " / ".join(l["notes"])])
