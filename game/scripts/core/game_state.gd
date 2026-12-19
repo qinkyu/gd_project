@@ -13,6 +13,8 @@ var last_end: Dictionary = {}  # 지난 루프 end.값 (4.17 — 빈 사전 = �
 var phil_stats: Dictionary = {}  # 필 스탯 기본값 (빈 사전 = stat.csv default)
 var endings_seen: PackedStringArray = []  # 본 엔딩 (ED5 — 엔딩 목록)
 var history: PackedStringArray = []  # "루프 N — reason · 단계 a → b · 엔딩" (보고·화면)
+var boxes: Dictionary = {}  # persist 보관함 → {아이템: 개수} (PB1 · LP5)
+var boxes_seeded: bool = false  # persist 보관함 처음 내용물을 이미 넣었나 (PB4 — 게임 시작 때 한 번만)
 
 
 ## 새 하루 — mode = player(플레이어·봇) · idle · follow (G2 필 대역)
@@ -29,9 +31,9 @@ func finish_day(sim: Sim, reason: String = "") -> Dictionary:
 	if reason == "":
 		reason = "slept" if sim.phil.sleeping else "stayed_up"
 	var end: Dictionary = {"reason": reason, "time": mini(sim.now, sim.day_end), "sleep": sim.phil_sleep_total, "ending": ""}
-	var final_stats: Dictionary = sim.world.stats.get("phil", {})
+	var final_stats: Dictionary = sim.world.stats.get("phil", {})  # 기본값 (phil_wake는 기본값에서)
 	for k: Variant in final_stats:
-		end[str(k)] = final_stats[k]
+		end[str(k)] = sim.stat("phil", str(k))  # end.스탯 = 끝난 순간의 최종값 (4.17 · CB4)
 	# 엔딩 판정 — day_end에 끝난 날만 (6.5) · 조건식의 end.값은 이번 루프 값
 	sim.last_end = end
 	if reason in ["slept", "passed_out", "stayed_up"]:
@@ -69,6 +71,8 @@ func finish_day(sim: Sim, reason: String = "") -> Dictionary:
 					delta += clampi(dflt - base, -n, n)  # 기본값 쪽으로 N만큼 (넘지 않음 GR6)
 		next_stats[id] = clampi(base + delta, int(s.get("min", -999999)), int(s.get("max", 999999)))
 	# 다음 루프로 (6.2)
+	boxes = sim.items.kept_boxes()  # 사망으로 끝나도 남음 (PB10)
+	boxes_seeded = true
 	mem = sim.world.mem.duplicate()
 	talked_ever = sim.world.talked_ever.duplicate()
 	chosen_ever = sim.world.chosen_ever.duplicate()
@@ -86,7 +90,7 @@ func finish_day(sim: Sim, reason: String = "") -> Dictionary:
 func to_dict() -> Dictionary:
 	return {"loop": loop, "mem": mem.duplicate(true), "talked_ever": talked_ever.duplicate(), "chosen_ever": chosen_ever.duplicate(),
 		"ends": ends.duplicate(), "last_end": last_end.duplicate(true), "phil_stats": phil_stats.duplicate(true),
-		"endings_seen": endings_seen.duplicate(), "history": history.duplicate()}
+		"endings_seen": endings_seen.duplicate(), "history": history.duplicate(), "boxes": boxes.duplicate(true), "boxes_seeded": boxes_seeded}
 
 
 ## same_data = 데이터 해시가 같은가 — 다르면 없어진 기억 변수는 버리고 경고 (SV6 — id 기준으로 유지)
@@ -106,4 +110,17 @@ static func from_dict(d: Dictionary, same_data: bool = true, warnings: PackedStr
 	g.phil_stats = d.get("phil_stats", {})
 	g.endings_seen = PackedStringArray(d.get("endings_seen", []))
 	g.history = PackedStringArray(d.get("history", []))
+	g.boxes_seeded = bool(d.get("boxes_seeded", false))
+	var bx: Dictionary = d.get("boxes", {})
+	for b: Variant in bx:
+		if not same_data and Data.row("container", str(b)).is_empty():
+			warnings.append("없어진 보관함 %s — 버림 (SV6)" % str(b))
+			continue
+		var content: Dictionary = {}
+		for it: Variant in bx[b]:
+			if not same_data and Data.row("item", str(it)).is_empty():
+				warnings.append("없어진 아이템 %s — 보관함 %s에서 버림 (SV6)" % [str(it), str(b)])
+				continue
+			content[str(it)] = int(bx[b][it])
+		g.boxes[str(b)] = content
 	return g

@@ -25,7 +25,7 @@ from common import ID_RE, PLACEHOLDER_RE, Issues, Sheet, set_cell
 from checks import check_all
 from dialogues import add_dialogue_rewrites, check_dialogues, check_effect_shapes
 from exprs import Names, add_rewrites, check_exprs, rewrite
-from rails import add_effect_rewrites, add_wake_rewrites, check_cutscenes, check_effects, check_rails
+from rails import add_effect_rewrites, add_item_rewrites, add_wake_rewrites, check_cutscenes, check_effects, check_rails
 from routines import process_routines
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -341,6 +341,7 @@ def main() -> int:
         rewritten += add_dialogue_rewrites(sheets, lambda text: rewrite(text, names))
         rewritten += add_effect_rewrites(sheets, lambda text: rewrite(text, names))
         rewritten += add_wake_rewrites(sheets, lambda text: rewrite(text, names), issues)
+        rewritten += add_item_rewrites(sheets, lambda text: rewrite(text, names), issues)
 
     if args.verbose or len(issues.warnings) <= 10:
         for w in issues.warnings:

@@ -5,6 +5,7 @@ extends RefCounted
 ## 행동은 이름이 아니라 action.csv의 base_time(고유 시간)·end(끝 시각의 뜻)·target(대상 종류)로 처리
 
 const END_CHECKED: PackedStringArray = ["deadline", "general", "wait_limit"]  # FT2를 보는 end 뜻
+const ITEM_ACTS: PackedStringArray = ["take", "drop", "give", "equip", "unequip", "use"]  # 아이템 행동 (5.4 · G6b)
 
 var sim: Sim
 var _actions: Dictionary[String, Dictionary] = {}
@@ -140,6 +141,8 @@ func _begin(a: ActorState, r: Dictionary) -> bool:
 			return false
 		"leader":
 			return sim.groups.begin_join(a, r)
+		"item_act", "item_use":
+			return _begin_item(a, r, act)
 		_:
 			sim.log_event(a, "%s — 나중 단계에서 구현 (0분 성공)" % act)
 			return _success(a, r)
@@ -149,6 +152,8 @@ func _begin(a: ActorState, r: Dictionary) -> bool:
 func _tick(a: ActorState, r: Dictionary) -> bool:
 	if a.talk_wait:
 		return _after_talk(a, r)
+	if a.action in ITEM_ACTS:
+		return _finish_item(a, r) if sim.now >= a.busy_until else false
 	match a.action:
 		"return_move":
 			return tick_return(a)
@@ -404,6 +409,96 @@ func _do_zero(a: ActorState, r: Dictionary, act: String) -> bool:
 	return _success(a, r)
 
 
+## 아이템 행동 시작 (5.4 IA) — 사전 실패(fail_pre) 검사 → item_act_minutes · use_minutes 뒤 _finish_item에서 옮김 (IA10)
+func _begin_item(a: ActorState, r: Dictionary, act: String) -> bool:
+	var item: String = str(r.get("param", ""))
+	var tgt: String = _target(r)
+	if Items.info(item).is_empty():
+		sim.error("%s %s — 없는 아이템 %s" % [_where(a), act, item])
+		return _fail(a, r, "no_item")
+	if tgt != "" and Items.is_box(tgt) and Items.is_persist(tgt):
+		sim.error("%s NPC가 persist 보관함 %s를 씀 (PB8)" % [_where(a), tgt])
+		return _fail(a, r, "far")
+	match act:
+		"take", "drop":
+			if act == "drop" and sim.items.count(a.id, item) < 1:
+				return _fail(a, r, "no_item")
+			if tgt != "":
+				if not sim.box_near(tgt, a.place, a.id):
+					return _fail(a, r, "far")
+				if sim.world.read_door(tgt, a.id) != "open":
+					return _fail(a, r, "locked")
+		"give":
+			if sim.items.count(a.id, item) < 1:
+				return _fail(a, r, "no_item")
+			if not sim.near(a.id, _self(a, tgt), a.id):
+				return _fail(a, r, "absent", _self(a, tgt))
+		"equip", "use":
+			if sim.items.count(a.id, item) < 1:
+				return _fail(a, r, "no_item")
+		"unequip":
+			if not sim.items.is_worn(a.id, item):
+				return _fail(a, r, "no_item")
+	if act == "use":
+		for e: Variant in Items.info(item).get("use_effect_x", []):
+			if str((e as Dictionary)["k"]) == "mem":
+				sim.error("%s NPC use %s가 mem을 바꿈 (IA6)" % [_where(a), item])
+	var m: int = int(Items.info(item).get("use_minutes", 0)) if act == "use" else Data.cfg_int("item_act_minutes")
+	a.busy_until = sim.now + m
+	return _finish_item(a, r) if m <= 0 else false
+
+
+## 아이템 행동 끝 — 이 순간 옮김 (IA10) · 그사이 필이 먼저 가져갔으면 no_item (IA11) · 보관함이 차면 full
+func _finish_item(a: ActorState, r: Dictionary) -> bool:
+	var act: String = a.action
+	var item: String = str(r.get("param", ""))
+	var tgt: String = _target(r)
+	var it: Items = sim.items
+	match act:
+		"take":
+			if tgt == "":
+				if not it.take_ground(a.place, item):
+					return _fail(a, r, "no_item")  # 나비효과 (IA3)
+			elif not it.remove(tgt, item, 1):
+				return _fail(a, r, "no_item")
+			it.add(a.id, item)
+		"drop":
+			if it.count(a.id, item) < 1:
+				return _fail(a, r, "no_item")
+			if tgt != "":
+				if not it.fits(tgt, {item: 1}):
+					return _fail(a, r, "full")
+				it.remove(a.id, item, 1)
+				it.add(tgt, item)
+			else:
+				it.remove(a.id, item, 1)
+				var spot: String = str(r.get("spot", ""))
+				it.put_ground(a.place, item, 1, spot)  # i_ spot · 아니면 i_entry (SP8)
+		"give":
+			var to: String = _self(a, tgt)
+			if not sim.near(a.id, to, a.id):
+				return _fail(a, r, "absent", to)
+			if not it.remove(a.id, item, 1):
+				return _fail(a, r, "no_item")
+			if to == sim.phil.id and not it.fits(to, {item: 1}):
+				it.put_ground(sim.phil.place, item)  # 필이 가득 차면 발밑 (IA5)
+			else:
+				it.add(to, item)
+		"equip":
+			var why: String = it.equip(a.id, item)
+			if why != "":
+				return _fail(a, r, "no_item")
+		"unequip":
+			if it.unequip(a.id, item) != "":
+				return _fail(a, r, "no_item")
+		"use":
+			if not it.remove(a.id, item, 1):
+				return _fail(a, r, "no_item")
+			Effects.apply_all(sim, Items.info(item).get("use_effect_x", []), a.id, "", "%s use %s" % [_where(a), item])
+	sim.log_event(a, "%s %s%s" % [act, item, "" if tgt == "" else " → " + tgt])
+	return _success(a, r)
+
+
 ## lock·unlock·seal — FA7 지금 장소 또는 바로 붙은 장소 · FA6 열쇠 (3.1)
 ## 이벤트: actor의 위치·열쇠로 (ET6-2) · actor가 없으면 세계 차원 잠금 — 검사 없음 (ET6-3)
 func _lock(a: ActorState, r: Dictionary, act: String) -> String:
@@ -414,7 +509,12 @@ func _lock(a: ActorState, r: Dictionary, act: String) -> String:
 	if who != null:
 		var here: Dictionary = Data.row("place", who.place)
 		var there: Dictionary = Data.row("place", p)
-		if p != who.place and str(there.get("parent", "")) != who.place and str(here.get("parent", "")) != p:
+		if Items.is_box(p):
+			if act == "seal":
+				sim.error("%s 보관함 %s에 seal (BX6)" % [_where(a), p])
+			if not sim.box_near(p, who.place, who.id):
+				return "far"  # 보관함은 같은 장소 (BX6 · 차 안 보관함은 열린 차 문 앞에서도)
+		elif p != who.place and str(there.get("parent", "")) != who.place and str(here.get("parent", "")) != p:
 			return "far"
 		if not sim.world.has_key(who.id, p):
 			return "no_key"

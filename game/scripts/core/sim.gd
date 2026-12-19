@@ -13,6 +13,7 @@ var day_end: int = 0
 var loop: int = 1
 var world: WorldState = WorldState.new()
 var travel: Travel = Travel.new()
+var items: Items  # 세상의 아이템 (5.4 · G6b)
 var eval: ExprEval
 var runner: RoutineRunner
 var triggers: TriggerRunner
@@ -47,6 +48,7 @@ var replaying: bool = false  # 재현 중 — 기록하지 않음
 var bookmark_req: String = ""  # 봇이 분 처리 안에서 남긴 책갈피 요청 save · load — run_day가 처리 사이에 bookmark_handler로 넘김 (화면은 버튼)
 var bookmark_handler: Callable = Callable()  # (sim, kind) -> bool 계속 돌릴지 (load면 false — 이 하루를 그만둠)
 var _in_step: bool = false
+var _mod_guard: bool = false  # 상태 보정 조건을 판정하는 중 — 그 안에서 읽는 스탯은 보정 없이 (CB4 고리 방지)
 var _begun: bool = false  # 기상 반응을 열었는가 (WK1)
 var _by_id: Dictionary[String, ActorState] = {}
 var _scheduled: Array[Dictionary] = []  # {time, place, state}
@@ -54,6 +56,8 @@ var _scheduled: Array[Dictionary] = []  # {time, place, state}
 
 func _init() -> void:
 	eval = ExprEval.new(self)
+	items = Items.new(self)
+	world.items = items
 	runner = RoutineRunner.new(self)
 	triggers = TriggerRunner.new(self)
 	groups = GroupRunner.new(self)
@@ -108,6 +112,7 @@ func setup(loop_no: int = 1, mem_override: Dictionary = {}, phil_place: String =
 	cuts.clear()
 	barks.clear()
 	stage_at_start = world.mem.get("rail_stage")
+	items.reset(null)  # 아이템 처음 배치 (IN2 — cond는 이때 한 번)
 
 
 ## 루프를 넘는 상태를 이어받아 하루 준비 (6.2) — 필은 06:00 숙소1 (LE2)
@@ -125,6 +130,7 @@ func setup_game(g: GameState, mode: String = "player") -> void:
 	last_end = g.last_end if not g.last_end.is_empty() else {"reason": "none", "time": day_start, "sleep": 0, "ending": ""}
 	world.begin_minute()
 	stage_at_start = world.mem.get("rail_stage")
+	items.reset(g)  # 기억을 넣은 뒤 다시 (item_init cond가 mem을 볼 수 있음) · persist 보관함은 ①에서 (PB1)
 
 
 func _make(id: String, sheet_name: String, start_place: String) -> ActorState:
@@ -156,6 +162,8 @@ func close() -> void:
 			a.ov.sim = null
 		a.ov = null
 	eval.sim = null
+	items.sim = null
+	world.items = null
 	runner.sim = null
 	triggers.sim = null
 	groups.sim = null
@@ -697,16 +705,18 @@ func act_gray(row: Dictionary, target: String) -> String:
 	return ""
 
 
-## 행동 대상 후보 — item = 이 장소에 놓인 아이템(item_init · 바닥 아이템은 G6) · character = 곁의 인물
+## 행동 대상 후보 — item = 이 장소 바닥의 아이템 + 필의 소지품 (G6b) · character = 곁의 인물
 ## place = 바로 붙은 장소(그 문 앞) · container = 이 장소의 보관함 · none = [""]
 func phil_act_targets(id: String) -> PackedStringArray:
 	var row: Dictionary = Data.row("player_action", id)
 	var out: PackedStringArray = []
 	match str(row.get("target", "none")):
 		"item":
-			for r: Dictionary in Data.sheet("item_init"):
-				if str(r.get("holder", "")) == phil.place:
-					out.append(str(r["item"]))
+			for it: Variant in items.on_ground(phil.place):
+				out.append(str(it))
+			for it: Variant in items.bag.get(phil.id, {}):
+				if not out.has(str(it)):
+					out.append(str(it))
 		"character":
 			out = people_near()
 		"place":
@@ -811,6 +821,8 @@ func phil_actions() -> Array[Dictionary]:
 			continue
 		if str(row.get("ends_loop", "none")) not in ["", "none"] or rail.act_hidden(row):
 			continue
+		if str(row.get("item", "")) != "" and items.count(phil.id, str(row["item"])) < 1:
+			continue  # 필요 아이템 (소지품 [사용]에도 보임 PI2)
 		for t: String in phil_act_targets(id):
 			if not eval.test(str(row.get("cond_x", "")), "phil", t, "player_action:%s cond" % id):
 				continue
@@ -826,6 +838,223 @@ func phil_options() -> Dictionary:
 	return {"block": phil_block(), "move_block": rail.move_block(), "moves": moves, "people": people_near(),
 		"wait": rail.wait_limit(), "seat": _seats.has(phil.place), "sleep": rail.sleep_mode(), "sleep_choices": phil_sleep_choices(),
 		"focus": rail.focus_list(), "hint": rail.hint(), "rail": rail.where()}
+
+
+# ── 최종 스탯 (5.2 CB4 · G6b) ──
+
+## 읽으면 최종값 = 기본값 + 장착 보너스 + 상태 보정(stat_mod) → stat.csv min~max로 자름
+func stat(who: String, name: String) -> int:
+	var n: int = int((world.stats.get(who, {}) as Dictionary).get(name, 0)) + items.bonus(who, name)
+	if not _mod_guard:
+		_mod_guard = true
+		for m: Dictionary in Data.sheet("stat_mod"):
+			for b: Variant in m.get("bonus_x", []):
+				if str(b[0]) == name and eval.test(str(m.get("cond_x", "")), who, "", "stat_mod:%s" % str(m.get("id", ""))):
+					n += int(b[1])
+		_mod_guard = false
+	var s: Dictionary = Data.row("stat", name)
+	if s.has("min") and s.has("max"):
+		n = clampi(n, int(s["min"]), int(s["max"]))
+	return n
+
+
+# ── 필의 아이템 조작 (5.4 PI · BX · G6b) — 모두 재실행 기록 (SV3) ──
+
+func _item_block() -> String:
+	var why: String = phil_block()
+	if why != "":
+		return why
+	if phil.moving:
+		return "걷는 중"
+	return ""
+
+
+## 줍기 (PI1 · 0분) — 이 장소 바닥에서 · 가득 차면 줍지 않음
+func phil_pickup(item: String) -> String:
+	_rec("pickup", [item])
+	var why: String = _item_block()
+	if why != "":
+		return why
+	if not items.on_ground(phil.place).has(item):
+		return "없음"
+	if not items.fits(phil.id, {item: 1}):
+		return "가방이 가득 참"
+	items.take_ground(phil.place, item)
+	items.add(phil.id, item)
+	log_event(phil, "줍기 %s" % item)
+	rail.note_action("pickup:" + item)
+	return ""
+
+
+## 버리기 (PI4 · 0분) — 발밑 (3D면 x·z · 텍스트면 i_entry) · 장착품이면 풀어서
+func phil_drop(item: String, x: float = NAN, z: float = NAN) -> String:
+	_rec("drop", [item] if is_nan(x) else [item, x, z])
+	var why: String = _item_block()
+	if why != "":
+		return why
+	if not items.remove(phil.id, item, 1):
+		return "없음"
+	items.put_ground(phil.place, item, 1, "", x, z)
+	log_event(phil, "버리기 %s" % item)
+	return ""
+
+
+## 장착·해제 (소지품 화면 — 시간 정지 중이라 0분)
+func phil_equip(item: String) -> String:
+	_rec("equip", [item])
+	var why: String = _item_block()
+	if why == "":
+		why = items.equip(phil.id, item)
+	if why == "":
+		log_event(phil, "장착 %s" % item)
+	return "없음" if why == "no_item" else why
+
+
+func phil_unequip(item: String) -> String:
+	_rec("unequip", [item])
+	var why: String = _item_block()
+	if why == "":
+		why = items.unequip(phil.id, item)
+	if why == "":
+		log_event(phil, "장착 해제 %s" % item)
+	return "없음" if why == "no_item" else why
+
+
+## 사용 (PI3) — use_effect를 필에게 (mem도 됨) · 1개 소모 · use_minutes 동안 행동 중
+func phil_use(item: String) -> String:
+	_rec("use", [item])
+	var info: Dictionary = Items.info(item)
+	if (info.get("use_effect_x", []) as Array).is_empty():
+		return "사용할 수 없음"
+	var why: String = _item_block()
+	if why != "":
+		return why
+	if rail.focus_active():
+		return "집중 모드 (FO1)"
+	if not items.remove(phil.id, item, 1):
+		return "없음"
+	Effects.apply_all(self, info["use_effect_x"], "phil", "", "아이템 사용 %s" % item)
+	var m: int = int(info.get("use_minutes", 0))
+	log_event(phil, "사용 %s · %d분" % [item, m])
+	for key: String in ["use|%s" % item, "use|"]:
+		world.acted_today[key] = true
+	rail.note_action("use:" + item)
+	if m > 0:
+		phil.action = "act"
+		phil.busy_until = now + m
+	return ""
+
+
+## 보관함에 손이 닿는가 (BX6) — 같은 장소 · **판단(G6b)**: 차(vehicle) 안 보관함은 바로 붙은 장소에서도, 차 문이 열려 있으면 (트렁크처럼 — npc_011 브루스가 차 밖에서 돈가방 칸을 씀)
+func box_near(box: String, place: String, reader: String) -> bool:
+	var at: String = str(Data.row("container", box).get("place", ""))
+	if at == place:
+		return true
+	if str(Data.row("place", at).get("kind", "")) != "vehicle" or not travel.neighbors(at).has(place):
+		return false
+	return world.read_door(at, reader) == "open"
+
+
+## 보관함을 지금 다룰 수 있는가 — "" = 됨 (BX1·BX7·BX9)
+func box_block(box: String) -> String:
+	var row: Dictionary = Data.row("container", box)
+	if row.is_empty():
+		return "없는 보관함"
+	if not box_near(box, phil.place, phil.id):
+		return "멀리 있음"
+	var owner: String = str(row.get("owner", ""))
+	if owner != "" and owner != phil.id and people_near().has(owner):
+		return "주인이 보고 있음"  # 훔치기 판정은 G6c (BX9)
+	if world.doors.get(box, "open") != "open":
+		return "잠김"
+	return ""
+
+
+## 잠긴 보관함 열기 (BX8·PB2) — key = 열쇠(0분) · pick = 자물쇠 따기(최종 손재주 ≥ lock_level · pick_minutes) · code = 비밀번호(box_minutes)
+func phil_box_unlock(box: String, how: String) -> String:
+	_rec("box_unlock", [box, how])
+	var why: String = _item_block()
+	if why != "":
+		return why
+	var row: Dictionary = Data.row("container", box)
+	if row.is_empty() or not box_near(box, phil.place, phil.id):
+		return "멀리 있음"
+	if world.doors.get(box, "open") == "open":
+		return ""
+	var code: String = str(row.get("unlock_cond_x", ""))
+	var m: int = 0
+	match how:
+		"key":
+			if code != "" or not items.has_key(phil.id, box):
+				return "열쇠 없음"
+		"pick":
+			if code != "" or not row.has("lock_level"):
+				return "딸 수 없음"
+			if stat(phil.id, "dexterity") < int(row["lock_level"]):
+				return "손재주 부족"
+			m = Data.cfg_int("pick_minutes")
+		"code":
+			if code == "":
+				return "비밀번호 자물쇠가 아님"
+			if not eval.test(code, "phil", box, "container:%s unlock_cond" % box):
+				return "비밀번호를 모름"
+			m = Data.cfg_int("box_minutes")
+		_:
+			return "모르는 방법"
+	world.write("door", box, "open", phil.id)
+	log_event(phil, "보관함 %s 열기 (%s) · %d분" % [box, how, m])
+	rail.note_action("box_unlock:" + box)
+	if m > 0:
+		phil.action = "act"
+		phil.busy_until = now + m
+	return ""
+
+
+## 보관함 꺼내기·넣기 확정 (BX7) — take·put = {아이템: 개수} · box_minutes 동안 행동 중
+## 칸이 넘치면 안 됨 · no_keep은 persist에 못 넣음 (PB6) · persist에서 꺼낸 것은 BM5용으로 기억
+func phil_box_move(box: String, take: Dictionary, put: Dictionary) -> String:
+	_rec("box_move", [box, take.duplicate(), put.duplicate()])
+	var why: String = _item_block()
+	if why == "":
+		why = box_block(box)
+	if why != "":
+		return why
+	var persist: bool = Items.is_persist(box)
+	var delta_phil: Dictionary = {}
+	var delta_box: Dictionary = {}
+	for it: Variant in take:
+		if items.count(box, str(it)) < int(take[it]):
+			return "보관함에 없음"
+		delta_phil[it] = int(delta_phil.get(it, 0)) + int(take[it])
+		delta_box[it] = int(delta_box.get(it, 0)) - int(take[it])
+	for it: Variant in put:
+		if items.count(phil.id, str(it)) < int(put[it]):
+			return "소지품에 없음"
+		if persist and bool(Items.info(str(it)).get("no_keep", false)):
+			return "넣을 수 없음"
+		delta_phil[it] = int(delta_phil.get(it, 0)) - int(put[it])
+		delta_box[it] = int(delta_box.get(it, 0)) + int(put[it])
+	if not items.fits(phil.id, delta_phil):
+		return "가방이 가득 참"
+	if not items.fits(box, delta_box):
+		return "보관함이 가득 참"
+	for it: Variant in put:
+		items.remove(phil.id, str(it), int(put[it]))  # 장착품이면 풀어서 (XC8)
+		items.add(box, str(it), int(put[it]))
+		if persist and items.from_keep.has(it):
+			items.from_keep[it] = maxi(0, int(items.from_keep[it]) - int(put[it]))
+	for it: Variant in take:
+		items.remove(box, str(it), int(take[it]))
+		items.add(phil.id, str(it), int(take[it]))
+		if persist:
+			items.from_keep[it] = int(items.from_keep.get(it, 0)) + int(take[it])
+	var m: int = Data.cfg_int("box_minutes")
+	log_event(phil, "보관함 %s — 꺼냄 %s · 넣음 %s · %d분" % [box, str(take), str(put), m])
+	rail.note_action("box:" + box)
+	if m > 0:
+		phil.action = "act"
+		phil.busy_until = now + m
+	return ""
 
 
 # ── 차 컷신 (VH4) ──
@@ -935,6 +1164,20 @@ func _replay_apply(d: Dictionary) -> void:
 				finish_cut()
 		"bookmark_save":
 			bookmark_save()
+		"pickup":
+			phil_pickup(str(a[0]))
+		"drop":
+			phil_drop(str(a[0]), float(a[1]) if a.size() > 2 else NAN, float(a[2]) if a.size() > 2 else NAN)
+		"equip":
+			phil_equip(str(a[0]))
+		"unequip":
+			phil_unequip(str(a[0]))
+		"use":
+			phil_use(str(a[0]))
+		"box_unlock":
+			phil_box_unlock(str(a[0]), str(a[1]))
+		"box_move":
+			phil_box_move(str(a[0]), a[1], a[2])
 		"rewind":
 			rewind_to(GameState.from_dict(a[0]))
 		_:
@@ -950,6 +1193,7 @@ func digest() -> String:
 	parts.append(JSON.stringify(JSON.from_native(world.mem), "", true))
 	parts.append(JSON.stringify(JSON.from_native(world.doors), "", true))
 	parts.append(JSON.stringify(JSON.from_native(world.stats), "", true))
+	parts.append(JSON.stringify(JSON.from_native(items.to_dict()), "", true))
 	parts.append(rail.where())
 	return "|".join(parts).md5_text()
 
@@ -1003,6 +1247,15 @@ func rewind_to(g: GameState) -> void:
 	for k: Variant in g.phil_stats:
 		if not BODY_STATS.has(str(k)):
 			st[k] = g.phil_stats[k]
+	# persist 보관함 = 지금 값 · 그 순간 거기서 꺼내 들고 있던 것은 소지품에서 뺌 (BM4·BM5 복제 방지)
+	for box: Variant in g.boxes:
+		items.bag[str(box)] = (g.boxes[box] as Dictionary).duplicate()
+	for it: Variant in items.from_keep.keys():
+		var n: int = mini(int(items.from_keep[it]), items.count(phil.id, str(it)))
+		if n > 0:
+			items.remove(phil.id, str(it), n)
+			log_event(phil, "되감기 — 금고에서 꺼낸 %s %d개는 금고에 (BM5)" % [str(it), n])
+	items.from_keep.clear()
 	last_end = g.last_end
 	stage_at_start = world.mem.get("rail_stage")
 	world.begin_minute()  # 조건식은 분 시작 기록을 읽음 — 바뀐 기억이 바로 보이게 (분 처리 사이라 다른 기록에는 영향 없음)

@@ -37,8 +37,10 @@ func run(text: String, me: String, tgt: String = "", where: String = "") -> Vari
 			_error("%s 식 문법: %s — %s" % [where, text, e.get_error_text()])
 			return null
 		_cache[text] = e
+	var prev: String = _me  # 식 안에서 식을 부를 수 있음 (최종 스탯의 상태 보정 조건 CB4) — 끝나면 되돌림
 	_me = me
 	var result: Variant = e.execute([sim.now, sim.loop, me, tgt], self, false)
+	_me = prev
 	if e.has_execute_failed():
 		_error("%s 식 실행: %s — %s" % [where, text, e.get_error_text()])
 		return null
@@ -75,7 +77,7 @@ func v(id: String, attr: String) -> Variant:
 		return sim.world.read_door(id, _me)
 	var st: Dictionary = sim.world.stats.get(id, {})
 	if st.has(attr):
-		return st[attr]
+		return sim.stat(id, attr)  # 읽으면 최종값 (CB4 — 기본값 + 장착 + 상태 보정)
 	_error("없는 상태값 %s.%s" % [id, attr])
 	return null
 
@@ -162,12 +164,14 @@ func asleep(who: String) -> bool:
 	return a != null and bool((a.public_state() if who == _me else a.snap).get("sleeping", false))
 
 
-func has(_who: String, _item: String, _n: int = 1) -> bool:
-	return false
+## has(a, 아이템[, N]) — 사람·보관함이 N개 이상 (소지품 + 장착품 · 4.5)
+func has(who: String, item: String, n: int = 1) -> bool:
+	return sim.items.count(who, item) >= n
 
 
-func equipped(_who: String, _item: String) -> bool:
-	return false
+## equipped(a, 아이템) (IA8)
+func equipped(who: String, item: String) -> bool:
+	return sim.items.is_worn(who, item)
 
 
 func key(who: String, place: String) -> bool:

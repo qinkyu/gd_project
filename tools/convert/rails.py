@@ -304,3 +304,36 @@ def add_wake_rewrites(sheets: Dict[str, Sheet], rewrite_fn, issues: Issues) -> i
         r["phil_wake_x"] = items
         count += 1
     return count
+
+
+BONUS_RE = re.compile(r"^([a-z_]+)\s*([+\-])(\d+)$")
+
+
+def add_item_rewrites(sheets: Dict[str, Sheet], rewrite_fn, issues: Issues) -> int:  # type: ignore[no-untyped-def]
+    """item.use_effect → use_effect_x (효과 모양) · item.bonus·stat_mod.bonus → bonus_x [[스탯, 정수]] (5.2 CB4 · G6b)."""
+    count = 0
+    for name in ("item", "stat_mod"):
+        if name not in sheets:
+            continue
+        for r in sheets[name].out_rows:
+            raw = r.get("bonus")
+            if isinstance(raw, str) and raw:
+                items: List[List[object]] = []
+                for it in [x.strip() for x in raw.split(" / ") if x.strip()]:
+                    m = BONUS_RE.match(it)
+                    if not m:
+                        issues.error(f"{name}:{r['_line']} bonus", f"보정 모양이 아님 {it!r} (스탯 +N · 스탯 -N)")
+                        continue
+                    items.append([m.group(1), int(m.group(3)) * (1 if m.group(2) == "+" else -1)])
+                r["bonus_x"] = items
+                count += 1
+            eff = r.get("use_effect")
+            if name == "item" and isinstance(eff, str) and eff:
+                parts = [it.strip() for it in eff.split(" / ") if it.strip()]
+                bad = [it for it in parts if not EFFECT_RE.match(it)]
+                for it in bad:
+                    issues.error(f"item:{r['_line']} use_effect", f"효과 모양이 아님 {it!r} (대상 = 값 · 대상 +값 · 대상 -값)")
+                if not bad:
+                    r["use_effect_x"] = [_effect(it, rewrite_fn) for it in parts]
+                    count += 1
+    return count

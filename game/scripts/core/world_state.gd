@@ -1,6 +1,6 @@
 class_name WorldState
 extends RefCounted
-## 세계 상태 — 그날 변수 · 기억(mem) · 문 상태 · 스탯·관계 · 열쇠 (system 3.1 · 4.17 · 4.18)
+## 세계 상태 — 그날 변수 · 기억(mem) · 문·보관함 상태 · 스탯·관계 (system 3.1 · 4.17 · 4.18) · 아이템은 Items (G6b)
 ## 분 시작 기록(TR13): 다른 사람이 바꾼 값은 다음 분에 보이고, 자기가 바꾼 값은 바로 보임
 
 var vars: Dictionary[String, Variant] = {}  # 그날 변수 (scope loop)
@@ -8,7 +8,7 @@ var mem: Dictionary[String, Variant] = {}  # 기억 (scope mem — 루프를 넘
 var doors: Dictionary[String, String] = {}  # 장소·보관함 → open / locked / sealed
 var stats: Dictionary[String, Dictionary] = {}  # 인물 → {스탯: 값}
 var rels: Dictionary[String, Dictionary] = {}  # "from>to" → {관계 종류: 값}
-var keys: Dictionary[String, PackedStringArray] = {}  # 인물 → 열 수 있는 장소·보관함
+var items: Items = null  # 세상의 아이템 (Sim이 넣음 · 열쇠 판정)
 var talked_today: Dictionary[String, bool] = {}  # 대화 id → 이 루프에 끝까지 함 (talked)
 var chosen_today: Dictionary[String, bool] = {}  # "대화|선택지" → 이 루프에 고름 (chose — 고르는 즉시, CH10)
 var talked_ever: Dictionary[String, bool] = {}  # 필 기억 — 루프를 넘는 대화 기록 (ever_talked)
@@ -40,8 +40,9 @@ func reset_loop(first_loop: bool) -> void:
 	doors.clear()
 	for r: Dictionary in Data.sheet("place"):
 		doors[str(r["id"])] = str(r.get("lock_init", "open"))
+	for r: Dictionary in Data.sheet("container"):
+		doors[str(r["id"])] = str(r.get("lock_init", "open"))  # 보관함 잠금 (BX11 · persist도 매 루프)
 	_reset_stats()
-	_reset_keys()
 	talked_today.clear()
 	chosen_today.clear()
 	met_today.clear()
@@ -84,22 +85,9 @@ func _reset_stats() -> void:
 		rels["%s>%s" % [r["from"], r["to"]]] = values
 
 
-func _reset_keys() -> void:
-	keys.clear()
-	for r: Dictionary in Data.sheet("item_init"):
-		var item: Dictionary = Data.row("item", str(r.get("item", "")))
-		if str(item.get("kind", "")) != "key":
-			continue
-		var holder: String = str(r["holder"])
-		if not keys.has(holder):
-			keys[holder] = PackedStringArray()
-		var places: Array = item.get("key_for", [])  # list:place → 배열
-		for p: Variant in places:
-			keys[holder].append(str(p))
-
-
+## 열쇠 = 지금 몸에 지닌 아이템 (KY4 · G6b — 전에는 처음 배치표만 봄)
 func has_key(who: String, place: String) -> bool:
-	return keys.has(who) and keys[who].has(place)
+	return items != null and items.has_key(who, place)
 
 
 ## 분 시작 기록 (TR13 단계 0)

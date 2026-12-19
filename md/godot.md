@@ -1,7 +1,7 @@
 # Godot 프로젝트 진행
 
 > 큰 순서: **① Godot 프로젝트 진행 → ② CSV 구조 확정 → ③ 시트 시스템(구글 시트) 만들기**
-> 지금 단계: **G6a 끝 (저장·책갈피 2026-12-19) → 다음 G6b 아이템 기초**
+> 지금 단계: **G6b-1 끝 (아이템 로직 2026-12-19) → 다음 G6b-2 아이템 화면**
 > Godot 작업을 시작할 때 이 파일부터 읽는다. 게임 규칙은 `md/system.md`에 있고, 여기서는 **규칙 번호만 가리킨다** (같은 내용을 두 곳에 쓰지 않음).
 
 ---
@@ -26,9 +26,11 @@
 | G5b | 3D 플레이 — 카메라·조작 · 필 위치 ↔ 시뮬레이션(`phil_cross`) · NPC 캡슐 보간 · [E] 상호작용 · 텍스트 UI 겹침 · 3D idle 봇 · `test_play3d` | ✅ 2026-12-18 | `bc59af6` |
 | G6a-1 | 저장 — 재실행 기록(SV3) · 자동 저장(SV1·SV5) · 프로필 3칸 · 타이틀 [이어하기] · 데이터가 바뀌면 06:00부터(SV6) · 3D 위치(SV4) · `test_save` | ✅ 2026-12-19 | `b1b3705` |
 | G6a-2 | 책갈피 — 저장·불러오기(되감기 `rewound`) · 대화 중 저장(BM9) · 레일 단계 5·6 · 봇 단계 1~6 끝까지 · 06:00 기상 반응(WK1) | ✅ 2026-12-19 | `0f80bea` |
-| G6b~g | 아이템 기초 · 교환(훔치기·목격) · 전투·죽음 · 엿듣기·일지·스탯 · 화면 정리(원형 메뉴·일시정지·설정·엔딩) · chaos 봇 (3장 G6 나누기) | ⬜ | |
+| G6b-1 | 아이템 로직 — 소지품·장착·바닥·보관함(`Items`) · 루프 초기화·persist 금고 · `has()`·`equipped()`·열쇠 실제 값 · 최종 스탯(CB4) · NPC 아이템 행동 · 필 줍기·버리기·사용·장착·보관함 · 재현·BM5 · `test_item` | ✅ 2026-12-19 | (이 커밋) |
+| G6b-2 | 아이템 화면 — 소지품 창 [I] · 보관함 창(교환 화면 뼈대) · 텍스트 "놓인 것" · 3D 바닥 상자·[E] 줍기 · 3D 버린 자리 저장 | ⬜ | |
+| G6c~g | 교환(훔치기·목격) · 전투·죽음 · 엿듣기·일지·스탯 · 화면 정리(원형 메뉴·일시정지·설정·엔딩) · chaos 봇 (3장 G6 나누기) | ⬜ | |
 
-**다음 할 일**: G6b 아이템 기초 → G6c … (사용자 결정 2026-12-19: G6를 먼저 끝내고, 해 보며 나온 고칠 점·버그는 그 뒤 한 번에 — 그동안 나온 것은 3장 "해 보고 나온 것"에 모으기만 함)
+**다음 할 일**: G6b-2 아이템 화면 → G6c … (사용자 결정 2026-12-19: G6를 먼저 끝내고, 해 보며 나온 고칠 점·버그는 그 뒤 한 번에 — 그동안 나온 것은 3장 "해 보고 나온 것"에 모으기만 함)
 
 ---
 
@@ -337,6 +339,44 @@ gd_project/
 - 확인용 인자: `--bookmark`(1번 칸에 저장하고 창) · `--rewind`(되감기 연출)
 - 시험 `test_save` 18개(+9): 책갈피 저장(잠김 → 해금 → 창 → 이름 · 레일 중 불러오기 막힘) · 파일 3칸 · 불러오기(루프 2 · `rewound` · 그 시각·장소 · `rail_stage` 6 · stage6 구간) · BM4 · 불러온 날 이어하기 · 대화 중 저장 → 그 대화에서 · BM13 · `rewind_to` 몸 상태 직접 · `talk_restore` 경로 직접 — 몸 상태 규칙·경로 복원을 끈 복사본에서 2개 실패
 
+**G6b 정할 점 ⭐14** (2026-12-19 사용자 "추천대로 G6b 진행해줘")
+1. 범위: 세상의 아이템(소지품·바닥·보관함) · 루프 초기화·`persist` 금고 · 조건식 실제 값 · NPC 아이템 행동 · 필 줍기·버리기·사용·장착 · 보관함(열기·꺼내기·넣기·따기·비밀번호) · 최종 스탯 · 소지품 화면 — 거래·상점·선물·훔치기·목격자는 G6c
+2. 담는 자리 `Items` 한 곳: 소지품·장착·바닥 · 열쇠 = 지금 몸에 지닌 것 (보관함 속 열쇠는 안 쳐 줌)
+3. 06:00마다 `item_init`대로 (`cond`는 그때 한 번) · `persist` 금고 내용물은 ①에 · 처음 내용물은 게임 시작 때 한 번
+4. 최종 스탯 = 기본값 + 장착 보너스 + `stat_mod` 상태 보정 → 조건식 `id.스탯`이 최종값을 읽음 · `set`은 기본값
+5. NPC `take`·`drop`·`give`·`equip`·`unequip`·`use` — `item_act_minutes`분 · 실패 코드 IA2 · 끝나는 순간 옮김 · 필이 먼저 하면 필이 이김
+6. 주인이 보는 앞의 보관함은 G6b에서 회색 "주인이 보고 있음" (훔치기 판정은 G6c)
+7. 보관함 화면 = 교환 화면 뼈대 (G6c가 거래·훔치기 모드를 더함)
+8. 소지품 화면 임시 [I]·🎒 (시간 정지 · 장착/해제·사용·버리기 · 사용 시간은 닫을 때 한 번에) — 일시정지 탭은 G6f
+9. 바닥 아이템: 텍스트 "놓인 것" [줍기] · 3D 작은 상자+이름표 · [E] 줍기 · 버린 자리 저장(SV4)
+10. 장착 모습(3D 모델)은 나중 — 소지품 화면에 표시만
+11. 필의 새 입력을 재실행 기록에 · 세상 요약에 아이템 · BM5 복제 방지
+12. `has()`·`take` 실패로 흐름이 바뀌는지 하루 비교·레일 봇으로 확인
+13. 새 시험 `test_item` + 화면 시험에 더함 · 끈 복사본 확인
+14. 둘로: G6b-1 로직 → G6b-2 화면
+
+**G6b-1 기록** (2026-12-19)
+- `scripts/core/items.gd` (`Items`, `Sim.items`): `bag`(사람·보관함 → {아이템: 개수}, 장착품 제외) · `worn`(사람 → {슬롯: 아이템}) · `ground`(장소 → [{item, n, spot, x, z}]) · `from_keep`(필이 persist 보관함에서 꺼내 든 것 — BM5)
+  - `reset(g)`: `item_init`대로 · 장소 holder = 바닥(spot이 `i_`가 아니면 `i_entry`) · `equipped` = 장착 · `cond_x`는 이때 한 번 · persist 보관함은 `g.boxes_seeded`면 ①의 `g.boxes`에서
+  - `count`(소지품 + 장착) · `slots_used`(stack까지 한 칸 · 장착품 안 셈) · `capacity`(필 `phil_slots` · 보관함 `capacity` · 그 밖 무한) · `fits` · `add` · `remove`(모자라면 장착품을 풀어서) · `equip`(같은 슬롯은 소지품으로) · `unequip` · `put_ground` · `take_ground` · `has_key`(지금 소지품·장착품의 `key_for`) · `bonus` · `kept_boxes`
+- 변환기: `item.bonus`·`stat_mod.bonus` → `bonus_x` [[스탯, 정수]] · `item.use_effect` → `use_effect_x`(효과 모양) — `rails.add_item_rewrites`
+- `WorldState.has_key` → `Items.has_key` (처음 배치표 열쇠 표 `keys` 없앰) · `doors`에 보관함 잠금(`lock_init`, 매 루프)
+- `GameState.boxes`·`boxes_seeded` (① 저장 · 데이터가 바뀌면 없어진 보관함·아이템은 버림 SV6) · `finish_day`가 금고 내용물을 넘김(사망도 PB10) · `end.스탯` = 최종값
+- 최종 스탯 `Sim.stat(who, 스탯)` (CB4): 기본값 + 장착 보너스 + `stat_mod`(조건 참) → `stat.csv` min~max · 조건식 `v(id, 스탯)`이 이 값을 읽음 · 상태 보정 조건 안에서 읽는 스탯은 보정 없이(고리 방지) · `ExprEval.run`이 식 안의 식 뒤에 `_me`를 되돌림
+- NPC 아이템 행동 (`RoutineRunner._begin_item`·`_finish_item`): 사전 실패 → `item_act_minutes`(use는 `use_minutes`) 뒤 옮김 · 바닥 take는 처음 놓인 것부터 · drop은 행의 spot이 `i_`면 그 자리 · give는 필이 가득 차면 발밑 · use는 효과를 자신에게(mem 효과는 오류 IA6) · NPC가 persist 보관함을 쓰면 오류(PB8) · `lock`·`unlock`이 보관함도 (seal은 오류 BX6)
+- 필 입력 (`Sim`, 모두 재실행 기록): `phil_pickup`(0분 · 가득 차면 안 주움) · `phil_drop(item, x, z)`(3D 자리 · 텍스트는 `i_entry`) · `phil_equip`·`phil_unequip`(0분) · `phil_use`(효과 · 1개 소모 · `use_minutes` 행동 중 · 집중 모드면 막힘) · `box_block` · `phil_box_unlock(box, key|pick|code)`(열쇠 0분 · 따기 최종 손재주 ≥ `lock_level` `pick_minutes` · 비밀번호 `unlock_cond` `box_minutes`) · `phil_box_move(box, 꺼냄, 넣음)`(칸 · `no_keep` · 장착품은 풀어서 · `box_minutes`)
+- 행동 대상 `target = item` = 이 장소 바닥 + 필의 소지품 · `player_action`의 `item` 칸이 있으면 그 아이템이 있어야 보임
+- 세상 요약에 아이템 · `rewind_to`: persist 보관함 = 지금 값 · 그 순간 거기서 꺼내 든 것은 소지품에서 뺌 (BM5)
+- **판단 (결정 대기 1)**: 차(`vehicle`) 안 보관함은 바로 붙은 장소에서도 차 문이 열려 있으면 손이 닿음 (`Sim.box_near`) — `npc_011` 브루스가 차 밖(`piano_acad_front`)에서 돈가방 칸을 꺼내고 넣는데 BX6 "같은 장소"면 `far`로 실패해서. 필도 같은 규칙
+- 실제 하루: 브루스 돈가방 검사 3번(11:40 · 11:47 · 18:03) 성공 · 하루 비교 117 그대로 · 레일 봇 단계 1~7 그대로 (`has()`가 실제 값이 되어도 막힘 없음) · 프랭크 야구 카드 줍기(`npc_007`)는 그 갈래를 안 타서 이번 하루엔 안 나옴
+- 데이터에 `no_keep` 아이템이 아직 없어 PB6은 코드만 (시험 없음)
+- 시험 `test_item` 29개: 처음 배치·조건식(has·equipped·key·보관함 상태) · 최종 스탯(장착·취함·자름) · 열쇠는 몸에 지닌 것 · NPC 행동(끝나는 순간 · 필이 먼저 · give 발밑 · equip·use · 잠김·far·unlock 뒤 take · PB8) · 필 조작(줍기·장착·버리기·사용·한도·item 칸) · 보관함(잠김·따기·꺼내고 넣기·주인 · 비밀번호·칸) · 루프 넘기기 · 재현 · BM5 · 실제 하루 — 열쇠·바닥 줍기·금고 넘기기·장착 보너스를 끈 복사본에서 9개 실패
+
+**G6b 결정 대기 ⭐**
+| # | 내용 | ⭐ 추천 |
+|---|---|---|
+| 1 | BX6은 "보관함은 같은 장소"인데 `npc_011` 브루스는 수송차 밖에서 돈가방 칸(`box_cash_truck_cargo`)을 씀 | 차(`vehicle`) 안 보관함은 바로 붙은 장소에서도, 차 문이 열려 있으면 (트렁크) — system BX6에 한 줄 더함 (지금 코드는 이대로) |
+
 ---
 
 ## 4. 구현 설계
@@ -383,6 +423,8 @@ gd_project/
 | 3D 플레이 시험 | `tests/test_play3d.tscn` — 3D + idle 봇 단계 1 · 직접 걷기 | RL14-3 | G5b |
 | 저장 | `scripts/core/save_store.gd` (`SaveStore` — 프로필 파일) · `Sim.replay_log`·`replay()`·`digest()` · `GameState.to_dict`·`from_dict` · `PlayText.save_now`·`load_game` | 6.4 SV | G6a-1 |
 | 저장 시험 | `tests/test_save.tscn` — 저장 폴더 `user://test_save/` | SV1~SV7 · BM | G6a-1 → G6a-2 |
+| 아이템 | `scripts/core/items.gd` (`Items`) · `Sim.stat`·`phil_pickup`·`phil_drop`·`phil_equip`·`phil_use`·`phil_box_*`·`box_near` · `RoutineRunner._begin_item`·`_finish_item` · `GameState.boxes` | 5.4 · 5.2 CB4 | G6b-1 |
+| 아이템 시험 | `tests/test_item.tscn` | 5.4 IN·IA·PI·BX·PB · CB4 · BM5 | G6b-1 |
 | 책갈피 | `scripts/core/bookmarks.gd` (`Bookmarks` — make·label·usable·rewind) · `Sim.bookmark_save`·`rewind_to`·`talk_restore`·`begin_day` · `RailRunner.start_after_rewind` · `PlayText` 책갈피 창·되감기 연출 | 6.4 BM · WK1 | G6a-2 |
 
 **1분 처리** (`Sim.step`) — 예약된 세계 변화 → 분 시작 기록 → 트리거(TR5~TR10) → 강제 시작(TR11) → 노드 실행(이벤트 → NPC, `sheet_num` 순) → 만남 기록 → 다음 분
@@ -563,6 +605,7 @@ gd_project/
 | 2026-12-19 | 재실행 기록의 자리 = 분 처리 횟수 (시각이 아님) | 집중 모드 대기·대화로 같은 분에 처리가 여러 번 불림 — 횟수까지 같아야 세상이 같음 |
 | 2026-12-19 | 책갈피 = 바탕 ① + 그 순간까지의 재실행 기록 · 불러오기 = 재현 뒤 기억만 지금 값으로 | 세상 전체를 저장하지 않음 · 저장 파일 이어하기와 같은 재현 코드 |
 | 2026-12-19 | 06:00 기상 반응 `mo001_wake`를 대화로 엶 (시간 안 흐름) | WK1·WK3 · 단계 5 책갈피 해금 줄이 여기 있음 |
+| 2026-12-19 | G6b 정할 점 ⭐14 (3장) · 아이템 상태는 `Items` 한 곳 · 열쇠 = 몸에 지닌 것 · 최종 스탯 함수 하나 | 거래·훔치기(G6c)·전투(G6d)가 같은 자리를 씀 |
 
 ---
 
