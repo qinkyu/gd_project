@@ -25,6 +25,7 @@ func _ready() -> void:
 	_combat_screen()
 	_end_screen()
 	_overhear_screen()
+	_journal_screen()
 	print("플레이 화면 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -637,4 +638,39 @@ func _overhear_screen() -> void:
 			break
 	_check(whisper and red and green and opened and play.overlay == "" and bool(s.world.mem.get("frank_crush", false)) and s.now == s.phil.busy_until and s.now >= 11 * 60 + 39,
 		"🗨 소곤소곤 말풍선 · [👂 엿듣기 🟢브루스 🔴프랭크] → 은신 50이면 🟢 · 그래픽 노블 창(시간 멈춤) → 끝까지 → frank_crush · 노드 끝 %s까지 한 번에 (7.2·OH5)" % Sim.clock(s.now))
+	_close(play)
+
+
+func _box_text(play: PlayText) -> String:
+	var out: String = ""
+	for c: Node in play._it_box.get_children():
+		if c is Label:
+			out += (c as Label).text + "\n"
+	return out
+
+
+## G6e-3 일지 창 [📔 J] (탭 "N번째 아침" · 오늘 맨 앞) · 스탯 창 [📊 K] (값 / 상한 · 오늘 +n/3)
+func _journal_screen() -> void:
+	var play: PlayText = _open(false)
+	play.set_speed(0)
+	play.game.mem["rail_stage"] = 7
+	play.game.loop = 2
+	play.game.journal.append({"loop": 1, "time": 9 * 60, "place": "restaurant", "who": "lucy", "text": "지난 루프에 적은 줄"})
+	play._start_day()
+	var s: Sim = play.sim
+	s.journal_add(6 * 60, "phil", "오늘 적은 줄", "t1")
+	play.open_journal()
+	var today: String = _box_text(play)
+	var tabs: bool = play.item_buttons.has("tab:-1") and play.item_buttons.has("tab:1") and (play.item_buttons["tab:-1"] as Button).text.contains("2번째 아침")
+	(play.item_buttons["tab:1"] as Button).pressed.emit()
+	var past: String = _box_text(play)
+	_check(play.paused() and tabs and today.contains("오늘 적은 줄") and past.contains("지난 루프에 적은 줄") and past.contains("09:00"),
+		"[📔 일지] 창(시간 멈춤) · 탭 「2번째 아침 (오늘)」·「1번째 아침」 · 시간 순 \"HH:MM 장소 — 문장\" (JN7·WK12)")
+	play.close_items()
+	s.trade.grow("speech", 2, "시험")
+	play.open_stats()
+	var st: String = _box_text(play)
+	_check(play.item_open == "stats" and st.contains("화술 %d / %d (오늘 +2/%d)" % [s.stat("phil", "speech"), s.trade.cap("speech"), Data.cfg_int("grow_cap_per_loop")]) and not st.contains("호감도"),
+		"[📊 스탯] 창 — 필 스탯만 그룹별 · 값 / 상한 · 오늘 +2/3 (GR4) · 관계는 안 보임")
+	play.close_items()
 	_close(play)

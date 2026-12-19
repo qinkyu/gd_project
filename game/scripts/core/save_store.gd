@@ -9,7 +9,7 @@ extends RefCounted
 ## 값 사전은 JSON.from_native로 감쌈 — 정수·실수·Packed 배열이 그대로 돌아옴
 ## 화면 사이 전달: 타이틀이 profile·load_request·mode를 정하고 플레이 화면이 읽음
 
-const VERSION: int = 1
+const VERSION: int = 2  # 2 = 일지(game.journal) 더함 (G6e-3 · 옛 저장은 빈 일지로 읽음)
 
 static var profile: int = -1  # 플레이 화면이 쓸 프로필 (-1 = 저장 안 함 — 시험·화면 확인)
 static var load_request: bool = false  # 플레이 화면이 이 프로필을 불러와 시작

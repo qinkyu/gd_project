@@ -19,6 +19,7 @@ var combat: Combat  # 타격·맞은 반응·실시간 전투·기절 (5.2 · G6
 var overhear: Overhear  # 말풍선·그래픽 노블 엿듣기 (7.2 · OH · G6e)
 var journal_today: Array[Dictionary] = []  # 이 루프의 일지 {time, place, who, text} (4.13 JN · 화면·저장은 G6e-3)
 var _journal_keys: Dictionary = {}  # 같은 것은 한 루프에 한 번 (JN5·JN13)
+var journal_replayed: Array[Dictionary] = []  # 책갈피로 되감을 때 재현한 구간의 일지 (몽타주 · JN15 — 일지에는 안 남음)
 var end_reason: String = ""  # 그 자리에서 끝난 하루 — died · suicide (LE3 · 남은 시간은 진행하지 않음)
 var eval: ExprEval
 var runner: RoutineRunner
@@ -259,6 +260,7 @@ func _step_body() -> bool:
 	groups.sync()
 	_update_met()
 	overhear.minute_end()  # 말풍선 — 이번 분의 줄을 같은 공간의 필이 들음 (7.2 · 위치가 정해진 뒤)
+	_journal_watch()
 	# 4-2. 이번 분에 요청된 필과의 대화 — 모든 노드를 처리한 뒤 엶 (자동·화면 모드 결과가 같게)
 	if not talk_req.is_empty():
 		_open_talk()
@@ -335,6 +337,8 @@ func finish_talk() -> void:
 			owner.busy_until += n
 		if talk.result == "fail":
 			owner.talk_fail = talk.fail_code if talk.fail_code != "" else "dlg_failed"  # PT5
+	for j: String in talk.journal:
+		journal_add(int(talk_req["at"]), str(talk_req["owner"]), j, "dlg|%s|%s" % [talk.id, j])  # 대사 일지 (JN9~JN11)
 	talks.append("%s 대화 끝 %s — %s%s · %d분 (%d줄)" % [clock(int(talk_req["at"])), talk.id, talk.result,
 		"" if talk.fail_code == "" else " " + talk.fail_code, n, talk.lines])
 	if not trade.negotiating.is_empty():
@@ -786,6 +790,7 @@ func _do_act(row: Dictionary, target: String, kind: String) -> void:
 	log_event(phil, "%s %s%s · %d분" % ["행동" if kind == "act" else "상황 행동", id, "" if target == "" else " → " + target, m])
 	for key: String in ["%s|%s" % [id, target], "%s|" % id]:
 		world.acted_today[key] = true
+	journal_add(now, phil.id, journal_text(str(row.get("journal", "")), target), "act|%s|%s" % [id, target])  # 필 혼자 한 일 (PA8 · JN8)
 	match str(row.get("witness", "")):
 		"always":
 			saw_always(id, target)
@@ -1195,12 +1200,53 @@ func _negotiate_done() -> void:
 
 # ── 일지 (4.13 JN · G6e) ──
 
-## 일지 한 줄 — 시각 = 노드·대화 시작 (JN2·JN11) · key가 같으면 한 루프에 한 번 (JN5·JN13)
+## 일지 한 줄 — 시각 = 노드·대화 시작 (JN2·JN11) · key가 같으면 한 루프에 한 번 (JN5·JN13) · 플레이어 모드에서만 (대역 필은 안 씀)
 func journal_add(time: int, who: String, text: String, key: String) -> void:
-	if text == "" or _journal_keys.has(key):
+	if text == "" or _journal_keys.has(key) or phil_mode != "player":
 		return
 	_journal_keys[key] = true
 	journal_today.append({"time": time, "place": phil.place, "who": who, "text": text})
+
+
+## 시간 순 (JN2 — 같은 시각은 기록한 순서)
+static func journal_sorted(list: Array[Dictionary]) -> Array[Dictionary]:
+	var idx: Array = range(list.size())
+	idx.sort_custom(func(x: int, y: int) -> bool: return int(list[x]["time"]) < int(list[y]["time"]) or (int(list[x]["time"]) == int(list[y]["time"]) and x < y))
+	var out: Array[Dictionary] = []
+	for i: int in idx:
+		out.append(list[i])
+	return out
+
+
+## {target} → 이름 (행동 행의 journal "{target}를 때렸다")
+func journal_text(text: String, target: String) -> String:
+	if target == "":
+		return text
+	var n: String = str(Data.row("character", target).get("name", ""))
+	if n == "":
+		n = str(Data.row("item", target).get("name", Data.row("place", target).get("name", target)))
+	return text.replace("{target}", n)
+
+
+## 필과 같은 공간인가 (RM9 · 지금 상태 · 같은 길 포함)
+func same_space(id: String) -> bool:
+	var a: ActorState = actor(id)
+	if a == null:
+		return false
+	var sa: Dictionary = a.public_state()
+	var sp: Dictionary = phil.public_state()
+	return bool(sa["shown"]) and bool(sp["shown"]) and _spot(sa) == _spot(sp)
+
+
+## 분 처리 끝 — 일지 칸이 있는 노드를 필과 같은 공간에서 진행 중이면 표시 (JN1 "한 번이라도")
+func _journal_watch() -> void:
+	if phil_mode != "player":
+		return
+	for a: ActorState in actors:
+		if a.phase != ActorState.Phase.RUNNING or a.pc < 0 or a.pc >= a.rows.size():
+			continue
+		if str(a.rows[a.pc].get("journal", "")) != "" and same_space(a.id):
+			a.jn_seen = "%d|%d" % [a.pc, a.began]
 
 
 # ── 엿듣기 (7.2 · OH · G6e) — 재실행 기록 ──
@@ -1310,6 +1356,8 @@ func _end_now(reason: String, row: Dictionary) -> void:
 	end_reason = reason
 	combat.stop()
 	log_event(phil, "하루가 끝남 — %s (%s)" % [reason, str(row.get("id", ""))])
+	if reason == "suicide":
+		journal_add(now, phil.id, str(row.get("journal", "")), "end")  # SD7 — 끝난 루프의 마지막 줄 (사고 사망은 상황 행동이 이미 씀)
 	world.acted_today["%s|" % str(row.get("id", ""))] = true
 
 
@@ -1520,6 +1568,12 @@ func bookmark_save() -> void:
 ## 세상(인물·변수·문)과 필 몸의 상태(BODY_STATS)는 책갈피 순간 그대로 · 레일은 바뀐 기억으로 다시 켬
 func rewind_to(g: GameState) -> void:
 	_rec("rewind", [g.to_dict()])
+	# JN15 — 재현 구간은 일지에 남기지 않음 · 첫 줄 고정 문구 → 그 뒤는 불러온 순간부터 (재현 구간 일지는 몽타주로)
+	journal_replayed = journal_sorted(journal_today)
+	journal_today.clear()
+	_journal_keys.clear()
+	if phil_mode == "player":
+		journal_today.append({"time": now, "place": phil.place, "who": phil.id, "text": "기억을 따라 %s까지 같은 하루를 보냈다" % clock(now)})
 	game = g
 	loop = g.loop
 	world.mem.clear()

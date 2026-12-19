@@ -24,7 +24,8 @@ var bookmarks: Array = []  # 책갈피 칸 (bookmark_slots개 · 빈 칸 = 빈 �
 var bookmark_open: bool = false  # 책갈피 창 — 떠 있는 동안 시간 멈춤 (대화 창 위에도 뜸 BM9)
 var bookmark_buttons: Dictionary = {}  # 시험용 "save0"·"load0"·"erase0"·"close" → Button
 var day_game0: Dictionary = {}  # 이 하루를 시작한 ① (책갈피 BM2 · 되감기로 시작한 날이면 그 바탕)
-var item_open: String = ""  # "" · "bag"(소지품 창 PI2) · 보관함 id(보관함 창 BX7) · "trade:인물"·"steal:인물"(교환 화면 XC) — 떠 있는 동안 시간 멈춤
+var journal_tab: int = -1  # 일지 창에서 보는 루프 (-1 = 오늘 · JN7)
+var item_open: String = ""  # "" · "bag"(소지품 창 PI2) · "journal"(일지 J) · "stats"(스탯 K) · 보관함 id(보관함 창 BX7) · "trade:인물"·"steal:인물"(교환 화면 XC) — 떠 있는 동안 시간 멈춤
 var xc_moves: Array[Dictionary] = []  # 거래 이동 목록 [{item, n, dir: buy·sell·gift, shop}] (훔치기는 box_take·box_put)
 var xc_preview: Dictionary = {}  # 마지막 게이지·목격자 미리 보기 (시험용 · WT6)
 var _reopen_trade: String = ""  # 협상 대화가 끝나면 다시 열 거래 상대 (SH10)
@@ -183,6 +184,10 @@ func _ready() -> void:
 			if overlay == "overhear":
 				panel._ov_next(true)
 		refresh()
+	if args.has("--journal"):
+		open_journal()  # 화면 확인용: 일지 창 (--to와 함께 · 그때까지의 일지)
+	if args.has("--stats"):
+		open_stats()  # 화면 확인용: 스탯 창
 	var ei: int = args.find("--end")
 	if ei >= 0 and ei + 1 < args.size():  # 화면 확인용: 스스로 죽음 확인 창 (SD2)
 		sim.items.add("phil", "medicine", 3)
@@ -947,6 +952,8 @@ func _build_ui() -> void:
 	top.add_child(_loop_label)
 	_btn(top, "🎒 소지품 [I]", func() -> void: open_bag())
 	_btn(top, "📖 책갈피 [B]", func() -> void: open_bookmarks())
+	_btn(top, "📔 일지 [J]", func() -> void: open_journal())
+	_btn(top, "📊 스탯 [K]", func() -> void: open_stats())
 	for s: int in SPEEDS:
 		var sp: int = s
 		var b: Button = _btn(top, "⏸" if s == 0 else "×%d" % s, func() -> void: set_speed(sp))
@@ -1105,6 +1112,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				close_items()
 			else:
 				open_bag()
+		KEY_J:
+			if item_open == "journal":
+				close_items()
+			elif item_open == "":
+				open_journal()
+		KEY_K:
+			if item_open == "stats":
+				close_items()
+			elif item_open == "":
+				open_stats()
 
 
 func _fit_bookmarks() -> void:
@@ -1296,6 +1313,10 @@ func _start_montage() -> void:
 	note.text = "기억을 따라 같은 하루를 보낸다……"
 	note.add_theme_color_override("font_color", Color(0.65, 0.7, 0.8))
 	_day_box.add_child(note)
+	var mem: Label = Label.new()  # 몽타주 — 재현한 구간의 일지 줄이 시계와 함께 지나감 (G6a ⭐5 · JN15)
+	mem.name = "MontageJournal"
+	mem.add_theme_color_override("font_color", Color(0.85, 0.85, 0.75))
+	_day_box.add_child(mem)
 	_montage_step(0.0)
 
 
@@ -1312,8 +1333,16 @@ func _montage_step(delta: float) -> void:
 	var total: float = maxf(0.01, Data.cfg_float("bookmark_montage_sec"))
 	var t: float = clampf(_montage_t / total, 0.0, 1.0)
 	var c: Label = _day_box.get_node_or_null("MontageClock")
+	var at: int = int(lerpf(float(sim.day_start), float(sim.now), t))
 	if c != null:
-		c.text = "🕰 " + Sim.clock(int(lerpf(float(sim.day_start), float(sim.now), t)))
+		c.text = "🕰 " + Sim.clock(at)
+	var mj: Label = _day_box.get_node_or_null("MontageJournal")
+	if mj != null:
+		var shown: PackedStringArray = []
+		for j: Dictionary in sim.journal_replayed:
+			if int(j["time"]) <= at:
+				shown.append("%s  %s" % [Sim.clock(int(j["time"])), j["text"]])
+		mj.text = "\n".join(shown.slice(maxi(0, shown.size() - 5)))
 	if t >= 1.0:
 		finish_montage()
 
@@ -1406,9 +1435,13 @@ func _render_items() -> void:
 		_render_steal(item_open.substr(6))
 	elif item_open.begins_with("end:"):
 		_render_end(item_open.substr(4))
+	elif item_open == "journal":
+		_render_journal()
+	elif item_open == "stats":
+		_render_stats()
 	else:
 		_render_box(item_open)
-	var close: Button = _btn(_it_box, "닫기 [I]" if item_open == "bag" else "닫기", func() -> void: close_items())
+	var close: Button = _btn(_it_box, {"bag": "닫기 [I]", "journal": "닫기 [J]", "stats": "닫기 [K]"}.get(item_open, "닫기"), func() -> void: close_items())
 	item_buttons["close"] = close
 	refresh()
 
@@ -1650,6 +1683,103 @@ func _box_unlock(box: String, how: String) -> void:
 # ── 교환 화면 — 거래·훔치기 (5.4 XC·TD·ST·SH9 · 5.5 WT6 · G6c-2) ──
 
 ## 거래 열기 — 열 수 없으면 이유 · 신뢰가 낮으면 거절 bark (TD6)
+# ── 일지 (4.13 JN7 · WK12 · G6e-3) ──
+
+## 일지 창 — 떠 있는 동안 시간 멈춤 · 탭 = 루프 ("N번째 아침" · 오늘이 맨 앞) · 시간 순 "HH:MM 장소 — 문장"
+func open_journal() -> void:
+	if sim == null or overlay != "" or day_over:
+		return
+	item_open = "journal"
+	journal_tab = -1
+	_render_items()
+
+
+## 탭 목록 — [-1(오늘), 지난 루프들 최근 것부터]
+func journal_tabs() -> Array[int]:
+	var out: Array[int] = [-1]
+	var seen: Dictionary = {}
+	for j: Dictionary in game.journal:
+		seen[int(j["loop"])] = true
+	var loops: Array = seen.keys()
+	loops.sort()
+	loops.reverse()
+	for l: Variant in loops:
+		out.append(int(l))
+	return out
+
+
+## 그 탭의 줄 (오늘 = 지금 루프 진행 중인 일지)
+func journal_lines(tab: int) -> Array[Dictionary]:
+	if tab < 0:
+		return Sim.journal_sorted(sim.journal_today)
+	var out: Array[Dictionary] = []
+	for j: Dictionary in game.journal:
+		if int(j["loop"]) == tab:
+			out.append(j)
+	return out
+
+
+func _render_journal() -> void:
+	_it_head("📔 일지")
+	var tabs: HFlowContainer = HFlowContainer.new()
+	_it_box.add_child(tabs)
+	for t: int in journal_tabs():
+		var tab: int = t
+		var b: Button = _btn(tabs, "%d번째 아침%s" % [game.loop if t < 0 else t, " (오늘)" if t < 0 else ""], func() -> void:
+			journal_tab = tab
+			_render_items())
+		b.toggle_mode = true
+		b.button_pressed = t == journal_tab
+		item_buttons["tab:%d" % t] = b
+	var lines: Array[Dictionary] = journal_lines(journal_tab)
+	if lines.is_empty():
+		_it_note(_it_box, "아직 적은 것이 없다.")
+	for j: Dictionary in lines:
+		_it_note(_it_box, "%s  %s — %s" % [Sim.clock(int(j["time"])), PlayNames.place(str(j["place"])), j["text"]], Color(0.9, 0.9, 0.85))
+
+
+# ── 스탯 화면 (4.17 · GR4 · G6e-3) ──
+
+## 필 스탯만 (관계 = NPC 마음은 보이지 않음) · 값 / 상한 · 성장 한도가 있는 것(전투·기술)은 오늘 +n/루프 한도
+func open_stats() -> void:
+	if sim == null or overlay != "" or day_over:
+		return
+	item_open = "stats"
+	_render_items()
+
+
+func _render_stats() -> void:
+	_it_head("📊 필의 스탯")
+	var groups: Array = [["mind", "마음"], ["body", "몸"], ["combat", "전투"], ["skill", "기술"], ["asset", "자산"]]
+	for g: Array in groups:
+		var lines: PackedStringArray = []
+		for r: Dictionary in Data.sheet("stat"):
+			if str(r.get("kind", "")) != "stat" or str(r.get("group", "")) != str(g[0]):
+				continue
+			lines.append(stat_line(str(r["id"])))
+		if lines.is_empty():
+			continue
+		var head: Label = _it_note(_it_box, str(g[1]), Color(0.7, 0.8, 1.0))
+		head.add_theme_font_size_override("font_size", 18)
+		_it_note(_it_box, "   ".join(lines), Color(0.9, 0.9, 0.85))
+
+
+## 한 줄 "화술 35 / 60 (오늘 +2/3)" — 상한 = phil_cap (GR3) · 오늘 성장은 전투·기술만 (GR1·GR2)
+func stat_line(id: String) -> String:
+	var r: Dictionary = Data.row("stat", id)
+	var out: String = "%s %d" % [str(r.get("name", id)), sim.stat("phil", id)]
+	if str(r.get("group", "")) == "asset":
+		return out
+	if sim.trade.cap(id) <= 0:
+		return "%s — 아직 배우지 않음" % str(r.get("name", id))  # 상한 0 = 누군가 가르쳐 줘야 열림 (GR3)
+	out += " / %d" % sim.trade.cap(id)
+	if str(r.get("group", "")) in ["combat", "skill"]:
+		var g: int = int(sim.trade.grown.get(id, 0))
+		if g > 0:
+			out += " (오늘 +%d/%d)" % [g, Data.cfg_int("grow_cap_per_loop")]
+	return out
+
+
 # ── 스스로 고르는 끝 (SD1~SD6 · G6d-2) ──
 
 ## 확인 창 한 번 (SD2) — 떠 있는 동안 시간 멈춤

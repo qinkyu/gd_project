@@ -242,6 +242,7 @@ func _hit_effects(target: String, act: String) -> void:
 	Effects.apply_all(sim, row.get("effect_x", []), sim.phil.id, target, "타격 %s" % act)
 	for key: String in ["%s|%s" % [act, target], "%s|" % act]:
 		sim.world.acted_today[key] = true
+	sim.journal_add(sim.now, sim.phil.id, sim.journal_text(str(row.get("journal", "")), target), "act|%s|%s" % [act, target])  # PA8
 	sim.saw_always(act, target)
 
 

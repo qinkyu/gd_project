@@ -14,6 +14,7 @@ var phil_stats: Dictionary = {}  # 필 스탯 기본값 (빈 사전 = stat.csv d
 var endings_seen: PackedStringArray = []  # 본 엔딩 (ED5 — 엔딩 목록)
 var history: PackedStringArray = []  # "루프 N — reason · 단계 a → b · 엔딩" (보고·화면)
 var boxes: Dictionary = {}  # persist 보관함 → {아이템: 개수} (PB1 · LP5)
+var journal: Array[Dictionary] = []  # 필의 일지 — 끝난 루프들 {loop, time, place, who, text} (4.13 JN7 · 지우지 않음)
 var boxes_seeded: bool = false  # persist 보관함 처음 내용물을 이미 넣었나 (PB4 — 게임 시작 때 한 번만)
 
 
@@ -81,6 +82,10 @@ func finish_day(sim: Sim, reason: String = "") -> Dictionary:
 	ends[reason] = int(ends.get(reason, 0)) + 1
 	last_end = end
 	phil_stats = next_stats
+	for j: Dictionary in Sim.journal_sorted(sim.journal_today):
+		var e: Dictionary = j.duplicate()
+		e["loop"] = loop
+		journal.append(e)  # JN7 — 루프가 바뀌어도 지우지 않음
 	history.append("루프 %d — %s · 단계 %s → %s%s" % [loop, reason, str(stage_before), str(mem.get("rail_stage", "?")),
 		"" if str(end["ending"]) == "" else " · 엔딩 " + str(end["ending"])])
 	loop += 1
@@ -92,7 +97,8 @@ func finish_day(sim: Sim, reason: String = "") -> Dictionary:
 func to_dict() -> Dictionary:
 	return {"loop": loop, "mem": mem.duplicate(true), "talked_ever": talked_ever.duplicate(), "chosen_ever": chosen_ever.duplicate(),
 		"ends": ends.duplicate(), "last_end": last_end.duplicate(true), "phil_stats": phil_stats.duplicate(true),
-		"endings_seen": endings_seen.duplicate(), "history": history.duplicate(), "boxes": boxes.duplicate(true), "boxes_seeded": boxes_seeded}
+		"endings_seen": endings_seen.duplicate(), "history": history.duplicate(), "boxes": boxes.duplicate(true), "boxes_seeded": boxes_seeded,
+		"journal": journal.duplicate(true)}
 
 
 ## same_data = 데이터 해시가 같은가 — 다르면 없어진 기억 변수는 버리고 경고 (SV6 — id 기준으로 유지)
@@ -113,6 +119,8 @@ static func from_dict(d: Dictionary, same_data: bool = true, warnings: PackedStr
 	g.endings_seen = PackedStringArray(d.get("endings_seen", []))
 	g.history = PackedStringArray(d.get("history", []))
 	g.boxes_seeded = bool(d.get("boxes_seeded", false))
+	for j: Variant in d.get("journal", []):
+		g.journal.append((j as Dictionary).duplicate())
 	var bx: Dictionary = d.get("boxes", {})
 	for b: Variant in bx:
 		if not same_data and Data.row("container", str(b)).is_empty():

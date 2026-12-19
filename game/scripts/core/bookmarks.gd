@@ -12,16 +12,25 @@ static func make(sim: Sim, game0: Dictionary, start_now: bool) -> Dictionary:
 		talk = {"dlg": sim.talk.id, "path": Array(sim.talk.path), "with": str(sim.talk_req.get("owner", ""))}
 	return {"game0": game0.duplicate(true), "log": sim.replay_log.duplicate(true), "steps": sim.step_count, "digest": sim.digest(),
 		"now": sim.now, "loop": sim.loop, "place": sim.phil.place, "talk": talk, "talk_auto": sim.talk_auto, "start_now": start_now,
-		"wake": sim._begun, "data_hash": Data.data_hash, "saved_unix": int(Time.get_unix_time_from_system())}
+		"wake": sim._begun, "jn": _last_journal(sim), "data_hash": Data.data_hash, "saved_unix": int(Time.get_unix_time_from_system())}
 
 
-## 책갈피 이름 (BM8 — G6a ⭐7: 루프 · 시각 · 장소 · 대화 상대 · 일지 마지막 줄은 G6e)
+## 그 순간까지의 일지 마지막 줄 (BM8 · G6e-3)
+static func _last_journal(sim: Sim) -> String:
+	var j: Array[Dictionary] = Sim.journal_sorted(sim.journal_today)
+	return str(j[j.size() - 1]["text"]) if not j.is_empty() else ""
+
+
+## 책갈피 이름 (BM8 — G6a ⭐7: 루프 · 시각 · 장소 · 대화 상대 · 일지 마지막 줄 G6e-3)
 static func label(bm: Dictionary) -> String:
 	if bm.is_empty():
 		return "비어 있음"
 	var out: String = "루프 %d · %s · %s" % [int(bm.get("loop", 0)), Sim.clock(int(bm.get("now", 0))), PlayNames.place(str(bm.get("place", "")))]
 	if bm.get("talk") is Dictionary:
 		out += " · %s와 대화 중" % PlayNames.person(str((bm["talk"] as Dictionary).get("with", "")))
+	var jn: String = str(bm.get("jn", ""))
+	if jn != "":
+		out += " · 「%s」" % (jn if jn.length() <= 24 else jn.substr(0, 23) + "…")
 	if not usable(bm):
 		out += " · 기억이 흐려짐"
 	return out

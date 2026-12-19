@@ -308,6 +308,7 @@ func _begin_time(a: ActorState, r: Dictionary, act: String) -> bool:
 ## 필이 대상인 행동 — 곁에 없으면 absent (FA2) · escort·command는 필 대역 모드대로 (FA4) · 나머지는 받아 준 것으로
 ## 이벤트는 actor가 필 곁에 있어야 함 (ET4)
 func _begin_player(a: ActorState, r: Dictionary, act: String) -> bool:
+	a.jn_seen = "%d|%d" % [a.pc, a.began]  # 필이 직접 참여한 노드는 늘 일지 (JN1)
 	var who: String = a.id
 	if a.is_event and str(r.get("actor", "")) != "":
 		who = str(r.get("actor", ""))
@@ -600,6 +601,7 @@ func _self(a: ActorState, who: String) -> String:
 
 
 func _success(a: ActorState, r: Dictionary) -> bool:
+	_journal_node(a, r)
 	if str(r.get("action", "")) == "talk":
 		if a.ov != null and a.ov_pc == a.pc:
 			a.ov.commit()  # NPC끼리 대화 효과 — talk 노드가 끝날 때 (DC1)
@@ -663,6 +665,15 @@ func tick_return(a: ActorState) -> bool:
 	if a.busy_until < 0:
 		return _success(a, row)
 	return _tick(a, row)
+
+
+## 노드 일지 (JN1·JN4·JN6) — 성공 + 노드 동안 한 번이라도 필과 같은 공간 · 공동 구간 참여자 join은 쓰지 않음 (주관자 것만)
+func _journal_node(a: ActorState, r: Dictionary) -> void:
+	var text: String = str(r.get("journal", ""))
+	if text == "" or str(r.get("action", "")) == "join":
+		return
+	if a.jn_seen == "%d|%d" % [a.pc, a.began] or sim.same_space(a.id):
+		sim.journal_add(a.began, a.id, text, "node|%s:%s" % [a.sheet, str(r.get("_line", a.pc))])
 
 
 func fail_at(a: ActorState, r: Dictionary, code: String, who: String = "") -> bool:

@@ -73,6 +73,7 @@ var talk_wait: bool = false  # 이 노드가 연 대화(interrupt·command·esco
 var talk_fail: String = ""  # 대화가 ->fail로 끝남 → 대화가 끝나는 분에 노드 fail (PT5)
 var ov: DialogueRunner = null  # NPC끼리 talk 노드의 대화 — 시작할 때 갈래 확정 · 성공으로 끝날 때 commit (DC1·DC2)
 var ov_pc: int = -1
+var jn_seen: String = ""  # 일지 JN1 — 이 노드("pc|시작 시각") 동안 필과 한 번이라도 같은 공간이었음
 
 
 func setup_rows(sheet_name: String) -> void:
