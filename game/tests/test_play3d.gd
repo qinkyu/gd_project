@@ -28,6 +28,7 @@ func _ready() -> void:
 	await _sleep_e()
 	await _items_3d()
 	await _combat_3d()
+	await _bubble_3d()
 	print("3D 플레이 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -439,4 +440,32 @@ func _combat_3d() -> void:
 	var fled: bool = Array(s.combat.lines).any(func(l: String) -> bool: return l.contains("fled"))
 	_check(fled and s.combat.foe == "" and frank.node() != "on__fight", "%dm 넘게 떨어짐 → 벗어남(fled) → 프랭크 노드 fail (CB6)" % Data.cfg_int("flee_distance"))
 	play.speed = 0
+	_close(p3)
+
+
+func _bubble_3d() -> void:
+	print("7. 말풍선 — 머리 위")
+	var p3: Play3D = await _open(false)
+	var play: PlayText = p3.play
+	play.game.mem["rail_stage"] = 7
+	play._start_day()
+	var s: Sim = play.sim
+	var guard: int = 0
+	while s.now < 11 * 60 + 29 and guard < 3000:
+		guard += 1
+		if play.overlay != "":
+			if not _press_panel(play):
+				play.panel.close()
+		else:
+			play.advance()
+	s.phil.place = s.actor("bruce").place
+	s.phil.take_snapshot()
+	p3._snap_phil()
+	var n: int = 0
+	while n < 10 and not s.overhear.bubbles.any(func(b: Dictionary) -> bool: return str(b["who"]) == "bruce" and int(b["t"]) == s.now - 1):
+		n += 1
+		play.advance()
+	p3._update_view(0.016)
+	var l: Label3D = p3.npc_nodes["bruce"].get_node("Bubble")
+	_check(l.text.contains("소곤소곤"), "들린 줄이 말하는 사람(브루스) 머리 위에 — 「%s」" % l.text)
 	_close(p3)

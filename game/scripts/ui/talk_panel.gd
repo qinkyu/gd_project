@@ -9,6 +9,10 @@ signal closed
 var sim: Sim
 var runner: DialogueRunner
 var lines_shown: int = 0
+var ov_mode: bool = false  # 그래픽 노블 엿듣기 (7.2 · G6e-2) — runner 없이 sim.overhear.session_lines()를 한 줄씩
+var ov_read: int = 0  # 읽은 줄 수 (나올 때 phil_overhear_done)
+var _ov_lines: Array = []
+var _ov_talk: bool = false  # 끼어들기 가능 (노드에 talk_id)
 var _title: Label
 var _log: RichTextLabel
 var _buttons: VBoxContainer
@@ -30,8 +34,49 @@ func _init() -> void:
 	add_child(_buttons)
 
 
+## 그래픽 노블 엿듣기 (7.2) — 앞부분은 흐리게(말풍선으로 들은 줄만) · 지금 줄부터 [다음] · [나가기]·[끼어들기] · 시간 정지
+func open_overhear(owner: Sim, members: PackedStringArray, can_talk: bool) -> void:
+	sim = owner
+	runner = null
+	ov_mode = true
+	ov_read = 0
+	_ov_talk = can_talk
+	lines_shown = 0
+	_log.clear()
+	var names: PackedStringArray = []
+	for m: String in members:
+		names.append(PlayNames.person(m))
+	_title.text = "👂 엿듣기 — %s" % "·".join(names)
+	var l: Dictionary = sim.overhear.session_lines()
+	var missed: bool = false
+	for p: Dictionary in l["past"]:
+		if bool(p["heard"]):
+			_log.append_text("[color=#777777]%s  %s[/color]\n" % [PlayNames.person(str(p["who"])), str(p["text"])])
+		elif not missed:
+			missed = true
+			_log.append_text("[color=#777777][i](앞부분은 놓침)[/i][/color]\n")
+	_ov_lines = l["now"]
+	_ov_next(false)
+
+
+func _ov_next(read: bool) -> void:
+	_clear_buttons()
+	if read and ov_read < _ov_lines.size():
+		var ln: Dictionary = _ov_lines[ov_read]
+		ov_read += 1
+		_line({"who": str(ln["who"]), "text": str(ln["text"])})
+	if ov_read < _ov_lines.size():
+		_button("▶ 다음", func() -> void: _ov_next(true)).set_meta("open", true)
+	else:
+		_log.append_text("[color=gray]■ 대화가 끝남[/color]\n")
+	_button("나가기" if ov_read < _ov_lines.size() else "닫기", func() -> void: close()).set_meta("open", ov_read >= _ov_lines.size())
+	if _ov_talk:
+		_button("💬 끼어들기", func() -> void: close(true))
+
+
 ## 지금 열린 대화(sim.talk)나 컷신(sim.cut)을 보임
 func open(owner: Sim) -> void:
+	ov_mode = false
 	sim = owner
 	runner = sim.cut if sim.cut != null else sim.talk
 	lines_shown = 0
@@ -114,8 +159,13 @@ func _end(s: Dictionary) -> void:
 	_button("닫기", func() -> void: close()).set_meta("open", true)
 
 
-func close() -> void:
+func close(interject: bool = false) -> void:
 	if sim == null:
+		return
+	if ov_mode:
+		ov_mode = false
+		sim.phil_overhear_done(ov_read, interject)  # 읽은 만큼 시간 (DC8) · 끼어들기면 talk_id 대화가 열림 (DC6)
+		closed.emit()
 		return
 	if runner.is_cut:
 		sim.finish_cut()

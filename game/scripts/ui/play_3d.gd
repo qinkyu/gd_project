@@ -165,6 +165,18 @@ func _figure(label: String, c: Color) -> Node3D:
 	hp.no_depth_test = true
 	hp.modulate = Color(1.0, 0.45, 0.4)
 	root.add_child(hp)
+	var bub: Label3D = Label3D.new()  # 머리 위 말풍선 (7.2 · 들린 줄만 · G6e-2)
+	bub.name = "Bubble"
+	bub.font_size = 44
+	bub.pixel_size = 0.006
+	bub.position.y = 3.0
+	bub.width = 520.0
+	bub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bub.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	bub.outline_size = 10
+	bub.no_depth_test = true
+	bub.modulate = Color(0.95, 1.0, 0.9)
+	root.add_child(bub)
 	return root
 
 
@@ -413,6 +425,7 @@ func _update_view(delta: float) -> void:
 			else:
 				node.position = node.position.move_toward(target, SETTLE_SPEED * maxf(delta, 0.016))
 	_update_fight()
+	_update_bubbles()
 	# 카메라 (⭐6)
 	var back: Vector3 = Vector3(0, sin(deg_to_rad(cam_pitch)), cos(deg_to_rad(cam_pitch))) * cam_dist
 	cam.position = phil_body.position + back
@@ -664,6 +677,23 @@ func _update_fight() -> void:
 		if mesh != null:
 			var shaking: bool = float(_shake.get(id, 0.0)) > now_t
 			mesh.position.x = sin(now_t * 80.0) * 0.08 if shaking else 0.0
+
+
+## 말풍선 — 지난 분에 필에게 들린 줄을 말하는 사람 머리 위에 (그 분 동안 · 한 사람에 마지막 줄)
+func _update_bubbles() -> void:
+	var s: Sim = play.sim
+	var say: Dictionary = {}
+	var list: Array[Dictionary] = s.overhear.bubbles
+	var i: int = list.size() - 1
+	while i >= 0 and int(list[i]["t"]) >= s.now - 1:
+		var who: String = str(list[i]["who"])
+		if not say.has(who):
+			say[who] = str(list[i]["text"])
+		i -= 1
+	for id: String in npc_nodes:
+		var l: Label3D = npc_nodes[id].get_node_or_null("Bubble")
+		if l != null:
+			l.text = str(say.get(id, ""))
 
 
 ## 시험용: 근처 판정을 바로 갱신

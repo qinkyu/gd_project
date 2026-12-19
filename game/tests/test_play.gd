@@ -24,6 +24,7 @@ func _ready() -> void:
 	_trade_screen()
 	_combat_screen()
 	_end_screen()
+	_overhear_screen()
 	print("플레이 화면 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -582,3 +583,58 @@ func _act_button(play: PlayText, part: String) -> Button:
 		if c is Button and (c as Button).text.contains(part):
 			return c
 	return null
+
+
+## 화면으로 그 시각까지 (창이 뜨면 첫 버튼으로 닫음)
+func _run_to(play: PlayText, minute: int) -> void:
+	var guard: int = 0
+	while play.sim.now < minute and guard < 3000 and not play.day_over:
+		guard += 1
+		if play.overlay != "":
+			if not _press_panel(play):
+				play.panel.close()
+		else:
+			play.advance()
+
+
+## G6e-2 엿듣기 — 수송차 11:30 · 소곤소곤 말풍선 · [👂 엿듣기 🔴프랭크] · 은신 50 → 🟢 · 그래픽 노블 창 → 끝까지 → frank_crush · 노드 끝까지 한 번에
+func _overhear_screen() -> void:
+	var play: PlayText = _open(false)
+	play.set_speed(0)
+	play.game.mem["rail_stage"] = 7
+	play._start_day()
+	var s: Sim = play.sim
+	_run_to(play, 11 * 60 + 29)
+	s.phil.place = s.actor("bruce").place
+	s.phil.take_snapshot()
+	_run_to(play, 11 * 60 + 32)
+	play.refresh()
+	var whisper: bool = Array(play.said).any(func(t: String) -> bool: return t.begins_with("🗨") and t.contains("소곤소곤"))
+	var ob: Button = _people_button(play, "👂")
+	var red: bool = ob != null and ob.text.contains("🔴프랭크") and ob.text.contains("🟢브루스")
+	s.world.stats["phil"]["stealth"] = 50
+	play.refresh()
+	ob = _people_button(play, "👂")
+	var green: bool = ob != null and not ob.text.contains("🔴")
+	if ob != null:
+		ob.pressed.emit()
+	var opened: bool = play.overlay == "overhear" and play.paused()
+	var guard: int = 0
+	while play.overlay == "overhear" and guard < 30:
+		guard += 1
+		var next: Button = null
+		var close: Button = null
+		for b: Button in play.panel.buttons():
+			if b.text.contains("다음"):
+				next = b
+			elif b.text == "닫기":
+				close = b
+		if next != null:
+			next.pressed.emit()
+		elif close != null:
+			close.pressed.emit()
+		else:
+			break
+	_check(whisper and red and green and opened and play.overlay == "" and bool(s.world.mem.get("frank_crush", false)) and s.now == s.phil.busy_until and s.now >= 11 * 60 + 39,
+		"🗨 소곤소곤 말풍선 · [👂 엿듣기 🟢브루스 🔴프랭크] → 은신 50이면 🟢 · 그래픽 노블 창(시간 멈춤) → 끝까지 → frank_crush · 노드 끝 %s까지 한 번에 (7.2·OH5)" % Sim.clock(s.now))
+	_close(play)

@@ -30,6 +30,7 @@ var xc_preview: Dictionary = {}  # 마지막 게이지·목격자 미리 보기 
 var _reopen_trade: String = ""  # 협상 대화가 끝나면 다시 열 거래 상대 (SH10)
 var _reacts_seen: int = 0
 var _combat_seen: int = 0  # 화면에 옮긴 전투 합 기록 수
+var _bubbles_seen: int = 0  # 화면에 옮긴 말풍선 수 (G6e-2)
 var combat_buttons: Dictionary = {}  # 시험용 — 전투 창 "attack"·"guard"·"dodge"·"idle" → Button
 var _round_acc: float = 0.0  # 3D 전투 — 이번 합 안에서 흐른 실제 초
 var combat_pending: String = ""  # 3D 전투 — 다음 합에 쓸 입력 ([F] attack · [Space] dodge · 없으면 [G] 누르는 중 guard · 아니면 idle)
@@ -169,6 +170,19 @@ func _ready() -> void:
 		advance()
 		if sim.combat.active():
 			press_combat("guard")
+	var oi: int = args.find("--overhear")
+	if oi >= 0 and oi + 1 < args.size() and sim.actor(args[oi + 1]) != null:  # 화면 확인용: 그 사람 곁에서 2분 (말풍선) → [👂 엿듣기] · --overhear-open이면 은신 50으로 창을 엶
+		var ow: ActorState = sim.actor(args[oi + 1])
+		sim.phil.place = ow.place
+		sim.phil.take_snapshot()
+		advance()
+		advance()
+		if args.has("--overhear-open"):
+			sim.world.stats["phil"]["stealth"] = 50
+			press_overhear(ow.id)
+			if overlay == "overhear":
+				panel._ov_next(true)
+		refresh()
 	var ei: int = args.find("--end")
 	if ei >= 0 and ei + 1 < args.size():  # 화면 확인용: 스스로 죽음 확인 창 (SD2)
 		sim.items.add("phil", "medicine", 3)
@@ -286,6 +300,7 @@ func _start_day(base: GameState = null, wake: bool = true) -> void:
 	_reacts_seen = 0
 	_notes_seen = 0
 	_combat_seen = 0
+	_bubbles_seen = 0
 	_round_acc = 0.0
 	combat_pending = ""
 	_last_place = sim.phil.place
@@ -304,7 +319,7 @@ func _process(delta: float) -> void:
 	if mode_3d and sim.combat.active():
 		_fight_3d(delta)
 		return
-	if phil_sealed() or sim.phil.sleeping:
+	if phil_sealed() or sim.phil.sleeping or _overhearing():
 		skip_blocked_time()  # 컷신 없이 봉인된 곳 (VH3) · 레일 안전장치가 재운 잠 (SL4)
 		refresh()
 		return
@@ -443,6 +458,31 @@ func press_talk(id: String) -> void:
 	_result(r, "말 걸기")
 
 
+## 그래픽 노블 엿듣기 (7.2 · OH) — 들어가는 순간 판정 · 들키면 끊김 · 열리면 시간 정지
+func press_overhear(owner: String) -> void:
+	var members: PackedStringArray = []
+	var can_talk: bool = false
+	for t: Dictionary in sim.overhear.targets():
+		if str(t["owner"]) == owner:
+			members = t["members"]
+			can_talk = str(t["talk_id"]) != ""
+	var r: String = sim.phil_overhear(owner)
+	if r == "들킴":
+		_say("❗ 엿듣다 들켰다 — 대화가 끊김", Color(1.0, 0.55, 0.45))
+		_collect()
+		refresh()
+		return
+	if r != "":
+		_result(r, "엿듣기")
+		return
+	overlay = "overhear"
+	_cover.visible = true
+	_panel_box.visible = true
+	panel.visible = true
+	_day_box.visible = false
+	panel.open_overhear(sim, members, can_talk)
+
+
 ## 타격 (PA4) — 전투 밖이면 맞은 반응 · 싸우는 상대면 공격 한 합
 func press_strike(id: String, target: String) -> void:
 	var r: String = sim.phil_strike(id, target)
@@ -532,6 +572,10 @@ func _collect() -> void:
 		var rc: String = sim.trade.reacts[_reacts_seen]
 		_reacts_seen += 1
 		_say("❗ %s: %s" % [PlayNames.person(rc.get_slice(" ", 1)), rc.get_slice(" — ", 1)], Color(1.0, 0.65, 0.45))  # 내장 반응 bark (ST8·WT7·WT11)
+	while _bubbles_seen < sim.overhear.bubbles.size():
+		var bb: Dictionary = sim.overhear.bubbles[_bubbles_seen]
+		_bubbles_seen += 1
+		_say("🗨 %s: %s" % [PlayNames.person(str(bb["who"])), bb["text"]], Color(0.65, 0.75, 0.65) if bool(bb["secret"]) else Color(0.8, 0.9, 0.8))  # 말풍선 (7.2)
 	while _combat_seen < sim.combat.lines.size():
 		var cl: String = sim.combat.lines[_combat_seen]
 		_combat_seen += 1
@@ -594,13 +638,18 @@ func _on_panel_closed() -> void:
 ## 다른 창(대화·컷신)이 뜨거나 하루가 끝나면 멈춤 (2026-12-18 사용자 발견: 전에는 평소 속도로 흘렀음)
 func skip_blocked_time() -> void:
 	var guard: int = 0
-	while (sim.phil.talk_until > sim.now or phil_sealed() or sim.phil.sleeping) and overlay == "" and not day_over and guard < Sim.DAY_LENGTH:
+	while (sim.phil.talk_until > sim.now or phil_sealed() or sim.phil.sleeping or _overhearing()) and overlay == "" and not day_over and guard < Sim.DAY_LENGTH:
 		guard += 1
 		if sim.phil_wake_due():  # 고른 시각 = 깨어 있는 첫 분 — Sim이 그 분 처리 맨 앞에서 하는 깨우기와 같은 기록 (화면 시계가 고른 시각에 멈춤)
 			break
 		if not advance():
 			break
 	_acc = 0.0
+
+
+## 그래픽 노블에서 나온 뒤 읽은 만큼 엿듣는 중 (7.2 — 한 번에 경과)
+func _overhearing() -> bool:
+	return sim.phil.action == "overhear" and sim.phil.busy_until > sim.now
 
 
 ## 필이 봉인된 장소(떠난 차) 안에 있는가 (VH3)
@@ -700,6 +749,8 @@ func _status() -> String:
 			return "💤 자는 중 ~%s" % Sim.clock(p.busy_until)
 		"act", "execute":
 			return "✋ 행동 중 ~%s" % Sim.clock(p.busy_until)
+		"overhear":
+			return "👂 엿듣는 중 ~%s" % Sim.clock(p.busy_until)
 	if p.mirror_of != "":
 		return "🚶 %s을(를) 따라가는 중" % PlayNames.person(p.mirror_of)
 	return ""
@@ -740,6 +791,7 @@ func _fill_people(people: PackedStringArray, focus: PackedStringArray) -> void:
 	_people.visible = not people.is_empty()
 	_people.add_child(_tag("사람"))
 	var strikes: Array[Dictionary] = sim.phil_strikes() if focus.is_empty() else ([] as Array[Dictionary])
+	var ovs: Array[Dictionary] = sim.overhear.targets() if focus.is_empty() and not sim.combat.active() else ([] as Array[Dictionary])
 	for p: String in people:
 		var id: String = p
 		var b: Button = _btn(_people, "💬 " + PlayNames.person(id), func() -> void: press_talk(id))
@@ -749,6 +801,14 @@ func _fill_people(people: PackedStringArray, focus: PackedStringArray) -> void:
 		if str(Data.row("character", id).get("kind", "")) == "npc" and focus.is_empty():
 			_btn(_people, "💰 거래", func() -> void: open_trade(id)).disabled = off  # XC1 내장 인터랙션 (순위 말 걸기 > 거래 > 훔치기)
 			_btn(_people, "🕶 훔치기", func() -> void: open_steal(id)).disabled = off
+		for ov: Dictionary in ovs:
+			if str(ov["owner"]) != id:
+				continue
+			var faces: PackedStringArray = []
+			for m: String in ov["members"]:
+				faces.append("%s%s" % ["🔴" if bool(ov["judge"][m]) else "🟢", PlayNames.person(m)])  # OH5 — 빨강이어도 들어갈 수 있음
+			var ob: Button = _btn(_people, "👂 엿듣기 %s" % " ".join(faces), func() -> void: press_overhear(id))
+			ob.set_meta("overhear", id)
 		for st: Dictionary in strikes:
 			if str(st["target"]) != id:
 				continue
