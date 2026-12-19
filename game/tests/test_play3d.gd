@@ -31,6 +31,7 @@ func _ready() -> void:
 	await _bubble_3d()
 	await _radial_3d()
 	await _debug_bot_3d()
+	await _layout_3d()
 	print("3D 플레이 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -305,7 +306,7 @@ func _list_pause() -> void:
 	p3.update_near()
 	p3.press_r()
 	p3.play._process(spm0 * 5.0)
-	_check(p3.play.list_open and s.now == t_before and absf(p3.play.minute_frac() - frac_before) < 0.001 and not p3.can_walk() and p3.play._loop_label.text.contains("시간 멈춤"),
+	_check(p3.play.list_open and s.now == t_before and absf(p3.play.minute_frac() - frac_before) < 0.001 and not p3.can_walk() and p3.play.badge_text().contains("시간 멈춤"),
 		"[R] 목록 창이 떠 있으면 시간 멈춤 (%s 그대로 · 분 안 %.1f 그대로) · 이동 잠금 · 표시" % [Sim.clock(s.now), frac_before])
 	p3.press_r()
 	p3.play._process(spm0 * 1.0)
@@ -556,4 +557,50 @@ func _debug_bot_3d() -> void:
 		moved_3d = maxf(moved_3d, p3.phil_body.position.distance_to(start))
 	_check(locked and no_r and moved_3d > 5.0 and p3.play.sim.rail.passed.size() >= 3,
 		"봇 조종 중 직접 이동·[R] 잠금 · 3D 필이 봇 이동을 따라감 (최대 %.1fm · 레일 %d구간 · %s)" % [moved_3d, p3.play.sim.rail.passed.size(), p3.play.sim.phil.place])
+	_close(p3)
+
+
+# ── 고칠 점 1 화면 배치 — 상단 줄과 정보 칸 분리 · 폭 고정 · 글자는 자르지 않고 줄바꿈 ──
+func _layout_ok(pl: PlayText) -> Dictionary:
+	var top_bottom: float = pl._top.position.y + pl._top.size.y
+	return {
+		"w": pl._info_margin.size.x,
+		"below": pl._info_margin.position.y >= top_bottom - 0.5,
+		"over": pl.overflow_items(),
+		"log": pl._log.size.x <= pl.info_width() + 0.5,
+	}
+
+
+func _layout_3d() -> void:
+	print("10. 화면 배치")
+	var p3: Play3D = await _open(false)
+	var pl: PlayText = p3.play
+	pl.debug_mode = true
+	pl.list_open = true
+	pl.refresh()
+	pl._set_badge("bot", "🤖 봇 조종 (ideal)")  # 배지 셋 모두 (봇은 행동 줄을 숨기므로 배지만)
+	var long_b: Button = pl._btn(pl._acts, "💬 아주 긴 행동 버튼 글자 — 노라 할머니의 차가 또 말썽이라는 소문을 확인하러 간다", func() -> void: pass)
+	pl._say("올리브: 들었어요? 오늘 결혼식이래요. 프레드 선생님이랑 데비 씨. 아주 긴 기록 줄도 칸 안에서 줄바꿈되는지 봅니다.", Color.WHITE)
+	for i: int in 3:
+		await get_tree().process_frame
+	var r: Dictionary = _layout_ok(pl)
+	var badges: String = pl.badge_text()
+	_check(float(r["w"]) <= PlayText.PANEL_MAX + 0.5 and float(r["w"]) >= PlayText.PANEL_MIN - 0.5 and bool(r["below"]) and (r["over"] as PackedStringArray).is_empty() and bool(r["log"]) and badges.contains("시간 멈춤") and badges.contains("봇 조종") and badges.contains("디버그"),
+		"배지 셋을 켜도 정보 칸 폭 %dpx(400~520) · 상단 줄 아래에서 시작 · 넘치는 항목 %d개 · 기록도 칸 안 (%s)" % [int(r["w"]), (r["over"] as PackedStringArray).size(), badges])
+	_check(long_b.autowrap_mode != TextServer.AUTOWRAP_OFF and long_b.get_combined_minimum_size().x <= pl.info_width() + 0.5 and long_b.get_combined_minimum_size().y > 40.0,
+		"긴 행동 버튼은 자르지 않고 버튼 안에서 줄바꿈 (폭 %d · 높이 %d)" % [int(long_b.get_combined_minimum_size().x), int(long_b.get_combined_minimum_size().y)])
+	var vp: Vector2 = p3.get_viewport().get_visible_rect().size
+	var c: Vector2 = p3.view_center()
+	_check(absf(c.x - (pl.panel_w + vp.x) * 0.5) < 0.5 and absf(p3.prompt.offset_left - pl.panel_w) < 0.5,
+		"[R] 안내·원형 메뉴는 3D가 보이는 영역 가운데 (x %d · 정보 칸 %.1f · 안내 왼쪽 %.1f)" % [int(c.x), pl.panel_w, p3.prompt.offset_left])
+	var h1: float = pl.top_h
+	get_tree().root.content_scale_factor = 1.6  # 보이는 폭 800px — 좁은 화면·큰 글자
+	for i: int in 4:
+		await get_tree().process_frame
+	r = _layout_ok(pl)
+	var h2: float = pl.top_h
+	var w2: float = pl.panel_w
+	get_tree().root.content_scale_factor = 1.0  # 되돌리면 바로 다시 배치됨 — 값은 그 전에 읽음
+	_check(h2 > h1 + 20.0 and absf(w2 - PlayText.PANEL_MIN) < 0.5 and bool(r["below"]) and (r["over"] as PackedStringArray).is_empty(),
+		"좁은 화면 — 상단 줄이 두 줄로 넘어감(높이 %d→%d) · 정보 칸은 그 아래 · 폭 최소 %d · 넘침 %s" % [int(h1), int(h2), int(w2), str(r["over"])])
 	_close(p3)

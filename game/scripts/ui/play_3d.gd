@@ -75,8 +75,9 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(func() -> void: play.size = get_viewport().get_visible_rect().size)
 	prompt = Label.new()
 	prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	prompt.anchor_left = 0.34
+	prompt.anchor_left = 0.0
 	prompt.anchor_right = 1.0
+	prompt.offset_left = play.panel_w
 	prompt.offset_top = -64
 	prompt.offset_bottom = -24
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -85,6 +86,7 @@ func _ready() -> void:
 	prompt.add_theme_constant_override("outline_size", 8)
 	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(prompt)
+	play.layout_changed.connect(_fit_overlays)  # 정보 칸 폭이 바뀌면 [R] 안내·원형 메뉴를 3D 영역 가운데로
 	play.rewound.connect(func() -> void:  # 책갈피 불러오기 — 그 순간의 장소에 세움
 		_legs.clear()
 		_snap_phil())
@@ -689,16 +691,33 @@ func radial_pick(i: int) -> void:
 	play.refresh()
 
 
+## 3D가 보이는 영역(정보 칸 오른쪽 · 상단 줄 아래)의 가운데 — [R] 안내·원형 메뉴
+func view_center() -> Vector2:
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	return Vector2((play.panel_w + vp.x) * 0.5, (play.top_h + vp.y) * 0.5)
+
+
+func _fit_overlays() -> void:
+	if prompt != null:
+		prompt.offset_left = play.panel_w
+	if _radial != null:
+		var vp: Vector2 = get_viewport().get_visible_rect().size
+		var c: Vector2 = view_center()
+		_radial.anchor_left = c.x / vp.x
+		_radial.anchor_right = c.x / vp.x
+		_radial.anchor_top = c.y / vp.y
+		_radial.anchor_bottom = c.y / vp.y
+
+
 func _draw_radial() -> void:
 	if _radial == null:
 		_radial = Control.new()
 		_radial.name = "Radial"
 		_radial.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_radial.anchor_left = 0.67
-		_radial.anchor_right = 0.67
 		_radial.anchor_top = 0.5
 		_radial.anchor_bottom = 0.5
 		prompt.get_parent().add_child(_radial)
+		_fit_overlays()
 	for c: Node in _radial.get_children():
 		_radial.remove_child(c)
 		c.queue_free()

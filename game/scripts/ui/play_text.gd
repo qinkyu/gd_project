@@ -86,6 +86,21 @@ var _clock: Label
 var _loop_label: Label
 var _speed_btns: Array[Button] = []
 var _focus_bar: Label
+# 화면 배치 (고칠 점 1 — 상단 줄과 정보 칸 분리) — 넘치면 옆으로 늘리지 않고 아래로 줄바꿈
+const PANEL_RATIO: float = 0.34  # 3D 정보 칸 = 화면 폭의 34% · 400~520px
+const PANEL_MIN: float = 400.0
+const PANEL_MAX: float = 520.0
+const PANEL_PAD: float = 16.0
+var panel_w: float = 0.0  # 3D 정보 칸 폭 (텍스트 모드 0 = 전체 폭)
+var top_h: float = 0.0  # 상단 줄 높이 (줄바꿈되면 늘어남)
+var _top: HFlowContainer
+var _top_bg: ColorRect
+var _info_bg: ColorRect
+var _info_margin: MarginContainer
+var _info_box: VBoxContainer
+var _badges: Dictionary = {}  # list·bot·debug → 상단 줄 상태 배지
+var _overflow_warned: Dictionary = {}
+signal layout_changed  # 3D — [R] 안내·원형 메뉴를 3D가 보이는 영역에 맞춤
 var _place_label: Label
 var _status_label: Label
 var _hint_label: Label
@@ -893,12 +908,9 @@ func refresh() -> void:
 		return
 	_clock.text = Sim.clock(mini(sim.now, sim.day_end))
 	_loop_label.text = "루프 %d" % game.loop if not day_over else "루프 %d 끝" % (game.loop - 1)
-	if mode_3d and list_open and not day_over:
-		_loop_label.text += "   ⏸ 목록 — 시간 멈춤"
-	if debug_bot != null:
-		_loop_label.text += "   🤖 봇 조종 (%s)" % debug_bot.kind
-	elif debug_mode:
-		_loop_label.text += "   🛠 디버그"
+	_set_badge("list", "⏸ 목록 — 시간 멈춤" if mode_3d and list_open and not day_over else "")
+	_set_badge("bot", "🤖 봇 조종 (%s)" % debug_bot.kind if debug_bot != null else "")
+	_set_badge("debug", "🛠 디버그 세션 — 저장 안 함" if debug_mode else "")
 	for i: int in _speed_btns.size():
 		_speed_btns[i].button_pressed = SPEEDS[i] == speed
 	var o: Dictionary = sim.phil_options()
@@ -929,6 +941,8 @@ func refresh() -> void:
 			c.visible = false  # 봇 조종 중 — 필 입력 잠금 (G6i)
 	if debug_panel != null:
 		debug_panel.refresh()
+	if OS.is_debug_build():
+		_warn_overflow.call_deferred()
 
 
 func _status() -> String:
@@ -1102,6 +1116,7 @@ func _mark(b: Button, on: bool) -> Button:
 		b.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4))
 		b.text = "🎯 " + b.text
 		focus_buttons.append(b)
+		_fit_button(b)
 	return b
 
 
@@ -1113,31 +1128,56 @@ func _build_ui() -> void:
 	bg.color = Color(0.09, 0.1, 0.12)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	_info_bg = bg
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.clip_contents = true  # 칸 밖으로 그리지 않음 — 넘치는 것은 줄바꿈으로 (경고로 잡음)
+	_info_margin = margin
 	if mode_3d:
-		# 3D 위 — 왼쪽 반투명 패널만, 나머지는 마우스가 3D로 (휠 확대)
+		# 3D 위 — 왼쪽 반투명 정보 칸만, 나머지는 마우스가 3D로 (휠 확대) · 폭은 _layout이 정함
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bg.color = Color(0.06, 0.07, 0.09, 0.88)
 		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bg.anchor_right = 0.34
-		margin.anchor_right = 0.34
+		bg.anchor_right = 0.0
+		margin.anchor_right = 0.0
 	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
+		margin.add_theme_constant_override("margin_" + side, int(PANEL_PAD))
+	margin.add_theme_constant_override("margin_top", 6)
 	add_child(margin)
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	margin.add_child(box)
+	_info_box = box
 
-	var top: HBoxContainer = HBoxContainer.new()
-	box.add_child(top)
+	# 상단 줄 — 화면 전체 폭 · 넘치면 둘째 줄로 (높이만 늘고 정보 칸이 그 아래에서 시작)
+	_top_bg = ColorRect.new()
+	_top_bg.color = Color(0.06, 0.07, 0.09, 0.78) if mode_3d else Color(0, 0, 0, 0)
+	_top_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_top_bg.anchor_right = 1.0
+	add_child(_top_bg)
+	_top = HFlowContainer.new()
+	_top.anchor_right = 1.0
+	_top.offset_left = PANEL_PAD
+	_top.offset_right = -PANEL_PAD
+	_top.offset_top = 8
+	_top.add_theme_constant_override("h_separation", 6)
+	_top.add_theme_constant_override("v_separation", 4)
+	_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_top)
+	var top: HFlowContainer = _top
 	_clock = Label.new()
 	_clock.add_theme_font_size_override("font_size", 32)
 	top.add_child(_clock)
 	_loop_label = Label.new()
-	_loop_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_loop_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(_loop_label)
+	for k: String in ["list", "bot", "debug"]:
+		top.add_child(_new_badge(k))
+	var spacer: Control = Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(spacer)
 	for t: Array in [["bag", "🎒 소지품"], ["bookmarks", "📖 책갈피"], ["journal", "📔 일지"], ["stats", "📊 스탯"], ["menu", "☰ 메뉴"]]:
 		var tab: String = t[0]
 		_key_btns.append([_btn(top, "", func() -> void: open_menu("" if tab == "menu" else tab)), str(t[1]), tab])
@@ -1147,6 +1187,10 @@ func _build_ui() -> void:
 		var b: Button = _btn(top, "⏸" if s == 0 else "×%d" % s, func() -> void: set_speed(sp))
 		b.toggle_mode = true
 		_speed_btns.append(b)
+	_top.resized.connect(_layout)
+	resized.connect(_layout)
+	get_viewport().size_changed.connect(_layout)
+	_layout.call_deferred()
 
 	_focus_bar = Label.new()
 	_focus_bar.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4))
@@ -1157,6 +1201,7 @@ func _build_ui() -> void:
 	_place_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_place_label)
 	_status_label = Label.new()
+	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_status_label)
 	_hint_label = Label.new()
 	_hint_label.add_theme_color_override("font_color", Color(0.75, 0.85, 1.0))
@@ -1274,7 +1319,120 @@ func _btn(parent: Control, text: String, on_press: Callable) -> Button:
 	b.text = text
 	b.pressed.connect(on_press)
 	parent.add_child(b)
+	if parent in [_moves, _people, _acts, _things]:
+		_fit_button(b)  # 정보 칸 버튼 — 칸보다 길면 버튼 안에서 줄바꿈
 	return b
+
+
+# ── 화면 배치 (고칠 점 1) — 상단 줄 높이·정보 칸 폭 · 글자는 자르지 않고 줄바꿈 ──
+
+## 상단 줄 높이·화면 폭이 바뀔 때마다 — 정보 칸을 상단 줄 바로 아래 · 3D면 폭 400~520px
+func _layout() -> void:
+	if _top == null:
+		return
+	var w: float = get_viewport().get_visible_rect().size.x if mode_3d or size.x <= 0.0 else size.x  # 3D는 화면 폭 (CanvasLayer 아래라 자기 크기가 늦게 맞춰짐)
+	top_h = _top.offset_top + _top.get_combined_minimum_size().y + 6.0
+	_top_bg.offset_bottom = top_h
+	_info_margin.offset_top = top_h
+	if mode_3d:
+		panel_w = clampf(w * PANEL_RATIO, PANEL_MIN, PANEL_MAX)
+		_info_bg.offset_top = top_h
+		_info_bg.offset_right = panel_w
+		_info_margin.offset_right = panel_w
+	else:
+		panel_w = 0.0
+	for c: Control in [_moves, _people, _acts, _things]:
+		for b: Node in c.get_children():
+			if b is Button:
+				_fit_button(b as Button)
+	layout_changed.emit()
+
+
+## 정보 칸 안쪽 폭 (글자·버튼이 넘으면 안 되는 폭)
+func info_width() -> float:
+	var w: float = panel_w if mode_3d else (size.x if size.x > 0.0 else get_viewport_rect().size.x)
+	return w - PANEL_PAD * 2.0
+
+
+## 버튼 글자가 정보 칸보다 길면 버튼 안에서 줄바꿈 (자르지 않음 — 버튼이 두 줄 높이가 됨)
+func _fit_button(b: Button) -> void:
+	var avail: float = info_width()
+	if avail <= 0.0:
+		return
+	b.autowrap_mode = TextServer.AUTOWRAP_OFF
+	b.custom_minimum_size.x = 0.0
+	var font: Font = b.get_theme_font("font")
+	var fs: int = b.get_theme_font_size("font_size")
+	var tw: float = font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 24.0
+	if tw > avail:
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size.x = avail
+
+
+func _new_badge(key: String) -> PanelContainer:
+	var pc: PanelContainer = PanelContainer.new()
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = Color(0.25, 0.2, 0.08, 0.9) if key != "bot" else Color(0.1, 0.2, 0.3, 0.9)
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 2
+	sb.content_margin_bottom = 2
+	pc.add_theme_stylebox_override("panel", sb)
+	pc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pc.visible = false
+	var l: Label = Label.new()
+	l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5) if key != "bot" else Color(0.7, 0.9, 1.0))
+	pc.add_child(l)
+	_badges[key] = l
+	return pc
+
+
+func _set_badge(key: String, text: String) -> void:
+	var l: Label = _badges.get(key)
+	if l == null:
+		return
+	l.text = text
+	(l.get_parent() as Control).visible = text != ""
+
+
+## 상단 줄에 보이는 상태 배지 글자 (시험·확인용)
+func badge_text() -> String:
+	var out: PackedStringArray = PackedStringArray()
+	for k: String in ["list", "bot", "debug"]:
+		var l: Label = _badges.get(k)
+		if l != null and (l.get_parent() as Control).visible:
+			out.append(l.text)
+	return " · ".join(out)
+
+
+## 정보 칸 폭을 넘으려는 항목 (자르지 않으므로 넘으면 안 됨 — 줄바꿈을 빠뜨린 곳)
+func overflow_items() -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	if _info_box == null:
+		return out
+	var avail: float = info_width() + 1.0
+	for c: Node in _info_box.get_children():
+		var cc: Control = c as Control
+		if cc == null or not cc.visible:
+			continue
+		var kids: Array = cc.get_children() if cc is FlowContainer else [cc]
+		for k: Node in kids:
+			var kc: Control = k as Control
+			if kc != null and kc.visible and kc.get_combined_minimum_size().x > avail:
+				var t: String = str(kc.get("text")) if kc.get("text") != null else ""
+				out.append("%s(%s) %d>%dpx" % [kc.get_class(), t.left(30), int(kc.get_combined_minimum_size().x), int(avail)])
+	return out
+
+
+## 디버그 빌드 — 넘치는 항목을 출력 창에 한 번씩 알림 (새 줄에 줄바꿈을 빠뜨렸을 때 바로 찾게)
+func _warn_overflow() -> void:
+	for item: String in overflow_items():
+		var key: String = item.get_slice(" ", 0)
+		if not _overflow_warned.has(key):
+			_overflow_warned[key] = true
+			push_warning("정보 칸 폭을 넘는 항목 — 줄바꿈을 켤 것: " + item)
 
 
 func _tag(text: String) -> Label:

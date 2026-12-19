@@ -848,7 +848,7 @@ func _debug_window() -> void:
 	var same: bool = dp != null and dp.view.sim == play.sim and dp.view.row_count() == play.sim.actors.size() + 1 and dp.view.rail_text().contains("stage1")
 	dp.bot_box.select(2)  # ideal
 	dp.apply_bot()
-	var locked: bool = play.debug_bot != null and play.debug_bot.kind == "ideal" and play.debug_mode and play.profile == -1 and not play._acts.visible and not play._people.visible and play._loop_label.text.contains("봇 조종")
+	var locked: bool = play.debug_bot != null and play.debug_bot.kind == "ideal" and play.debug_mode and play.profile == -1 and not play._acts.visible and not play._people.visible and play.badge_text().contains("봇 조종")
 	var saved: bool = play.save_now(true)
 	var guard: int = 0
 	while play.sim.now < 9 * 60 + 30 and guard < 3000 and not play.day_over:
@@ -869,6 +869,9 @@ func _debug_window() -> void:
 		"디버그 창 바로 이동 단계 4 · 20:00 — 새 세상을 창이 따라감 · 봇 그대로 (%s)" % play.sim.rail.where())
 	dp.bot_box.select(0)
 	dp.apply_bot()
+	play.refresh()
+	_check(play.overflow_items().is_empty() and play.badge_text().contains("디버그") and play._top.get_parent() == play and play._info_margin.get_parent() == play,
+		"텍스트 모드 배치 — 상단 줄은 정보 칸과 따로 · 넘치는 항목 없음 (%s · 넘침 %s · 위치는 3D 시험에서)" % [play.badge_text(), str(play.overflow_items())])
 	_check(play.debug_bot == null and not play.sim.phil_bot.is_valid() and play.debug_mode and play.profile == -1,
 		"봇 끔 → 다시 직접 조작 · 디버그 세션은 끝까지 저장 안 함")
 	_close(play)
