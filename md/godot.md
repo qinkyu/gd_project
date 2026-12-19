@@ -1,7 +1,7 @@
 # Godot 프로젝트 진행
 
 > 큰 순서: **① Godot 프로젝트 진행 → ② CSV 구조 확정 → ③ 시트 시스템(구글 시트) 만들기**
-> 지금 단계: **G6a-1 끝 (재실행 기록·자동 저장·프로필·이어하기 2026-12-19) → 다음 G6a-2 책갈피**
+> 지금 단계: **G6a 끝 (저장·책갈피 2026-12-19) → 다음 G6b 아이템 기초**
 > Godot 작업을 시작할 때 이 파일부터 읽는다. 게임 규칙은 `md/system.md`에 있고, 여기서는 **규칙 번호만 가리킨다** (같은 내용을 두 곳에 쓰지 않음).
 
 ---
@@ -18,17 +18,17 @@
 | G2c | 공동 행동 · 필이 대상인 행동 · 하루 검증 (도착 시각 대조 · 결정성) | ✅ 2026-12-18 | `f88547a` · `ffb053a` |
 | G3a | 대사 실행기 · D10 검사 · 대화 보기 화면 | ✅ 2026-12-18 | `1b4b875` |
 | G3b | 대화를 시뮬레이션에 연결 — `interrupt`·말 걸기·대화 시간·`player_talk`·NPC끼리 `talk` 갈래·효과 | ✅ 2026-12-18 | `1c81b20` |
-| G4a | 레일 실행기 · 플레이어 필(`phil_*`) · 루프 넘기기(`GameState`) · D11·D12 · 봇 시험 `test_rail` (idle·ideal 단계 1~4 끝까지 · 5·6은 책갈피 G6에서 멈춤) | ✅ 2026-12-18 | `751f0c7` |
+| G4a | 레일 실행기 · 플레이어 필(`phil_*`) · 루프 넘기기(`GameState`) · D11·D12 · 봇 시험 `test_rail` (idle·ideal 단계 1~4 끝까지 · 5·6은 G6a-2에서 책갈피로 끝까지) | ✅ 2026-12-18 | `751f0c7` |
 | G4a 결정 | 레일 단계 06:00 · 끝난 레일 그날 다시 안 켜짐 · hurry 뒤 잠 · `bk001_turn_back` | ✅ 2026-12-18 | `0122fd7` |
 | G4b | 텍스트 플레이 화면 — 임시 타이틀 · 갈 곳·사람·행동 버튼 · 대화·컷신·하루 끝 창 · 속도 · `wander` 봇 · `test_play` | ✅ 2026-12-18 | `1ee5164` |
 | G5a | 회색 박스 맵 생성 (`layout.json` → 켤 때 생성) · 장소 영역·위치 인식 · 내비게이션 · 이동 시간 보고 · `test_world` · 맵 보기 화면 | ✅ 2026-12-18 | `1e28750` |
 | G5a 결정 | 내비 이동 시간은 `place_link`에 아직 넣지 않음 (TL6 반영은 ②) | ✅ 2026-12-18 | `bc59af6` |
 | G5b | 3D 플레이 — 카메라·조작 · 필 위치 ↔ 시뮬레이션(`phil_cross`) · NPC 캡슐 보간 · [E] 상호작용 · 텍스트 UI 겹침 · 3D idle 봇 · `test_play3d` | ✅ 2026-12-18 | `bc59af6` |
 | G6a-1 | 저장 — 재실행 기록(SV3) · 자동 저장(SV1·SV5) · 프로필 3칸 · 타이틀 [이어하기] · 데이터가 바뀌면 06:00부터(SV6) · 3D 위치(SV4) · `test_save` | ✅ 2026-12-19 | `b1b3705` |
-| G6a-2 | 책갈피 — 저장·불러오기(되감기 `rewound`) · 대화 중 저장(BM9) · 레일 단계 5·6 · 봇 단계 1~6 끝까지 | ⬜ | |
+| G6a-2 | 책갈피 — 저장·불러오기(되감기 `rewound`) · 대화 중 저장(BM9) · 레일 단계 5·6 · 봇 단계 1~6 끝까지 · 06:00 기상 반응(WK1) | ✅ 2026-12-19 | (이 커밋) |
 | G6b~g | 아이템 기초 · 교환(훔치기·목격) · 전투·죽음 · 엿듣기·일지·스탯 · 화면 정리(원형 메뉴·일시정지·설정·엔딩) · chaos 봇 (3장 G6 나누기) | ⬜ | |
 
-**다음 할 일**: G6a-2 책갈피 → G6b … (사용자 결정 2026-12-19: G6를 먼저 끝내고, 해 보며 나온 고칠 점·버그는 그 뒤 한 번에 — 그동안 나온 것은 3장 "해 보고 나온 것"에 모으기만 함)
+**다음 할 일**: G6b 아이템 기초 → G6c … (사용자 결정 2026-12-19: G6를 먼저 끝내고, 해 보며 나온 고칠 점·버그는 그 뒤 한 번에 — 그동안 나온 것은 3장 "해 보고 나온 것"에 모으기만 함)
 
 ---
 
@@ -194,7 +194,7 @@ gd_project/
 - `Sim` `player` 모드: `phil_go`(밖이면 `turn_back` + `bk001_turn_back`) · `phil_walk` · `phil_wait` · `phil_sleep`·`phil_wake_up` · `phil_act`·`phil_execute`(효과 · `acted()` · `witness` always면 `saw()`) · `phil_talk` · `phil_options()` · 컷신 `play_cut`·`finish_cut`(차 봉인·해제 → `{차}_leave`·`_return`) · 시간이 5걸음 넘게 멈추면 오류
 - 효과 `scripts/core/effects.gd` (`Effects`): 대사·레일·행동이 함께 씀 · `인물.place = 장소` 효과 = 순간 이동
 - 루프 `scripts/core/game_state.gd` (`GameState`): `start_day` → `finish_day`(slept / stayed_up · end 값 · 엔딩 판정 기록 · `phil_wake_x` reset·+·-·`~` · `mem`·`ever` 넘김 · `ends` · `history`)
-- 봇 `scripts/core/rail_bot.gd` (`RailBot`): `idle`(집중 모드 허용 버튼만) · `ideal`(목표로 바로 · 레일 안에서만 걸음) · 책갈피는 못 함(G6)
+- 봇 `scripts/core/rail_bot.gd` (`RailBot`): `idle`(집중 모드 허용 버튼만) · `ideal`(목표로 바로 · 레일 안에서만 걸음) · 책갈피 저장·불러오기는 G6a-2부터
 - 디버그 화면: 필 모드 "레일 + idle 봇"·"레일 + ideal 봇" · 레일 한 줄(구간·마감·집중 모드·안내) · 필 행 · 컷신은 기록만 · `-- --rail-demo`
 - 검증: 레일 시험 41개(가짜 레일로 규칙별 + 봇 + 루프 넘기기 · 규칙을 끈 복사본 4개에서 실패 확인) · 다른 시험·하루 비교(117 맞음 · 차이 0) 그대로 · 결정성(같은 하루 두 번 같은 기록)
 - **봇 결과**: 단계 1 17구간(컷신 `van_leave` 12:30·`van_return` 18:00 · 29:01 hurry → 잠) · 2 16구간 · 3 19구간(체포 → 유치장) · 4 12구간 — `idle`·`ideal` 모두 끝까지 · 막힘 0 · 단계 1→5 / 단계 5 `save`·6 `again`은 책갈피 집중 모드에서 멈춤(G6)
@@ -324,6 +324,19 @@ gd_project/
 - 프로필이 정해지지 않은 화면(시험·`--to` 화면 확인)은 저장하지 않음 (`SaveStore.profile = -1`)
 - 시험 `test_save` 9개: ① 왕복 · 자동 저장 간격 · 12:00 저장 → 이어하기(입력 10개 · 요약 같음) → 하루 끝까지 = 한 번에 한 하루(163줄) · 하루 끝 저장 → 루프 2 06:00 · 데이터 바뀜 · 요약 어긋남 알림 · 3D 위치·방향 — 기록을 끈 복사본에서 4개 실패
 
+**G6a-2 기록** (2026-12-19)
+- 책갈피 한 칸 (`scripts/core/bookmarks.gd` `Bookmarks.make`) = 그날의 바탕 ①(`game0`) + 그 순간까지의 재실행 기록·횟수·요약 + 이름 재료(루프·시각·장소·대화 상대·고른 경로) + `data_hash` — 재실행 기록과 같은 방식이라 세상 전체를 담지 않음
+- 이름 `Bookmarks.label` = "루프 N · 시각 · 장소 · ○○와 대화 중" · 데이터가 바뀐 책갈피는 「기억이 흐려짐」(BM13 — 불러오기 막힘)
+- 불러오기 `Bookmarks.rewind`: 지금 루프를 `rewound`로 끝냄(`finish_day`) → 바탕 ①로 06:00 → 책갈피 순간까지 재현 → 요약 비교 → `Sim.rewind_to(지금 ①)`: 기억·대화 이력·스탯 기본값은 **지금 값**, 몸 상태(`health`·`drunk`·`fatigue`·`money`·`alert`)는 **책갈피 순간 값** (BM4) → 레일을 다시 만들어 06:00이 아니어도 그 단계 구간을 켬(`RailRunner.start_after_rewind`) → 대화 중이었으면 고른 경로대로 그 메뉴까지(`talk_restore` · BM9)
+- 되감기는 재실행 기록에 `rewind`(그때의 ①)·`bookmark_save` 입력으로 남음 → 불러온 날도 이어하기·다음 책갈피가 같은 방식으로 재현됨. 저장 파일 `day.game0` = 그날의 바탕 ①
+- **판단**: `rewind_to`에서 기억을 바꾼 뒤 분 시작 기록을 다시 찍음(`world.begin_minute`) — 조건식은 분 시작 기록을 읽어서, 안 찍으면 레일이 옛 단계(5)를 켬
+- 화면 (`PlayText`): 상단 📖 버튼·[B] 키 → 책갈피 창(시간 멈춤 · 대화 창 위에도 뜸) — 칸마다 저장/덮어쓰기·불러오기·지우기 · 저장 막힘: 해금 전(BM12)·컷신·상황 행동(BM11)·하루 끝 · 불러오기 막힘: 레일 중엔 집중 모드가 `bookmark_load`일 때만(FO6) · 집중 모드 버튼 「📖 책갈피에 저장/불러오기」 → 창 (3D [E]도 같은 버튼) · 프로필 파일 `bookmarks`에 바로 씀(BM8)
+- 되감기 연출 (`overlay = "rewind"` · BM6 · 그림 없이): "⏪ 되감기 — 루프 N 끝" + `mo001_wake` rewound 줄 + 시계가 06:00 → 그 순간까지 `bookmark_montage_sec`(4초) → 닫히면 대화 중이었으면 그 메뉴 · 3D는 `rewound` 신호로 필을 그 장소에 세움
+- **06:00 기상 반응 (WK1·WK3)**: 지금까지 `mo001_wake`를 여는 곳이 없어 단계 5 해금 줄(BM12)이 돌지 않았음 → `Sim.begin_day()`가 06:00에 필의 반응을 대화로 엶(시간 안 흐름 · 맞는 줄이 없으면 안 엶) · 화면은 `_start_day`(새 게임이면 오프닝 컷신 다음) · 봇은 `run_day` 첫머리 · 책갈피 재현도 같은 자리. 단위 시험은 `play_wake = false`로 끔
+- 레일 봇 (`RailBot`): 집중 모드 `bookmark_save`·`bookmark_load` → `sim.bookmark_req` → 시험의 처리기가 책갈피를 만들거나 불러옴 · `choose`: idle = 고를 수 있는 첫 선택지, ideal = 마지막 선택지 · `test_rail` 단계 5: ideal = 저장 1·불러오기 1 → 단계 7 자유 / idle = 늘 `*push`라 불러오기 3번 상한 뒤 again · 단계 6: 둘 다 끝까지
+- 확인용 인자: `--bookmark`(1번 칸에 저장하고 창) · `--rewind`(되감기 연출)
+- 시험 `test_save` 18개(+9): 책갈피 저장(잠김 → 해금 → 창 → 이름 · 레일 중 불러오기 막힘) · 파일 3칸 · 불러오기(루프 2 · `rewound` · 그 시각·장소 · `rail_stage` 6 · stage6 구간) · BM4 · 불러온 날 이어하기 · 대화 중 저장 → 그 대화에서 · BM13 · `rewind_to` 몸 상태 직접 · `talk_restore` 경로 직접 — 몸 상태 규칙·경로 복원을 끈 복사본에서 2개 실패
+
 ---
 
 ## 4. 구현 설계
@@ -369,7 +382,8 @@ gd_project/
 | 3D 플레이 | `scenes/play_3d.tscn` · `scripts/ui/play_3d.gd` (`Play3D`) — 필 몸·카메라·경계 `phil_cross`·NPC 보간·[E] · `PlayText` 3D 모드 겹침 | RM10 · TL5 · RL4 · 3.1 | G5b |
 | 3D 플레이 시험 | `tests/test_play3d.tscn` — 3D + idle 봇 단계 1 · 직접 걷기 | RL14-3 | G5b |
 | 저장 | `scripts/core/save_store.gd` (`SaveStore` — 프로필 파일) · `Sim.replay_log`·`replay()`·`digest()` · `GameState.to_dict`·`from_dict` · `PlayText.save_now`·`load_game` | 6.4 SV | G6a-1 |
-| 저장 시험 | `tests/test_save.tscn` — 저장 폴더 `user://test_save/` | SV1~SV7 | G6a-1 |
+| 저장 시험 | `tests/test_save.tscn` — 저장 폴더 `user://test_save/` | SV1~SV7 · BM | G6a-1 → G6a-2 |
+| 책갈피 | `scripts/core/bookmarks.gd` (`Bookmarks` — make·label·usable·rewind) · `Sim.bookmark_save`·`rewind_to`·`talk_restore`·`begin_day` · `RailRunner.start_after_rewind` · `PlayText` 책갈피 창·되감기 연출 | 6.4 BM · WK1 | G6a-2 |
 
 **1분 처리** (`Sim.step`) — 예약된 세계 변화 → 분 시작 기록 → 트리거(TR5~TR10) → 강제 시작(TR11) → 노드 실행(이벤트 → NPC, `sheet_num` 순) → 만남 기록 → 다음 분
 - 식은 분 시작 기록을 읽음 — 자기 상태·자기가 이번 분에 쓴 값만 바로 보임 (TR13-1·TR13-2)
@@ -547,6 +561,8 @@ gd_project/
 | 2026-12-19 | G6을 먼저 끝내고 고칠 점·버그는 그 뒤 한 번에 | 사용자 결정 |
 | 2026-12-19 | G6 일곱 묶음 · G6a 정할 점 ⭐11 (3장) | 책갈피가 레일 단계 5·6을 막고 있어 먼저 · 기능이 다 생긴 뒤 화면 정리 |
 | 2026-12-19 | 재실행 기록의 자리 = 분 처리 횟수 (시각이 아님) | 집중 모드 대기·대화로 같은 분에 처리가 여러 번 불림 — 횟수까지 같아야 세상이 같음 |
+| 2026-12-19 | 책갈피 = 바탕 ① + 그 순간까지의 재실행 기록 · 불러오기 = 재현 뒤 기억만 지금 값으로 | 세상 전체를 저장하지 않음 · 저장 파일 이어하기와 같은 재현 코드 |
+| 2026-12-19 | 06:00 기상 반응 `mo001_wake`를 대화로 엶 (시간 안 흐름) | WK1·WK3 · 단계 5 책갈피 해금 줄이 여기 있음 |
 
 ---
 

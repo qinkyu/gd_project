@@ -44,7 +44,10 @@ var talks: PackedStringArray = []  # 대화 기록 "HH:MM 대화 시작·끝 …
 var step_count: int = 0  # 분 처리 횟수 — 시간이 가지 않은 처리(집중 모드 대기 FO3)도 셈 · 대화·컷신으로 멈춘 호출은 안 셈 (SV3 재실행 기록의 자리)
 var replay_log: Array[Dictionary] = []  # 재실행 기록 (SV3) — 화면이 넣은 필 입력 {s: step_count, f: 함수, a: 인자} · 분 처리 안(봇·레일)에서 부른 것은 안 남김
 var replaying: bool = false  # 재현 중 — 기록하지 않음
+var bookmark_req: String = ""  # 봇이 분 처리 안에서 남긴 책갈피 요청 save · load — run_day가 처리 사이에 bookmark_handler로 넘김 (화면은 버튼)
+var bookmark_handler: Callable = Callable()  # (sim, kind) -> bool 계속 돌릴지 (load면 false — 이 하루를 그만둠)
 var _in_step: bool = false
+var _begun: bool = false  # 기상 반응을 열었는가 (WK1)
 var _by_id: Dictionary[String, ActorState] = {}
 var _scheduled: Array[Dictionary] = []  # {time, place, state}
 
@@ -227,11 +230,19 @@ func _step_body() -> bool:
 
 
 func run_day() -> void:
+	begin_day()
 	var frozen: int = 0
 	while true:
 		var before: int = now
 		if not step():
 			return
+		if bookmark_req != "":
+			var kind: String = bookmark_req
+			bookmark_req = ""
+			frozen = 0
+			if bookmark_handler.is_valid() and not bool(bookmark_handler.call(self, kind)):
+				return
+			continue
 		frozen = frozen + 1 if now == before else 0
 		if frozen > 5:
 			error("시간이 멈춤 — %s (집중 모드 %s · 허용 행동을 하지 않음 FO3)" % [rail.where(), ",".join(rail.focus_list())])
@@ -268,7 +279,7 @@ func finish_talk() -> void:
 	_rec("talk_done", [talk.path.duplicate()])
 	if talk.result == "":
 		talk.run_through(talk_choose)  # 화면에서 닫으면 남은 흐름을 자동으로
-	var n: int = talk.minutes()
+	var n: int = 0 if str(talk_req.get("kind", "")) == "wake" else talk.minutes()  # 기상 반응은 06:00 장면 — 시간이 흐르지 않음 (WK1)
 	var until: int = int(talk_req["at"]) + n
 	var owner: ActorState = actor(str(talk_req["owner"]))
 	var ids: Array = Array(talk_req["frozen"]) + ["phil"]
@@ -886,6 +897,7 @@ func _replay_steps(target: int) -> String:
 	while step_count < target:
 		var before: int = step_count
 		var going: bool = step()
+		bookmark_req = ""  # 봇의 요청은 기록된 입력으로 다시 들어옴
 		if step_count == before:
 			return "재현 막힘 — %s %d번째 분 처리에서 %s" % [clock(now), step_count, "대화·컷신이 열려 있음" if going else "하루 끝"]
 	return ""
@@ -921,6 +933,10 @@ func _replay_apply(d: Dictionary) -> void:
 			if cut != null:
 				cut.run_through()
 				finish_cut()
+		"bookmark_save":
+			bookmark_save()
+		"rewind":
+			rewind_to(GameState.from_dict(a[0]))
 		_:
 			error("재실행 기록 — 모르는 입력 %s" % str(d["f"]))
 
@@ -936,3 +952,77 @@ func digest() -> String:
 	parts.append(JSON.stringify(JSON.from_native(world.stats), "", true))
 	parts.append(rail.where())
 	return "|".join(parts).md5_text()
+
+
+# ── 기상 반응 (6.3 WK1 · G6a-2 — 단계 5 해금 BM12이 여기 있음) ──
+
+## 하루 시작 — 06:00 필의 반응 mo001_wake를 대화로 엶 (시간 안 흐름 · 맞는 줄이 없으면 안 엶)
+## 화면은 _start_day에서 · 봇·자동은 run_day 첫머리에서 · 책갈피 재현도 같은 자리
+func begin_day() -> void:
+	if _begun or phil_mode != "player":
+		return
+	_begun = true
+	if not Data.has_dialogue("mo001_wake"):
+		return
+	var peek: DialogueRunner = DialogueRunner.new(self, "mo001_wake", "phil")
+	peek.quiet = true  # 미리 보기 — 기억·효과를 남기지 않음
+	peek.run_through()
+	var shown: int = peek.lines
+	peek.sim = null
+	if shown == 0:
+		return
+	talk_req = {"owner": "phil", "dlg": "mo001_wake", "kind": "wake", "mode": "absorb", "frozen": PackedStringArray(), "at": now}
+	_open_talk()
+
+
+# ── 책갈피 (6.4 BM · G6a-2) ──
+
+const BODY_STATS: PackedStringArray = ["health", "drunk", "fatigue", "money", "alert"]  # BM4 — 그날 몸의 상태 (책갈피 순간 값)
+
+
+## 책갈피에 저장하는 입력 (BM15 그날 변수 bookmark_saved · 집중 모드 bookmark_save FO3) — 책갈피 내용은 화면·봇 쪽(Bookmarks.make)이 만듦
+func bookmark_save() -> void:
+	_rec("bookmark_save", [])
+	world.vars["bookmark_saved"] = true
+	rail.note_action("bookmark_save")
+	log_event(phil, "책갈피 저장")
+
+
+## 되감기 (BM4) — 책갈피 순간까지 다시 산 세상에, 필의 기억·루프·스탯 기본값은 지금 값을 얹음
+## 세상(인물·변수·문)과 필 몸의 상태(BODY_STATS)는 책갈피 순간 그대로 · 레일은 바뀐 기억으로 다시 켬
+func rewind_to(g: GameState) -> void:
+	_rec("rewind", [g.to_dict()])
+	game = g
+	loop = g.loop
+	world.mem.clear()
+	for k: String in g.mem:
+		world.mem[k] = g.mem[k]
+	world.talked_ever = g.talked_ever.duplicate()
+	world.chosen_ever = g.chosen_ever.duplicate()
+	var st: Dictionary = world.stats.get("phil", {})
+	for k: Variant in g.phil_stats:
+		if not BODY_STATS.has(str(k)):
+			st[k] = g.phil_stats[k]
+	last_end = g.last_end
+	stage_at_start = world.mem.get("rail_stage")
+	world.begin_minute()  # 조건식은 분 시작 기록을 읽음 — 바뀐 기억이 바로 보이게 (분 처리 사이라 다른 기록에는 영향 없음)
+	rail.sim = null
+	rail = RailRunner.new(self)
+	rail.start_after_rewind()
+	log_event(phil, "되감기 — 루프 %d (%s)" % [loop, rail.where()])
+
+
+## 대화 중 책갈피 (BM9) — 다시 연 대화를 고른 경로대로 그 메뉴(또는 끝)까지 진행
+func talk_restore(path: Array) -> void:
+	if talk == null:
+		return
+	var left: Array = path.duplicate()
+	for _guard: int in 500:
+		var s: Dictionary = talk.step()
+		match str(s.get("kind", "")):
+			"menu":
+				if left.is_empty():
+					return
+				talk.choose(int(left.pop_front()))
+			"end":
+				return

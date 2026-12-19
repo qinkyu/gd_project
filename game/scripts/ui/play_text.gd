@@ -15,8 +15,16 @@ const MAX_STEPS_PER_FRAME: int = 400
 var game: GameState
 var sim: Sim
 var play_opening: bool = true  # 시험은 끄고 시작할 수 있음
+var play_wake: bool = true  # 06:00 기상 반응 (WK1) — 단위 시험은 끔 (게임은 늘 켬)
 var speed: int = 1
-var overlay: String = ""  # "" · talk · cut · day_end · sleep(잠 시간 창 SL3)
+var overlay: String = ""  # "" · talk · cut · day_end · sleep(잠 시간 창 SL3) · rewind(되감기 연출 BM6)
+var bookmarks: Array = []  # 책갈피 칸 (bookmark_slots개 · 빈 칸 = 빈 사전 · 프로필이 있으면 파일에 · BM8)
+var bookmark_open: bool = false  # 책갈피 창 — 떠 있는 동안 시간 멈춤 (대화 창 위에도 뜸 BM9)
+var bookmark_buttons: Dictionary = {}  # 시험용 "save0"·"load0"·"erase0"·"close" → Button
+var day_game0: Dictionary = {}  # 이 하루를 시작한 ① (책갈피 BM2 · 되감기로 시작한 날이면 그 바탕)
+var _montage_t: float = -1.0
+var _bm_cover: ColorRect
+var _bm_box: VBoxContainer
 var sleep_buttons: Array[Button] = []  # 잠 시간 창의 칸 (시험용 · 마지막 = [취소])
 var day_over: bool = false
 var last_end: Dictionary = {}
@@ -61,6 +69,7 @@ func _ready() -> void:
 		play_opening = false
 	_build_ui()
 	profile = SaveStore.profile
+	_fit_bookmarks()
 	if profile >= 0 and SaveStore.load_request:
 		SaveStore.load_request = false
 		load_game(SaveStore.read(profile))
@@ -75,7 +84,7 @@ func _ready() -> void:
 		_check_overlay()
 		save_now()  # 06:00 자동 저장 (SV1 — 컷신 중이면 닫은 뒤)
 	refresh()
-	# 화면 확인용: -- --skip-opening --to 09:05 = 그 시각까지 (--sleep = 그때 잠 시간 창) (창은 첫 버튼으로 넘김 · --stop-at-talk면 창에서 멈춤) · --stage N = 레일 단계 N부터
+	# 화면 확인용: -- --skip-opening --to 09:05 = 그 시각까지 (--sleep = 그때 잠 시간 창) (창은 첫 버튼으로 넘김 · --stop-at-talk면 창에서 멈춤) · --stage N = 레일 단계 N부터 · --bookmark = 책갈피 1에 저장하고 창 · --rewind = 되감기 연출
 	var to: int = args.find("--to")
 	if to >= 0 and to + 1 < args.size():
 		var hm: PackedStringArray = args[to + 1].split(":")
@@ -94,12 +103,20 @@ func _ready() -> void:
 						break
 			elif not advance() and sim.rail.focus_waiting() and sim.now >= until - 1:
 				break
+			elif sim.rail.focus_list().has("bookmark_save"):
+				bookmark_save(0)  # 책갈피 창 대신 1번 칸에 바로
 			elif sim.rail.focus_waiting() and not focus_buttons.is_empty():
 				focus_buttons[0].pressed.emit()
 			refresh()
 		refresh()
 	if args.has("--sleep"):
 		open_sleep_window()  # 화면 확인용: 잠 시간 창 (SL3)
+	if args.has("--bookmark"):
+		bookmark_save(0)
+		open_bookmarks()  # 화면 확인용: 책갈피 창 (BM8)
+	if args.has("--rewind"):
+		_start_montage()  # 화면 확인용: 되감기 연출 (BM6)
+		_montage_step(Data.cfg_float("bookmark_montage_sec") * 0.5)
 
 
 func _exit_tree() -> void:
@@ -120,9 +137,9 @@ func save_now(force: bool = false) -> bool:
 	_save_pending = false
 	_last_save_min = sim.now
 	var old: Dictionary = SaveStore.read(profile)
-	var d: Dictionary = {"mode": "3d" if mode_3d else "text", "game": game.to_dict(), "bookmarks": old.get("bookmarks", [])}
+	var d: Dictionary = {"mode": "3d" if mode_3d else "text", "game": game.to_dict(), "bookmarks": bookmarks.duplicate(true)}
 	if not day_over:
-		d["day"] = {"steps": sim.step_count, "log": sim.replay_log.duplicate(true), "digest": sim.digest(), "now": sim.now}
+		d["day"] = {"game0": day_game0.duplicate(true), "wake": sim._begun, "steps": sim.step_count, "log": sim.replay_log.duplicate(true), "digest": sim.digest(), "now": sim.now}
 		if phil3d_get.is_valid():
 			d["phil3d"] = phil3d_get.call()
 	return SaveStore.write(profile, d)
@@ -134,8 +151,13 @@ func load_game(d: Dictionary) -> void:
 	load_notes.clear()
 	var same: bool = SaveStore.same_data(d)
 	game = GameState.from_dict(d.get("game", {}), same, load_notes)
-	_start_day()
+	bookmarks = (d.get("bookmarks", []) as Array).duplicate(true)
+	_fit_bookmarks()
 	var day: Variant = d.get("day")
+	var base: GameState = null
+	if same and day is Dictionary and (day as Dictionary).get("game0") is Dictionary:
+		base = GameState.from_dict((day as Dictionary)["game0"])  # 되감기로 시작한 날 — 그 바탕의 ①로 재현
+	_start_day(base, not same or not (day is Dictionary) or bool((day as Dictionary).get("wake", true)))
 	if not same:
 		if day is Dictionary:
 			load_notes.append("데이터가 바뀜 — 루프 %d 06:00부터 (SV6)" % game.loop)
@@ -162,7 +184,7 @@ func load_game(d: Dictionary) -> void:
 
 ## 시간이 멈춰 있는가 — 창(대화·컷신·하루 끝) · ⏸ · 3D 목록 창
 func paused() -> bool:
-	return overlay != "" or speed == 0 or day_over or sim == null or (mode_3d and list_open)
+	return overlay != "" or speed == 0 or day_over or sim == null or (mode_3d and list_open) or bookmark_open
 
 
 ## 실제 몇 초에 1분인가 (지금 속도 · ⏸면 마지막 속도 · 기다리기는 fast_forward_mul배 TS3 — 잠은 한 번에 SL4)
@@ -180,11 +202,15 @@ func minute_frac() -> float:
 	return clampf(_acc / _per_min(), 0.0, 1.0)
 
 
-func _start_day() -> void:
+func _start_day(base: GameState = null, wake: bool = true) -> void:
 	if sim != null:
 		sim.close()
-	sim = game.start_day("player")
+	var g0: GameState = base if base != null else game
+	day_game0 = g0.to_dict()
+	sim = g0.start_day("player")
 	sim.talk_auto = false  # 대화·컷신은 창에서
+	if play_wake and wake:
+		sim.begin_day()  # 기상 반응 (WK1) 먼저 — 봇(run_day)과 같은 순서 · 새 게임이면 오프닝 컷신 다음에 보임
 	sim.rail.start_now()
 	day_over = false
 	_barks_seen = 0
@@ -197,6 +223,9 @@ func _start_day() -> void:
 # ── 시간 ──
 
 func _process(delta: float) -> void:
+	if overlay == "rewind":
+		_montage_step(delta)
+		return
 	if paused():
 		return
 	if phil_sealed() or sim.phil.sleeping:
@@ -531,7 +560,11 @@ func _status() -> String:
 func _focus_words(focus: PackedStringArray) -> String:
 	var out: PackedStringArray = []
 	for f: String in focus:
-		if f == "wait":
+		if f == "bookmark_save":
+			out.append("책갈피에 저장")
+		elif f == "bookmark_load":
+			out.append("책갈피 불러오기")
+		elif f == "wait":
 			out.append("기다리기")
 		elif f.begins_with("sleep"):
 			out.append("잠자기")
@@ -595,6 +628,10 @@ func _fill_acts(o: Dictionary, focus: PackedStringArray) -> void:
 		if not choices.is_empty() and bed_ok:
 			var far_bed: bool = not bed_near and not want
 			_mark(_btn(_acts, "💤 잠자기…" + (" (침대 가까이)" if far_bed else ""), func() -> void: open_sleep_window()), want).disabled = blocked or far_bed
+	# 책갈피 집중 모드 (단계 5·6 — 누르면 책갈피 창 · BM12)
+	for f: String in ["bookmark_save", "bookmark_load"]:
+		if focus.has(f):
+			_mark(_btn(_acts, "📖 " + ("책갈피에 저장" if f == "bookmark_save" else "책갈피 불러오기"), func() -> void: open_bookmarks()), true)
 	# 상호작용 행동 (G4b 결정 4)
 	for a: Dictionary in sim.phil_actions():
 		var id: String = str(a["id"])
@@ -654,6 +691,7 @@ func _build_ui() -> void:
 	_loop_label = Label.new()
 	_loop_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(_loop_label)
+	_btn(top, "📖 책갈피 [B]", func() -> void: open_bookmarks())
 	for s: int in SPEEDS:
 		var sp: int = s
 		var b: Button = _btn(top, "⏸" if s == 0 else "×%d" % s, func() -> void: set_speed(sp))
@@ -719,6 +757,30 @@ func _build_ui() -> void:
 	_day_box = VBoxContainer.new()
 	_day_box.add_theme_constant_override("separation", 12)
 	stack.add_child(_day_box)
+	# 책갈피 창 — 대화 창 위에도 뜸 (BM9)
+	_bm_cover = ColorRect.new()
+	_bm_cover.color = Color(0, 0, 0, 0.5)
+	_bm_cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bm_cover.visible = false
+	add_child(_bm_cover)
+	var bm_panel: PanelContainer = PanelContainer.new()
+	bm_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bm_panel.anchor_left = 0.15
+	bm_panel.anchor_right = 0.85
+	bm_panel.anchor_top = 0.25
+	bm_panel.anchor_bottom = 0.75
+	var bm_style: StyleBoxFlat = StyleBoxFlat.new()
+	bm_style.bg_color = Color(0.12, 0.15, 0.2)
+	bm_style.set_corner_radius_all(6)
+	bm_panel.add_theme_stylebox_override("panel", bm_style)
+	_bm_cover.add_child(bm_panel)
+	var bm_margin: MarginContainer = MarginContainer.new()
+	for side: String in ["left", "right", "top", "bottom"]:
+		bm_margin.add_theme_constant_override("margin_" + side, 20)
+	bm_panel.add_child(bm_margin)
+	_bm_box = VBoxContainer.new()
+	_bm_box.add_theme_constant_override("separation", 10)
+	bm_margin.add_child(_bm_box)
 
 
 func _btn(parent: Control, text: String, on_press: Callable) -> Button:
@@ -740,3 +802,234 @@ func _clear(c: Control) -> void:
 	for n: Node in c.get_children():
 		c.remove_child(n)
 		n.queue_free()
+
+
+# ── 책갈피 (6.4 BM · G6a-2) — 임시 창 [B] (일시정지 메뉴 탭은 G6f) ──
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_pressed() and not event.is_echo() and (event as InputEventKey).physical_keycode == KEY_B:
+		if bookmark_open:
+			close_bookmarks()
+		else:
+			open_bookmarks()
+
+
+func _fit_bookmarks() -> void:
+	var n: int = Data.cfg_int("bookmark_slots")
+	while bookmarks.size() < n:
+		bookmarks.append({})
+	if bookmarks.size() > n:
+		bookmarks.resize(n)
+
+
+## 저장할 수 없는 이유 — "" = 됨 (BM11·BM12)
+func bookmark_save_block() -> String:
+	if sim == null or day_over or overlay in ["rewind", "day_end"]:
+		return "지금은 안 됨"
+	if not bool(sim.world.mem.get("bookmark_unlocked", false)):
+		return "잠김 (BM12)"
+	if sim.cut != null:
+		return "컷신 중 (BM11)"
+	if sim.phil.action == "execute":
+		return "상황 행동 중 (BM11)"
+	return ""
+
+
+## 불러올 수 없는 이유 — "" = 됨 (BM10·BM12·BM13)
+func bookmark_load_block(slot: int) -> String:
+	if sim == null or day_over or overlay in ["rewind", "day_end"]:
+		return "지금은 안 됨"
+	if not bool(sim.world.mem.get("bookmark_unlocked", false)):
+		return "잠김 (BM12)"
+	var bm: Dictionary = bookmarks[slot] if slot < bookmarks.size() else {}
+	if bm.is_empty():
+		return "빈 칸"
+	if not Bookmarks.usable(bm):
+		return "기억이 흐려짐 (BM13)"
+	if sim.rail.is_on() and not sim.rail.focus_list().has("bookmark_load"):
+		return "지금은 불러올 수 없음 (FO6)"
+	return ""
+
+
+func bookmark_save(slot: int) -> String:
+	var why: String = bookmark_save_block()
+	if why != "":
+		return why
+	sim.bookmark_save()
+	bookmarks[slot] = Bookmarks.make(sim, day_game0, true)
+	_write_bookmarks()
+	_say("📖 책갈피 %d — %s" % [slot + 1, Bookmarks.label(bookmarks[slot])], Color(0.7, 0.9, 1.0))
+	if bookmark_open:
+		open_bookmarks()
+	return ""
+
+
+func bookmark_erase(slot: int) -> void:
+	bookmarks[slot] = {}
+	_write_bookmarks()
+	if bookmark_open:
+		open_bookmarks()
+
+
+## 불러오기 (BM1·BM6) — 이 루프는 rewound로 끝 → 책갈피 순간까지 재현 → 되감기 연출 → 그 순간에서 조작
+func bookmark_load(slot: int) -> String:
+	var why: String = bookmark_load_block(slot)
+	if why != "":
+		return why
+	close_bookmarks()
+	if overlay in ["talk", "cut"]:
+		_cover.visible = false
+		_panel_box.visible = false
+		overlay = ""
+	var bm: Dictionary = bookmarks[slot]
+	var res: Dictionary = Bookmarks.rewind(game, sim, bm)
+	sim = res["sim"]
+	sim.talk_auto = false
+	last_end = res["end"]
+	day_game0 = (bm["game0"] as Dictionary).duplicate(true)
+	day_over = false
+	load_notes = res["notes"]
+	_barks_seen = sim.barks.size()
+	_talks_seen = sim.talks.size()
+	_last_place = sim.phil.place
+	_last_save_min = sim.now
+	_acc = 0.0
+	_say("── ⏪ 되감기 · 루프 %d · %s · %s ──" % [game.loop, Sim.clock(sim.now), PlayNames.place(sim.phil.place)], Color(0.7, 0.8, 1.0))
+	for n: String in load_notes:
+		_say("⚠ " + n, Color(1.0, 0.7, 0.4))
+	if not load_notes.is_empty():
+		push_error("책갈피 불러오기: " + " · ".join(load_notes))
+	rewound.emit()
+	_start_montage()
+	save_now()
+	return ""
+
+
+signal rewound  # 3D가 필을 새 자리에 세움
+
+
+func _write_bookmarks() -> void:
+	if profile < 0:
+		return
+	var d: Dictionary = SaveStore.read(profile)
+	if d.is_empty():
+		save_now(true)
+		return
+	d["bookmarks"] = bookmarks.duplicate(true)
+	SaveStore.write(profile, d)
+
+
+func open_bookmarks() -> void:
+	if sim == null:
+		return
+	bookmark_open = true
+	_bm_cover.visible = true
+	for c: Node in _bm_box.get_children():
+		_bm_box.remove_child(c)
+		c.queue_free()
+	bookmark_buttons.clear()
+	var head: Label = Label.new()
+	head.add_theme_font_size_override("font_size", 22)
+	head.text = "📖 책갈피"
+	_bm_box.add_child(head)
+	var save_why: String = bookmark_save_block()
+	if save_why != "":
+		var l: Label = Label.new()
+		l.text = "저장할 수 없음 — " + save_why
+		l.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
+		_bm_box.add_child(l)
+	var focus: PackedStringArray = sim.rail.focus_list()
+	for i: int in bookmarks.size():
+		var slot: int = i
+		var row: HBoxContainer = HBoxContainer.new()
+		var name_label: Label = Label.new()
+		name_label.text = "%d. %s" % [i + 1, Bookmarks.label(bookmarks[i])]
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name_label)
+		var sb: Button = _btn(row, "저장" if (bookmarks[i] as Dictionary).is_empty() else "덮어쓰기", func() -> void: bookmark_save(slot))
+		sb.disabled = save_why != ""
+		if focus.has("bookmark_save") and save_why == "":
+			sb.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4))
+		var load_why: String = bookmark_load_block(i)
+		var lb: Button = _btn(row, "불러오기", func() -> void: bookmark_load(slot))
+		lb.disabled = load_why != ""
+		lb.tooltip_text = load_why
+		if focus.has("bookmark_load") and load_why == "":
+			lb.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4))
+		var eb: Button = _btn(row, "지우기", func() -> void: bookmark_erase(slot))
+		eb.disabled = (bookmarks[i] as Dictionary).is_empty()
+		bookmark_buttons["save%d" % i] = sb
+		bookmark_buttons["load%d" % i] = lb
+		bookmark_buttons["erase%d" % i] = eb
+		_bm_box.add_child(row)
+	var close: Button = Button.new()
+	close.text = "닫기 [B]"
+	close.pressed.connect(close_bookmarks)
+	_bm_box.add_child(close)
+	bookmark_buttons["close"] = close
+	refresh()
+
+
+func close_bookmarks() -> void:
+	bookmark_open = false
+	if _bm_cover != null:
+		_bm_cover.visible = false
+	refresh()
+
+
+## 되감기 연출 (BM6 · G6a ⭐5 — 그림 없이) — 되감기 → 기상 혼잣말(mo001_wake rewound 줄) → 시계가 bookmark_montage_sec초 동안 06:00 → 그 순간
+func _start_montage() -> void:
+	overlay = "rewind"
+	_montage_t = 0.0
+	_cover.visible = true
+	_panel_box.visible = true
+	panel.visible = false
+	_day_box.visible = true
+	_clear_day_box()
+	var head: Label = Label.new()
+	head.add_theme_font_size_override("font_size", 24)
+	head.text = "⏪ 되감기 — 루프 %d 끝" % (game.loop - 1)
+	_day_box.add_child(head)
+	var wake: Label = Label.new()
+	wake.text = "필: " + _wake_line()
+	_day_box.add_child(wake)
+	var clock: Label = Label.new()
+	clock.name = "MontageClock"
+	clock.add_theme_font_size_override("font_size", 32)
+	_day_box.add_child(clock)
+	var note: Label = Label.new()
+	note.text = "기억을 따라 같은 하루를 보낸다……"
+	note.add_theme_color_override("font_color", Color(0.65, 0.7, 0.8))
+	_day_box.add_child(note)
+	_montage_step(0.0)
+
+
+func _wake_line() -> String:
+	if Data.has_dialogue("mo001_wake"):
+		for r: Dictionary in Data.dialogue("mo001_wake"):
+			if str(r.get("cond", "")).contains("rewound"):
+				return str(r.get("text", ""))
+	return "……다시, 그 순간으로."
+
+
+func _montage_step(delta: float) -> void:
+	_montage_t += delta
+	var total: float = maxf(0.01, Data.cfg_float("bookmark_montage_sec"))
+	var t: float = clampf(_montage_t / total, 0.0, 1.0)
+	var c: Label = _day_box.get_node_or_null("MontageClock")
+	if c != null:
+		c.text = "🕰 " + Sim.clock(int(lerpf(float(sim.day_start), float(sim.now), t)))
+	if t >= 1.0:
+		finish_montage()
+
+
+func finish_montage() -> void:
+	if overlay != "rewind":
+		return
+	overlay = ""
+	_montage_t = -1.0
+	_cover.visible = false
+	_panel_box.visible = false
+	_day_box.visible = false
+	_check_overlay()  # 대화 중 책갈피면 그 메뉴에서 (BM9)
+	refresh()

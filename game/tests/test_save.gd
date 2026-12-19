@@ -5,6 +5,7 @@ extends Node
 ## 2. 화면으로 하다가 저장 → 새 화면에서 이어하기 = 같은 세상 (세상 요약 SV3) → 둘 다 하루 끝까지 = 기록이 같음
 ## 3. 자동 저장 (06:00 · save_interval_minutes · 하루 끝) · 4. 데이터가 바뀌면 그 루프 06:00부터 (SV6)
 ## 5. 기록이 어긋나면 잡음 · 6. 3D 위치·방향 (SV4)
+## 7. 책갈피 (G6a-2) — 단계 5·6을 화면으로: 해금 · 저장 · 레일 중 불러오기 막힘 · 되감기(BM1·BM4) · 불러온 날 이어하기 · 대화 중 저장(BM9) · 기억이 흐려짐(BM13)
 ## 저장 폴더는 user://test_save/ (시험마다 비움) · 틀리면 종료 코드 1
 
 const DIR: String = "user://test_save/"
@@ -21,6 +22,7 @@ func _ready() -> void:
 	_data_changed()
 	_tampered()
 	await _resume_3d()
+	_bookmarks()
 	_wipe()
 	SaveStore.profile = -1
 	print("저장 시험: 통과 %d · 실패 %d" % [_passes, _fails])
@@ -173,6 +175,8 @@ func _data_changed() -> void:
 	f.close()
 	var b: PlayText = _open(3, true)
 	var notes: String = " · ".join(b.load_notes)
+	while b.overlay in ["talk", "cut"]:
+		_press_panel(b)  # 06:00 기상 반응 — 닫으면 미뤘던 자동 저장 (SV5)
 	_check(b.sim.now == b.sim.day_start and b.game.loop == 1 and notes.contains("SV6") and not b.game.mem.has("없는_변수")
 		and SaveStore.summary(SaveStore.read(3)).contains("데이터가 바뀜") == false,
 		"데이터가 바뀜 → 06:00부터 · 없어진 기억 버림 (%s)" % notes)
@@ -239,3 +243,131 @@ func _resume_3d() -> void:
 	remove_child(q3)
 	q3.free()
 	SaveStore.erase(5)
+
+
+# ── 7 ──
+
+## 집중 모드가 책갈피를 바라거나 cond가 참이 될 때까지 몰기 (책갈피 버튼은 시험이 직접 누름)
+func _drive_until(play: PlayText, cond: Callable, limit: int = 5000) -> bool:
+	for _i: int in limit:
+		if cond.call():
+			return true
+		if play.overlay == "rewind":
+			play.finish_montage()
+		elif play.overlay == "sleep":
+			play.sleep_buttons[play.sleep_buttons.size() - 2].pressed.emit()
+		elif play.overlay in ["talk", "cut"]:
+			if not _press_panel(play):
+				return false
+		elif play.sim.rail.focus_waiting():
+			var f: PackedStringArray = play.sim.rail.focus_list()
+			if f.has("bookmark_save") or f.has("bookmark_load"):
+				return cond.call()
+			if play.focus_buttons.is_empty():
+				play.advance()  # 같은 분 처리 — 분 시작 기록이 새로 찍혀 곁의 사람이 보임 (화면도 계속 부름)
+			else:
+				play.focus_buttons[0].pressed.emit()
+		else:
+			play.advance()
+		play.refresh()
+	return cond.call()
+
+
+func _bookmarks() -> void:
+	var play: PlayText = _open(1, false, false)
+	play.game.mem["rail_stage"] = 5
+	play.game.mem["nancy_info"] = true
+	play._start_day()
+	play.refresh()
+	var locked_at_start: String = play.bookmark_save_block()
+	# 단계 5 — 기상 혼잣말이 해금 (BM12) → 첫인사 뒤 집중 모드 bookmark_save
+	_drive_until(play, func() -> bool: return play.sim.rail.focus_list().has("bookmark_save"))
+	var unlocked: bool = bool(play.sim.world.mem.get("bookmark_unlocked", false))
+	var focus_btn: bool = not play.focus_buttons.is_empty() and play.focus_buttons[0].text.contains("책갈피에 저장")
+	play.focus_buttons[0].pressed.emit()  # → 책갈피 창
+	var opened: bool = play.bookmark_open and play.paused()
+	(play.bookmark_buttons["save0"] as Button).pressed.emit()
+	var label0: String = Bookmarks.label(play.bookmarks[0])
+	var saved_now: int = play.sim.now
+	var load_no: String = play.bookmark_load_block(0)
+	(play.bookmark_buttons["close"] as Button).pressed.emit()
+	_check(locked_at_start.contains("BM12") and unlocked and focus_btn and opened and label0.begins_with("루프 1 · %s" % Sim.clock(saved_now))
+		and bool(play.sim.world.vars.get("bookmark_saved", false)) and load_no.contains("FO6") and not play.bookmark_open,
+		"책갈피 저장 — 처음엔 잠김 · 기상 혼잣말로 해금 · 집중 모드 버튼 → 창(시간 멈춤) → 「%s」 · bookmark_saved · 레일 중 불러오기 막힘(%s)" % [label0, load_no])
+	var file_bm: Array = SaveStore.read(1).get("bookmarks", [])
+	_check(file_bm.size() == Data.cfg_int("bookmark_slots") and not (file_bm[0] as Dictionary).is_empty(), "책갈피가 프로필 파일에 (BM8 · %d칸)" % file_bm.size())
+	# 틀린 대화(*push) → 집중 모드 bookmark_load
+	_drive_until(play, func() -> bool: return play.sim.rail.focus_list().has("bookmark_load"))
+	var wrong_stage: int = int(play.sim.world.mem.get("rail_stage", 0))
+	play.sim.world.stats["phil"]["money"] = 999  # BM4 — 몸의 상태는 책갈피 순간 값으로 돌아가야 함
+	play.sim.world.stats["phil"]["strength"] = 50  # 스탯 기본값은 지금 값 (이번 깨어남 phil_wake 뒤)
+	var money_then: int = 0
+	var base_stats: Dictionary = (play.bookmarks[0]["game0"] as Dictionary).get("phil_stats", {})
+	var r: String = play.bookmark_load(0)
+	var after_wake: int = int(play.game.phil_stats.get("strength", -1))
+	money_then = int(play.sim.world.stats["phil"].get("money", -1))
+	var during: bool = play.overlay == "rewind" and play.paused()
+	play.finish_montage()
+	var s: Sim = play.sim
+	_check(r == "" and during and play.overlay == "" and play.game.loop == 2 and int(play.game.ends.get("rewound", 0)) == 1
+		and str(play.last_end.get("reason", "")) == "rewound" and s.now == saved_now and s.loop == 2 and s.phil.place == "house_nancy_front"
+		and wrong_stage == 6 and int(s.world.mem.get("rail_stage", 0)) == 6 and s.rail.where().begins_with("stage6") and play.load_notes.is_empty(),
+		"불러오기 → 되감기 연출 → 루프 2 · rewound · %s %s · 기억 rail_stage 6 · %s %s" % [Sim.clock(s.now), s.phil.place, s.rail.where(), " · ".join(play.load_notes)])
+	_check(money_then != 999 and int(s.world.stats["phil"].get("strength", -1)) == after_wake and after_wake >= 50,
+		"BM4 — 몸의 상태(money %d)는 책갈피 순간 · 스탯 기본값(strength %d)은 지금 값" % [money_then, int(s.world.stats["phil"].get("strength", -1))])
+	# 불러온 날 저장 → 이어하기 = 같은 세상
+	play.save_now()
+	var dg: String = s.digest()
+	_close(play)
+	var q: PlayText = _open(1, true)
+	_check(q.load_notes.is_empty() and q.sim.digest() == dg and q.sim.rail.where().begins_with("stage6") and q.game.loop == 2,
+		"불러온 날을 이어하기 — 바탕 ①(루프 1) + 되감기 입력으로 같은 세상 (%s · %s)" % [q.sim.rail.where(), " · ".join(q.load_notes)])
+	# 대화 중 책갈피 (BM9) — 단계 6 약속 대화가 열린 채 저장 → 틀림 → 불러오기 → 그 메뉴에서 다시
+	_drive_until(q, func() -> bool: return q.overlay == "talk" and q.sim.talk != null and q.sim.talk.id == "tk015_promise" and q.panel.buttons().size() > 1)
+	var talk_ok: bool = q.overlay == "talk"
+	var save_talk: String = q.bookmark_save(1)
+	var label1: String = Bookmarks.label(q.bookmarks[1])
+	_drive_until(q, func() -> bool: return q.sim.rail.focus_list().has("bookmark_load"))
+	var r2: String = q.bookmark_load(1)
+	q.finish_montage()
+	var menu: int = 0
+	for b: Button in q.panel.buttons():
+		menu += 1 if bool(b.get_meta("open", false)) else 0
+	_check(talk_ok and save_talk == "" and label1.contains("대화 중") and r2 == "" and q.overlay == "talk" and q.sim.talk != null
+		and q.sim.talk.id == "tk015_promise" and menu >= 2 and q.game.loop == 3 and q.load_notes.is_empty(),
+		"BM9 대화 중 저장 「%s」 → 불러오면 그 대화 메뉴에서 (선택지 %d개 · 루프 %d)" % [label1, menu, q.game.loop])
+	# BM13 — 데이터가 바뀐 책갈피
+	(q.bookmarks[0] as Dictionary)["data_hash"] = "옛 데이터"
+	_check(Bookmarks.label(q.bookmarks[0]).contains("기억이 흐려짐") and q.bookmark_load_block(0).contains("BM13"),
+		"BM13 — 데이터가 바뀐 책갈피는 「기억이 흐려짐」 · 불러오기 막힘")
+	# BM4 직접 — 실제 하루는 책갈피 순간 몸 상태가 기본값과 같아 구별이 안 돼서 rewind_to를 바로 부름
+	var g2: GameState = GameState.from_dict(q.game.to_dict())
+	g2.phil_stats["money"] = 555
+	g2.phil_stats["strength"] = 77
+	var money_before: int = int(q.sim.world.stats["phil"]["money"])
+	q.sim.rewind_to(g2)
+	_check(int(q.sim.world.stats["phil"]["money"]) == money_before and int(q.sim.world.stats["phil"]["strength"]) == 77,
+		"BM4 rewind_to — 몸 상태(money %d)는 책갈피 순간 그대로 · 나머지(strength %d)는 지금 기본값" % [int(q.sim.world.stats["phil"]["money"]), int(q.sim.world.stats["phil"]["strength"])])
+	# BM9 직접 — 고른 경로대로 두 번째 메뉴까지 (약속 대화는 선택지가 한 번뿐이라 따로)
+	# 첫 줄 → 메뉴1(가·나) → 나 → 메뉴2(다·라)
+	var rows: Array[Dictionary] = [
+		{"_line": 4, "line": true, "who": "nancy", "text": "첫 줄", "go": 1},
+		{"_line": 5, "menu": [2, 3]},
+		{"_line": 6, "line": true, "who": "phil", "text": "가", "go": -1, "pick": "a"},
+		{"_line": 7, "line": true, "who": "phil", "text": "나", "go": 4, "pick": "b"},
+		{"_line": 8, "menu": [5, 6]},
+		{"_line": 9, "line": true, "who": "phil", "text": "다", "go": -1},
+		{"_line": 10, "line": true, "who": "phil", "text": "라", "go": -1},
+	]
+	Data.add_test_dialogue("tk015_tbm", rows)
+	q.sim.talk = DialogueRunner.new(q.sim, "tk015_tbm", "nancy")
+	q.sim.talk_restore([1])
+	var m2: Dictionary = q.sim.talk.step()
+	var texts: PackedStringArray = []
+	for o: Dictionary in m2.get("options", []):
+		texts.append(str(o["text"]))
+	_check(str(m2.get("kind", "")) == "menu" and texts == PackedStringArray(["다", "라"]) and q.sim.talk.path == PackedInt32Array([1]),
+		"BM9 talk_restore — 경로 [1]대로 「나」를 고르고 두 번째 메뉴(%s)에서 멈춤" % ",".join(texts))
+	q.sim.talk = null
+	_close(q)
+	SaveStore.erase(1)

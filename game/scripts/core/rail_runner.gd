@@ -28,6 +28,7 @@ var log: PackedStringArray = []  # "HH:MM 레일 …"
 var passed: Array[Dictionary] = []  # 넘긴 구간 {rail, step, label, enter, leave, how, gate}
 var stuck: PackedStringArray = []
 var _re: RegEx = RegEx.new()
+var _any_time: bool = false
 
 
 func _init(owner: Sim) -> void:
@@ -94,6 +95,13 @@ func start_now() -> void:
 		_try_start()
 
 
+## 되감기 뒤 (BM4 — 기억이 지금 값으로 바뀜) — 초반 단계 레일도 지금 분에 켤 수 있음 (단계 6 "불러왔으면 이미 06:36 그 자리")
+func start_after_rewind() -> void:
+	_any_time = true
+	_try_start()
+	_any_time = false
+
+
 func _try_start() -> void:
 	for id: String in order:
 		if done_today.has(id):
@@ -102,7 +110,7 @@ func _try_start() -> void:
 		var start: String = str(first.get("start_x", ""))
 		if start == "":
 			continue
-		if start.contains("mem(\"rail_stage\")") and sim.now != sim.day_start:
+		if start.contains("mem(\"rail_stage\")") and sim.now != sim.day_start and not _any_time:
 			continue  # 초반 단계 레일은 루프 시작에만 (가정)
 		if _test(start, "start"):
 			rail_id = id

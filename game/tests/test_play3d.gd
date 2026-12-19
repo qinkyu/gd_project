@@ -34,6 +34,7 @@ func _open(opening: bool) -> Play3D:
 	var p3: Play3D = load(SCENE).instantiate()
 	p3.auto_input = true
 	p3.play_opening = opening
+	p3.play_wake = opening
 	add_child(p3)
 	p3.play.speed = 0  # 시간은 시험이 직접 넘김
 	await get_tree().physics_frame

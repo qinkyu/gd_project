@@ -281,8 +281,15 @@ func _bots() -> void:
 					"RL14-3 %s 봇 단계 %d 끝까지 (%d/%d구간 · 막힘 %d · 단계 %d → %s)" % [kind, stage, res["passed"], res["total"], res["stuck"], stage, str(res["next"])])
 				_check((res["errors"] as PackedStringArray).is_empty(), "%s 봇 단계 %d 실행 오류 없음" % [kind, stage])
 			else:
-				_check(str(res["at"]).contains("save") or str(res["at"]).contains("again"),
-					"%s 봇 단계 %d — 책갈피 집중 모드(G6)에서 멈춤 확인 (%s)" % [kind, stage, res["at"]])
+				print("      [책갈피] 저장 %d · 불러오기 %d · rewound %d · 알림 %s" % [res["marks"], res["loads"], res["rewound"], " / ".join(res["notes"])])
+				_check((res["notes"] as PackedStringArray).is_empty() and (res["errors"] as PackedStringArray).is_empty() and res["stuck"] == 0,
+					"%s 봇 단계 %d — 책갈피 재현이 맞음 · 오류·막힘 0 (불러오기 %d번)" % [kind, stage, res["loads"]])
+				if kind == "ideal":
+					_check(int(res["next"]) == 7 and str(res["at"]) == "자유" and res["loads"] == (1 if stage == 5 else 0) and res["rewound"] == res["loads"],
+						"RL14-3 ideal 봇 단계 %d → 7 자유 (%s · 저장 %d · 불러오기 %d · rewound %d)" % [stage, res["at"], res["marks"], res["loads"], res["rewound"]])
+				else:
+					_check(str(res["at"]).contains("again") and res["loads"] == (3 if stage == 5 else 0),
+						"idle 봇 단계 %d — 늘 첫 선택지(*push)라 again에서 멈춤 (책갈피 %d · 불러오기 %d번 상한)" % [stage, res["marks"], res["loads"]])
 			if kind == "idle" and stage == 1:
 				first = res["log"]
 				var s1: Sim = res["sim"]
@@ -314,11 +321,36 @@ func _bot_day(kind: String, stage: int) -> Dictionary:
 	var g: GameState = GameState.new()
 	g.mem["rail_stage"] = stage
 	if stage >= 5:
-		g.mem["bookmark_unlocked"] = true  # 단계 4 잠 튜토리얼 뒤 해금된 상태로 (책갈피는 G6)
+		g.mem["bookmark_unlocked"] = true  # 단계 5 기상 혼잣말이 켜는 것 (BM12) — 미리 켜 둠
+		g.mem["nancy_info"] = true  # 단계 4 식당에서 얻은 낸시 정보
+	if stage >= 6:
+		g.mem["nancy_wrong"] = true  # 단계 6을 따로 돌릴 때 — 단계 5에서 얻은 기억
 	var sim: Sim = g.start_day("player")
 	var bot: RailBot = RailBot.new(kind)
 	sim.phil_bot = bot.act
-	sim.run_day()
+	sim.talk_choose = bot.choose
+	# 책갈피 (G6a-2) — 저장은 그 자리에서 · 불러오기는 이 하루를 멈추고 rewound로 끝낸 뒤 새 하루 (불러오기 3번까지 · 책갈피가 없으면 멈춤)
+	var ctx: Dictionary = {"game0": g.to_dict(), "marks": [], "load": false, "loads": 0, "notes": PackedStringArray()}
+	var handler: Callable = func(s: Sim, k: String) -> bool:
+		if k == "save":
+			ctx["marks"] = [Bookmarks.make(s, ctx["game0"], false)]
+			s.bookmark_save()
+			return true
+		ctx["load"] = (ctx["marks"] as Array).size() > 0 and int(ctx["loads"]) < 3
+		return false
+	sim.bookmark_handler = handler
+	while true:
+		sim.run_day()
+		if not bool(ctx["load"]):
+			break
+		ctx["load"] = false
+		ctx["loads"] = int(ctx["loads"]) + 1
+		var bm: Dictionary = (ctx["marks"] as Array)[0]
+		var res: Dictionary = Bookmarks.rewind(g, sim, bm, bot.act, bot.choose)
+		sim = res["sim"]
+		sim.bookmark_handler = handler
+		ctx["game0"] = bm["game0"]
+		(ctx["notes"] as PackedStringArray).append_array(res["notes"])
 	var at: String = sim.rail.where()
 	var rid: String = "stage%d" % stage
 	var total: int = sim.rail.rails[rid].size()
@@ -340,7 +372,8 @@ func _bot_day(kind: String, stage: int) -> Dictionary:
 		f.store_string("\n".join(sim.log_lines) + "\n\n# 대화\n" + "\n".join(sim.talks) + "\n# 혼잣말\n" + "\n".join(sim.barks) + "\n# 봇\n" + "\n".join(bot.log) + "\n")
 		f.close()
 	return {"sim": sim, "passed": passed, "total": total, "at": at, "stuck": sim.rail.stuck.size(), "errors": errors,
-		"reason": end["reason"], "next": g.mem.get("rail_stage"), "report": lines, "log": "\n".join(sim.log_lines), "turn_backs": bot.turn_backs}
+		"reason": end["reason"], "next": g.mem.get("rail_stage"), "report": lines, "log": "\n".join(sim.log_lines), "turn_backs": bot.turn_backs,
+		"loads": int(ctx["loads"]), "notes": ctx["notes"], "rewound": int(g.ends.get("rewound", 0)), "marks": (ctx["marks"] as Array).size()}
 
 
 func _check(ok: bool, what: String) -> void:

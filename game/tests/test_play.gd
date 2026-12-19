@@ -27,6 +27,7 @@ func _ready() -> void:
 func _open(opening: bool) -> PlayText:
 	var play: PlayText = load(SCENE).instantiate()
 	play.play_opening = opening
+	play.play_wake = opening  # 단위 시험은 06:00 기상 반응 창도 끔 (단계 1 하루 비교는 켬)
 	add_child(play)
 	return play
 
@@ -104,6 +105,8 @@ func _play_stage1() -> void:
 	for c: Node in play._day_box.get_children():
 		if c is Button:
 			(c as Button).pressed.emit()
+	while play.overlay in ["talk", "cut"]:
+		_press_panel(play)  # 06:00 기상 반응 (WK1)
 	play.advance()
 	_check(play.overlay == "" and play.game.loop == 2 and play.sim.rail.rail_id == "stage2", "[다음 날] → 루프 2 · 06:00 stage2 켜짐 (%s)" % play.sim.rail.where())
 	_close(play)

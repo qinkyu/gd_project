@@ -30,6 +30,7 @@ var crossings: PackedStringArray = []  # 경계 넘기 기록 "HH:MM 장소" (�
 var move_input: Vector2 = Vector2.ZERO  # 시험이 직접 넣는 이동 입력 (비면 키보드)
 var auto_input: bool = false  # 시험 — 키보드를 읽지 않음
 var play_opening: bool = true  # 새 게임 컷신 (시험은 끔)
+var play_wake: bool = true  # 06:00 기상 반응 (시험은 끔)
 
 var _last_ok: Vector3 = Vector3.ZERO
 var _turn_cool: float = 0.0
@@ -56,6 +57,7 @@ func _ready() -> void:
 	play.phil3d_get = func() -> Dictionary:  # 저장할 3D 위치·방향 (SV4)
 		return {"x": phil_body.position.x, "z": phil_body.position.z, "r": (phil_body.get_node("Figure") as Node3D).rotation.y}
 	play.play_opening = play_opening
+	play.play_wake = play_wake
 	ui.add_child(play)
 	# CanvasLayer 아래 Control은 크기가 0으로 남음 — 화면 크기에 맞춤 (덮는 창·패널 배경)
 	play.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -73,6 +75,9 @@ func _ready() -> void:
 	prompt.add_theme_constant_override("outline_size", 8)
 	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(prompt)
+	play.rewound.connect(func() -> void:  # 책갈피 불러오기 — 그 순간의 장소에 세움
+		_legs.clear()
+		_snap_phil())
 	_snap_phil()
 	if not play.loaded_phil3d.is_empty() and play.sim != null and not play.sim.phil.moving:
 		var p: Dictionary = play.loaded_phil3d  # 이어하기 — 저장된 자리에 세움 (SV4) · 장소가 맞을 때만
