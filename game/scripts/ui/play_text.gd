@@ -51,6 +51,7 @@ var debug_bot: RailBot = null  # 게임 디버그 창(F12)의 봇 조종 (G6i) �
 var debug_mode: bool = false  # 봇·바로 이동을 쓴 세션 — 저장 안 함 (profile = -1)
 var debug_panel: GameDebugPanel = null
 var debug_win: Window = null
+var debug_native: bool = false  # 디버그 창이 별도 OS 창인가 (아니면 게임 창 안 — 편집기 임베드 실행 등)
 var _bot_wait: float = 0.0
 var _bot_loads: int = 0
 var _key_btns: Array = []  # [버튼, 글자, 동작] — 상단 메뉴 버튼 (G6f-2)
@@ -1734,13 +1735,18 @@ func open_debug() -> void:
 			add_child(debug_panel)
 		else:
 			debug_win = Window.new()
+			debug_win.visible = false  # 보이는 창은 force_native를 못 바꿈 — 숨긴 채 정하고 add_child 뒤에 보임
 			debug_win.title = "펑서토니 디버그 (F12)"
-			debug_win.force_native = not OS.get_cmdline_user_args().has("--debug-embed")  # 화면 확인용: 게임 창 안에 그림 (찍기용)
+			# 별도 OS 창을 만들 수 있을 때만 (편집기 Game 탭에 임베드되어 돌면 못 만듦 → 게임 창 안에 맞춰 그림)
+			debug_native = DisplayServer.has_feature(DisplayServer.FEATURE_SUBWINDOWS) and not OS.get_cmdline_user_args().has("--debug-embed")
+			debug_win.force_native = debug_native
+			print("디버그 창: %s (화면 서버 %s)" % ["별도 OS 창" if debug_native else "게임 창 안", DisplayServer.get_name()])
 			debug_win.wrap_controls = false
 			var r: Array = Settings.values.get("debug_rect", [])
-			if not debug_win.force_native:
-				debug_win.position = Vector2i(450, 90)  # 찍기용 — 게임 창 안 오른쪽
-				debug_win.size = Vector2i(820, 600)
+			if not debug_native:
+				var vp: Vector2 = get_viewport().get_visible_rect().size  # 게임 창 안 좌표 — 오른쪽에 잘리지 않게
+				debug_win.size = Vector2i(int(minf(820.0, vp.x * 0.64)), int(maxf(300.0, vp.y - 100.0)))
+				debug_win.position = Vector2i(int(vp.x) - debug_win.size.x - 8, 70)
 			elif r.size() == 4:
 				debug_win.position = Vector2i(int(r[0]), int(r[1]))
 				debug_win.size = Vector2i(int(r[2]), int(r[3]))
@@ -1748,6 +1754,7 @@ func open_debug() -> void:
 				debug_win.size = Vector2i(980, 680)
 				debug_win.position = DisplayServer.window_get_position() + Vector2i(60, 60)
 			debug_win.close_requested.connect(close_debug)
+			debug_win.title = "펑서토니 디버그 (F12)" if debug_native else "펑서토니 디버그 (F12) — 게임 창 안"
 			var bg: ColorRect = ColorRect.new()
 			bg.color = Color(0.11, 0.12, 0.14)
 			bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1759,6 +1766,7 @@ func open_debug() -> void:
 			debug_win.add_child(margin)
 			margin.add_child(debug_panel)
 			add_child(debug_win)
+			debug_win.show()
 	elif debug_win != null:
 		debug_win.show()
 	debug_panel.refresh(true)
@@ -1767,8 +1775,9 @@ func open_debug() -> void:
 ## 닫는다 — 창 자리를 설정에 기억 · 봇은 그대로 (끄려면 봇 칸에서 "끔")
 func close_debug() -> void:
 	if debug_win != null:
-		Settings.values["debug_rect"] = [debug_win.position.x, debug_win.position.y, debug_win.size.x, debug_win.size.y]
-		Settings.save_file()
+		if debug_native:
+			Settings.values["debug_rect"] = [debug_win.position.x, debug_win.position.y, debug_win.size.x, debug_win.size.y]  # 화면 좌표 — 별도 창일 때만 기억
+			Settings.save_file()
 		debug_win.hide()
 	elif debug_panel != null:
 		debug_panel.queue_free()

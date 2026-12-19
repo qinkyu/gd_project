@@ -13,6 +13,7 @@ var seed_box: SpinBox
 var stage_box: SpinBox
 var time_edit: LineEdit
 var _head: Label
+var _where: Label  # 별도 창인지 · 아니면 이유와 방법
 var _seen_sim: Sim
 var _seen_key: String = ""
 
@@ -23,6 +24,10 @@ func _init(p: PlayText) -> void:
 	_head = Label.new()
 	_head.add_theme_font_size_override("font_size", 18)
 	add_child(_head)
+	_where = Label.new()
+	_where.add_theme_font_size_override("font_size", 13)
+	_where.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(_where)
 	var row1: HBoxContainer = HBoxContainer.new()
 	add_child(row1)
 	row1.add_child(_label("속도"))
@@ -102,6 +107,10 @@ func refresh(force: bool = false) -> void:
 	var b: String = "🤖 %s" % play.debug_bot.kind if play.debug_bot != null else "🙋 내가 조작"
 	_head.text = "%s  ·  루프 %d  ·  %s%s" % [Sim.clock(mini(s.now, s.day_end)), play.game.loop, b, "  ·  🛠 디버그 세션 — 저장 안 함" if play.debug_mode else ""]
 	view.refresh(" · 속도 ×%d%s" % [play.speed, "" if play.overlay == "" else " · 창 " + play.overlay])
+	_where.visible = play.debug_win != null and not play.debug_native
+	if _where.visible:
+		_where.add_theme_color_override("font_color", Color(1.0, 0.8, 0.45))
+		_where.text = "📌 별도 창을 만들 수 없어 게임 창 안에 띄움 (화면 서버 %s) — 편집기에서 실행했다면 Game 탭의 임베드를 끄거나 (편집기 설정 Run → Window Placement → Game Embed Mode = Disabled), 터미널에서 실행하면 별도 창으로 뜸 · 이 창은 제목 줄을 끌어 옮기고 모서리로 크기를 바꿀 수 있음" % DisplayServer.get_name()
 
 
 func _label(text: String) -> Label:
