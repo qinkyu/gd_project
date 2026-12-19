@@ -31,6 +31,8 @@ func finish_day(sim: Sim, reason: String = "") -> Dictionary:
 	var stage_before: Variant = sim.stage_at_start
 	if reason == "" and sim.end_reason != "":
 		reason = sim.end_reason  # 사망·스스로 죽음 (LE3 · G6d)
+	if reason == "" and sim.phil.action == "execute" and not sim.phil.sleeping:
+		reason = "passed_out"  # day_end에 기절·상황 행동 중 (LE · 6.1 · G6f)
 	if reason == "":
 		reason = "slept" if sim.phil.sleeping else "stayed_up"
 	var end: Dictionary = {"reason": reason, "time": mini(sim.now, sim.day_end), "sleep": sim.phil_sleep_total, "ending": ""}

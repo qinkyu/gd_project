@@ -33,8 +33,11 @@ func _ready() -> void:
 	_confirm.cancel_button_text = "취소"
 	add_child(_confirm)
 	_main_menu()
-	if OS.get_cmdline_user_args().has("--profiles"):
-		_profiles()  # 화면 확인용
+	if OS.get_cmdline_user_args().has("--profiles") or SaveStore.open_profiles:
+		SaveStore.open_profiles = false
+		_profiles()  # 화면 확인용 · 엔딩 뒤 [처음부터] (ED6)
+	if OS.get_cmdline_user_args().has("--endings"):
+		_endings()  # 화면 확인용
 	var info: Label = Label.new()
 	info.text = "단계 %s · %s" % [STAGE, summary]
 	info.add_theme_font_size_override("font_size", 12)
@@ -79,7 +82,23 @@ func _main_menu() -> void:
 		_box.add_child(b)
 		_heading("프로필 %d — %s" % [last, SaveStore.summary(d)], 13, Color(0.55, 0.6, 0.7))
 	_box.add_child(_button("새 게임 · 프로필", func() -> void: _profiles()))
+	if not SaveStore.endings_seen_all().is_empty():
+		_box.add_child(_button("엔딩 목록", func() -> void: _endings()))  # 하나라도 본 뒤 나타남 (godot.md 8장)
 	_box.add_child(_button("끝내기", func() -> void: get_tree().quit()))
+
+
+## 엔딩 목록 — 세 프로필에서 본 것 합침 · 못 본 것은 ??? (ED5)
+func _endings() -> void:
+	_clear()
+	_heading("엔딩 목록", 32)
+	var seen: PackedStringArray = SaveStore.endings_seen_all()
+	for r: Dictionary in Data.sheet("ending"):
+		var id: String = str(r.get("id", ""))
+		if id == "":
+			continue
+		var name: String = str(r.get("name", ""))
+		_heading(("✓ " + (name if name != "" else id)) if seen.has(id) else "？？？", 20, Color.WHITE if seen.has(id) else Color(0.45, 0.45, 0.5))
+	_box.add_child(_button("돌아가기", func() -> void: _main_menu()))
 
 
 ## 프로필 3칸 (SV2 · G4 ⭐12)

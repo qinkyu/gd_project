@@ -47,6 +47,11 @@ var _bm_cover: ColorRect
 var _bm_box: VBoxContainer
 var sleep_buttons: Array[Button] = []  # 잠 시간 창의 칸 (시험용 · 마지막 = [취소])
 var day_over: bool = false
+var end_fx_stage: int = -1  # 하루 끝 연출 (WK2 · G6f-1): 0 끝 효과 · 1 시계 05:59→06:00 · -1 없음
+var end_caption: String = ""  # 끝 효과 글귀 (시험·화면)
+var _end_fx_t: float = 0.0
+var _ending_queue: PackedStringArray = []  # 엔딩 아침 컷신 차례 (end_radio → 엔딩 컷신 · ED5)
+var ending_active: bool = false  # 엔딩 연출 중 (컷신 → 크레디트)
 var last_end: Dictionary = {}
 var focus_buttons: Array[Button] = []  # 집중 모드에서 허용된 버튼 (강조)
 var said: PackedStringArray = []  # 화면 기록 (시험·확인용)
@@ -188,6 +193,17 @@ func _ready() -> void:
 		open_journal()  # 화면 확인용: 일지 창 (--to와 함께 · 그때까지의 일지)
 	if args.has("--stats"):
 		open_stats()  # 화면 확인용: 스탯 창
+	if args.has("--ending"):  # 화면 확인용: good_end 조건으로 하루 끝 → 엔딩 아침 (--credits면 크레디트까지)
+		sim.world.vars["helped_today"] = 99
+		sim.world.mem["barney_accepted"] = true
+		sim.phil.sleeping = true
+		sim.world.begin_minute()
+	if args.has("--day-end") or args.has("--ending"):
+		_end_day()  # 화면 확인용: 지금 상태로 하루 끝 연출
+		if args.has("--ending"):
+			finish_end_fx()
+			while args.has("--credits") and overlay == "cut":
+				panel.close()
 	var ei: int = args.find("--end")
 	if ei >= 0 and ei + 1 < args.size():  # 화면 확인용: 스스로 죽음 확인 창 (SD2)
 		sim.items.add("phil", "medicine", 3)
@@ -318,6 +334,9 @@ func _start_day(base: GameState = null, wake: bool = true) -> void:
 func _process(delta: float) -> void:
 	if overlay == "rewind":
 		_montage_step(delta)
+		return
+	if end_fx_stage >= 0:
+		_end_fx_step(delta)
 		return
 	if paused():
 		return
@@ -618,6 +637,10 @@ func _open_panel() -> void:
 
 
 func _on_panel_closed() -> void:
+	if ending_active:
+		overlay = ""
+		_next_ending_cut()  # 엔딩 아침 — 다음 컷신 또는 크레디트 (ED5)
+		return
 	overlay = ""
 	_cover.visible = false
 	_panel_box.visible = false
@@ -671,14 +694,87 @@ func _end_day() -> void:
 	panel.visible = false
 	_day_box.visible = true
 	_clear_day_box()
+	_say("── 하루 끝: %s ──" % end_words(str(last_end["reason"])), Color(0.7, 0.8, 1.0))
+	save_now(true)  # 다음 루프 06:00부터 (② 없음)
+	_start_end_fx()
+	refresh()
+
+
+## 끝 방식 한 줄
+static func end_words(reason: String) -> String:
+	return {"slept": "잠든 채 아침이 옴", "stayed_up": "깨어 있는 채 아침이 옴", "passed_out": "쓰러진 채 아침이 옴",
+		"suicide": "스스로 끝냄 — 화면이 끊기고 아침이 옴", "died": "죽음 — 화면이 끊기고 아침이 옴"}.get(reason, reason)
+
+
+# ── 하루 끝 연출 (WK1·WK2 · LE2 · G6f-1) — 끝 효과 → 시계 05:59 → 06:00 → 요약(또는 엔딩 ED5) ──
+
+const END_FX: Dictionary = {
+	"stayed_up": [0.15, "— 툭. 화면이 갑자기 끊긴다. 　♪ (라디오 음악)"],
+	"slept": [1.6, "조용히 어두워진다……"],
+	"passed_out": [2.2, "눈앞이 흐려지며 어두워진다……"],
+	"died": [0.15, "— 화면이 끊기고, 소리만 남는다."],
+	"suicide": [0.15, "— 화면이 끊기고, 소리만 남는다."],
+}
+const CLOCK_SEC: float = 1.6
+
+
+func _start_end_fx() -> void:
+	var reason: String = str(last_end.get("reason", "slept"))
+	end_fx_stage = 0
+	_end_fx_t = 0.0
+	end_caption = str(END_FX.get(reason, END_FX["slept"])[1])
+	var cap: Label = Label.new()
+	cap.name = "EndFx"
+	cap.add_theme_font_size_override("font_size", 22)
+	cap.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9))
+	cap.text = end_caption
+	_day_box.add_child(cap)
+	var clock: Label = Label.new()
+	clock.name = "EndClock"
+	clock.add_theme_font_size_override("font_size", 40)
+	_day_box.add_child(clock)
+	_end_fx_step(0.0)
+
+
+func _end_fx_step(delta: float) -> void:
+	_end_fx_t += delta
+	var dur: float = float(END_FX.get(str(last_end.get("reason", "slept")), END_FX["slept"])[0])
+	var clock: Label = _day_box.get_node_or_null("EndClock")
+	if end_fx_stage == 0:
+		_cover.color = Color(0, 0, 0, lerpf(0.55, 1.0, clampf(_end_fx_t / dur, 0.0, 1.0)))
+		if _end_fx_t >= dur:
+			end_fx_stage = 1
+			_end_fx_t = 0.0
+	if end_fx_stage == 1:
+		_cover.color = Color(0, 0, 0, 1.0)
+		if clock != null:
+			clock.text = "🕰 " + ("05:59" if _end_fx_t < CLOCK_SEC * 0.6 else "06:00")  # WK1 시계 장면 (로직 시간 밖)
+		if _end_fx_t >= CLOCK_SEC:
+			finish_end_fx()
+
+
+## 연출 끝 (시험은 바로 부름) → 엔딩이면 라디오·컷신, 아니면 요약
+func finish_end_fx() -> void:
+	if end_fx_stage < 0:
+		return
+	end_fx_stage = -1
+	_cover.color = Color(0, 0, 0, 0.55)
+	var ending: String = str(last_end.get("ending", ""))
+	if ending != "":
+		ending_active = true
+		_ending_queue = ["end_radio", str(Data.row("ending", ending).get("cutscene", ""))]
+		_next_ending_cut()
+	else:
+		_show_day_summary()
+
+
+func _show_day_summary() -> void:
+	_clear_day_box()
 	var head: Label = Label.new()
 	head.add_theme_font_size_override("font_size", 24)
 	head.text = "하루 끝 — 루프 %d" % (game.loop - 1)
 	_day_box.add_child(head)
-	var why: String = {"slept": "잠든 채 아침이 옴", "stayed_up": "깨어 있는 채 아침이 옴", "suicide": "스스로 끝냄 — 화면이 끊기고 아침이 옴", "died": "죽음 — 화면이 끊기고 아침이 옴"}.get(str(last_end["reason"]), str(last_end["reason"]))
-	var lines: PackedStringArray = [why, "레일 단계 %s → %s" % [str(sim.stage_at_start), str(game.mem.get("rail_stage", "?"))]]
-	if str(last_end.get("ending", "")) != "":
-		lines.append("엔딩: %s (연출은 G6)" % str(Data.row("ending", str(last_end["ending"])).get("name", last_end["ending"])))
+	var lines: PackedStringArray = [end_words(str(last_end["reason"])), "레일 단계 %s → %s" % [str(sim.stage_at_start), str(game.mem.get("rail_stage", "?"))]]
 	var body: Label = Label.new()
 	body.text = "\n".join(lines)
 	_day_box.add_child(body)
@@ -686,8 +782,51 @@ func _end_day() -> void:
 	b.text = "다음 날 ▶"
 	b.pressed.connect(next_day)
 	_day_box.add_child(b)
-	_say("── 하루 끝: %s ──" % why, Color(0.7, 0.8, 1.0))
-	save_now(true)  # 다음 루프 06:00부터 (② 없음)
+	refresh()
+
+
+## 엔딩 아침 (ED5) — end_radio(그림 없는 컷신) → 엔딩 컷신 → 크레디트 · 컷신은 끝난 하루의 상태로 판정 (CH9 기억 갈래)
+func _next_ending_cut() -> void:
+	while not _ending_queue.is_empty():
+		var id: String = _ending_queue[0]
+		_ending_queue.remove_at(0)
+		if id != "" and not Data.cutscene(id).is_empty():
+			sim.cut = DialogueRunner.new(sim, id, "", true)
+			_open_panel()
+			return
+	_show_credits()
+
+
+## 크레디트 (임시 글 — 이름은 나중에) → [이어서 놀기] 다음 루프 06:00 (ED6) · [처음부터] 타이틀 프로필 화면
+func _show_credits() -> void:
+	ending_active = false
+	overlay = "day_end"
+	_cover.visible = true
+	_panel_box.visible = true
+	panel.visible = false
+	_day_box.visible = true
+	_clear_day_box()
+	var ending: String = str(last_end.get("ending", ""))
+	var name: String = str(Data.row("ending", ending).get("name", ""))
+	for t: Array in [["— 끝 —", 36], [name if name != "" else "엔딩 " + ending, 24], ["", 12], ["크레디트 (임시 — 이름은 나중에)", 16], ["펑서토니", 20]]:
+		var l: Label = Label.new()
+		l.text = str(t[0])
+		l.add_theme_font_size_override("font_size", int(t[1]))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_day_box.add_child(l)
+	var go: Button = Button.new()
+	go.name = "Continue"
+	go.text = "이어서 놀기 ▶"
+	go.pressed.connect(next_day)
+	_day_box.add_child(go)
+	var again: Button = Button.new()
+	again.name = "Restart"
+	again.text = "처음부터"
+	again.pressed.connect(func() -> void:
+		SaveStore.open_profiles = true
+		get_tree().change_scene_to_file("res://scenes/title.tscn"))
+	_day_box.add_child(again)
+	_say("── 엔딩: %s ──" % (name if name != "" else ending), Color(1.0, 0.9, 0.5))
 	refresh()
 
 
@@ -698,6 +837,10 @@ func _clear_day_box() -> void:
 
 
 func next_day() -> void:
+	end_fx_stage = -1
+	ending_active = false
+	_ending_queue.clear()
+	_cover.color = Color(0, 0, 0, 0.55)
 	overlay = ""
 	_cover.visible = false
 	_panel_box.visible = false

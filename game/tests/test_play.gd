@@ -26,6 +26,8 @@ func _ready() -> void:
 	_end_screen()
 	_overhear_screen()
 	_journal_screen()
+	_end_fx_reasons()
+	_ending_flow()
 	print("플레이 화면 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -102,12 +104,14 @@ func _play_stage1() -> void:
 			break
 	_check(a.size() == b.size() and first_diff == "", "화면 하루 = idle 봇 하루 (기록 %d줄 · %d줄 %s)" % [a.size(), b.size(), first_diff])
 	ref.close()
-	# 하루 끝 → 다음 날
+	# 하루 끝 → 끝 연출(WK2) → 다음 날
+	var fx: bool = play.end_fx_stage == 0 and play.end_caption.contains("조용히 어두워진다")
+	play.finish_end_fx()
 	var day_end_text: String = ""
 	for c: Node in play._day_box.get_children():
 		if c is Label:
 			day_end_text += (c as Label).text + " "
-	_check(day_end_text.contains("레일 단계 1 → 2"), "하루 끝 창 — %s" % day_end_text.strip_edges().replace("\n", " · "))
+	_check(fx and day_end_text.contains("레일 단계 1 → 2"), "하루 끝 — 끝 연출 「%s」 → 시계 → 요약 %s" % [play.end_caption, day_end_text.strip_edges().replace("\n", " · ")])
 	for c: Node in play._day_box.get_children():
 		if c is Button:
 			(c as Button).pressed.emit()
@@ -673,4 +677,64 @@ func _journal_screen() -> void:
 	_check(play.item_open == "stats" and st.contains("화술 %d / %d (오늘 +2/%d)" % [s.stat("phil", "speech"), s.trade.cap("speech"), Data.cfg_int("grow_cap_per_loop")]) and not st.contains("호감도"),
 		"[📊 스탯] 창 — 필 스탯만 그룹별 · 값 / 상한 · 오늘 +2/3 (GR4) · 관계는 안 보임")
 	play.close_items()
+	_close(play)
+
+
+## G6f-1 끝 방식별 연출 (WK2) — 깨어 있음 = 갑자기 끊김 · 상황 행동 중 = passed_out 흐려짐 · 죽음 = 소리만
+func _end_fx_reasons() -> void:
+	var got: PackedStringArray = []
+	for kind: String in ["stayed_up", "passed_out", "died"]:
+		var play: PlayText = _open(false)
+		play.set_speed(0)
+		play.game.mem["rail_stage"] = 7
+		play._start_day()
+		var s: Sim = play.sim
+		match kind:
+			"passed_out":
+				s.phil_execute("punched")
+			"died":
+				s.phil_execute("fall_death")
+		play._end_day()
+		var clock: bool = false
+		play._end_fx_step(5.0)
+		var cl: Label = play._day_box.get_node_or_null("EndClock")
+		clock = play.end_fx_stage == 1 and cl != null and cl.text.contains("05:59")
+		got.append("%s:%s:%s" % [str(play.last_end["reason"]), play.end_caption.left(12), clock])
+		play._end_fx_step(5.0)
+		var summary: bool = play.end_fx_stage == -1 and play._day_box.get_children().any(func(c: Node) -> bool: return c is Button and (c as Button).text.contains("다음 날"))
+		got.append("요약:%s" % summary)
+		_close(play)
+	var j: String = " · ".join(got)
+	_check(j.contains("stayed_up:— 툭. 화면이 갑자기:true") and j.contains("passed_out:눈앞이 흐려지며 어두워:true") and j.contains("died:— 화면이 끊기고, 소:true") and not j.contains("요약:false"),
+		"WK2 끝 연출 — 깨어 있음 갑자기 끊김 · 상황 행동 중이면 passed_out 흐려짐 · 죽음 소리만 → 시계 05:59→06:00 → 요약 (%s)" % j)
+
+
+## G6f-1 엔딩 (ED5·ED6) — good_end 조건 → 끝 연출 → end_radio → end_good 컷신 → 크레디트 → [이어서 놀기] 다음 루프
+func _ending_flow() -> void:
+	var play: PlayText = _open(false)
+	play.set_speed(0)
+	play.game.mem["rail_stage"] = 7
+	play._start_day()
+	var s: Sim = play.sim
+	s.world.vars["helped_today"] = 99
+	s.world.mem["barney_accepted"] = true
+	s.phil.sleeping = true
+	s.world.begin_minute()
+	play._end_day()
+	var ending: String = str(play.last_end.get("ending", ""))
+	play.finish_end_fx()
+	var cuts: PackedStringArray = []
+	var guard: int = 0
+	while play.overlay == "cut" and guard < 200:
+		guard += 1
+		if s.cut != null and (cuts.is_empty() or cuts[cuts.size() - 1] != s.cut.id):
+			cuts.append(s.cut.id)
+		if not _press_panel(play):
+			break
+	var go: Button = play._day_box.get_node_or_null("Continue")
+	var credits: bool = go != null and play._day_box.get_node_or_null("Restart") != null and play.game.endings_seen.has("good_end")
+	if go != null:
+		go.pressed.emit()
+	_check(ending == "good_end" and Array(cuts) == ["end_radio", "end_good"] and credits and play.game.loop == 2 and not play.day_over,
+		"ED5·ED6 엔딩 %s → end_radio → 엔딩 컷신 → 크레디트([이어서 놀기]·[처음부터]) → 다음 루프 06:00 (컷신 %s)" % [ending, str(cuts)])
 	_close(play)

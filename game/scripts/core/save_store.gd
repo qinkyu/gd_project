@@ -13,6 +13,7 @@ const VERSION: int = 2  # 2 = 일지(game.journal) 더함 (G6e-3 · 옛 저장�
 
 static var profile: int = -1  # 플레이 화면이 쓸 프로필 (-1 = 저장 안 함 — 시험·화면 확인)
 static var load_request: bool = false  # 플레이 화면이 이 프로필을 불러와 시작
+static var open_profiles: bool = false  # 타이틀이 프로필 화면부터 (엔딩 뒤 [처음부터] ED6)
 static var dir: String = "user://"  # 시험은 다른 폴더
 
 
@@ -82,6 +83,19 @@ static func latest() -> int:
 
 
 ## 프로필 이름 (G4 ⭐12 — "프로필 N" + "루프 N · 단계 N")
+## 세 프로필에서 본 엔딩을 합침 (엔딩 목록 — 타이틀 · ED5)
+static func endings_seen_all() -> PackedStringArray:
+	var out: PackedStringArray = []
+	for n: int in range(1, Data.cfg_int("save_profiles") + 1):
+		if not exists(n):
+			continue
+		var g: Dictionary = read(n).get("game", {})
+		for e: Variant in g.get("endings_seen", []):
+			if not out.has(str(e)):
+				out.append(str(e))
+	return out
+
+
 static func summary(d: Dictionary) -> String:
 	if d.is_empty():
 		return "비어 있음"

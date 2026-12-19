@@ -24,6 +24,7 @@ func _ready() -> void:
 	await _resume_3d()
 	_bookmarks()
 	_items_resume()
+	_endings_all()
 	_wipe()
 	SaveStore.profile = -1
 	print("저장 시험: 통과 %d · 실패 %d" % [_passes, _fails])
@@ -398,3 +399,17 @@ func _items_resume() -> void:
 		"아이템 입력(줍기·버리기)이 저장 → 이어하기 재현으로 같음 (%s)" % " · ".join(q.load_notes))
 	_close(q)
 	SaveStore.erase(2)
+
+
+## G6f-1 엔딩 목록 (타이틀) — 세 프로필에서 본 엔딩을 합침 · 하나도 없으면 빈 목록 (버튼이 안 보임)
+func _endings_all() -> void:
+	_wipe()
+	var none: bool = SaveStore.endings_seen_all().is_empty()
+	var g1: GameState = GameState.new()
+	g1.endings_seen = PackedStringArray(["good_end"])
+	var g2: GameState = GameState.new()
+	g2.endings_seen = PackedStringArray(["good_end", "true_end"])
+	SaveStore.write(1, {"mode": "text", "game": g1.to_dict()})
+	SaveStore.write(3, {"mode": "3d", "game": g2.to_dict()})
+	var all: PackedStringArray = SaveStore.endings_seen_all()
+	_check(none and all.size() == 2 and all.has("good_end") and all.has("true_end"), "엔딩 목록 — 세 프로필 합침 %s · 하나도 없으면 비어 있음 (ED5)" % str(all))
