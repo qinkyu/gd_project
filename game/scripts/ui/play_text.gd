@@ -59,6 +59,7 @@ var last_end: Dictionary = {}
 var focus_buttons: Array[Button] = []  # 집중 모드에서 허용된 버튼 (강조)
 var said: PackedStringArray = []  # 화면 기록 (시험·확인용)
 var mode_3d: bool = false  # 3D 위에 겹침 (add_child 전에 정함)
+var radial_open: bool = false  # 3D 원형 메뉴 (5.1 · G6f-3) — 떠 있는 동안 시간 멈춤
 var list_open: bool = false  # 3D — 사람·행동 목록 창 (떠 있는 동안 시간 멈춤 · 목록에서 행동을 하면 닫힘)
 var seat_near: bool = true  # 3D — 의자 근처인가 (텍스트 모드는 늘 참)
 var bed_near: bool = true  # 3D — 침대 근처인가
@@ -287,7 +288,7 @@ func load_game(d: Dictionary) -> void:
 
 ## 시간이 멈춰 있는가 — 창(대화·컷신·하루 끝) · ⏸ · 3D 목록 창
 func paused() -> bool:
-	return overlay != "" or speed == 0 or day_over or sim == null or (mode_3d and list_open) or bookmark_open or item_open != "" or fight_waiting()
+	return overlay != "" or speed == 0 or day_over or sim == null or (mode_3d and (list_open or radial_open)) or bookmark_open or item_open != "" or fight_waiting()
 
 
 ## 텍스트 전투 — 필의 합 입력을 기다림 (버튼 한 번 = 한 합 · G6d ⭐3) · 걷기 시작하면(벗어남) 시간이 흐름
@@ -1617,7 +1618,7 @@ func menu_tab() -> String:
 
 
 func open_menu(tab: String = "") -> void:
-	if sim == null or overlay != "" or day_over or (item_open != "" and menu_tab() == ""):
+	if sim == null or overlay != "" or day_over or radial_open or (item_open != "" and menu_tab() == ""):
 		return
 	var t: String = tab if tab != "" else last_menu_tab
 	last_menu_tab = t

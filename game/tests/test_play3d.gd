@@ -29,6 +29,7 @@ func _ready() -> void:
 	await _items_3d()
 	await _combat_3d()
 	await _bubble_3d()
+	await _radial_3d()
 	print("3D 플레이 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -468,4 +469,63 @@ func _bubble_3d() -> void:
 	p3._update_view(0.016)
 	var l: Label3D = p3.npc_nodes["bruce"].get_node("Bubble")
 	_check(l.text.contains("소곤소곤"), "들린 줄이 말하는 사람(브루스) 머리 위에 — 「%s」" % l.text)
+	_close(p3)
+
+
+# ── G6f-3 원형 메뉴 (5.1) — 라디오 곁 [R] → 둥근 메뉴(순위 순 · 시간 멈춤 · 이동 잠금) · 숫자 키로 고르기 · 회색은 이유 · 대상 없으면 목록 창 ──
+func _radial_3d() -> void:
+	print("8. 원형 메뉴")
+	var p3: Play3D = await _open(false)
+	var s: Sim = p3.play.sim
+	s.rail.use_rows([])
+	s.rail.update()
+	var lay: TownLayout = p3.town.layout
+	_walk_to(p3, lay.ref_point("lodg_rm1"))
+	p3._update_view(DT)
+	var radio: Node3D = p3.npc_nodes["radio"]
+	_walk_to(p3, Vector2(radio.position.x, radio.position.z) + Vector2(0.9, 0.0))
+	p3._update_prompt()
+	var prompt: String = p3.prompt.text
+	var spm: float = Data.cfg_float("sec_per_min")
+	p3.play.speed = 1
+	var t0: int = s.now
+	p3.press_r()
+	var labels: PackedStringArray = []
+	for o: Dictionary in p3.radial_opts:
+		labels.append(str(o["label"]))
+	p3.play._process(spm * 3.0)
+	var opened: bool = p3.play.radial_open and not p3.play.list_open and s.now == t0 and not p3.can_walk() and p3._radial.visible and p3._radial.get_child_count() == labels.size() + 2
+	_check(opened and labels.size() >= 2 and labels[0] == "💬 말 걸기" and Array(labels).any(func(l: String) -> bool: return l.contains("라디오 끄기")) and prompt.contains("+%d" % (labels.size() - 1)),
+		"라디오 곁 [R] → 원형 메뉴 %s · 순위 순(말 걸기 50 먼저) · 시간 멈춤 · 이동 잠금 · 안내 「%s」" % [str(labels), prompt])
+	var esc: InputEventKey = InputEventKey.new()
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	p3._input(esc)
+	var closed: bool = not p3.play.radial_open and p3.play.menu_tab() == ""
+	p3.press_r()
+	var k: InputEventKey = InputEventKey.new()
+	k.pressed = true
+	k.physical_keycode = KEY_2
+	p3._input(k)
+	_check(closed and not p3.play.radial_open and bool(s.world.vars.get("radio_silenced", false)), "[Esc]로 닫힘(메뉴 창 안 열림) · 숫자 2 → 라디오 끄기 (radio_silenced %s)" % str(s.world.vars.get("radio_silenced", false)))
+	# 회색 — 화술이 모자라면 칭찬하기 🔒 · 누르면 혼잣말 bark · 시간 안 씀
+	s.world.stats["phil"]["speech"] = 0
+	s.actor("martha").snap = s.phil.public_state().duplicate()  # 마사를 필 곁에 (시험용 — 분 시작 기록만)
+	var opts: Array[Dictionary] = p3.radial_options({"kind": "person", "id": "martha"})
+	var gi: int = -1
+	for i: int in opts.size():
+		if str(opts[i]["do"]) == "act" and str(opts[i]["arg"]) == "compliment":
+			gi = i
+	var barks0: int = s.barks.size()
+	p3.radial_subject_now = {"kind": "person", "id": "martha"}
+	p3.radial_opts = opts
+	p3.play.radial_open = true
+	p3.radial_pick(gi)
+	_check(gi >= 0 and str(opts[gi]["label"]).begins_with("🔒") and s.barks.size() == barks0 + 1 and s.barks[s.barks.size() - 1].contains("bk001_speech_low") and s.phil.action != "act",
+		"회색 행동(칭찬하기 · 화술 부족) 🔒 → 누르면 필 혼잣말 %s · 시간 안 씀" % (s.barks[s.barks.size() - 1] if not s.barks.is_empty() else "-"))
+	# 대상이 없으면 [R] = 목록 창
+	p3.phil_body.position = Town.to3(lay.ref_point("lodg_rm1") + Vector2(0.0, 3.5))
+	p3.update_near()
+	p3.press_r()
+	_check(not p3.play.radial_open and p3.play.list_open, "가까운 대상이 없으면 [R] = 목록 창 (스스로 죽음도 여기)")
 	_close(p3)

@@ -99,6 +99,11 @@ func _ready() -> void:
 	_update_view(0.0)
 	if OS.get_cmdline_user_args().has("--list"):
 		toggle_list()  # 화면 확인용 — 목록 창을 연 채 시작
+	if OS.get_cmdline_user_args().has("--radial") and npc_nodes.has("radio"):
+		var rp: Vector3 = npc_nodes["radio"].position  # 화면 확인용 — 라디오 곁에서 원형 메뉴
+		phil_body.position = Vector3(rp.x + 0.9, phil_body.position.y, rp.z)
+		_update_view(0.0)
+		open_radial()
 
 
 func _add_light() -> void:
@@ -195,7 +200,7 @@ func _physics_process(delta: float) -> void:
 	_check_flee()
 	if dir != Vector2.ZERO and can_walk():
 		walk_step(dir, delta)
-	elif dir != Vector2.ZERO and play.sim.phil.action == "wait" and play.overlay == "" and not play.list_open:
+	elif dir != Vector2.ZERO and play.sim.phil.action == "wait" and play.overlay == "" and not play.list_open and not play.radial_open:
 		play.sim.phil_stop_wait()  # 기다리다 걸음 — 텍스트의 phil_go처럼 멈춤
 		play.refresh()
 	else:
@@ -313,7 +318,7 @@ func _read_keys() -> Vector2:
 ## 필이 직접 걸을 수 있는가 (⭐8 — 창·하루 끝·대화·컷신·데려감·행동·잠 · 시뮬레이션이 걷게 함 · 자동 이동 구간 · 집중 모드 · 기다리기)
 func can_walk() -> bool:
 	var s: Sim = play.sim
-	if play.overlay != "" or play.day_over or play.list_open or play.item_open != "" or play.bookmark_open or s.phil_block() != "" or s.phil.moving:
+	if play.overlay != "" or play.day_over or play.list_open or play.radial_open or play.item_open != "" or play.bookmark_open or s.phil_block() != "" or s.phil.moving:
 		return false  # 목록·소지품·책갈피 창이 떠 있으면 시간이 멈추므로 걷기도 잠금
 	if s.rail.move_block() != "":
 		return false
@@ -538,9 +543,222 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## [R] — 목록 창 열기/닫기 (대화·컷신·하루 끝 창이 떠 있으면 무시)
 func press_r() -> void:
-	if play.overlay != "" or play.day_over:
+	if play.radial_open:
+		close_radial()
 		return
+	if play.overlay != "" or play.day_over or play.item_open != "" or play.bookmark_open:
+		return
+	if not play.list_open and open_radial():
+		return  # 가까운 대상이 있으면 원형 메뉴 (5.1 · G6f-3) · 없으면 목록 창
 	toggle_list()
+
+
+# ── 원형 메뉴 (5.1 · G6f-3) — [R] = 가까운 대상(사람 > 바닥 아이템 > 보관함)의 행동을 둥글게 · 떠 있는 동안 시간 멈춤 ──
+## 순서 = 대표 순위(높은 것부터 · 같으면 행 순서) · 할 수 없는 것은 회색 — 누르면 이유(행동의 locked면 필 혼잣말 bark)
+## 고르기: 마우스 · 숫자 키 1~9 · 닫기: [R]·[Esc] · 스스로 죽음은 대상 없는 목록 창 그대로 (G6f ⭐11)
+
+var radial_subject_now: Dictionary = {}  # 열려 있는 원형 메뉴의 대상 {kind, id}
+var radial_opts: Array[Dictionary] = []  # {label, gray, do, arg, target, prio}
+var _radial: Control
+var _radial_count_key: String = ""  # 안내 "+n" 셈 — 대상·분이 바뀔 때만 다시
+var _radial_count: int = 0
+
+
+## 지금 [E]·[R]의 대상 — 사람 > 바닥 아이템 > 보관함 (rep_action 순서와 같음)
+func radial_subject() -> Dictionary:
+	var s: Sim = play.sim
+	if s == null or play.overlay != "" or play.day_over or play.item_open != "" or play.bookmark_open or s.phil.sleeping:
+		return {}
+	var who: String = nearest_person()
+	if who != "":
+		return {"kind": "person", "id": who}
+	var item: String = nearest_item()
+	if item != "":
+		return {"kind": "item", "id": item}
+	var box: String = nearest_box()
+	if box != "":
+		return {"kind": "box", "id": box}
+	return {}
+
+
+func radial_options(subj: Dictionary) -> Array[Dictionary]:
+	var s: Sim = play.sim
+	var out: Array[Dictionary] = []
+	var id: String = str(subj.get("id", ""))
+	var off: String = s.phil_block()
+	if off == "" and s.phil.moving:
+		off = "걷는 중"
+	var fight: String = "싸우는 중" if s.combat.active() else ""
+	var focus: bool = not s.rail.focus_list().is_empty()
+	match str(subj.get("kind", "")):
+		"person":
+			out.append({"label": "💬 말 걸기", "gray": off if off != "" else fight, "do": "talk", "arg": id, "prio": Data.cfg_int("prio_talk")})
+			if str(Data.row("character", id).get("kind", "")) == "npc" and not focus:
+				out.append({"label": "💰 거래", "gray": off if off != "" else fight, "do": "trade", "arg": id, "prio": Data.cfg_int("prio_trade")})
+				out.append({"label": "🕶 훔치기", "gray": off if off != "" else fight, "do": "steal", "arg": id, "prio": Data.cfg_int("prio_steal")})
+			if not focus and not s.combat.active():
+				for ov: Dictionary in s.overhear.targets():
+					if str(ov["owner"]) != id:
+						continue
+					var faces: PackedStringArray = []
+					for m: String in ov["members"]:
+						faces.append("%s%s" % ["🔴" if bool(ov["judge"][m]) else "🟢", PlayNames.person(m)])
+					out.append({"label": "👂 엿듣기 " + " ".join(faces), "gray": "", "do": "overhear", "arg": id, "prio": 1})
+			if not focus:
+				for st: Dictionary in s.phil_strikes():
+					if str(st["target"]) != id:
+						continue
+					var g: String = off
+					if g == "" and s.combat.active() and s.combat.foe != id:
+						g = "다른 사람과 싸우는 중"
+					out.append({"label": "%s %s" % ["👊" if str(st["id"]) == "punch" else "✋", st["name"]], "gray": g, "do": "strike", "arg": str(st["id"]), "target": id, "prio": 0})
+		"item":
+			out.append({"label": "✋ 줍기", "gray": off, "do": "pickup", "arg": id, "prio": Data.cfg_int("prio_pickup")})
+		"box":
+			var locked: bool = s.world.doors.get(id, "open") != "open"
+			out.append({"label": ("🔒 " if locked else "🗄 ") + "열기", "gray": off, "do": "box", "arg": id, "prio": Data.cfg_int("prio_pickup")})
+	if not s.combat.active():
+		for a: Dictionary in s.phil_actions():
+			if str(a["target"]) != id:
+				continue
+			var gray: bool = str(a["gray"]) != ""
+			out.append({"label": ("🔒 " if gray else "✋ ") + str(a["name"]), "gray": off if off != "" else ("잠김" if gray else ""), "do": "act", "arg": str(a["id"]), "target": id,
+				"prio": int(Data.row("player_action", str(a["id"])).get("priority", 0))})
+	var order: Array[Dictionary] = []
+	for i: int in out.size():
+		out[i]["n"] = i
+		order.append(out[i])
+	order.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["prio"]) > int(y["prio"]) or (int(x["prio"]) == int(y["prio"]) and int(x["n"]) < int(y["n"])))
+	return order
+
+
+## 열기 — 대상이 없거나 고를 것이 없으면 false (→ 목록 창)
+func open_radial() -> bool:
+	var subj: Dictionary = radial_subject()
+	if subj.is_empty():
+		return false
+	var opts: Array[Dictionary] = radial_options(subj)
+	if opts.is_empty():
+		return false
+	radial_subject_now = subj
+	radial_opts = opts
+	play.radial_open = true
+	_draw_radial()
+	play.refresh()
+	return true
+
+
+func close_radial() -> void:
+	play.radial_open = false
+	radial_opts = []  # 새 배열 (넘겨준 목록을 비우지 않게)
+	radial_subject_now = {}
+	if _radial != null:
+		_radial.visible = false
+	play.refresh()
+
+
+## i번째 고르기 — 닫고 실행 · 회색이면 이유 (행동의 locked는 sim이 필 혼잣말 bark)
+func radial_pick(i: int) -> void:
+	if i < 0 or i >= radial_opts.size():
+		return
+	var o: Dictionary = radial_opts[i]
+	close_radial()
+	if str(o["gray"]) != "" and str(o["do"]) != "act":
+		play._say("(%s — %s)" % [str(o["label"]).substr(2), o["gray"]], Color(0.6, 0.6, 0.6))
+		return
+	var arg: String = str(o["arg"])
+	match str(o["do"]):
+		"talk":
+			play.press_talk(arg)
+		"trade":
+			play.open_trade(arg)
+		"steal":
+			play.open_steal(arg)
+		"overhear":
+			play.press_overhear(arg)
+		"strike":
+			play.press_strike(arg, str(o["target"]))
+		"pickup":
+			play.press_pickup(arg)
+		"box":
+			play.open_box(arg)
+		"act":
+			play.press_act(arg, str(o["target"]))
+	play.refresh()
+
+
+func _draw_radial() -> void:
+	if _radial == null:
+		_radial = Control.new()
+		_radial.name = "Radial"
+		_radial.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_radial.anchor_left = 0.67
+		_radial.anchor_right = 0.67
+		_radial.anchor_top = 0.5
+		_radial.anchor_bottom = 0.5
+		prompt.get_parent().add_child(_radial)
+	for c: Node in _radial.get_children():
+		_radial.remove_child(c)
+		c.queue_free()
+	_radial.visible = true
+	var subj: Dictionary = radial_subject_now
+	var title: Label = Label.new()
+	title.text = PlayNames.person(str(subj["id"])) if str(subj["kind"]) == "person" else PlayNames.target(str(subj["id"]))
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_outline_color", Color.BLACK)
+	title.add_theme_constant_override("outline_size", 8)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.position = Vector2(-120, -16)
+	title.size = Vector2(240, 32)
+	_radial.add_child(title)
+	var n: int = radial_opts.size()
+	var radius: float = 120.0 + 12.0 * maxi(0, n - 4)
+	for i: int in n:
+		var o: Dictionary = radial_opts[i]
+		var b: Button = Button.new()
+		b.text = "%d  %s" % [i + 1, o["label"]] if i < 9 else str(o["label"])
+		b.tooltip_text = str(o["gray"])
+		if str(o["gray"]) != "":
+			b.modulate = Color(0.6, 0.6, 0.6)
+		var ang: float = -PI / 2.0 + TAU * float(i) / float(n)
+		b.position = Vector2(cos(ang), sin(ang)) * radius - Vector2(80, 18)
+		b.custom_minimum_size = Vector2(160, 36)
+		var k: int = i
+		b.pressed.connect(func() -> void: radial_pick(k))
+		_radial.add_child(b)
+	var hint: Label = Label.new()
+	hint.text = "숫자·클릭으로 고르기 · [%s]·[%s] 닫기 · 시간 멈춤" % [Settings.key_name("list"), Settings.key_name("menu")]
+	hint.add_theme_font_size_override("font_size", 13)
+	hint.add_theme_color_override("font_outline_color", Color.BLACK)
+	hint.add_theme_constant_override("outline_size", 6)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.position = Vector2(-200, radius + 30)
+	hint.size = Vector2(400, 24)
+	_radial.add_child(hint)
+
+
+## 원형 메뉴가 떠 있으면 키를 먼저 받음 — 숫자 = 고르기 · [R]·[Esc] = 닫기 (메뉴 창이 열리지 않게)
+func _input(event: InputEvent) -> void:
+	if not play.radial_open or not (event is InputEventKey) or not event.is_pressed() or event.is_echo():
+		return
+	var kc: int = (event as InputEventKey).physical_keycode
+	if event.is_action_pressed("list") or event.is_action_pressed("menu"):
+		close_radial()
+	elif kc >= KEY_1 and kc <= KEY_9:
+		radial_pick(kc - KEY_1)
+	get_viewport().set_input_as_handled()
+
+
+## 안내 "+n" — 대표 행동 말고 원형 메뉴에 더 있는 개수 (5.1 `[E] 대화  +2`)
+func radial_more() -> int:
+	var subj: Dictionary = radial_subject()
+	if subj.is_empty():
+		return 0
+	var key: String = "%s:%s:%d:%s" % [subj["kind"], subj["id"], play.sim.now, play.sim.phil.action]
+	if key != _radial_count_key:
+		_radial_count_key = key
+		_radial_count = maxi(0, radial_options(subj).size() - 1)
+	return _radial_count
 
 
 ## 사람·행동 목록 창 열기/닫기 — 떠 있는 동안 시간 멈춤 · 이동 키 잠금 (2026-12-18 사용자 의견)
@@ -638,7 +856,13 @@ func _update_prompt() -> void:
 	if s.combat.active():
 		prompt.text = "⚔ [%s] 공격 · [%s] 방어(누르는 동안) · [%s] 피하기 · %dm 벗어나면 도망   ·   [%s] 목록" % [Settings.key_name("attack"), Settings.key_name("guard"), Settings.key_name("dodge"), Data.cfg_int("flee_distance"), Settings.key_name("list")]
 		return
+	if play.radial_open:
+		prompt.text = ""
+		return
 	var tail: String = "[%s] 목록 %s" % [Settings.key_name("list"), "닫기" if play.list_open else ""]
+	var more: int = radial_more() if not r.is_empty() and str(r["kind"]) in ["talk", "pickup", "box"] else 0
+	if more > 0:
+		tail = "[%s] +%d" % [Settings.key_name("list"), more]  # 대상의 다른 행동은 원형 메뉴에
 	prompt.text = ("[%s] %s   ·   %s" % [Settings.key_name("interact"), r["label"], tail]) if not r.is_empty() else tail
 
 
