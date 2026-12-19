@@ -1793,7 +1793,7 @@ box_lodg_rm1_safe,       lodg_rm1,       i_safe,    낡은 금고,   phil,  lock
 | BX3 | `id` = **`box_{place}_{spot에서 i_를 뺀 이름}`** (`place` = police_station, `spot` = i_desk → `box_police_station_desk`) → 상점 `shop_{장소}_{이름}`·아이템 spot `i_`와 같은 모양. 주인은 `owner` 칸 (주인이 없거나 바뀌어도 id 그대로) |
 | BX4 | 한 spot에 보관함 하나. 같은 장소에 같은 종류가 여럿이면 spot부터 다르게 (`i_desk_frank`, `i_desk_2`) / 파이썬 검사: 규칙과 다른 id·한 spot에 보관함 둘 → 오류 |
 | BX5 | 열쇠: `item.csv` `key_for`에 보관함 id도 (`key_hospital` → `hospital\|box_hospital_cabinet`, `key_police` → 프랭크 책상 포함). **주인도 열쇠가 있어야 엶** (3.1 KY4) — `unlock_cond`가 있는 보관함(비밀번호 자물쇠)은 비밀번호로만 (PB2) |
-| BX6 | `lock`/`unlock` 대상으로 보관함 가능. `far` 판정 = **같은 장소**여야 함 (장소는 바로 붙은 장소까지). `seal`은 보관함에 쓰지 않음 |
+| BX6 | `lock`/`unlock` 대상으로 보관함 가능. `far` 판정 = **같은 장소**여야 함 (장소는 바로 붙은 장소까지). `seal`은 보관함에 쓰지 않음. **예외 — 차(`vehicle`) 안 보관함**: 차 문이 열려 있으면 차에 바로 붙은 장소에서도 손이 닿음 (트렁크처럼 · 넣기·꺼내기·잠금 모두 · 필·NPC 같음 — 브루스가 수송차 밖에서 돈가방 칸을 씀, 2026-12-19) |
 | BX7 | **열기** = 내장 인터랙션 → **교환 화면 보관함 모드** (왼쪽 필 · 오른쪽 보관함 / 보관함 아이템 선택 = 꺼내기, 필 아이템 선택 = 넣기). 돈 없음, `box_minutes`분 경과 |
 | BX8 | 잠겨 있음: 열쇠 있으면 바로 열림 / 없으면 "잠김" + **[자물쇠 따기]** (필 최종 손재주 ≥ `lock_level`, `pick_minutes`분). 모자라면 회색 "손재주 부족" / `lock_level` 비면 못 땀 / **비밀번호 자물쇠**(`unlock_cond`)는 PB2 |
 | BX9 | **주인이 같은 공간(RM9)에 있으면 훔치기 판정** — 꺼내기 = 주인의 경계 게이지 (ST5~ST8), 넣기 = 몰래 넣기. 주인이 없으면 자유. 나중에 트리거로 알아챌 수 있음 (`!has(box_piano_acad_lesson_shelf, poem_book)` → 마리아 소란). 주인이 없어도 **다른 목격자 판정**은 함 (5.5) |

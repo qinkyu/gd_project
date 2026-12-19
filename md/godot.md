@@ -367,7 +367,7 @@ gd_project/
 - 필 입력 (`Sim`, 모두 재실행 기록): `phil_pickup`(0분 · 가득 차면 안 주움) · `phil_drop(item, x, z)`(3D 자리 · 텍스트는 `i_entry`) · `phil_equip`·`phil_unequip`(0분) · `phil_use`(효과 · 1개 소모 · `use_minutes` 행동 중 · 집중 모드면 막힘) · `box_block` · `phil_box_unlock(box, key|pick|code)`(열쇠 0분 · 따기 최종 손재주 ≥ `lock_level` `pick_minutes` · 비밀번호 `unlock_cond` `box_minutes`) · `phil_box_move(box, 꺼냄, 넣음)`(칸 · `no_keep` · 장착품은 풀어서 · `box_minutes`)
 - 행동 대상 `target = item` = 이 장소 바닥 + 필의 소지품 · `player_action`의 `item` 칸이 있으면 그 아이템이 있어야 보임
 - 세상 요약에 아이템 · `rewind_to`: persist 보관함 = 지금 값 · 그 순간 거기서 꺼내 든 것은 소지품에서 뺌 (BM5)
-- **판단 (결정 대기 1)**: 차(`vehicle`) 안 보관함은 바로 붙은 장소에서도 차 문이 열려 있으면 손이 닿음 (`Sim.box_near`) — `npc_011` 브루스가 차 밖(`piano_acad_front`)에서 돈가방 칸을 꺼내고 넣는데 BX6 "같은 장소"면 `far`로 실패해서. 필도 같은 규칙
+- **판단 (결정 대기 1 → ✅ system BX6 예외로 반영)**: 차(`vehicle`) 안 보관함은 바로 붙은 장소에서도 차 문이 열려 있으면 손이 닿음 (`Sim.box_near`) — `npc_011` 브루스가 차 밖(`piano_acad_front`)에서 돈가방 칸을 꺼내고 넣는데 BX6 "같은 장소"면 `far`로 실패해서. 필도 같은 규칙
 - 실제 하루: 브루스 돈가방 검사 3번(11:40 · 11:47 · 18:03) 성공 · 하루 비교 117 그대로 · 레일 봇 단계 1~7 그대로 (`has()`가 실제 값이 되어도 막힘 없음) · 프랭크 야구 카드 줍기(`npc_007`)는 그 갈래를 안 타서 이번 하루엔 안 나옴
 - 데이터에 `no_keep` 아이템이 아직 없어 PB6은 코드만 (시험 없음)
 - 시험 `test_item` 29개: 처음 배치·조건식(has·equipped·key·보관함 상태) · 최종 스탯(장착·취함·자름) · 열쇠는 몸에 지닌 것 · NPC 행동(끝나는 순간 · 필이 먼저 · give 발밑 · equip·use · 잠김·far·unlock 뒤 take · PB8) · 필 조작(줍기·장착·버리기·사용·한도·item 칸) · 보관함(잠김·따기·꺼내고 넣기·주인 · 비밀번호·칸) · 루프 넘기기 · 재현 · BM5 · 실제 하루 — 열쇠·바닥 줍기·금고 넘기기·장착 보너스를 끈 복사본에서 9개 실패
@@ -384,7 +384,7 @@ gd_project/
 **G6b 결정 대기 ⭐**
 | # | 내용 | ⭐ 추천 |
 |---|---|---|
-| 1 | BX6은 "보관함은 같은 장소"인데 `npc_011` 브루스는 수송차 밖에서 돈가방 칸(`box_cash_truck_cargo`)을 씀 | 차(`vehicle`) 안 보관함은 바로 붙은 장소에서도, 차 문이 열려 있으면 (트렁크) — system BX6에 한 줄 더함 (지금 코드는 이대로) |
+| 1 | ✅ (2026-12-19 ⭐대로 — system BX6에 반영) BX6은 "보관함은 같은 장소"인데 `npc_011` 브루스는 수송차 밖에서 돈가방 칸(`box_cash_truck_cargo`)을 씀 | 차(`vehicle`) 안 보관함은 바로 붙은 장소에서도, 차 문이 열려 있으면 (트렁크) — system BX6에 한 줄 더함 (지금 코드는 이대로) |
 
 ---
 
