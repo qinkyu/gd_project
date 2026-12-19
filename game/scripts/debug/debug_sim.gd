@@ -22,6 +22,7 @@ var _table: Tree
 var _log: RichTextLabel
 var _loop_box: SpinBox
 var _stage_box: SpinBox
+var _jump_edit: LineEdit  # 바로 이동 시각 (RL14-5 · G6g 뒤)
 var _phil_box: OptionButton
 var _mode_box: OptionButton  # 필: 가만히 / 따름 (G2c) / 레일 + idle 봇 / 레일 + ideal 봇 (G4a)
 var _rail_line: Label
@@ -55,6 +56,11 @@ func _ready() -> void:
 			if not sim.step():
 				break
 		_refresh()
+	var ji: int = OS.get_cmdline_user_args().find("--jump")
+	if ji >= 0 and ji + 2 < OS.get_cmdline_user_args().size():  # 화면 확인용: --jump 단계 HH:MM (레일 + idle 봇)
+		_mode_box.select(2)
+		_stage_box.value = int(OS.get_cmdline_user_args()[ji + 1])
+		jump(OS.get_cmdline_user_args()[ji + 2])
 	if OS.get_cmdline_user_args().has("--autoplay"):  # 화면 확인용: 바로 ×2000 재생
 		_speed = 2000
 		_paused = false
@@ -113,6 +119,29 @@ func _restart() -> void:
 	_refresh()
 
 
+## 단계·시각 골라 바로 이동 (RL14-5) — 처음부터(고른 루프·단계·모드) → 그 시각까지 실제로 돌림 · 결과를 기록에
+func jump(hhmm: String) -> String:
+	var hm: PackedStringArray = hhmm.strip_edges().split(":")
+	if hm.size() != 2 or not hm[0].is_valid_int() or not hm[1].is_valid_int():
+		_log_line("⏩ 시각 형식이 틀림 — HH:MM (%s)" % hhmm, Color(1.0, 0.6, 0.5))
+		return "형식"
+	var until: int = clampi(int(hm[0]) * 60 + int(hm[1]), sim.day_start, sim.day_end)
+	_restart()
+	if _bot != null and _mode_box.selected >= 2:
+		sim.talk_choose = _bot.choose
+	var why: String = RailBot.fast_forward(sim, until)
+	_log_line("⏩ 바로 이동 — 단계 %s · %s%s · 레일 %s" % [str(sim.world.mem.get("rail_stage", "-")), Sim.clock(sim.now), "" if why == "" else " (멈춤: %s)" % why, sim.rail.where()], Color(0.6, 0.85, 1.0))
+	_refresh()
+	return why
+
+
+func _log_line(text: String, color: Color) -> void:
+	_append_log()
+	_log.push_color(color)
+	_log.add_text(text + "\n")
+	_log.pop()
+
+
 func _step(minutes: int) -> void:
 	for i: int in minutes:
 		if sim.cut != null:
@@ -143,6 +172,11 @@ func _refresh() -> void:
 			"" if focus.is_empty() else " · 🎯 집중 모드 %s%s" % [",".join(focus), " (시간 정지)" if sim.rail.focus_waiting() else ""],
 			sim.phil.action, "" if sim.phil.busy_until < 0 else " ~" + Sim.clock(sim.phil.busy_until),
 			"" if sim.rail.hint() == "" else " · 💭 " + sim.rail.hint()]
+		var gate: String = sim.rail.gate_now()
+		var left: int = sim.rail.stuck_in()
+		if gate != "" or left >= 0 or not sim.rail.stuck.is_empty():
+			_rail_line.text += "\n    gate %s%s%s" % [gate if gate != "" else "-", "" if left < 0 else " · 막힘까지 %d분" % left,
+				"" if sim.rail.stuck.is_empty() else " · ⚠ 막힘 %d건 (마지막 %s)" % [sim.rail.stuck.size(), sim.rail.stuck[sim.rail.stuck.size() - 1].left(5)]]
 	_fill_table()
 	_append_log()
 	_fill_talk_bar()
@@ -269,6 +303,13 @@ func _build_ui() -> void:
 	_mode_box.add_item("레일 + ideal 봇")
 	bar2.add_child(_mode_box)
 	_button(bar2, "처음부터", func() -> void: _restart())
+	bar2.add_child(_label("  시각"))
+	_jump_edit = LineEdit.new()
+	_jump_edit.text = "09:00"
+	_jump_edit.custom_minimum_size = Vector2(70, 0)
+	_jump_edit.tooltip_text = "HH:MM (06:00~29:59) — 고른 단계로 06:00부터 실제 규칙대로 그 시각까지 돌림"
+	bar2.add_child(_jump_edit)
+	_button(bar2, "⏩ 바로 이동", func() -> void: jump(_jump_edit.text))
 
 	_status = _label("")
 	box.add_child(_status)

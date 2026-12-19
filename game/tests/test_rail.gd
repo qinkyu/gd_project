@@ -306,6 +306,7 @@ func _bots() -> void:
 			"RL14-3 wander 봇 단계 %d 끝까지 (%d/%d구간 · turn_back %d번 · 막힘 %d)" % [stage, w["passed"], w["total"], w["turn_backs"], w["stuck"]])
 		(w["sim"] as Sim).close()
 	_chaos(report)
+	_jump()
 	var again: Dictionary = _bot_day("idle", 1)
 	(again["sim"] as Sim).close()
 	_check(again["log"] == first, "결정성 — idle 봇 단계 1을 두 번 돌린 기록이 같음")
@@ -443,3 +444,49 @@ func _chaos(report: PackedStringArray) -> void:
 	var l: Dictionary = res_by["free_load"]
 	_check(int(l["loads"]) == 1 and int(l["rewound"]) == 1 and (l["notes"] as PackedStringArray).is_empty() and (l["errors"] as PackedStringArray).is_empty(),
 		"chaos save@09:00·load@13:00 (자유 · 시드 4) — 되감기 재현이 아무 입력에서도 맞음 (불러오기 %d · 알림 %s)" % [l["loads"], " / ".join(l["notes"])])
+
+
+## 디버그 바로 이동 (RL14-5) — 단계·시각을 골라 06:00부터 실제로 돌림 → 하루 통째 기록의 그 시각 구간과 같음 · 같은 이동 = 같은 세상
+func _jump_sim(stage: int, until: int) -> Array:
+	var g: GameState = GameState.new()
+	g.mem["rail_stage"] = stage
+	var sim: Sim = g.start_day("player")
+	var bot: RailBot = RailBot.new("idle")
+	sim.phil_bot = bot.act
+	sim.talk_choose = bot.choose
+	var why: String = RailBot.fast_forward(sim, until)
+	return [sim, why, bot]
+
+
+func _jump() -> void:
+	var full: Dictionary = _bot_day("idle", 1)
+	var want: String = ""
+	var gate_at: int = -1
+	var gate_who: String = ""
+	for p: Dictionary in (full["sim"] as Sim).rail.passed:
+		if int(p["enter"]) <= 540 and 540 < int(p["leave"]):
+			want = "%s %d %s" % [p["rail"], p["step"], p["label"]]
+		if gate_at < 0 and str(p["gate"]) != "" and int(p["leave"]) > int(p["enter"]) + 1:
+			gate_at = int(p["enter"]) + 1
+			gate_who = str(p["gate"]).split("@")[0]
+	(full["sim"] as Sim).close()
+	var a: Array = _jump_sim(1, 540)
+	var b: Array = _jump_sim(1, 540)
+	var sa: Sim = a[0]
+	var sb: Sim = b[0]
+	_check(a[1] == "" and sa.now == 540 and sa.rail.where() == want and sa.digest() == sb.digest() and sa.rail.stuck_in() == int(sa.rail.cur()["deadline"]) + Data.cfg_int("rail_stuck_min") - 540,
+		"RL14-5 바로 이동 단계 1 · 09:00 — 하루 통째 기록의 그 시각 구간과 같음 (%s = %s) · 같은 이동 = 같은 세상 · 막힘까지 %d분" % [sa.rail.where(), want, sa.rail.stuck_in()])
+	var ga: Array = _jump_sim(1, gate_at)
+	var sg: Sim = ga[0]
+	_check(gate_at > 0 and sg.rail.gate_now().begins_with(gate_who + "@"), "바로 이동 %s — 레일 줄 gate %s (지금 노드)" % [Sim.clock(gate_at), sg.rail.gate_now()])
+	sg.close()
+	sa.close()
+	sb.close()
+	var c: Array = _jump_sim(4, 20 * 60)
+	var sc: Sim = c[0]
+	_check(c[1] == "" and sc.now == 20 * 60 and int(sc.world.mem.get("rail_stage", 0)) == 4 and sc.rail.rail_id == "stage4",
+		"바로 이동 단계 4 · 20:00 도착 (레일 %s)" % sc.rail.where())
+	sc.close()
+	var d: Array = _jump_sim(7, 30 * 60)
+	_check(str(d[1]).begins_with("하루가 끝남"), "바로 이동이 하루 끝을 넘으면 멈춘 이유를 돌려줌 (%s)" % d[1])
+	(d[0] as Sim).close()

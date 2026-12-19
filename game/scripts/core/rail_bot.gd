@@ -241,3 +241,35 @@ func _ideal(sim: Sim) -> void:
 
 func _note(sim: Sim, what: String, result: String) -> void:
 	log.append("%s %s → %s" % [Sim.clock(sim.now), what, "됨" if result == "" else result])
+
+
+## 디버그 바로 이동 (RL14-5) — 06:00부터 until까지 실제 규칙으로 돌림 → 그 시각의 루틴·레일 상태 (순간 이동이 아님 · 결정적)
+## 필 역할 = sim.phil_bot(없으면 가만히) · 대화는 자동(talk_choose, 없으면 첫 선택지) · 컷신은 넘김 · 책갈피 저장은 그 자리 · 불러오기는 무시
+## 돌려줌: "" = 그 시각에 도착 · 그 밖 = 멈춘 이유 (하루 끝·시간 멈춤)
+static func fast_forward(sim: Sim, until: int) -> String:
+	var auto: bool = sim.talk_auto
+	sim.talk_auto = true
+	var why: String = ""
+	var frozen: int = 0
+	sim.begin_day()
+	while sim.now < until:
+		if sim.cut != null:
+			sim.finish_cut()
+			continue
+		if sim.talk != null:
+			sim.finish_talk()  # 남은 흐름은 자동 (talk_choose)
+			continue
+		var before: int = sim.now
+		if not sim.step():
+			why = "하루가 끝남 (%s)" % (sim.end_reason if sim.end_reason != "" else "day_end")
+			break
+		if sim.bookmark_req != "":
+			if sim.bookmark_req == "save":
+				sim.bookmark_save()
+			sim.bookmark_req = ""
+		frozen = frozen + 1 if sim.now == before else 0
+		if frozen > 5:
+			why = "시간이 멈춤 — %s (집중 모드 %s)" % [sim.rail.where(), ",".join(sim.rail.focus_list())]
+			break
+	sim.talk_auto = auto
+	return why

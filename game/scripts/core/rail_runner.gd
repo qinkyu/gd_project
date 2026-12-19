@@ -418,6 +418,18 @@ func hint() -> String:
 	return sim.dialogue_text(str(r["hint"]))
 
 
+## 디버그 레일 줄 (RL14-5) — 지금 구간의 gate 인물 상태 · 막힘까지 남은 분 (deadline 없으면 -1)
+func gate_now() -> String:
+	return _gate_state(cur())
+
+
+func stuck_in() -> int:
+	var r: Dictionary = cur()
+	if not r.has("deadline") or stuck_done:
+		return -1
+	return int(r["deadline"]) + Data.cfg_int("rail_stuck_min") - sim.now
+
+
 func _gate_state(r: Dictionary) -> String:
 	var parts: PackedStringArray = []
 	for g: String in str(r.get("gate", "")).split("|", false):
