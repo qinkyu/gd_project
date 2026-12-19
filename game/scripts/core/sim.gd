@@ -1200,7 +1200,7 @@ func digest() -> String:
 
 # ── 기상 반응 (6.3 WK1 · G6a-2 — 단계 5 해금 BM12이 여기 있음) ──
 
-## 하루 시작 — 06:00 필의 반응 mo001_wake를 대화로 엶 (시간 안 흐름 · 맞는 줄이 없으면 안 엶)
+## 하루 시작 — 06:00 필의 반응 mo001_wake를 대화로 엶 (시간 안 흐름 · 말하는 줄이 없으면 안 엶)
 ## 화면은 _start_day에서 · 봇·자동은 run_day 첫머리에서 · 책갈피 재현도 같은 자리
 func begin_day() -> void:
 	if _begun or phil_mode != "player":
@@ -1210,11 +1210,19 @@ func begin_day() -> void:
 		return
 	var peek: DialogueRunner = DialogueRunner.new(self, "mo001_wake", "phil")
 	peek.quiet = true  # 미리 보기 — 기억·효과를 남기지 않음
-	peek.run_through()
-	var shown: int = peek.lines
+	var spoken: int = 0
+	for _guard: int in 200:
+		var st: Dictionary = peek.step()
+		var kind: String = str(st.get("kind", ""))
+		if kind == "line" and str(st.get("text", "")) != "":
+			spoken += 1
+		elif kind == "menu":
+			peek.choose(peek.first_open())
+		elif kind != "line":
+			break
 	peek.sim = null
-	if shown == 0:
-		return
+	if spoken == 0:
+		return  # 말 없는 줄(깨어나는 동작만 — 대사 비우면 침묵)뿐이면 창을 열지 않음 · 동작은 3D 연출 몫
 	talk_req = {"owner": "phil", "dlg": "mo001_wake", "kind": "wake", "mode": "absorb", "frozen": PackedStringArray(), "at": now}
 	_open_talk()
 

@@ -9,6 +9,7 @@ extends Node3D
 ##  - NPC: 캡슐 + 이름표 · 머묾 = 노드 spot(없으면 entry) · 걷기 = 경로 위 진행률 (1분 처리 결과만 따름, ⭐9)
 ##  - [E] = 대표 행동(말 걸기 등 — 할 것이 없으면 아무것도 안 함) · [R] = 사람·행동 목록 창 열기/닫기(떠 있는 동안 시간 멈춤·이동 잠금, 목록에서 행동하면 닫힘)
 ##    기다리기는 의자 근처, 잠은 침대 근처 (⭐10 — 2026-12-18 사용자 의견으로 E 길게 → R로 나눔)
+##  - 아이템 (G6b-2): 바닥 아이템 = 작은 상자 + 이름표 (버린 자리 x·z 또는 아이템 spot) · 가까이 가면 [E] 줍기 · 보관함 spot 근처 [E] 열기 · [I] 소지품
 ## 실행 인자: PlayText와 같음 (-- --skip-opening · --stage N · --to HH:MM · --stop-at-talk) + --list = 목록 창을 연 채
 
 const WALK_SPEED: float = 4.0
@@ -37,6 +38,9 @@ var _turn_cool: float = 0.0
 var _legs: Dictionary[String, Dictionary] = {}  # 인물 id → {key, path: PackedVector3Array, len}
 var _seat_near: bool = false
 var _bed_near: bool = false
+var item_nodes: Array[Node3D] = []  # 바닥 아이템 상자 (시험)
+var _items_sig: String = ""
+var _items_root: Node3D
 
 
 func _ready() -> void:
@@ -44,6 +48,9 @@ func _ready() -> void:
 	add_child(town)
 	town.build(TownLayout.from_data())
 	_add_light()
+	_items_root = Node3D.new()
+	_items_root.name = "GroundItems"
+	add_child(_items_root)
 	phil_body = _make_phil()
 	add_child(phil_body)
 	cam = Camera3D.new()
@@ -173,7 +180,95 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	if play.sim == null:
 		return
+	sync_items()
 	_update_prompt()
+
+
+# ── 바닥 아이템 (EQ6 · SP8 · G6b-2) ──
+
+## 바닥 아이템이 바뀌었으면 상자를 다시 놓음
+func sync_items() -> void:
+	var sig: String = JSON.stringify(JSON.from_native(play.sim.items.ground))
+	if sig == _items_sig:
+		return
+	_items_sig = sig
+	for n: Node3D in item_nodes:
+		n.queue_free()
+	item_nodes.clear()
+	for pid: Variant in play.sim.items.ground:
+		var used: Dictionary = {}
+		for e: Dictionary in play.sim.items.ground[pid]:
+			var pos: Vector3 = item_pos(str(pid), e)
+			var key: String = "%.1f,%.1f" % [pos.x, pos.z]
+			var k: int = int(used.get(key, 0))
+			used[key] = k + 1
+			pos += Vector3(0.45 * k, 0, 0)  # 같은 자리에 여럿이면 옆으로
+			var node: Node3D = _item_box(str(e["item"]), int(e["n"]))
+			node.position = pos
+			node.set_meta("item", str(e["item"]))
+			node.set_meta("place", str(pid))
+			_items_root.add_child(node)
+			item_nodes.append(node)
+
+
+## 바닥 아이템 자리 — 3D에서 버린 자리(x·z) · 아니면 아이템 spot (없으면 장소 기준점)
+func item_pos(pid: String, e: Dictionary) -> Vector3:
+	if e.has("x"):
+		return Vector3(float(e["x"]), 0.0, float(e["z"]))
+	return town.spot_3d(pid, str(e.get("spot", "i_entry")))
+
+
+func _item_box(item: String, n: int) -> Node3D:
+	var root: Node3D = Node3D.new()
+	var mi: MeshInstance3D = MeshInstance3D.new()
+	var bm: BoxMesh = BoxMesh.new()
+	bm.size = Vector3(0.35, 0.25, 0.35)
+	mi.mesh = bm
+	var m: StandardMaterial3D = StandardMaterial3D.new()
+	m.albedo_color = Color(0.95, 0.75, 0.25)
+	mi.material_override = m
+	mi.position.y = 0.13
+	root.add_child(mi)
+	var l: Label3D = Label3D.new()
+	l.text = PlayNames.target(item) + ("" if n == 1 else " ×%d" % n)
+	l.font_size = 48
+	l.pixel_size = 0.005
+	l.position.y = 0.6
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.outline_size = 8
+	l.modulate = Color(1.0, 0.9, 0.6)
+	root.add_child(l)
+	return root
+
+
+## 필 근처(NEAR_SPOT)의 가장 가까운 바닥 아이템 — 이 장소 것만
+func nearest_item() -> String:
+	var best: String = ""
+	var best_d: float = NEAR_SPOT
+	for n: Node3D in item_nodes:
+		if str(n.get_meta("place")) != play.sim.phil.place:
+			continue
+		var d: float = Vector2(n.position.x, n.position.z).distance_to(Vector2(phil_body.position.x, phil_body.position.z))
+		if d <= best_d:
+			best_d = d
+			best = str(n.get_meta("item"))
+	return best
+
+
+## 필 근처의 손 닿는 보관함 (보관함 spot · 차 안은 열린 문 앞이면 거리 없이)
+func nearest_box() -> String:
+	var best: String = ""
+	var best_d: float = NEAR_SPOT
+	for box: String in play.near_boxes():
+		var row: Dictionary = Data.row("container", box)
+		if str(row.get("place", "")) != play.sim.phil.place:
+			return box  # 차 밖에서 — 문 앞이면 바로
+		var p: Vector3 = town.spot_3d(str(row["place"]), str(row.get("spot", "")))
+		var d: float = Vector2(p.x, p.z).distance_to(Vector2(phil_body.position.x, phil_body.position.z))
+		if d <= best_d:
+			best_d = d
+			best = box
+	return best
 
 
 func _read_keys() -> Vector2:
@@ -192,8 +287,8 @@ func _read_keys() -> Vector2:
 ## 필이 직접 걸을 수 있는가 (⭐8 — 창·하루 끝·대화·컷신·데려감·행동·잠 · 시뮬레이션이 걷게 함 · 자동 이동 구간 · 집중 모드 · 기다리기)
 func can_walk() -> bool:
 	var s: Sim = play.sim
-	if play.overlay != "" or play.day_over or play.list_open or s.phil_block() != "" or s.phil.moving:
-		return false  # 목록 창이 떠 있으면 시간이 멈추므로 걷기도 잠금
+	if play.overlay != "" or play.day_over or play.list_open or play.item_open != "" or play.bookmark_open or s.phil_block() != "" or s.phil.moving:
+		return false  # 목록·소지품·책갈피 창이 떠 있으면 시간이 멈추므로 걷기도 잠금
 	if s.rail.move_block() != "":
 		return false
 	return s.phil.action not in ["wait", "sleep"]
@@ -424,10 +519,10 @@ func toggle_list() -> void:
 
 
 ## 대표 행동 — {label, kind, arg} (없으면 빈 사전)
-## 순서: 집중 모드 허용 행동 → 가까운 사람에게 말 걸기 → 의자 근처면 기다리기 → 침대 근처면 잠 → 문 앞(장소 대상) 행동
+## 순서: 집중 모드 허용 행동 → 가까운 사람에게 말 걸기 → 바닥 아이템 줍기 → 보관함 열기 → 의자 근처면 기다리기 → 침대 근처면 잠 → 문 앞(장소 대상) 행동
 func rep_action() -> Dictionary:
 	var s: Sim = play.sim
-	if s == null or play.overlay != "" or play.day_over:
+	if s == null or play.overlay != "" or play.day_over or play.item_open != "" or play.bookmark_open:
 		return {}
 	if s.phil.sleeping:
 		return {}  # [일어나기] 없음 — 잠은 한 번에 경과 (SL4·SL5 2026-12-18)
@@ -438,6 +533,12 @@ func rep_action() -> Dictionary:
 	var who: String = nearest_person()
 	if who != "":
 		return {"label": "%s에게 말 걸기" % PlayNames.person(who), "kind": "talk", "arg": who}
+	var item: String = nearest_item()  # 줍기 prio_pickup 45 < 말 걸기 prio_talk 50 (PI1)
+	if item != "":
+		return {"label": "줍기 — %s" % PlayNames.target(item), "kind": "pickup", "arg": item}
+	var box: String = nearest_box()
+	if box != "":
+		return {"label": "%s 열기" % PlayNames.target(box), "kind": "box", "arg": box}
 	var o: Dictionary = s.phil_options()
 	var wait: int = int(o["wait"])
 	if _seat_near and wait != -1 and bool(o["seat"]):
@@ -467,6 +568,10 @@ func press_e() -> void:
 			play.open_sleep_window()  # 시간 창 (SL3)
 		"act":
 			play.press_act(str(r["arg"]), str(r["target"]))
+		"pickup":
+			play.press_pickup(str(r["arg"]))
+		"box":
+			play.open_box(str(r["arg"]))
 
 
 ## 곁(같은 장소, sim.people_near)이면서 3D로 TALK_RANGE 안의 가장 가까운 사람

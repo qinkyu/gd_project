@@ -22,6 +22,13 @@ var bookmarks: Array = []  # 책갈피 칸 (bookmark_slots개 · 빈 칸 = 빈 �
 var bookmark_open: bool = false  # 책갈피 창 — 떠 있는 동안 시간 멈춤 (대화 창 위에도 뜸 BM9)
 var bookmark_buttons: Dictionary = {}  # 시험용 "save0"·"load0"·"erase0"·"close" → Button
 var day_game0: Dictionary = {}  # 이 하루를 시작한 ① (책갈피 BM2 · 되감기로 시작한 날이면 그 바탕)
+var item_open: String = ""  # "" · "bag"(소지품 창 PI2) · 보관함 id(보관함 창 BX7) — 떠 있는 동안 시간 멈춤
+var item_buttons: Dictionary = {}  # 시험용 — "equip:아이템"·"use:…"·"drop:…"·"put:…"·"take:…"·"unlock:key|pick|code"·"confirm"·"close" → Button
+var box_take: Dictionary = {}  # 보관함 창 — 꺼낼 것 {아이템: 개수}
+var box_put: Dictionary = {}  # 보관함 창 — 넣을 것
+var _things: HFlowContainer
+var _it_cover: ColorRect
+var _it_box: VBoxContainer
 var _montage_t: float = -1.0
 var _bm_cover: ColorRect
 var _bm_box: VBoxContainer
@@ -84,7 +91,7 @@ func _ready() -> void:
 		_check_overlay()
 		save_now()  # 06:00 자동 저장 (SV1 — 컷신 중이면 닫은 뒤)
 	refresh()
-	# 화면 확인용: -- --skip-opening --to 09:05 = 그 시각까지 (--sleep = 그때 잠 시간 창) (창은 첫 버튼으로 넘김 · --stop-at-talk면 창에서 멈춤) · --stage N = 레일 단계 N부터 · --bookmark = 책갈피 1에 저장하고 창 · --rewind = 되감기 연출
+	# 화면 확인용: -- --skip-opening --to 09:05 = 그 시각까지 (--sleep = 그때 잠 시간 창) (창은 첫 버튼으로 넘김 · --stop-at-talk면 창에서 멈춤) · --stage N = 레일 단계 N부터 · --bookmark = 책갈피 1에 저장하고 창 · --rewind = 되감기 연출 · --bag = 소지품 창 · --box id = 보관함 창
 	var to: int = args.find("--to")
 	if to >= 0 and to + 1 < args.size():
 		var hm: PackedStringArray = args[to + 1].split(":")
@@ -114,6 +121,16 @@ func _ready() -> void:
 	if args.has("--bookmark"):
 		bookmark_save(0)
 		open_bookmarks()  # 화면 확인용: 책갈피 창 (BM8)
+	if args.has("--bag"):  # 화면 확인용: 소지품 창 (PI2) — 보기용 아이템을 넣음
+		for it: String in ["glasses", "coffee", "whiskey", "whiskey", "pencil", "chisel"]:
+			sim.items.add(sim.phil.id, it)
+		sim.items.equip(sim.phil.id, "glasses")
+		open_bag()
+	var bx: int = args.find("--box")
+	if bx >= 0 and bx + 1 < args.size():  # 화면 확인용: 보관함 창 (BX7) — 그 보관함 장소로 옮겨 엶
+		sim.phil.place = str(Data.row("container", args[bx + 1]).get("place", sim.phil.place))
+		sim.phil.take_snapshot()
+		open_box(args[bx + 1])
 	if args.has("--rewind"):
 		_start_montage()  # 화면 확인용: 되감기 연출 (BM6)
 		_montage_step(Data.cfg_float("bookmark_montage_sec") * 0.5)
@@ -184,7 +201,7 @@ func load_game(d: Dictionary) -> void:
 
 ## 시간이 멈춰 있는가 — 창(대화·컷신·하루 끝) · ⏸ · 3D 목록 창
 func paused() -> bool:
-	return overlay != "" or speed == 0 or day_over or sim == null or (mode_3d and list_open) or bookmark_open
+	return overlay != "" or speed == 0 or day_over or sim == null or (mode_3d and list_open) or bookmark_open or item_open != ""
 
 
 ## 실제 몇 초에 1분인가 (지금 속도 · ⏸면 마지막 속도 · 기다리기는 fast_forward_mul배 TS3 — 잠은 한 번에 SL4)
@@ -535,10 +552,12 @@ func refresh() -> void:
 	_fill_moves(o)
 	_fill_people(people, focus)
 	_fill_acts(o, focus)
+	_fill_things(o)
 	if mode_3d:
 		_moves.visible = false
 		_people.visible = _people.visible and list_open
 		_acts.visible = list_open
+		_things.visible = _things.visible and list_open
 
 
 func _status() -> String:
@@ -691,6 +710,7 @@ func _build_ui() -> void:
 	_loop_label = Label.new()
 	_loop_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(_loop_label)
+	_btn(top, "🎒 소지품 [I]", func() -> void: open_bag())
 	_btn(top, "📖 책갈피 [B]", func() -> void: open_bookmarks())
 	for s: int in SPEEDS:
 		var sp: int = s
@@ -718,6 +738,8 @@ func _build_ui() -> void:
 	box.add_child(_people)
 	_acts = HFlowContainer.new()
 	box.add_child(_acts)
+	_things = HFlowContainer.new()
+	box.add_child(_things)
 	_log = RichTextLabel.new()
 	_log.scroll_following = true
 	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -781,6 +803,34 @@ func _build_ui() -> void:
 	_bm_box = VBoxContainer.new()
 	_bm_box.add_theme_constant_override("separation", 10)
 	bm_margin.add_child(_bm_box)
+	# 소지품·보관함 창 (PI2·BX7)
+	_it_cover = ColorRect.new()
+	_it_cover.color = Color(0, 0, 0, 0.5)
+	_it_cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_it_cover.visible = false
+	add_child(_it_cover)
+	var it_panel: PanelContainer = PanelContainer.new()
+	it_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	it_panel.anchor_left = 0.1
+	it_panel.anchor_right = 0.9
+	it_panel.anchor_top = 0.12
+	it_panel.anchor_bottom = 0.88
+	var it_style: StyleBoxFlat = StyleBoxFlat.new()
+	it_style.bg_color = Color(0.13, 0.13, 0.11)
+	it_style.set_corner_radius_all(6)
+	it_panel.add_theme_stylebox_override("panel", it_style)
+	_it_cover.add_child(it_panel)
+	var it_margin: MarginContainer = MarginContainer.new()
+	for side: String in ["left", "right", "top", "bottom"]:
+		it_margin.add_theme_constant_override("margin_" + side, 18)
+	it_panel.add_child(it_margin)
+	var it_scroll: ScrollContainer = ScrollContainer.new()
+	it_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	it_margin.add_child(it_scroll)
+	_it_box = VBoxContainer.new()
+	_it_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_it_box.add_theme_constant_override("separation", 8)
+	it_scroll.add_child(_it_box)
 
 
 func _btn(parent: Control, text: String, on_press: Callable) -> Button:
@@ -807,11 +857,19 @@ func _clear(c: Control) -> void:
 # ── 책갈피 (6.4 BM · G6a-2) — 임시 창 [B] (일시정지 메뉴 탭은 G6f) ──
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event.is_pressed() and not event.is_echo() and (event as InputEventKey).physical_keycode == KEY_B:
-		if bookmark_open:
-			close_bookmarks()
-		else:
-			open_bookmarks()
+	if not event.is_pressed() or event.is_echo():
+		return
+	match (event as InputEventKey).physical_keycode:
+		KEY_B:
+			if bookmark_open:
+				close_bookmarks()
+			else:
+				open_bookmarks()
+		KEY_I:
+			if item_open != "":
+				close_items()
+			else:
+				open_bag()
 
 
 func _fit_bookmarks() -> void:
@@ -1033,3 +1091,307 @@ func finish_montage() -> void:
 	_day_box.visible = false
 	_check_overlay()  # 대화 중 책갈피면 그 메뉴에서 (BM9)
 	refresh()
+
+
+# ── 아이템 (5.4 · G6b-2) — "놓인 것" 줄 · 소지품 창 [I] (PI2) · 보관함 창 (BX7 · 교환 화면 뼈대 — 거래·훔치기는 G6c) ──
+
+## 놓인 것 — 이 장소 바닥 아이템 [줍기] (PI1) · 손 닿는 보관함 [열기] (BX7)
+func _fill_things(o: Dictionary) -> void:
+	_clear(_things)
+	_things.add_child(_tag("놓인 것"))
+	var blocked: bool = str(o["block"]) != "" or sim.phil.moving
+	var ground: Dictionary = sim.items.on_ground(sim.phil.place)
+	for it: Variant in ground:
+		var item: String = str(it)
+		var n: int = int(ground[it])
+		_btn(_things, "✋ 줍기 — %s%s" % [PlayNames.target(item), "" if n == 1 else " ×%d" % n], func() -> void: press_pickup(item)).disabled = blocked
+	var boxes: PackedStringArray = near_boxes()
+	for box: String in boxes:
+		var b: String = box
+		var lock: String = "🔒 " if sim.world.doors.get(box, "open") != "open" else "🗄 "
+		_btn(_things, lock + PlayNames.target(box) + " 열기", func() -> void: open_box(b)).disabled = blocked
+	_things.visible = not ground.is_empty() or not boxes.is_empty()
+
+
+## 손 닿는 보관함 (BX6 — 차 안은 열린 차 문 앞에서도)
+func near_boxes() -> PackedStringArray:
+	var out: PackedStringArray = []
+	for r: Dictionary in Data.sheet("container"):
+		if sim.box_near(str(r["id"]), sim.phil.place, sim.phil.id):
+			out.append(str(r["id"]))
+	return out
+
+
+func press_pickup(item: String) -> void:
+	_result(sim.phil_pickup(item), "줍기")
+
+
+static func money_text(n: int) -> String:
+	return "0원" if n == 0 else "%d,000원" % n  # MO2 한국어 표시 (다른 언어는 로컬라이징 때)
+
+
+func open_bag() -> void:
+	if sim == null or overlay != "" or day_over:
+		return
+	item_open = "bag"
+	_render_items()
+
+
+func open_box(box: String) -> void:
+	if sim == null or overlay != "" or day_over:
+		return
+	item_open = box
+	box_take.clear()
+	box_put.clear()
+	_render_items()
+
+
+func close_items() -> void:
+	item_open = ""
+	box_take.clear()
+	box_put.clear()
+	if _it_cover != null:
+		_it_cover.visible = false
+	refresh()
+
+
+func _render_items() -> void:
+	_it_cover.visible = true
+	_clear(_it_box)
+	item_buttons.clear()
+	if item_open == "bag":
+		_render_bag()
+	else:
+		_render_box(item_open)
+	var close: Button = _btn(_it_box, "닫기 [I]" if item_open == "bag" else "닫기", func() -> void: close_items())
+	item_buttons["close"] = close
+	refresh()
+
+
+func _it_head(text: String) -> void:
+	var l: Label = Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 22)
+	_it_box.add_child(l)
+
+
+func _it_note(parent: Control, text: String, c: Color = Color(0.7, 0.7, 0.7)) -> Label:
+	var l: Label = Label.new()
+	l.text = text
+	l.add_theme_color_override("font_color", c)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(l)
+	return l
+
+
+func _item_row(label: String) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	var l: Label = Label.new()
+	l.text = label
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(l)
+	_it_box.add_child(row)
+	return row
+
+
+func _item_btn(row: Control, key: String, text: String, on_press: Callable, off: bool) -> Button:
+	var b: Button = _btn(row, text, on_press)
+	b.disabled = off
+	item_buttons[key] = b
+	return b
+
+
+## 소지품 창 (PI2) — 장착품 · 소지품 (장착/해제 · 사용 · 그 아이템을 쓰는 행동 · 버리기)
+func _render_bag() -> void:
+	var it: Items = sim.items
+	var me: String = sim.phil.id
+	_it_head("🎒 소지품 — %d / %d칸 · 돈 %s" % [it.slots_used(me), it.capacity(me), money_text(int(sim.world.stats[me].get("money", 0)))])
+	var why: String = sim.phil_block()
+	if why == "" and sim.phil.moving:
+		why = "걷는 중"
+	if why != "":
+		_it_note(_it_box, "지금은 다룰 수 없음 — " + why)
+	var off: bool = why != ""
+	var worn: Dictionary = it.worn.get(me, {})
+	if not worn.is_empty():
+		_it_note(_it_box, "장착", Color(0.9, 0.85, 0.6))
+	for slot: Variant in worn:
+		var item: String = str(worn[slot])
+		var row: HBoxContainer = _item_row("🛡 %s (%s)%s" % [PlayNames.target(item), str(slot), _bonus_text(item)])
+		_item_btn(row, "unequip:" + item, "해제", func() -> void: _bag_do(sim.phil_unequip(item), "장착 해제", false), off)
+		_item_btn(row, "drop:" + item, "버리기", func() -> void: _bag_drop(item), off)
+	var bag: Dictionary = it.bag.get(me, {})
+	_it_note(_it_box, "소지품" if not bag.is_empty() else "소지품 — 비어 있음", Color(0.9, 0.85, 0.6))
+	for k: Variant in bag:
+		var item: String = str(k)
+		var info: Dictionary = Items.info(item)
+		var row: HBoxContainer = _item_row("%s%s%s" % [PlayNames.target(item), "" if int(bag[k]) == 1 else " ×%d" % int(bag[k]), _bonus_text(item)])
+		if str(info.get("slot", "none")) not in ["", "none"]:
+			_item_btn(row, "equip:" + item, "장착", func() -> void: _bag_do(sim.phil_equip(item), "장착", false), off)
+		if not (info.get("use_effect_x", []) as Array).is_empty():
+			var m: int = int(info.get("use_minutes", 0))
+			_item_btn(row, "use:" + item, "사용" + ("" if m == 0 else " (%d분)" % m), func() -> void: _bag_do(sim.phil_use(item), "사용", true), off)
+		for a: Dictionary in sim.phil_actions():
+			if str(Data.row("player_action", str(a["id"])).get("item", "")) == item:
+				var id: String = str(a["id"])
+				var t: String = str(a["target"])
+				_item_btn(row, "act:" + id, "✋ " + str(a["name"]), func() -> void:
+					close_items()
+					press_act(id, t), off or str(a["gray"]) != "")
+		_item_btn(row, "drop:" + item, "버리기", func() -> void: _bag_drop(item), off)
+
+
+func _bonus_text(item: String) -> String:
+	var parts: PackedStringArray = []
+	for b: Variant in Items.info(item).get("bonus_x", []):
+		parts.append("%s %+d" % [str(b[0]), int(b[1])])
+	return "" if parts.is_empty() else "  [" + " · ".join(parts) + "]"
+
+
+## 소지품 창 버튼 결과 — 시간이 드는 것(사용)은 창을 닫고 흐름 (PI3)
+func _bag_do(r: String, what: String, close_after: bool) -> void:
+	if r != "" or close_after:
+		close_items()
+		_result(r, what)
+		return
+	_render_items()
+
+
+func _bag_drop(item: String) -> void:
+	var r: String
+	if mode_3d and phil3d_get.is_valid():
+		var d: Dictionary = phil3d_get.call()
+		r = sim.phil_drop(item, float(d["x"]), float(d["z"]))  # 발밑 (SP8-4)
+	else:
+		r = sim.phil_drop(item)
+	_bag_do(r, "버리기", false)
+
+
+## 보관함 창 (BX7 · 교환 화면 뼈대) — 잠김이면 열기 방법 · 아니면 왼쪽 필 · 가운데 옮길 것 · 오른쪽 보관함
+func _render_box(box: String) -> void:
+	var row: Dictionary = Data.row("container", box)
+	var owner: String = str(row.get("owner", ""))
+	_it_head("%s %s%s" % ["🗄", PlayNames.target(box), "" if owner == "" or owner == sim.phil.id else " (%s의 것)" % PlayNames.person(owner)])
+	var why: String = sim.box_block(box)
+	var busy: String = sim.phil_block()
+	if busy == "" and sim.phil.moving:
+		busy = "걷는 중"
+	if why == "잠김":
+		_render_lock(box, row, busy)
+		return
+	if why != "" or busy != "":
+		_it_note(_it_box, "지금은 열 수 없음 — " + (why if why != "" else busy))
+		return
+	var it: Items = sim.items
+	var me: String = sim.phil.id
+	var cols: HBoxContainer = HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 16)
+	_it_box.add_child(cols)
+	var left: VBoxContainer = _col(cols, "필의 소지품")
+	var mid: VBoxContainer = _col(cols, "옮길 것")
+	var right: VBoxContainer = _col(cols, PlayNames.target(box))
+	var mine: Dictionary = (it.bag.get(me, {}) as Dictionary).duplicate()
+	for s: Variant in it.worn.get(me, {}):
+		var w: String = str(it.worn[me][s])
+		mine[w] = int(mine.get(w, 0)) + 1
+	var persist: bool = Items.is_persist(box)
+	for k: Variant in mine:
+		var item: String = str(k)
+		var left_n: int = int(mine[k]) - int(box_put.get(item, 0))
+		if left_n <= 0:
+			continue
+		var no_keep: bool = persist and bool(Items.info(item).get("no_keep", false))
+		var b: Button = _btn(left, "%s%s%s →" % [PlayNames.target(item), " ×%d" % left_n if left_n > 1 else "", " (장착)" if it.is_worn(me, item) else ""], func() -> void: _box_pick(box_put, item))
+		b.disabled = no_keep
+		if no_keep:
+			b.tooltip_text = "넣을 수 없음 (PB6)"
+		item_buttons["put:" + item] = b
+	var inside: Dictionary = it.bag.get(box, {})
+	for k: Variant in inside:
+		var item: String = str(k)
+		var left_n: int = int(inside[k]) - int(box_take.get(item, 0))
+		if left_n > 0:
+			item_buttons["take:" + item] = _btn(right, "← %s%s" % [PlayNames.target(item), " ×%d" % left_n if left_n > 1 else ""], func() -> void: _box_pick(box_take, item))
+	if inside.is_empty():
+		_it_note(right, "(비어 있음)")
+	for k: Variant in box_put:
+		var item: String = str(k)
+		_btn(mid, "→ 넣기 %s ×%d  ✕" % [PlayNames.target(item), int(box_put[k])], func() -> void: _box_unpick(box_put, item))
+	for k: Variant in box_take:
+		var item: String = str(k)
+		_btn(mid, "← 꺼내기 %s ×%d  ✕" % [PlayNames.target(item), int(box_take[k])], func() -> void: _box_unpick(box_take, item))
+	var dp: Dictionary = {}
+	var db: Dictionary = {}
+	for k: Variant in box_take:
+		dp[k] = int(dp.get(k, 0)) + int(box_take[k])
+		db[k] = int(db.get(k, 0)) - int(box_take[k])
+	for k: Variant in box_put:
+		dp[k] = int(dp.get(k, 0)) - int(box_put[k])
+		db[k] = int(db.get(k, 0)) + int(box_put[k])
+	var cap_b: int = it.capacity(box)
+	_it_note(mid, "필 %d / %d칸%s" % [it.slots_used(me, dp), it.capacity(me), "" if cap_b < 0 else " · 보관함 %d / %d칸" % [it.slots_used(box, db), cap_b]])
+	var fit: bool = it.fits(me, dp) and it.fits(box, db)
+	if not fit:
+		_it_note(mid, "칸이 모자람", Color(1.0, 0.5, 0.4))
+	var ok: Button = _btn(mid, "확정 (%d분)" % Data.cfg_int("box_minutes"), func() -> void: _box_confirm(box))
+	ok.disabled = not fit or (box_take.is_empty() and box_put.is_empty())
+	item_buttons["confirm"] = ok
+
+
+func _col(parent: Control, title: String) -> VBoxContainer:
+	var c: VBoxContainer = VBoxContainer.new()
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(c)
+	_it_note(c, title, Color(0.9, 0.85, 0.6))
+	return c
+
+
+func _box_pick(d: Dictionary, item: String) -> void:
+	d[item] = int(d.get(item, 0)) + 1
+	_render_items()
+
+
+func _box_unpick(d: Dictionary, item: String) -> void:
+	d[item] = int(d.get(item, 0)) - 1
+	if int(d[item]) <= 0:
+		d.erase(item)
+	_render_items()
+
+
+func _box_confirm(box: String) -> void:
+	var r: String = sim.phil_box_move(box, box_take.duplicate(), box_put.duplicate())
+	close_items()
+	_result(r, "보관함")
+
+
+## 잠긴 보관함 (BX8·PB2) — 열쇠 · 자물쇠 따기 · 비밀번호
+func _render_lock(box: String, row: Dictionary, busy: String) -> void:
+	_it_note(_it_box, "🔒 잠겨 있음")
+	var code: String = str(row.get("unlock_cond_x", ""))
+	var r: HBoxContainer = HBoxContainer.new()
+	_it_box.add_child(r)
+	var off: bool = busy != ""
+	if code != "":
+		var known: bool = sim.eval.test(code, "phil", box, "container:%s unlock_cond" % box)
+		_item_btn(r, "unlock:code", "🔢 비밀번호 입력 (%d분)" % Data.cfg_int("box_minutes") if known else "🔢 비밀번호를 모름", func() -> void: _box_unlock(box, "code"), off or not known)
+		return
+	var has_key: bool = sim.items.has_key(sim.phil.id, box)
+	_item_btn(r, "unlock:key", "🔑 열쇠로 열기" if has_key else "🔑 열쇠 없음", func() -> void: _box_unlock(box, "key"), off or not has_key)
+	if row.has("lock_level"):
+		var dex: int = sim.stat(sim.phil.id, "dexterity")
+		var need: int = int(row["lock_level"])
+		_item_btn(r, "unlock:pick", "🔧 자물쇠 따기 (손재주 %d / %d · %d분)%s" % [dex, need, Data.cfg_int("pick_minutes"), "" if dex >= need else " — 손재주 부족"], func() -> void: _box_unlock(box, "pick"), off or dex < need)
+	else:
+		_it_note(_it_box, "자물쇠를 딸 수 없는 보관함")
+	if off:
+		_it_note(_it_box, "지금은 안 됨 — " + busy)
+
+
+## 열쇠는 바로 열려 창이 그대로 · 시간이 드는 것(따기·비밀번호)은 창을 닫고 흐름 → 끝나면 다시 열기
+func _box_unlock(box: String, how: String) -> void:
+	var r: String = sim.phil_box_unlock(box, how)
+	if r == "" and sim.phil.action != "act":
+		_render_items()
+		return
+	close_items()
+	_result(r, "보관함 열기")

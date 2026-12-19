@@ -23,6 +23,7 @@ func _ready() -> void:
 	_tampered()
 	await _resume_3d()
 	_bookmarks()
+	_items_resume()
 	_wipe()
 	SaveStore.profile = -1
 	print("저장 시험: 통과 %d · 실패 %d" % [_passes, _fails])
@@ -371,3 +372,29 @@ func _bookmarks() -> void:
 	q.sim.talk = null
 	_close(q)
 	SaveStore.erase(1)
+
+
+# ── 8. 아이템 이어하기 (G6b) — 주운 것·장착·버린 것이 재현으로 같음 ──
+
+func _items_resume() -> void:
+	var play: PlayText = _open(2, false, false)
+	play.game.mem["rail_stage"] = 7
+	play._start_day()
+	play.refresh()
+	var s: Sim = play.sim
+	while play.overlay in ["talk", "cut"]:
+		_press_panel(play)  # 06:00 기상 반응 (WK1)
+	var r1: String = s.phil_pickup("pencil")
+	for i: int in 30:
+		play.advance()
+	var r2: String = s.phil_drop("pencil")
+	play.advance()
+	play.save_now(true)
+	var dg: String = s.digest()
+	_close(play)
+	var q: PlayText = _open(2, true, false)
+	_check(r1 == "" and q.overlay == "" and r2 == "" and q.load_notes.is_empty() and q.sim.digest() == dg and q.sim.items.on_ground("lodg_rm1").has("pencil")
+		and q.sim.items.count("phil", "pencil") == 0,
+		"아이템 입력(줍기·버리기)이 저장 → 이어하기 재현으로 같음 (%s)" % " · ".join(q.load_notes))
+	_close(q)
+	SaveStore.erase(2)

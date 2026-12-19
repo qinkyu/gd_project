@@ -26,6 +26,7 @@ func _ready() -> void:
 	await _walking()
 	await _list_pause()
 	await _sleep_e()
+	await _items_3d()
 	print("3D 플레이 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -335,4 +336,51 @@ func _sleep_e() -> void:
 	play.sleep_buttons[1].pressed.emit()  # 1시간 → 21:00
 	_check(str(r.get("kind", "")) == "sleep" and opened and s.now == 21 * 60 and not s.phil.sleeping and p3.rep_action().get("kind", "") != "wake",
 		"침대 근처 [E] 「%s」 → 시간 창 → 「1시간」 → 누르자마자 %s · 깨어남" % [str(r.get("label", "")), Sim.clock(s.now)])
+	_close(p3)
+
+
+func _items_3d() -> void:
+	print("5. 바닥 아이템 · [E] 줍기 · 보관함 열기 · 발밑에 버리기")
+	var p3: Play3D = await _open(false)
+	var play: PlayText = p3.play
+	play.game.mem["rail_stage"] = 7
+	play._start_day()
+	p3._snap_phil()
+	p3.sync_items()
+	var pencil: Node3D = null
+	for n: Node3D in p3.item_nodes:
+		if str(n.get_meta("item")) == "pencil":
+			pencil = n
+	var at_desk: Vector3 = p3.town.spot_3d("lodg_rm1", "i_desk")
+	_check(pencil != null and Vector2(pencil.position.x, pencil.position.z).distance_to(Vector2(at_desk.x, at_desk.z)) < 0.5,
+		"바닥 아이템 상자 — 연필이 책상 spot(i_desk)에")
+	var safe: Vector3 = p3.town.spot_3d("lodg_rm1", "i_safe")
+	_walk_to(p3, Vector2(safe.x, safe.z))
+	p3.update_near()
+	var rb: Dictionary = p3.rep_action()
+	if str(rb.get("kind", "")) == "box":
+		p3.press_e()
+	var box_open: bool = play.item_open == "box_lodg_rm1_safe" and not p3.can_walk()
+	play.close_items()
+	_walk_to(p3, Vector2(at_desk.x, at_desk.z))
+	p3.update_near()
+	var r: Dictionary = p3.rep_action()
+	p3.press_e()
+	p3.sync_items()
+	var gone: bool = true
+	for n: Node3D in p3.item_nodes:
+		gone = gone and str(n.get_meta("item")) != "pencil"
+	_check(str(rb.get("kind", "")) == "box" and box_open and str(r.get("kind", "")) == "pickup" and play.sim.items.count("phil", "pencil") == 1 and gone,
+		"금고 spot 근처 [E] 「%s」 → 보관함 창(걷기 잠금) · 책상 근처 [E] 「%s」 → 소지품 · 상자 사라짐" % [str(rb.get("label", "")), str(r.get("label", ""))])
+	_push(p3, Vector2(1, 0), 20)
+	var feet: Vector3 = p3.phil_body.position
+	play.open_bag()
+	(play.item_buttons["drop:pencil"] as Button).pressed.emit()
+	play.close_items()
+	p3.sync_items()
+	var near_feet: bool = false
+	for n: Node3D in p3.item_nodes:
+		if str(n.get_meta("item")) == "pencil" and Vector2(n.position.x, n.position.z).distance_to(Vector2(feet.x, feet.z)) < 0.2:
+			near_feet = true
+	_check(near_feet, "소지품 창 [버리기] → 필의 발밑에 상자 (SP8-4 · 버린 자리 x·z)")
 	_close(p3)

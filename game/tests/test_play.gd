@@ -20,6 +20,7 @@ func _ready() -> void:
 	_van_time()
 	_sleep_window()
 	_stage4_sleep()
+	_items_screen()
 	print("플레이 화면 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -361,4 +362,67 @@ func _stage4_sleep() -> void:
 	_check(ok and windows[1].contains("sleep1 · 잠 칸 0") and windows[2].ends_with("[06:00 = 그대로 마감]")
 		and str(play.last_end.get("reason", "")) == "slept" and int(play.game.mem.get("rail_stage", 0)) == 5,
 		"단계 4 잠 튜토리얼 화면 — %s → %s" % [" · ".join(windows), str(play.last_end.get("reason", "?"))])
+	_close(play)
+
+
+# ── 7. 아이템 화면 (G6b-2) — 놓인 것 [줍기] · 소지품 창 [I] · 보관함 창 ──
+
+func _thing_button(play: PlayText, part: String) -> Button:
+	for c: Node in play._things.get_children():
+		if c is Button and (c as Button).text.contains(part):
+			return c
+	return null
+
+
+func _items_screen() -> void:
+	var play: PlayText = _open(false)
+	play.set_speed(0)
+	play.game.mem["rail_stage"] = 7  # 자유 단계 — 레일이 필을 데려가지 않게
+	play._start_day()
+	play.refresh()
+	var s: Sim = play.sim
+	var pick: Button = _thing_button(play, "줍기 — 연필")
+	pick.pressed.emit()
+	_check(pick != null and s.items.count("phil", "pencil") == 1 and _thing_button(play, "줍기 — 연필") == null and _thing_button(play, "금고 열기") != null,
+		"놓인 것 [줍기 — 연필] → 소지품 · 버튼 사라짐 · 🔒 낡은 금고 열기 버튼")
+	s.items.add("phil", "glasses")
+	s.items.add("phil", "coffee")
+	var key: InputEventKey = InputEventKey.new()
+	key.physical_keycode = KEY_I
+	key.pressed = true
+	play.set_speed(1)  # ×1에서 창이 시간을 멈추는지 (시험은 프레임을 돌리지 않으므로 그대로 멈춰 있음)
+	var ran: bool = not play.paused()
+	play._unhandled_key_input(key)
+	var opened: bool = ran and play.item_open == "bag" and play.paused() and play.item_buttons.has("equip:glasses") and play.item_buttons.has("use:coffee") and not play.item_buttons.has("use:pencil")
+	(play.item_buttons["equip:glasses"] as Button).pressed.emit()
+	var worn: bool = s.items.is_worn("phil", "glasses") and play.item_open == "bag" and play.item_buttons.has("unequip:glasses")
+	(play.item_buttons["drop:pencil"] as Button).pressed.emit()
+	var dropped: bool = s.items.on_ground("lodg_rm1").has("pencil") and play.item_open == "bag"
+	(play.item_buttons["use:coffee"] as Button).pressed.emit()
+	play.set_speed(0)
+	_check(opened and worn and dropped and play.item_open == "" and s.phil.action == "act" and s.items.count("phil", "coffee") == 0,
+		"[I] 소지품 창(시간 멈춤) — 장착 · 버리기(창 그대로) · 사용 → 창이 닫히고 행동 중 (PI3)")
+	while s.phil.action == "act":
+		play.advance()
+	# 보관함 — 잠김: 열쇠 없음·손재주 부족 → 열쇠를 얻어 열기 → 꺼내기 2 · 넣기 1 → 확정
+	s.phil.place = "hospital"
+	s.phil.take_snapshot()
+	play.refresh()
+	var box_btn: Button = _thing_button(play, "약장 열기")
+	box_btn.pressed.emit()
+	var locked_ui: bool = play.item_open == "box_hospital_cabinet" and (play.item_buttons["unlock:key"] as Button).disabled and (play.item_buttons["unlock:pick"] as Button).disabled
+	play.close_items()
+	s.items.add("phil", "key_hospital")
+	play.open_box("box_hospital_cabinet")
+	(play.item_buttons["unlock:key"] as Button).pressed.emit()
+	var open_now: bool = play.item_open == "box_hospital_cabinet" and play.item_buttons.has("take:medicine")
+	(play.item_buttons["take:medicine"] as Button).pressed.emit()
+	(play.item_buttons["take:medicine"] as Button).pressed.emit()
+	(play.item_buttons["put:key_hospital"] as Button).pressed.emit()
+	var ready: bool = not (play.item_buttons["confirm"] as Button).disabled
+	(play.item_buttons["confirm"] as Button).pressed.emit()
+	_check(box_btn != null and locked_ui and open_now and ready and play.item_open == "" and s.items.count("phil", "medicine") == 2
+		and s.items.count("box_hospital_cabinet", "key_hospital") == 1 and s.phil.action == "act",
+		"보관함 창 — 🔒 잠김(열쇠 없음·손재주 부족 회색) → 열쇠로 열기 → 꺼내기 2·넣기 1 → 확정 (box_minutes)")
+	_check(PlayText.money_text(20) == "20,000원" and PlayText.money_text(0) == "0원", "MO2 돈 표시 20 → 20,000원")
 	_close(play)
