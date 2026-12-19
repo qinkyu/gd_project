@@ -23,13 +23,19 @@ static func apply(sim: Sim, e: Dictionary, me: String, target: String, where: St
 			if not sim.world.stats.has(who):
 				sim.world.stats[who] = {}
 			var st: Dictionary = sim.world.stats[who]
-			st[name] = combine(e, st.get(name, 0), value)
+			var old: int = int(st.get(name, 0))
+			var new: Variant = combine(e, old, value)
+			if who == sim.phil.id and sim.trade != null and int(new) > old:
+				sim.trade.grow(name, int(new) - old, where)  # 성장 한도 (GR1~GR3 · G6c)
+			else:
+				st[name] = new
 		"rel":
-			var key: String = "%s>%s" % [_who(str(e["who"]), me, target), _who(str(e["to"]), me, target)]
+			var a: String = _who(str(e["who"]), me, target)
+			var b: String = _who(str(e["to"]), me, target)
+			var key: String = "%s>%s" % [a, b]
 			if not sim.world.rels.has(key):
 				sim.world.rels[key] = {}
-			var rel: Dictionary = sim.world.rels[key]
-			rel[name] = combine(e, rel.get(name, 0), value)
+			sim.world.rels[key][name] = combine(e, sim.world.rel_get(a, b, name), value)  # 없으면 기본값부터 (G6c)
 
 
 ## 순간 이동 — 걸음·길 위 상태를 지우고 도착 기록

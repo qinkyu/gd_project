@@ -14,6 +14,7 @@ var loop: int = 1
 var world: WorldState = WorldState.new()
 var travel: Travel = Travel.new()
 var items: Items  # 세상의 아이템 (5.4 · G6b)
+var trade: Trade  # 거래·훔치기·목격자·성장 한도 (5.4·5.5·GR · G6c)
 var eval: ExprEval
 var runner: RoutineRunner
 var triggers: TriggerRunner
@@ -58,6 +59,7 @@ func _init() -> void:
 	eval = ExprEval.new(self)
 	items = Items.new(self)
 	world.items = items
+	trade = Trade.new(self)
 	runner = RoutineRunner.new(self)
 	triggers = TriggerRunner.new(self)
 	groups = GroupRunner.new(self)
@@ -113,6 +115,7 @@ func setup(loop_no: int = 1, mem_override: Dictionary = {}, phil_place: String =
 	barks.clear()
 	stage_at_start = world.mem.get("rail_stage")
 	items.reset(null)  # 아이템 처음 배치 (IN2 — cond는 이때 한 번)
+	trade.reset()
 
 
 ## 루프를 넘는 상태를 이어받아 하루 준비 (6.2) — 필은 06:00 숙소1 (LE2)
@@ -131,6 +134,7 @@ func setup_game(g: GameState, mode: String = "player") -> void:
 	world.begin_minute()
 	stage_at_start = world.mem.get("rail_stage")
 	items.reset(g)  # 기억을 넣은 뒤 다시 (item_init cond가 mem을 볼 수 있음) · persist 보관함은 ①에서 (PB1)
+	trade.reset()
 
 
 func _make(id: String, sheet_name: String, start_place: String) -> ActorState:
@@ -164,6 +168,8 @@ func close() -> void:
 	eval.sim = null
 	items.sim = null
 	world.items = null
+	if trade != null:
+		trade.sim = null
 	runner.sim = null
 	triggers.sim = null
 	groups.sim = null
@@ -307,12 +313,14 @@ func finish_talk() -> void:
 			owner.talk_fail = talk.fail_code if talk.fail_code != "" else "dlg_failed"  # PT5
 	talks.append("%s 대화 끝 %s — %s%s · %d분 (%d줄)" % [clock(int(talk_req["at"])), talk.id, talk.result,
 		"" if talk.fail_code == "" else " " + talk.fail_code, n, talk.lines])
+	if not trade.negotiating.is_empty():
+		_negotiate_done()
 	talk = null
 	talk_req = {}
 
 
 ## 필이 말을 걺 (7.6) — 하루 사이(분 처리 전)에 부름. 돌려줌: "" = 대화 열림 / 그 밖 = 거절 bark·이유
-func player_talk(id: String) -> String:
+func player_talk(id: String, dlg_override: String = "") -> String:
 	var a: ActorState = actor(id)
 	if a == null or a.is_event:
 		return "없는 인물"
@@ -326,7 +334,7 @@ func player_talk(id: String) -> String:
 	var r: Dictionary = owner.rows[owner.pc] if owner.pc >= 0 and owner.pc < owner.rows.size() else {}
 	var act: String = str(r.get("action", "end"))
 	var mode: String = str(Data.row("action", act).get("player_talk", "absorb"))
-	var dlg: String = str(r.get("talk_id", ""))
+	var dlg: String = str(r.get("talk_id", "")) if dlg_override == "" else dlg_override
 	if dlg == "" or mode == "block" or not Data.has_dialogue(dlg) or a.sleeping:
 		var bark: String = busy_bark(a.id)
 		log_event(a, "말 걸기 거절 (%s) — %s" % [act if dlg != "" else "talk_id 없음", bark])  # PT1
@@ -748,10 +756,20 @@ func _do_act(row: Dictionary, target: String, kind: String) -> void:
 	log_event(phil, "%s %s%s · %d분" % ["행동" if kind == "act" else "상황 행동", id, "" if target == "" else " → " + target, m])
 	for key: String in ["%s|%s" % [id, target], "%s|" % id]:
 		world.acted_today[key] = true
-	if str(row.get("witness", "")) == "always":
-		for who: String in people_near():  # 그 자리 모두가 봄 (판정 목격 5.5는 G6)
-			world.saw_today["%s|%s|%s" % [who, id, target]] = true
-			world.saw_today["%s|%s|" % [who, id]] = true
+	match str(row.get("witness", "")):
+		"always":
+			for who: String in people_near():  # 그 자리 깨어 있는 모두가 봄 (WT1·WT8) · 자는 사람은 깸 (WT10)
+				if str(Data.row("character", who).get("kind", "")) != "npc":
+					continue
+				if actor(who).sleeping:
+					trade.react(who, "woken")
+					continue
+				world.saw_today["%s|%s|%s" % [who, id, target]] = true
+				world.saw_today["%s|%s|" % [who, id]] = true
+		"stealth":
+			trade.act_judge(id, target)  # 은신 판정 (WT3 — pick_witness_cost)
+	if id == "wake_npc" and target != "":
+		trade.react(target, "woken")  # WT11
 	if m > 0:
 		phil.moving = false
 		phil.action = kind
@@ -879,9 +897,14 @@ func phil_pickup(item: String) -> String:
 		return "없음"
 	if not items.fits(phil.id, {item: 1}):
 		return "가방이 가득 참"
+	var owner: String = items.ground_owner(phil.place, item)
 	items.take_ground(phil.place, item)
 	items.add(phil.id, item)
 	log_event(phil, "줍기 %s" % item)
+	for key: String in ["pickup|%s" % item, "pickup|"]:
+		world.acted_today[key] = true
+	if owner != "" and owner != phil.id:
+		trade.steal_ground(owner, item)  # NPC가 내려놓은 것 = 훔치기 (G6c · 돈가방 털기)
 	rail.note_action("pickup:" + item)
 	return ""
 
@@ -896,6 +919,8 @@ func phil_drop(item: String, x: float = NAN, z: float = NAN) -> String:
 		return "없음"
 	items.put_ground(phil.place, item, 1, "", x, z)
 	log_event(phil, "버리기 %s" % item)
+	for key: String in ["drop|%s" % item, "drop|"]:
+		world.acted_today[key] = true  # acted(drop, rookie_card) — 프랭크 넋 놓음 (G6c)
 	return ""
 
 
@@ -962,10 +987,7 @@ func box_block(box: String) -> String:
 		return "없는 보관함"
 	if not box_near(box, phil.place, phil.id):
 		return "멀리 있음"
-	var owner: String = str(row.get("owner", ""))
-	if owner != "" and owner != phil.id and people_near().has(owner):
-		return "주인이 보고 있음"  # 훔치기 판정은 G6c (BX9)
-	if world.doors.get(box, "open") != "open":
+	if world.doors.get(box, "open") != "open":  # 주인이 봐도 열 수 있음 — 꺼내기·넣기가 훔치기 판정 (BX9 · G6c)
 		return "잠김"
 	return ""
 
@@ -1003,6 +1025,8 @@ func phil_box_unlock(box: String, how: String) -> String:
 			return "모르는 방법"
 	world.write("door", box, "open", phil.id)
 	log_event(phil, "보관함 %s 열기 (%s) · %d분" % [box, how, m])
+	if how == "pick":
+		trade.act_judge("pick_lock", box)  # 자물쇠 따기 목격 (WT3)
 	rail.note_action("box_unlock:" + box)
 	if m > 0:
 		phil.action = "act"
@@ -1043,6 +1067,7 @@ func phil_box_move(box: String, take: Dictionary, put: Dictionary) -> String:
 		items.add(box, str(it), int(put[it]))
 		if persist and items.from_keep.has(it):
 			items.from_keep[it] = maxi(0, int(items.from_keep[it]) - int(put[it]))
+	trade.box_judge(box, take, put)  # 주인이 보는 앞 = 훔치기 · 다른 목격자 (BX9 · 옮기기 전 수량으로)
 	for it: Variant in take:
 		items.remove(box, str(it), int(take[it]))
 		items.add(phil.id, str(it), int(take[it]))
@@ -1055,6 +1080,78 @@ func phil_box_move(box: String, take: Dictionary, put: Dictionary) -> String:
 		phil.action = "act"
 		phil.busy_until = now + m
 	return ""
+
+
+# ── 거래·훔치기 (5.4 XC·TD·SH·ST · G6c) — 교환 화면이 확정할 때 부름 · 재실행 기록 ──
+
+## 거래 화면을 열 수 있는가 — "" = 됨 · 신뢰가 낮으면 거절 bark (TD6) · 그 밖 = 이유
+func trade_open(npc: String) -> String:
+	var why: String = trade.target_block(npc, false)
+	if why != "":
+		return why
+	if trade.trade_refused(npc):
+		var bark: String = busy_bark(npc)
+		log_event(phil, "거래 거절 %s (신뢰 %d < %d)" % [npc, world.rel_get(npc, phil.id, "trust"), Data.cfg_int("trade_trust_min")])
+		return bark if bark != "" else "거절"
+	return ""
+
+
+## 거래 확정 (TD·PI5) — moves = [{item, n, dir: buy | sell | gift, shop}]
+func phil_trade(npc: String, moves: Array) -> String:
+	_rec("trade", [npc, moves.duplicate(true)])
+	var why: String = trade_open(npc)
+	if why == "":
+		why = trade.do_trade(npc, moves)
+	if why == "":
+		rail.note_action("trade:" + npc)
+	return why
+
+
+## 훔치기·몰래 넣기 확정 (ST) — take = NPC에게서 · slip = 필에게서 {아이템: 개수}
+func phil_steal(npc: String, take: Dictionary, slip: Dictionary) -> String:
+	_rec("steal", [npc, take.duplicate(), slip.duplicate()])
+	var why: String = trade.target_block(npc, true)
+	if why == "":
+		why = trade.do_steal(npc, take, slip)
+	if why == "":
+		rail.note_action("steal:" + npc)
+	return why
+
+
+## 영업 외 협상 (SH9) — 상점 closed_talk 대화를 그 판매자와 엶 · 끝나면 _negotiate_done
+func phil_negotiate(npc: String, shop: String) -> String:
+	_rec("negotiate", [npc, shop])
+	var why: String = trade.target_block(npc, false)
+	if why != "":
+		return why
+	var s: Dictionary = Data.row("shop", shop)
+	if s.is_empty() or not (s.get("seller", []) as Array).has(npc):
+		return "판매자가 아님"
+	var dlg: String = str(s.get("closed_talk", ""))
+	if dlg == "":
+		return "협상할 수 없음"
+	for x: Dictionary in trade.shops_of(npc):
+		if str(x["id"]) == shop and bool(x["open"]):
+			return "영업 중"
+	trade.negotiating = {"npc": npc, "shop": shop}
+	trade.negotiated = {}
+	var r: String = player_talk(npc, dlg)
+	if r != "":
+		trade.negotiating = {}
+	return r
+
+
+## 협상 대화가 끝남 (SH10·SH14) — 성공 = 상점 cond가 참이 됨 (판매자 자리는 따지지 않음 — 가게 밖이면 트리거가 데려감)
+func _negotiate_done() -> void:
+	var n: Dictionary = trade.negotiating
+	trade.negotiating = {}
+	var shop: String = str(n["shop"])
+	var ok: bool = eval.test(str(Data.row("shop", shop).get("cond_x", "")), "", "", "shop:%s cond" % shop)
+	if not ok:
+		for key: String in ["trade_closed|%s" % n["npc"], "trade_closed|"]:
+			world.acted_today[key] = true
+	trade.negotiated = {"npc": n["npc"], "shop": shop, "ok": ok}
+	log_event(phil, "협상 %s · %s — %s" % [n["npc"], shop, "성공" if ok else "실패"])
 
 
 # ── 차 컷신 (VH4) ──
@@ -1178,6 +1275,12 @@ func _replay_apply(d: Dictionary) -> void:
 			phil_box_unlock(str(a[0]), str(a[1]))
 		"box_move":
 			phil_box_move(str(a[0]), a[1], a[2])
+		"trade":
+			phil_trade(str(a[0]), a[1])
+		"steal":
+			phil_steal(str(a[0]), a[1], a[2])
+		"negotiate":
+			phil_negotiate(str(a[0]), str(a[1]))
 		"rewind":
 			rewind_to(GameState.from_dict(a[0]))
 		_:
@@ -1194,6 +1297,8 @@ func digest() -> String:
 	parts.append(JSON.stringify(JSON.from_native(world.doors), "", true))
 	parts.append(JSON.stringify(JSON.from_native(world.stats), "", true))
 	parts.append(JSON.stringify(JSON.from_native(items.to_dict()), "", true))
+	parts.append(JSON.stringify(JSON.from_native(trade.to_dict()), "", true))
+	parts.append(JSON.stringify(JSON.from_native(world.rels), "", true))
 	parts.append(rail.where())
 	return "|".join(parts).md5_text()
 

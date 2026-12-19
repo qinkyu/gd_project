@@ -19,6 +19,9 @@ func _init(owner: Sim) -> void:
 
 ## 한 명의 이번 분 노드 실행 (TR13 단계 4) — 0분 노드는 이어서, 시간이 드는 노드에서 멈춤
 func run(a: ActorState) -> void:
+	if a.woke_until >= 0 and a.woke_until <= sim.now:
+		a.woke_until = -1
+		a.sleeping = a.action == "sleep" and a.phase != ActorState.Phase.DONE  # 깨워진 반응이 끝남 → 남은 잠으로 (WT11 · TR9)
 	if a.talk_until > sim.now:
 		return  # 필과 대화 중 (7.6) — 노드 정지
 	a.talking = false
@@ -473,7 +476,7 @@ func _finish_item(a: ActorState, r: Dictionary) -> bool:
 			else:
 				it.remove(a.id, item, 1)
 				var spot: String = str(r.get("spot", ""))
-				it.put_ground(a.place, item, 1, spot)  # i_ spot · 아니면 i_entry (SP8)
+				it.put_ground(a.place, item, 1, spot, NAN, NAN, a.id)  # i_ spot · 아니면 i_entry (SP8) · 주인을 남김 (G6c — 필이 주우면 훔치기)
 		"give":
 			var to: String = _self(a, tgt)
 			if not sim.near(a.id, to, a.id):

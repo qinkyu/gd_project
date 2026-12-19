@@ -303,7 +303,23 @@ def add_wake_rewrites(sheets: Dict[str, Sheet], rewrite_fn, issues: Issues) -> i
             items.append({"op": m.group(2), "n": int(m.group(3)), "cond_x": rewrite_fn(m.group(1)) if m.group(1) else ""})
         r["phil_wake_x"] = items
         count += 1
+    for r in sheets["stat"].out_rows:
+        cap = r.get("phil_cap")
+        if cap is None or cap == "":
+            continue
+        caps: List[Dict[str, object]] = []
+        for it in [x.strip() for x in str(cap).split(" / ") if x.strip()]:
+            m = CAP_RE.match(it)
+            if not m:
+                issues.error(f"stat:{r['_line']} phil_cap", f"상한 모양이 아님 {it!r} (N · 조건 ? N · GR3)")
+                continue
+            caps.append({"n": int(m.group(2)), "cond_x": rewrite_fn(m.group(1)) if m.group(1) else ""})
+        r["phil_cap_x"] = caps  # GR3 — 참인 것 중 가장 큰 값 (G6c 성장 한도)
+        count += 1
     return count
+
+
+CAP_RE = re.compile(r"^(?:(.+?)\s+\?\s+)?(\d+)$")
 
 
 BONUS_RE = re.compile(r"^([a-z_]+)\s*([+\-])(\d+)$")
@@ -336,4 +352,20 @@ def add_item_rewrites(sheets: Dict[str, Sheet], rewrite_fn, issues: Issues) -> i
                 if not bad:
                     r["use_effect_x"] = [_effect(it, rewrite_fn) for it in parts]
                     count += 1
+    for r in sheets["shop"].out_rows if "shop" in sheets else []:
+        raw = r.get("price_pct")
+        if raw is None or raw == "":
+            continue
+        m = PCT_RE.match(str(raw).strip())
+        if not m:
+            issues.error(f"shop:{r['_line']} price_pct", f"배율 모양이 아님 {raw!r} (N · 조건 ? N : N · SH13)")
+            continue
+        if m.group(1):
+            r["price_pct_x"] = {"cond_x": rewrite_fn(m.group(1)), "a": int(m.group(2)), "b": int(m.group(3))}
+        else:
+            r["price_pct_x"] = {"cond_x": "", "a": int(m.group(4)), "b": int(m.group(4))}
+        count += 1
     return count
+
+
+PCT_RE = re.compile(r"^(?:(.+?)\s+\?\s+(\d+)\s*:\s*(\d+)|(\d+))$")

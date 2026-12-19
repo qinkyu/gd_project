@@ -214,7 +214,7 @@ func _boxes() -> void:
 	fred.moving = false
 	fred.road = ""
 	fred.take_snapshot()
-	_check(s.box_block(box) == "주인이 보고 있음", "BX9 주인이 같은 곳에 있으면 막힘 (훔치기 판정은 G6c)")
+	_check(s.box_block(box) == "", "BX9 주인이 같은 곳에 있어도 열림 — 꺼내기·넣기가 훔치기 판정 (G6c · test_trade)")
 	s.close()
 	# 비밀번호 금고 (PB2) · 칸 수 (PB5)
 	s = GameState.new().start_day("player")

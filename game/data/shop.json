@@ -4,7 +4,7 @@
   "columns": {"id": "string", "place": "ref:place", "seller": "list:character", "cond": "expr", "closed_talk": "string", "price_pct": "expr", "name": "string", "name_eng": "string"},
   "rows": [
     {"_line": 4, "id": "shop_restaurant", "place": "restaurant", "seller": ["lucy", "martha"], "cond": "time >= 420 && time < 1260", "name": "식당", "name_eng": "Diner", "cond_x": "time >= 420 && time < 1260"},
-    {"_line": 5, "id": "shop_hospital", "place": "hospital", "seller": ["fred", "nancy"], "cond": "(time >= 540 && time < 1080) || hospital_late_open", "closed_talk": "tk012_after_hours", "price_pct": "hospital_late_open ? 150 : 100", "name": "병원", "name_eng": "Hospital", "cond_x": "(time >= 540 && time < 1080) || day(\"hospital_late_open\")"},
+    {"_line": 5, "id": "shop_hospital", "place": "hospital", "seller": ["fred", "nancy"], "cond": "(time >= 540 && time < 1080) || hospital_late_open", "closed_talk": "tk012_after_hours", "price_pct": "hospital_late_open ? 150 : 100", "name": "병원", "name_eng": "Hospital", "cond_x": "(time >= 540 && time < 1080) || day(\"hospital_late_open\")", "price_pct_x": {"cond_x": "day(\"hospital_late_open\")", "a": 150, "b": 100}},
     {"_line": 6, "id": "shop_bar", "place": "bar", "seller": ["gus"], "cond": "time >= 1020 && time < 1560", "name": "술집", "name_eng": "Pub", "cond_x": "time >= 1020 && time < 1560"},
     {"_line": 7, "id": "shop_general_store", "place": "general_store", "seller": ["olive"], "cond": "time >= 540 && time < 1140", "name": "잡화점", "name_eng": "General Store", "cond_x": "time >= 540 && time < 1140"}
   ]

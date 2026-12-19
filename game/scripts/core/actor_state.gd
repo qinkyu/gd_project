@@ -66,6 +66,7 @@ var join_result: String = ""  # 주관자가 정해 준 결과: released · canc
 var mirror_of: String = ""  # 위치를 그대로 따르는 사람 (필이 escort로 끌려갈 때 · KY2)
 
 # 대화 (G3b · 7.6)
+var woke_until: int = -1  # 깨워져 잠깐 깨어 있는 끝 분 (WT11 woken — 지나면 남은 잠으로 · G6c)
 var talk_until: int = -1  # 필과의 대화가 끝나는 분 — 그 전까지 노드·트리거 정지
 var talk_wait: bool = false  # 이 노드가 연 대화(interrupt·command·escort의 talk_id)가 끝나기를 기다림
 var talk_fail: String = ""  # 대화가 ->fail로 끝남 → 대화가 끝나는 분에 노드 fail (PT5)

@@ -146,13 +146,14 @@ func acted(act: String, target: String = "") -> bool:
 	return sim.world.acted_today.has("%s|%s" % [act, target])
 
 
-## 그 사람이 필의 그 행동을 봤는가 — G4a는 witness = always(그 자리 모두)만 · 판정 목격(5.5)은 G6
+## 그 사람이 필의 그 행동을 봤는가 — witness always(그 자리 깨어 있는 모두) · stealth 판정에서 봄 (5.5 WT8 · G6c)
 func saw(who: String, act: String, target: String = "") -> bool:
 	return sim.world.saw_today.has("%s|%s|%s" % [who, act, target])
 
 
-func gifted(_item: String, _target: String) -> bool:
-	return false
+## 필이 이 루프에 그 아이템을 그 사람에게 선물했는가 (PI5 · 대상을 비우면 아무에게)
+func gifted(item: String, target: String = "") -> bool:
+	return sim.trade.gifted.has("%s|%s" % [item, target])
 
 
 func fighting(_who: String) -> bool:
@@ -189,8 +190,7 @@ func tie(a: String, b: String) -> String:
 
 
 func rel(a: String, b: String, kind: String) -> int:
-	var r: Dictionary = sim.world.rels.get("%s>%s" % [a, b], {})
-	return int(r.get(kind, 0))
+	return sim.world.rel_get(a, b, kind)
 
 
 func count(c1: bool = false, c2: bool = false, c3: bool = false, c4: bool = false,

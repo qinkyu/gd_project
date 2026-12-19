@@ -85,6 +85,21 @@ func _reset_stats() -> void:
 		rels["%s>%s" % [r["from"], r["to"]]] = values
 
 
+## 관계 값 — relation.csv에 없는 쌍·종류는 stat.csv 기본값 (신뢰 20 등 · 1.4 "기본값과 다른 쌍만" · G6c에서 고침)
+func rel_get(a: String, b: String, kind: String) -> int:
+	var r: Dictionary = rels.get("%s>%s" % [a, b], {})
+	if r.has(kind):
+		return int(r[kind])
+	return int(Data.row("stat", kind).get("default", 0))
+
+
+func rel_add(a: String, b: String, kind: String, n: int) -> void:
+	var key: String = "%s>%s" % [a, b]
+	if not rels.has(key):
+		rels[key] = {}
+	rels[key][kind] = rel_get(a, b, kind) + n
+
+
 ## 열쇠 = 지금 몸에 지닌 아이템 (KY4 · G6b — 전에는 처음 배치표만 봄)
 func has_key(who: String, place: String) -> bool:
 	return items != null and items.has_key(who, place)

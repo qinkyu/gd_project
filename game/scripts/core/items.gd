@@ -172,10 +172,12 @@ func _unwear(who: String, item: String) -> void:
 
 # ── 바닥 (SP8 · EQ6) ──
 
-func put_ground(place: String, item: String, n: int = 1, spot: String = "", x: float = NAN, z: float = NAN) -> void:
+func put_ground(place: String, item: String, n: int = 1, spot: String = "", x: float = NAN, z: float = NAN, owner: String = "") -> void:
 	if not ground.has(place):
 		ground[place] = []
 	var e: Dictionary = {"item": item, "n": n, "spot": spot if spot.begins_with("i_") else "i_entry"}
+	if owner != "":
+		e["owner"] = owner  # NPC가 잠깐 내려놓은 것 (G6c — 필이 주우면 훔치기)
 	if not is_nan(x):
 		e["x"] = x
 		e["z"] = z
@@ -188,6 +190,14 @@ func on_ground(place: String) -> Dictionary:
 	for e: Dictionary in ground.get(place, []):
 		out[e["item"]] = int(out.get(e["item"], 0)) + int(e["n"])
 	return out
+
+
+## 바닥 아이템의 주인 — 처음 놓인 것 (take_ground가 집을 것) · 없으면 ""
+func ground_owner(place: String, item: String) -> String:
+	for e: Dictionary in ground.get(place, []):
+		if e["item"] == item:
+			return str(e.get("owner", ""))
+	return ""
 
 
 ## 바닥에서 하나 집기 — 처음 놓인 것부터 · 없으면 false
