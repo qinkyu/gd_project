@@ -21,6 +21,7 @@ func _ready() -> void:
 	_sleep_window()
 	_stage4_sleep()
 	_items_screen()
+	_trade_screen()
 	print("플레이 화면 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -425,4 +426,85 @@ func _items_screen() -> void:
 		and s.items.count("box_hospital_cabinet", "key_hospital") == 1 and s.phil.action == "act",
 		"보관함 창 — 🔒 잠김(열쇠 없음·손재주 부족 회색) → 열쇠로 열기 → 꺼내기 2·넣기 1 → 확정 (box_minutes)")
 	_check(PlayText.money_text(20) == "20,000원" and PlayText.money_text(0) == "0원", "MO2 돈 표시 20 → 20,000원")
+	_close(play)
+
+
+func _people_button(play: PlayText, part: String) -> Button:
+	for c: Node in play._people.get_children():
+		if c is Button and (c as Button).text.contains(part):
+			return c
+	return null
+
+
+## 필과 그 사람을 그 장소·시각에 (시험용 — 분 시작 기록도 맞춤)
+func _put(play: PlayText, place: String, who: String, minute: int) -> void:
+	var s: Sim = play.sim
+	s.now = minute
+	s.phil.place = place
+	var a: ActorState = s.actor(who)
+	a.place = place
+	a.moving = false
+	a.road = ""
+	a.shown = true
+	for b: ActorState in s.actors:
+		b.take_snapshot()
+	s.phil.take_snapshot()
+	s.world.begin_minute()
+	play.refresh()
+
+
+## G6c-2 교환 화면 — 거래(상점 사기·선물) · 훔치기(게이지·들킴 경고) · 협상 → 대화 → 거래 창이 다시 열림
+func _trade_screen() -> void:
+	var play: PlayText = _open(false)
+	play.set_speed(0)
+	play.game.mem["rail_stage"] = 7
+	play._start_day()
+	var s: Sim = play.sim
+	_put(play, "general_store", "olive", 10 * 60)
+	var tb: Button = _people_button(play, "거래")
+	var sb: Button = _people_button(play, "훔치기")
+	tb.pressed.emit()
+	var opened: bool = play.item_open == "trade:olive" and play.paused() and play.item_buttons.has("shop:suit") and play.item_buttons.has("shop:chisel")
+	(play.item_buttons["shop:suit"] as Button).pressed.emit()
+	var too_much: bool = (play.item_buttons["confirm"] as Button).disabled
+	play.xc_moves.clear()
+	(play.item_buttons["shop:chisel"] as Button).pressed.emit()
+	(play.item_buttons["confirm"] as Button).pressed.emit()
+	_check(tb != null and sb != null and opened and too_much and play.item_open == "" and s.items.count("phil", "chisel") == 1 and s.trade.money("phil") == 5,
+		"사람 [💰 거래] → 교환 화면(시간 멈춤) · [상점] 정장은 돈이 모자라 확정 꺼짐 · 조각칼 사기 → 돈 5 (XC·TD4)")
+	while s.phil.action == "act":
+		play.advance()
+	_put(play, "general_store", "olive", s.now)
+	s.items.add("phil", "whiskey")
+	play.open_trade("olive")
+	(play.item_buttons["sell:whiskey"] as Button).pressed.emit()
+	(play.item_buttons["gift:whiskey"] as Button).pressed.emit()
+	var gift_mode: bool = str(play.xc_moves[0]["dir"]) == "gift"
+	(play.item_buttons["confirm"] as Button).pressed.emit()
+	_check(gift_mode and s.eval.test('gifted("whiskey", "olive")', "phil") and s.items.count("olive", "whiskey") == 1,
+		"이동 목록 [🎁 선물로] → 돈 없이 넘김 · gifted (PI5)")
+	while s.phil.action == "act":
+		play.advance()
+	_put(play, "general_store", "olive", s.now)
+	play.open_steal("olive")
+	(play.item_buttons["steal:key_general_store"] as Button).pressed.emit()
+	var warn: bool = bool(play.xc_preview.get("caught", false)) and (play.item_buttons["confirm"] as Button).text.contains("들킴")
+	(play.item_buttons["confirm"] as Button).pressed.emit()
+	var shouted: bool = Array(play.said).any(func(t: String) -> bool: return t.begins_with("❗ 올리브"))
+	_check(warn and play.item_open == "" and s.items.count("phil", "key_general_store") == 1 and shouted,
+		"[🕶 훔치기] 게이지 경계 20+15 > 능력 30 → 빨간 [확정 — 들킴] · 확정 → 열쇠는 옮겨지고 올리브 bark (ST7·ST8)")
+	while s.phil.action == "act":
+		play.advance()
+	_put(play, "hospital", "fred", 19 * 60)
+	play.open_trade("fred")
+	var neg: Button = play.item_buttons.get("negotiate:shop_hospital")
+	if neg != null:
+		neg.pressed.emit()
+	var talking: bool = play.overlay == "talk"
+	var guard: int = 0
+	while play.overlay != "" and guard < 60:
+		guard += 1
+		_press_panel(play)
+	_check(neg != null and talking and play.item_open == "trade:fred" and not s.trade.negotiated.is_empty(),
+		"영업 외 [💬 협상하기] → 대화 → 끝나면 거래 창이 다시 열림 (SH9·SH10 · 결과 %s)" % str(s.trade.negotiated.get("ok", "?")))
 	_close(play)

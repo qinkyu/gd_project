@@ -383,4 +383,22 @@ func _items_3d() -> void:
 		if str(n.get_meta("item")) == "pencil" and Vector2(n.position.x, n.position.z).distance_to(Vector2(feet.x, feet.z)) < 0.2:
 			near_feet = true
 	_check(near_feet, "소지품 창 [버리기] → 필의 발밑에 상자 (SP8-4 · 버린 자리 x·z)")
+	var ned: ActorState = play.sim.actor("ned")
+	ned.place = "lodg_rm1"
+	ned.moving = false
+	ned.shown = true
+	ned.take_snapshot()
+	p3.toggle_list()
+	var trade_b: Button = null
+	var steal_b: Button = null
+	for c: Node in play._people.get_children():
+		if c is Button and (c as Button).text.contains("거래"):
+			trade_b = c
+		if c is Button and (c as Button).text.contains("훔치기"):
+			steal_b = c
+	if trade_b != null:
+		trade_b.pressed.emit()
+	_check(trade_b != null and steal_b != null and play._people.visible and play.item_open == "trade:ned" and not p3.can_walk() and p3.rep_action().is_empty(),
+		"G6c-2 [R] 목록에 [💰 거래]·[🕶 훔치기] → 교환 화면 (걷기·[E] 잠금)")
+	play.close_items()
 	_close(p3)

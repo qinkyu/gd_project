@@ -5,9 +5,11 @@ extends Control
 ## 시간: 실제 시간 + 속도(⏸ · ×1 = sec_per_min · ×4 · ×20) · 기다리기·잠은 fast_forward_mul배 · 대화·컷신·하루 끝 창과 집중 모드 대기 중에는 멈춤
 ## 새 게임 = 컷신 opening → 루프 1, 06:00 숙소1 · 저장 = SaveStore.profile이 정해졌을 때만 (6.4 SV · G6a — 시험·화면 확인은 저장 안 함)
 ## 시험(test_play)은 press_*()·advance()와 버튼(focus_buttons · panel.buttons())을 직접 누름
-## 실행 인자 (화면 확인용): -- --skip-opening · --stage N · --to HH:MM
+## 실행 인자 (화면 확인용): -- --skip-opening · --stage N · --to HH:MM · --bag · --box id · --trade 인물 · --steal 인물
 ## 3D 모드 (G5b ⭐11 — Play3D가 겹쳐 씀): 왼쪽 반투명 패널 · 갈 곳 버튼 없음(필이 직접 걸음) · 사람·행동은 목록 창(list_open)에서만 ·
 ##   기다리기는 의자(seat_) 근처, 잠은 침대(bed_) 근처에서만 (집중 모드면 어디서나 — 누르면 Play3D가 그 자리로 걸어감)
+## 교환 화면 (G6c-2 · 5.4 XC): 사람 버튼 옆 [💰 거래]·[🕶 훔치기] → 아이템 창이 거래·훔치기 모드로 (item_open = "trade:인물"·"steal:인물")
+##   왼쪽 필 · 가운데 옮길 것·게이지·목격자 🟢🔴 · 오른쪽 상대(소지품 + 상점 칸) · 영업 외면 [협상하기] → 대화 → 끝나면 거래 창을 다시 엶 (SH10)
 
 const SPEEDS: PackedInt32Array = [0, 1, 4, 20]
 const MAX_STEPS_PER_FRAME: int = 400
@@ -22,7 +24,12 @@ var bookmarks: Array = []  # 책갈피 칸 (bookmark_slots개 · 빈 칸 = 빈 �
 var bookmark_open: bool = false  # 책갈피 창 — 떠 있는 동안 시간 멈춤 (대화 창 위에도 뜸 BM9)
 var bookmark_buttons: Dictionary = {}  # 시험용 "save0"·"load0"·"erase0"·"close" → Button
 var day_game0: Dictionary = {}  # 이 하루를 시작한 ① (책갈피 BM2 · 되감기로 시작한 날이면 그 바탕)
-var item_open: String = ""  # "" · "bag"(소지품 창 PI2) · 보관함 id(보관함 창 BX7) — 떠 있는 동안 시간 멈춤
+var item_open: String = ""  # "" · "bag"(소지품 창 PI2) · 보관함 id(보관함 창 BX7) · "trade:인물"·"steal:인물"(교환 화면 XC) — 떠 있는 동안 시간 멈춤
+var xc_moves: Array[Dictionary] = []  # 거래 이동 목록 [{item, n, dir: buy·sell·gift, shop}] (훔치기는 box_take·box_put)
+var xc_preview: Dictionary = {}  # 마지막 게이지·목격자 미리 보기 (시험용 · WT6)
+var _reopen_trade: String = ""  # 협상 대화가 끝나면 다시 열 거래 상대 (SH10)
+var _reacts_seen: int = 0
+var _notes_seen: int = 0
 var item_buttons: Dictionary = {}  # 시험용 — "equip:아이템"·"use:…"·"drop:…"·"put:…"·"take:…"·"unlock:key|pick|code"·"confirm"·"close" → Button
 var box_take: Dictionary = {}  # 보관함 창 — 꺼낼 것 {아이템: 개수}
 var box_put: Dictionary = {}  # 보관함 창 — 넣을 것
@@ -131,6 +138,23 @@ func _ready() -> void:
 		sim.phil.place = str(Data.row("container", args[bx + 1]).get("place", sim.phil.place))
 		sim.phil.take_snapshot()
 		open_box(args[bx + 1])
+	for flag: String in ["--trade", "--steal"]:
+		var xi: int = args.find(flag)
+		if xi >= 0 and xi + 1 < args.size():  # 화면 확인용: 교환 화면 (XC) — 그 사람 곁으로 옮겨 엶 (--to와 함께)
+			var who: ActorState = sim.actor(args[xi + 1])
+			if who != null:
+				sim.phil.place = who.place
+				sim.phil.take_snapshot()
+				who.take_snapshot()
+				sim.items.add("phil", "whiskey")
+				sim.items.add("phil", "poem_book")
+				if flag == "--trade":
+					open_trade(who.id)
+				else:
+					open_steal(who.id)
+					var first: String = str(_holding(who.id).keys()[0]) if not _holding(who.id).is_empty() else ""
+					if first != "":
+						_box_pick(box_take, first)  # 게이지가 보이게 하나 담음
 	if args.has("--rewind"):
 		_start_montage()  # 화면 확인용: 되감기 연출 (BM6)
 		_montage_step(Data.cfg_float("bookmark_montage_sec") * 0.5)
@@ -191,6 +215,8 @@ func load_game(d: Dictionary) -> void:
 		loaded_phil3d = d.get("phil3d", {}) if d.get("phil3d") is Dictionary else {}
 		_barks_seen = sim.barks.size()
 		_talks_seen = sim.talks.size()
+		_reacts_seen = sim.trade.reacts.size()
+		_notes_seen = sim.trade.notes.size()
 		_last_place = sim.phil.place
 		_last_save_min = sim.now
 		_say("── 이어하기 · %s · %s ──" % [Sim.clock(sim.now), PlayNames.place(sim.phil.place)], Color(0.7, 0.8, 1.0))
@@ -232,6 +258,8 @@ func _start_day(base: GameState = null, wake: bool = true) -> void:
 	day_over = false
 	_barks_seen = 0
 	_talks_seen = 0
+	_reacts_seen = 0
+	_notes_seen = 0
 	_last_place = sim.phil.place
 	_acc = 0.0
 	_say("── 루프 %d · %s · %s ──" % [game.loop, Sim.clock(sim.now), PlayNames.place(sim.phil.place)], Color(0.7, 0.8, 1.0))
@@ -421,6 +449,13 @@ func _collect() -> void:
 		_talks_seen += 1
 		if t.contains(" 대화 끝 "):
 			_say("💬 " + t.substr(6), Color(0.6, 0.6, 0.6))
+	while _reacts_seen < sim.trade.reacts.size():
+		var rc: String = sim.trade.reacts[_reacts_seen]
+		_reacts_seen += 1
+		_say("❗ %s: %s" % [PlayNames.person(rc.get_slice(" ", 1)), rc.get_slice(" — ", 1)], Color(1.0, 0.65, 0.45))  # 내장 반응 bark (ST8·WT7·WT11)
+	while _notes_seen < sim.trade.notes.size():
+		_say("💭 " + sim.trade.notes[_notes_seen].get_slice(" — ", 1), Color(0.75, 0.85, 1.0))  # 성장 한도 힌트 (GR2·GR4)
+		_notes_seen += 1
 	if not sim.phil.moving and sim.phil.place != _last_place:
 		_last_place = sim.phil.place
 		_say("%s 📍 %s" % [Sim.clock(sim.now), PlayNames.place(_last_place)], Color(0.85, 0.85, 0.85))
@@ -455,6 +490,13 @@ func _on_panel_closed() -> void:
 		skip_blocked_time()
 		if _save_pending:
 			save_now()  # 미뤘던 자동 저장 (SV5)
+		if _reopen_trade != "" and overlay == "":
+			var npc: String = _reopen_trade
+			_reopen_trade = ""
+			var n: Dictionary = sim.trade.negotiated
+			if not n.is_empty():
+				_say("(협상 %s)" % ("성공" if bool(n["ok"]) else "실패"), Color(0.6, 0.6, 0.6))
+			open_trade(npc)  # 성공이면 상점 칸이 열린 채 · 실패면 개인 거래로 (SH10)
 	refresh()
 
 
@@ -613,8 +655,12 @@ func _fill_people(people: PackedStringArray, focus: PackedStringArray) -> void:
 	for p: String in people:
 		var id: String = p
 		var b: Button = _btn(_people, "💬 " + PlayNames.person(id), func() -> void: press_talk(id))
-		b.disabled = sim.phil_block() != "" or sim.phil.moving
+		var off: bool = sim.phil_block() != "" or sim.phil.moving
+		b.disabled = off
 		_mark(b, focus.has("talk:" + id))
+		if str(Data.row("character", id).get("kind", "")) == "npc" and focus.is_empty():
+			_btn(_people, "💰 거래", func() -> void: open_trade(id)).disabled = off  # XC1 내장 인터랙션 (순위 말 걸기 > 거래 > 훔치기)
+			_btn(_people, "🕶 훔치기", func() -> void: open_steal(id)).disabled = off
 
 
 func _fill_acts(o: Dictionary, focus: PackedStringArray) -> void:
@@ -1150,6 +1196,8 @@ func close_items() -> void:
 	item_open = ""
 	box_take.clear()
 	box_put.clear()
+	xc_moves.clear()
+	xc_preview = {}
 	if _it_cover != null:
 		_it_cover.visible = false
 	refresh()
@@ -1161,6 +1209,10 @@ func _render_items() -> void:
 	item_buttons.clear()
 	if item_open == "bag":
 		_render_bag()
+	elif item_open.begins_with("trade:"):
+		_render_trade(item_open.substr(6))
+	elif item_open.begins_with("steal:"):
+		_render_steal(item_open.substr(6))
 	else:
 		_render_box(item_open)
 	var close: Button = _btn(_it_box, "닫기 [I]" if item_open == "bag" else "닫기", func() -> void: close_items())
@@ -1333,6 +1385,10 @@ func _render_box(box: String) -> void:
 	var fit: bool = it.fits(me, dp) and it.fits(box, db)
 	if not fit:
 		_it_note(mid, "칸이 모자람", Color(1.0, 0.5, 0.4))
+	if owner != "" and owner != me:
+		var o: ActorState = sim.actor(owner)
+		var watching: bool = o != null and o.shown and not o.sleeping and sim._spot(o.public_state()) == sim._spot(sim.phil.public_state())
+		_gauge(mid, owner if watching else "", box_take, box_put)  # BX9 — 주인 앞이면 경계 게이지 · 목격자는 늘
 	var ok: Button = _btn(mid, "확정 (%d분)" % Data.cfg_int("box_minutes"), func() -> void: _box_confirm(box))
 	ok.disabled = not fit or (box_take.is_empty() and box_put.is_empty())
 	item_buttons["confirm"] = ok
@@ -1381,6 +1437,7 @@ func _render_lock(box: String, row: Dictionary, busy: String) -> void:
 		var dex: int = sim.stat(sim.phil.id, "dexterity")
 		var need: int = int(row["lock_level"])
 		_item_btn(r, "unlock:pick", "🔧 자물쇠 따기 (손재주 %d / %d · %d분)%s" % [dex, need, Data.cfg_int("pick_minutes"), "" if dex >= need else " — 손재주 부족"], func() -> void: _box_unlock(box, "pick"), off or dex < need)
+		_it_note(_it_box, _witness_line(sim.trade.witnesses(Data.cfg_int("pick_witness_cost"), "")))  # WT6 — 버튼 옆 목격자
 	else:
 		_it_note(_it_box, "자물쇠를 딸 수 없는 보관함")
 	if off:
@@ -1395,3 +1452,302 @@ func _box_unlock(box: String, how: String) -> void:
 		return
 	close_items()
 	_result(r, "보관함 열기")
+
+
+# ── 교환 화면 — 거래·훔치기 (5.4 XC·TD·ST·SH9 · 5.5 WT6 · G6c-2) ──
+
+## 거래 열기 — 열 수 없으면 이유 · 신뢰가 낮으면 거절 bark (TD6)
+func open_trade(npc: String) -> void:
+	if sim == null or overlay != "" or day_over:
+		return
+	var why: String = sim.trade.target_block(npc, false)
+	if why != "":
+		_result(why, "거래")
+		return
+	var r: String = sim.trade_open(npc)
+	if r != "":
+		_say("%s: %s" % [PlayNames.person(npc), r])
+		_result("", "거래")
+		return
+	item_open = "trade:" + npc
+	xc_moves.clear()
+	_render_items()
+
+
+func open_steal(npc: String) -> void:
+	if sim == null or overlay != "" or day_over:
+		return
+	var why: String = sim.trade.target_block(npc, true)
+	if why != "":
+		_result(why, "훔치기")
+		return
+	item_open = "steal:" + npc
+	box_take.clear()
+	box_put.clear()
+	_render_items()
+
+
+## 사람이 가진 것 = 소지품 + 장착품 {아이템: 개수}
+func _holding(who: String) -> Dictionary:
+	var it: Items = sim.items
+	var out: Dictionary = (it.bag.get(who, {}) as Dictionary).duplicate()
+	for s: Variant in it.worn.get(who, {}):
+		var w: String = str(it.worn[who][s])
+		out[w] = int(out.get(w, 0)) + 1
+	return out
+
+
+func _xc_count(item: String, dirs: PackedStringArray, shop: String = "*") -> int:
+	var n: int = 0
+	for m: Dictionary in xc_moves:
+		if str(m["item"]) == item and dirs.has(str(m["dir"])) and (shop == "*" or str(m["shop"]) == shop):
+			n += int(m["n"])
+	return n
+
+
+func _xc_add(item: String, dir: String, shop: String) -> void:
+	for m: Dictionary in xc_moves:
+		if str(m["item"]) == item and str(m["dir"]) == dir and str(m["shop"]) == shop:
+			m["n"] = int(m["n"]) + 1
+			_render_items()
+			return
+	xc_moves.append({"item": item, "n": 1, "dir": dir, "shop": shop})
+	_render_items()
+
+
+func _xc_remove(i: int) -> void:
+	xc_moves[i]["n"] = int(xc_moves[i]["n"]) - 1
+	if int(xc_moves[i]["n"]) <= 0:
+		xc_moves.remove_at(i)
+	_render_items()
+
+
+## 팔기 ↔ 선물 (PI5)
+func _xc_toggle_gift(i: int) -> void:
+	var m: Dictionary = xc_moves[i]
+	m["dir"] = "sell" if str(m["dir"]) == "gift" else "gift"
+	m["shop"] = "" if str(m["dir"]) == "gift" else _sell_shop(item_open.substr(6), str(m["item"]))
+	_render_items()
+
+
+## 그 상대의 열린 상점 중 이 아이템을 사들이는 곳 (TD5) — 없으면 "" = 개인에게 팖
+func _sell_shop(npc: String, item: String) -> String:
+	for s: Dictionary in sim.trade.shops_of(npc):
+		if bool(s["open"]) and sim.trade.shop_buys(str(s["id"]), item):
+			return str(s["id"])
+	return ""
+
+
+## 이동 목록의 돈 — [필이 내는 돈, NPC가 개인 돈으로 내는 돈] (TD2·TD5)
+func _xc_pay(npc: String) -> Array[int]:
+	var phil_pay: int = 0
+	var npc_pay: int = 0
+	for m: Dictionary in xc_moves:
+		var item: String = str(m["item"])
+		var n: int = int(m["n"])
+		match str(m["dir"]):
+			"buy":
+				var p: int = sim.trade.shop_price(str(m["shop"]), item) if str(m["shop"]) != "" else sim.trade.buy_price(npc, item)
+				phil_pay += p * n
+				if str(m["shop"]) == "":
+					npc_pay -= p * n
+			"sell":
+				phil_pay -= sim.trade.sell_price(item) * n
+				if str(m["shop"]) == "":
+					npc_pay += sim.trade.sell_price(item) * n
+	return [phil_pay, npc_pay]
+
+
+## 거래 창 (XC3·XC5·TD·PI5·SH9) — 왼쪽 필(팔기) · 가운데 이동 목록 · 오른쪽 상대 소지품 + 상점 칸
+func _render_trade(npc: String) -> void:
+	var tr: Trade = sim.trade
+	var it: Items = sim.items
+	var me: String = sim.phil.id
+	var name: String = PlayNames.person(npc)
+	_it_head("💰 %s와 거래 — 필 %s · %s %s" % [name, money_text(tr.money(me)), name, money_text(tr.money(npc))])
+	var why: String = tr.target_block(npc, false)
+	if why != "":
+		_it_note(_it_box, "지금은 거래할 수 없음 — " + why)
+		return
+	var cols: HBoxContainer = HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 16)
+	_it_box.add_child(cols)
+	var left: VBoxContainer = _col(cols, "필의 소지품")
+	var mid: VBoxContainer = _col(cols, "옮길 것")
+	var right: VBoxContainer = _col(cols, name)
+	var mine: Dictionary = _holding(me)
+	for k: Variant in mine:
+		var item: String = str(k)
+		var n: int = int(mine[k]) - _xc_count(item, ["sell", "gift"])
+		if n <= 0:
+			continue
+		var sp: int = tr.sell_price(item)
+		var no_sell: bool = bool(Items.info(item).get("no_sell", false))
+		var tag: String = "불가" if no_sell else ("팔기 %s" % money_text(sp) if sp >= 0 else "선물만")
+		var dir: String = "sell" if sp >= 0 else "gift"
+		var b: Button = _btn(left, "%s%s%s → %s" % [PlayNames.target(item), " ×%d" % n if n > 1 else "", " (장착)" if it.is_worn(me, item) else "", tag],
+			func() -> void: _xc_add(item, dir, _sell_shop(npc, item) if dir == "sell" else ""))
+		b.disabled = no_sell  # TD3 — 넘기려면 몰래 넣기뿐
+		item_buttons["sell:" + item] = b
+	var theirs: Dictionary = _holding(npc)
+	for k: Variant in theirs:
+		var item: String = str(k)
+		var n: int = int(theirs[k]) - _xc_count(item, ["buy"], "")
+		if n <= 0:
+			continue
+		var p: int = tr.buy_price(npc, item)
+		var b: Button = _btn(right, "← %s%s%s %s" % [PlayNames.target(item), " ×%d" % n if n > 1 else "", " (장착)" if it.is_worn(npc, item) else "", money_text(p) if p >= 0 else "— 팔지 않음"],
+			func() -> void: _xc_add(item, "buy", ""))
+		b.disabled = p < 0
+		item_buttons["buy:" + item] = b
+	if theirs.is_empty():
+		_it_note(right, "(가진 것 없음)")
+	for s: Dictionary in tr.shops_of(npc):
+		var shop: String = str(s["id"])
+		_it_note(right, "[상점] " + str(s["name"]), Color(0.9, 0.85, 0.6))
+		if not bool(s["open"]):
+			_it_note(right, "영업 종료")
+			if str(s["closed_talk"]) != "":
+				item_buttons["negotiate:" + shop] = _btn(right, "💬 협상하기", func() -> void: _negotiate(npc, shop))
+			continue
+		for g: Dictionary in s["goods"]:
+			var item: String = str(g["item"])
+			var left_n: int = int(g["left"]) - _xc_count(item, ["buy"], shop) if int(g["left"]) >= 0 else -1
+			var b: Button = _btn(right, "← %s %s%s" % [PlayNames.target(item), money_text(int(g["price"])), "" if left_n < 0 else " (남은 %d)" % left_n],
+				func() -> void: _xc_add(item, "buy", shop))
+			b.disabled = left_n == 0
+			item_buttons["shop:" + item] = b
+	for i: int in xc_moves.size():
+		var m: Dictionary = xc_moves[i]
+		var idx: int = i
+		var item: String = str(m["item"])
+		var row: HBoxContainer = HBoxContainer.new()
+		mid.add_child(row)
+		var word: String = {"buy": "← 사기", "sell": "→ 팔기", "gift": "→ 🎁 선물"}[str(m["dir"])]
+		_btn(row, "%s %s ×%d%s  ✕" % [word, PlayNames.target(item), int(m["n"]), "" if str(m["shop"]) == "" else " [상점]"], func() -> void: _xc_remove(idx))
+		if str(m["dir"]) != "buy" and tr.sell_price(item) >= 0:
+			item_buttons["gift:" + item] = _btn(row, "💰 팔기로" if str(m["dir"]) == "gift" else "🎁 선물로", func() -> void: _xc_toggle_gift(idx))
+	var pay: Array[int] = _xc_pay(npc)
+	var dp: Dictionary = {}
+	for m: Dictionary in xc_moves:
+		dp[m["item"]] = int(dp.get(m["item"], 0)) + (int(m["n"]) if str(m["dir"]) == "buy" else -int(m["n"]))
+	_it_note(mid, "필이 %s %s · 필 %d / %d칸" % ["냄" if pay[0] >= 0 else "받음", money_text(absi(pay[0])), it.slots_used(me, dp), it.capacity(me)])
+	var problem: String = ""
+	if pay[0] > tr.money(me):
+		problem = "돈이 모자람"
+	elif pay[1] > tr.money(npc):
+		problem = "%s의 돈이 모자람" % name
+	elif not it.fits(me, dp):
+		problem = "칸이 모자람"
+	if problem != "":
+		_it_note(mid, problem, Color(1.0, 0.5, 0.4))
+	var ok: Button = _btn(mid, "확정 (%d분)" % Data.cfg_int("trade_minutes"), func() -> void: _xc_confirm(npc))
+	ok.disabled = xc_moves.is_empty() or problem != ""
+	item_buttons["confirm"] = ok
+
+
+func _xc_confirm(npc: String) -> void:
+	var r: String = sim.phil_trade(npc, xc_moves.duplicate(true))
+	close_items()
+	_result(r, "거래")
+
+
+## 영업 외 협상 (SH9) — 창을 닫고 대화 → 끝나면 거래 창을 다시 엶 (_on_panel_closed)
+func _negotiate(npc: String, shop: String) -> void:
+	close_items()
+	var r: String = sim.phil_negotiate(npc, shop)
+	if r == "":
+		_reopen_trade = npc
+	_result(r, "협상")
+
+
+## 훔치기 창 (ST1·ST5·WT6) — 오른쪽 상대 것(훔치기) · 왼쪽 필 것(몰래 넣기) · 가운데 경계 게이지·목격자
+func _render_steal(npc: String) -> void:
+	var it: Items = sim.items
+	var me: String = sim.phil.id
+	var name: String = PlayNames.person(npc)
+	_it_head("🕶 %s에게서 훔치기 · 몰래 넣기%s" % [name, " (자는 중)" if sim.actor(npc).sleeping else ""])
+	var why: String = sim.trade.target_block(npc, true)
+	if why != "":
+		_it_note(_it_box, "지금은 할 수 없음 — " + why)
+		return
+	var cols: HBoxContainer = HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 16)
+	_it_box.add_child(cols)
+	var left: VBoxContainer = _col(cols, "필의 소지품 (몰래 넣기)")
+	var mid: VBoxContainer = _col(cols, "옮길 것")
+	var right: VBoxContainer = _col(cols, name + " (훔치기)")
+	var mine: Dictionary = _holding(me)
+	for k: Variant in mine:
+		var item: String = str(k)
+		var n: int = int(mine[k]) - int(box_put.get(item, 0))
+		if n > 0:
+			item_buttons["slip:" + item] = _btn(left, "%s%s →" % [PlayNames.target(item), " ×%d" % n if n > 1 else ""], func() -> void: _box_pick(box_put, item))
+	var theirs: Dictionary = _holding(npc)
+	for k: Variant in theirs:
+		var item: String = str(k)
+		var n: int = int(theirs[k]) - int(box_take.get(item, 0))
+		if n > 0:
+			var b: Button = _btn(right, "← %s%s%s" % [PlayNames.target(item), " ×%d" % n if n > 1 else "", " (장착 — 어려움)" if it.is_worn(npc, item) else ""], func() -> void: _box_pick(box_take, item))
+			if it.is_worn(npc, item):
+				b.modulate = Color(0.75, 0.75, 0.75)  # XC7 장착 중 = 회색 (고를 수 있음)
+			item_buttons["steal:" + item] = b
+	if theirs.is_empty():
+		_it_note(right, "(가진 것 없음)")
+	for k: Variant in box_take:
+		var item: String = str(k)
+		_btn(mid, "← 훔치기 %s ×%d  ✕" % [PlayNames.target(item), int(box_take[k])], func() -> void: _box_unpick(box_take, item))
+	for k: Variant in box_put:
+		var item: String = str(k)
+		_btn(mid, "→ 몰래 넣기 %s ×%d  ✕" % [PlayNames.target(item), int(box_put[k])], func() -> void: _box_unpick(box_put, item))
+	var dp: Dictionary = {}
+	for k: Variant in box_take:
+		dp[k] = int(dp.get(k, 0)) + int(box_take[k])
+	for k: Variant in box_put:
+		dp[k] = int(dp.get(k, 0)) - int(box_put[k])
+	var fit: bool = it.fits(me, dp)
+	if not fit:
+		_it_note(mid, "칸이 모자람", Color(1.0, 0.5, 0.4))
+	_gauge(mid, npc, box_take, box_put)
+	var caught: bool = bool(xc_preview.get("caught", false))
+	var ok: Button = _btn(mid, "%s (%d분)" % ["확정 — 들킴" if caught else "확정", Data.cfg_int("steal_minutes")], func() -> void: _steal_confirm(npc))
+	ok.disabled = not fit or (box_take.is_empty() and box_put.is_empty())
+	if caught:
+		ok.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
+	item_buttons["confirm"] = ok
+
+
+func _steal_confirm(npc: String) -> void:
+	var r: String = sim.phil_steal(npc, box_take.duplicate(), box_put.duplicate())
+	close_items()
+	_result(r, "훔치기")
+
+
+## 경계 게이지 + 목격자 (ST5·ST7·WT6) — victim = "" 이면 목격자만
+func _gauge(parent: Control, victim: String, take: Dictionary, slip: Dictionary) -> void:
+	var pv: Dictionary = sim.trade.preview(victim, take, slip)
+	xc_preview = pv
+	if victim != "":
+		var bar: ProgressBar = ProgressBar.new()
+		bar.max_value = 100
+		bar.value = int(pv["alert_eff"])
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(0, 10)
+		bar.modulate = Color(1.0, 0.45, 0.4) if bool(pv["caught"]) else Color(0.5, 0.9, 0.6)
+		parent.add_child(bar)
+		var asleep: String = " (자는 중 × %d%%)" % Data.cfg_int("asleep_alert_pct") if int(pv["alert_eff"]) != int(pv["alert_new"]) else ""
+		_it_note(parent, "경계 %d → %d%s / 필의 능력 %d" % [int(pv["alert_now"]), int(pv["alert_eff"]), asleep, int(pv["ability"])],
+			Color(1.0, 0.5, 0.4) if bool(pv["caught"]) else Color(0.7, 0.9, 0.7))
+		if bool(pv["caught"]):
+			_it_note(parent, "능력을 넘음 — 확정하면 아이템은 옮겨지고 들킴 (ST7)", Color(1.0, 0.5, 0.4))
+	_it_note(parent, _witness_line(pv["witnesses"]))
+
+
+## 목격자 얼굴 줄 — 🟢 못 봄 · 🔴 봄 (WT6) · 필 은신
+func _witness_line(wit: Array) -> String:
+	if wit.is_empty():
+		return "목격자 없음 (은신 %d)" % sim.stat(sim.phil.id, "stealth")
+	var parts: PackedStringArray = []
+	for w: Dictionary in wit:
+		parts.append("%s %s" % ["🔴" if bool(w["sees"]) else "🟢", PlayNames.person(str(w["id"]))])
+	return "목격자 %s (은신 %d)" % [" · ".join(parts), sim.stat(sim.phil.id, "stealth")]
