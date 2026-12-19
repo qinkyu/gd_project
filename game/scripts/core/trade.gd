@@ -528,8 +528,8 @@ func react(who: String, kind: String) -> void:
 			_acted("steal_caught", who)
 		"saw":
 			sim.world.rel_add(who, sim.phil.id, "trust", Data.cfg_int("saw_trust"))
-		"hit":
-			pass  # 맞음 — 효과는 타격 행에서 (bark만)
+		"hit", "noticed":
+			pass  # 맞음 · 엿듣기를 알아챔 — 효과는 부른 쪽에서 (bark만 · OH6)
 		"woken":
 			st["anger"] = int(st.get("anger", 0)) + Data.cfg_int("woken_anger")
 			a.sleeping = false

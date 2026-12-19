@@ -16,6 +16,9 @@ var travel: Travel = Travel.new()
 var items: Items  # 세상의 아이템 (5.4 · G6b)
 var trade: Trade  # 거래·훔치기·목격자·성장 한도 (5.4·5.5·GR · G6c)
 var combat: Combat  # 타격·맞은 반응·실시간 전투·기절 (5.2 · G6d)
+var overhear: Overhear  # 말풍선·그래픽 노블 엿듣기 (7.2 · OH · G6e)
+var journal_today: Array[Dictionary] = []  # 이 루프의 일지 {time, place, who, text} (4.13 JN · 화면·저장은 G6e-3)
+var _journal_keys: Dictionary = {}  # 같은 것은 한 루프에 한 번 (JN5·JN13)
 var end_reason: String = ""  # 그 자리에서 끝난 하루 — died · suicide (LE3 · 남은 시간은 진행하지 않음)
 var eval: ExprEval
 var runner: RoutineRunner
@@ -63,6 +66,7 @@ func _init() -> void:
 	world.items = items
 	trade = Trade.new(self)
 	combat = Combat.new(self)
+	overhear = Overhear.new(self)
 	runner = RoutineRunner.new(self)
 	triggers = TriggerRunner.new(self)
 	groups = GroupRunner.new(self)
@@ -120,6 +124,9 @@ func setup(loop_no: int = 1, mem_override: Dictionary = {}, phil_place: String =
 	items.reset(null)  # 아이템 처음 배치 (IN2 — cond는 이때 한 번)
 	trade.reset()
 	combat.reset()
+	overhear.reset()
+	journal_today.clear()
+	_journal_keys.clear()
 
 
 ## 루프를 넘는 상태를 이어받아 하루 준비 (6.2) — 필은 06:00 숙소1 (LE2)
@@ -140,6 +147,9 @@ func setup_game(g: GameState, mode: String = "player") -> void:
 	items.reset(g)  # 기억을 넣은 뒤 다시 (item_init cond가 mem을 볼 수 있음) · persist 보관함은 ①에서 (PB1)
 	trade.reset()
 	combat.reset()
+	overhear.reset()
+	journal_today.clear()
+	_journal_keys.clear()
 
 
 func _make(id: String, sheet_name: String, start_place: String) -> ActorState:
@@ -180,6 +190,8 @@ func close() -> void:
 		trade.sim = null
 	if combat != null:
 		combat.sim = null
+	if overhear != null:
+		overhear.sim = null
 	runner.sim = null
 	triggers.sim = null
 	groups.sim = null
@@ -246,6 +258,7 @@ func _step_body() -> bool:
 		runner.run(a)
 	groups.sync()
 	_update_met()
+	overhear.minute_end()  # 말풍선 — 이번 분의 줄을 같은 공간의 필이 들음 (7.2 · 위치가 정해진 뒤)
 	# 4-2. 이번 분에 요청된 필과의 대화 — 모든 노드를 처리한 뒤 엶 (자동·화면 모드 결과가 같게)
 	if not talk_req.is_empty():
 		_open_talk()
@@ -511,7 +524,7 @@ func _tick_phil() -> void:
 		"sleep":
 			if now >= phil.busy_until:
 				phil_wake_up()
-		"act", "execute":
+		"act", "execute", "overhear":
 			if now >= phil.busy_until:
 				_phil_idle("행동 끝")
 	if phil.sleeping:
@@ -545,6 +558,8 @@ func phil_block() -> String:
 		return "데려가는 중"
 	if phil.action in ["act", "execute"]:
 		return "행동 중"
+	if phil.action == "overhear" or not overhear.session.is_empty():
+		return "엿듣는 중"
 	if phil.sleeping:
 		return "자는 중"
 	return ""
@@ -1178,6 +1193,48 @@ func _negotiate_done() -> void:
 	log_event(phil, "협상 %s · %s — %s" % [n["npc"], shop, "성공" if ok else "실패"])
 
 
+# ── 일지 (4.13 JN · G6e) ──
+
+## 일지 한 줄 — 시각 = 노드·대화 시작 (JN2·JN11) · key가 같으면 한 루프에 한 번 (JN5·JN13)
+func journal_add(time: int, who: String, text: String, key: String) -> void:
+	if text == "" or _journal_keys.has(key):
+		return
+	_journal_keys[key] = true
+	journal_today.append({"time": time, "place": phil.place, "who": who, "text": text})
+
+
+# ── 엿듣기 (7.2 · OH · G6e) — 재실행 기록 ──
+
+## 그래픽 노블 엿듣기에 들어감 — "" = 열림 (읽는 동안 시간 정지) · "들킴" = 끊김 (OH6)
+func phil_overhear(owner: String) -> String:
+	_rec("overhear", [owner])
+	var why: String = phil_block()
+	if why == "" and phil.moving:
+		why = "걷는 중"
+	if why == "" and combat.active():
+		why = "싸우는 중"
+	if why == "" and rail.focus_active():
+		why = "집중 모드 (FO1)"
+	if why != "":
+		return why
+	return overhear.enter(owner)
+
+
+## 그래픽 노블에서 나옴 — n줄 읽음 · 읽은 만큼 필이 엿듣는 중으로 묶임 (화면이 그 분들을 한 번에 넘김) · 끼어들기면 바로 말 걸기 (DC6)
+func phil_overhear_done(n: int, interject: bool = false) -> String:
+	_rec("overhear_done", [n, interject])
+	if overhear.session.is_empty():
+		return "엿듣는 중이 아님"
+	var owner: String = str(overhear.session["owner"])
+	var minutes: int = overhear.done(n, interject)
+	if interject:
+		return player_talk(owner)
+	if minutes > 0:
+		phil.action = "overhear"
+		phil.busy_until = now + minutes
+	return ""
+
+
 # ── 전투·죽음 (5.2 CB · 6.1 LE3·SD · G6d) — 재실행 기록 ──
 
 ## 타격 (punch·shove — strike) — 맞히면 효과·피해 → 맞은 반응 (CB1)
@@ -1383,6 +1440,10 @@ func _replay_apply(d: Dictionary) -> void:
 			phil_steal(str(a[0]), a[1], a[2])
 		"negotiate":
 			phil_negotiate(str(a[0]), str(a[1]))
+		"overhear":
+			phil_overhear(str(a[0]))
+		"overhear_done":
+			phil_overhear_done(int(a[0]), bool(a[1]))
 		"strike":
 			phil_strike(str(a[0]), str(a[1]))
 		"combat":
@@ -1407,6 +1468,7 @@ func digest() -> String:
 	parts.append(JSON.stringify(JSON.from_native(items.to_dict()), "", true))
 	parts.append(JSON.stringify(JSON.from_native(trade.to_dict()), "", true))
 	parts.append(JSON.stringify(JSON.from_native(combat.to_dict()), "", true) + end_reason)
+	parts.append(JSON.stringify(JSON.from_native(overhear.to_dict()), "", true) + str(journal_today.size()))
 	parts.append(JSON.stringify(JSON.from_native(world.rels), "", true))
 	parts.append(rail.where())
 	return "|".join(parts).md5_text()
