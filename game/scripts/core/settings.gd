@@ -21,7 +21,7 @@ const ACTIONS: Array = [
 	["move_left", "왼쪽", [KEY_A, KEY_LEFT]],
 	["move_right", "오른쪽", [KEY_D, KEY_RIGHT]],
 ]
-const DEFAULTS: Dictionary = {"master": 80, "music": 80, "sfx": 80, "fullscreen": false, "text": "normal"}
+const DEFAULTS: Dictionary = {"master": 80, "music": 80, "sfx": 80, "fullscreen": false, "text": "normal", "debug_rect": []}  # debug_rect = 디버그 창 자리 (G6i)
 const TEXT_SIZES: Array = [["small", "작게", 0.9], ["normal", "보통", 1.0], ["large", "크게", 1.15]]
 const BUSES: Dictionary = {"master": "Master", "music": "Music", "sfx": "SFX"}
 

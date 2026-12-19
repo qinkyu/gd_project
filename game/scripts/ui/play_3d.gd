@@ -318,8 +318,8 @@ func _read_keys() -> Vector2:
 ## 필이 직접 걸을 수 있는가 (⭐8 — 창·하루 끝·대화·컷신·데려감·행동·잠 · 시뮬레이션이 걷게 함 · 자동 이동 구간 · 집중 모드 · 기다리기)
 func can_walk() -> bool:
 	var s: Sim = play.sim
-	if play.overlay != "" or play.day_over or play.list_open or play.radial_open or play.item_open != "" or play.bookmark_open or s.phil_block() != "" or s.phil.moving:
-		return false  # 목록·소지품·책갈피 창이 떠 있으면 시간이 멈추므로 걷기도 잠금
+	if play.overlay != "" or play.day_over or play.list_open or play.radial_open or play.item_open != "" or play.bookmark_open or s.phil_block() != "" or s.phil.moving or play.debug_bot != null:
+		return false  # 봇 조종 중(G6i)에도 잠금  # 목록·소지품·책갈피 창이 떠 있으면 시간이 멈추므로 걷기도 잠금
 	if s.rail.move_block() != "":
 		return false
 	return s.phil.action not in ["wait", "sleep"]
@@ -543,6 +543,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## [R] — 목록 창 열기/닫기 (대화·컷신·하루 끝 창이 떠 있으면 무시)
 func press_r() -> void:
+	if play.debug_bot != null:
+		return  # 봇 조종 중 — 필 입력 잠금 (G6i)
 	if play.radial_open:
 		close_radial()
 		return
@@ -803,6 +805,8 @@ func rep_action() -> Dictionary:
 
 ## [E] — 대표 행동 하나. 할 것이 없으면 아무것도 안 함 (목록은 [R])
 func press_e() -> void:
+	if play.debug_bot != null:
+		return
 	var r: Dictionary = rep_action()
 	if r.is_empty():
 		return

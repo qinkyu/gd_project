@@ -47,6 +47,12 @@ var _bm_cover: ColorRect
 var _bm_box: VBoxContainer
 var sleep_buttons: Array[Button] = []  # 잠 시간 창의 칸 (시험용 · 마지막 = [취소])
 var day_over: bool = false
+var debug_bot: RailBot = null  # 게임 디버그 창(F12)의 봇 조종 (G6i) — 켜져 있으면 필 입력 잠금
+var debug_mode: bool = false  # 봇·바로 이동을 쓴 세션 — 저장 안 함 (profile = -1)
+var debug_panel: GameDebugPanel = null
+var debug_win: Window = null
+var _bot_wait: float = 0.0
+var _bot_loads: int = 0
 var _key_btns: Array = []  # [버튼, 글자, 동작] — 상단 메뉴 버튼 (G6f-2)
 var last_menu_tab: String = "journal"  # [Esc]로 메뉴를 열면 마지막 탭
 const MENU_TABS: Array = [["journal", "📔 일지"], ["stats", "📊 스탯"], ["bag", "🎒 소지품"], ["bookmarks", "📖 책갈피"], ["settings", "⚙ 설정"]]
@@ -194,6 +200,11 @@ func _ready() -> void:
 			if overlay == "overhear":
 				panel._ov_next(true)
 		refresh()
+	if args.has("--debug") or args.has("--debug-bot"):
+		open_debug.call_deferred()  # 화면 확인용: 게임 디버그 창 (F12와 같음)
+	var dbi: int = args.find("--debug-bot")
+	if dbi >= 0 and dbi + 1 < args.size():
+		set_debug_bot(args[dbi + 1])  # 화면 확인용: 봇 조종으로 시작 (idle·ideal·wander·chaos)
 	var mi: int = args.find("--menu")
 	if mi >= 0:
 		open_menu(args[mi + 1] if mi + 1 < args.size() else "")  # 화면 확인용: 일시정지 메뉴 탭
@@ -293,7 +304,7 @@ func paused() -> bool:
 
 ## 텍스트 전투 — 필의 합 입력을 기다림 (버튼 한 번 = 한 합 · G6d ⭐3) · 걷기 시작하면(벗어남) 시간이 흐름
 func fight_waiting() -> bool:
-	return not mode_3d and sim != null and sim.combat.active() and not sim.phil.moving
+	return not mode_3d and sim != null and sim.combat.active() and not sim.phil.moving and debug_bot == null
 
 
 ## 실제 몇 초에 1분인가 (지금 속도 · ⏸면 마지막 속도 · 기다리기는 fast_forward_mul배 TS3 — 잠은 한 번에 SL4)
@@ -323,6 +334,7 @@ func _start_day(base: GameState = null, wake: bool = true) -> void:
 	if play_wake and wake:
 		sim.begin_day()  # 기상 반응 (WK1) 먼저 — 봇(run_day)과 같은 순서 · 새 게임이면 오프닝 컷신 다음에 보임
 	sim.rail.start_now()
+	_apply_bot()
 	day_over = false
 	_barks_seen = 0
 	_talks_seen = 0
@@ -345,6 +357,12 @@ func _process(delta: float) -> void:
 		return
 	if end_fx_stage >= 0:
 		_end_fx_step(delta)
+		return
+	if debug_bot != null and overlay in ["talk", "cut"] and panel.visible:
+		_bot_wait += delta  # 봇 조종 중 — 대화·컷신 창을 잠깐 보여 주고 봇의 선택으로 넘김
+		if _bot_wait >= 0.6:
+			_bot_wait = 0.0
+			panel.close()
 		return
 	if paused():
 		return
@@ -382,6 +400,15 @@ func advance() -> bool:
 	var before: int = sim.now
 	var going: bool = sim.step()
 	_collect()
+	if sim.bookmark_req != "" and debug_bot != null:
+		var k: String = sim.bookmark_req  # 봇이 집중 모드 책갈피를 누름 (단계 5·6) — 1번 칸으로
+		sim.bookmark_req = ""
+		if k == "save":
+			bookmark_save(0)
+		elif _bot_loads < 3 and not (bookmarks[0] as Dictionary).is_empty():
+			_bot_loads += 1
+			bookmark_load(0)
+			return false
 	if _save_pending or (profile >= 0 and sim.now - _last_save_min >= Data.cfg_int("save_interval_minutes")):
 		save_now()  # save_interval_minutes마다 (SV1)
 	if _check_overlay():
@@ -867,6 +894,10 @@ func refresh() -> void:
 	_loop_label.text = "루프 %d" % game.loop if not day_over else "루프 %d 끝" % (game.loop - 1)
 	if mode_3d and list_open and not day_over:
 		_loop_label.text += "   ⏸ 목록 — 시간 멈춤"
+	if debug_bot != null:
+		_loop_label.text += "   🤖 봇 조종 (%s)" % debug_bot.kind
+	elif debug_mode:
+		_loop_label.text += "   🛠 디버그"
 	for i: int in _speed_btns.size():
 		_speed_btns[i].button_pressed = SPEEDS[i] == speed
 	var o: Dictionary = sim.phil_options()
@@ -892,6 +923,11 @@ func refresh() -> void:
 		_people.visible = _people.visible and list_open
 		_acts.visible = list_open
 		_things.visible = _things.visible and list_open
+	if debug_bot != null:
+		for c: Control in [_moves, _people, _acts, _things]:
+			c.visible = false  # 봇 조종 중 — 필 입력 잠금 (G6i)
+	if debug_panel != null:
+		debug_panel.refresh()
 
 
 func _status() -> String:
@@ -1258,6 +1294,9 @@ func _clear(c: Control) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
+	if (event as InputEventKey).physical_keycode == KEY_F12 and OS.is_debug_build():
+		toggle_debug()  # 게임 디버그 창 (G6i — 디버그 빌드에서만 · 키 바꾸기 대상 아님)
+		return
 	if event.is_action_pressed("menu"):
 		if menu_tab() != "" or item_open != "":
 			close_menu()  # 보관함·교환 창도 [Esc]로 닫힘
@@ -1346,7 +1385,7 @@ func bookmark_load(slot: int) -> String:
 		_panel_box.visible = false
 		overlay = ""
 	var bm: Dictionary = bookmarks[slot]
-	var res: Dictionary = Bookmarks.rewind(game, sim, bm)
+	var res: Dictionary = Bookmarks.rewind(game, sim, bm, debug_bot.act if debug_bot != null else Callable(), debug_bot.choose if debug_bot != null else Callable())
 	sim = res["sim"]
 	sim.talk_auto = false
 	last_end = res["end"]
@@ -1675,6 +1714,126 @@ func _menu_foot(box: VBoxContainer) -> void:
 		save_now(true)
 		get_tree().quit())
 	box.add_child(foot)
+
+
+# ── 게임 디버그 창 (G6i) — [F12] 별도 OS 창 · 같은 세상 · 봇 조종 · 바로 이동 ──
+
+func toggle_debug() -> void:
+	if debug_panel != null and (debug_win == null or debug_win.visible):
+		close_debug()
+	else:
+		open_debug()
+
+
+## 연다 — 화면이 있으면 별도 OS 창(force_native), 화면 없는 시험이면 창 없이 패널만
+func open_debug() -> void:
+	if debug_panel == null:
+		debug_panel = GameDebugPanel.new(self)
+		if DisplayServer.get_name() == "headless":
+			debug_panel.visible = false
+			add_child(debug_panel)
+		else:
+			debug_win = Window.new()
+			debug_win.title = "펑서토니 디버그 (F12)"
+			debug_win.force_native = not OS.get_cmdline_user_args().has("--debug-embed")  # 화면 확인용: 게임 창 안에 그림 (찍기용)
+			debug_win.wrap_controls = false
+			var r: Array = Settings.values.get("debug_rect", [])
+			if not debug_win.force_native:
+				debug_win.position = Vector2i(450, 90)  # 찍기용 — 게임 창 안 오른쪽
+				debug_win.size = Vector2i(820, 600)
+			elif r.size() == 4:
+				debug_win.position = Vector2i(int(r[0]), int(r[1]))
+				debug_win.size = Vector2i(int(r[2]), int(r[3]))
+			else:
+				debug_win.size = Vector2i(980, 680)
+				debug_win.position = DisplayServer.window_get_position() + Vector2i(60, 60)
+			debug_win.close_requested.connect(close_debug)
+			var bg: ColorRect = ColorRect.new()
+			bg.color = Color(0.11, 0.12, 0.14)
+			bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			debug_win.add_child(bg)
+			var margin: MarginContainer = MarginContainer.new()
+			margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			for side: String in ["left", "right", "top", "bottom"]:
+				margin.add_theme_constant_override("margin_" + side, 10)
+			debug_win.add_child(margin)
+			margin.add_child(debug_panel)
+			add_child(debug_win)
+	elif debug_win != null:
+		debug_win.show()
+	debug_panel.refresh(true)
+
+
+## 닫는다 — 창 자리를 설정에 기억 · 봇은 그대로 (끄려면 봇 칸에서 "끔")
+func close_debug() -> void:
+	if debug_win != null:
+		Settings.values["debug_rect"] = [debug_win.position.x, debug_win.position.y, debug_win.size.x, debug_win.size.y]
+		Settings.save_file()
+		debug_win.hide()
+	elif debug_panel != null:
+		debug_panel.queue_free()
+		debug_panel = null
+
+
+## 봇 조종 — kind "" = 끔 · 켜면 그 세션은 디버그(저장 안 함)
+func set_debug_bot(kind: String, seed: int = -1) -> void:
+	if kind == "":
+		debug_bot = null
+	else:
+		_enter_debug()
+		debug_bot = RailBot.new(kind, PackedStringArray(), seed)
+		_bot_loads = 0
+	_apply_bot()
+	refresh()
+
+
+func _apply_bot() -> void:
+	if sim == null:
+		return
+	sim.phil_bot = debug_bot.act if debug_bot != null else Callable()
+	sim.talk_choose = debug_bot.choose if debug_bot != null else Callable()
+
+
+func _enter_debug() -> void:
+	if debug_mode:
+		return
+	debug_mode = true
+	profile = -1  # 이 세션은 자동 저장·책갈피 기록을 하지 않음 — 타이틀에서 이어하면 마지막 정상 저장부터
+	_say("🛠 디버그 세션 — 지금부터 저장하지 않음 (봇·바로 이동)", Color(1.0, 0.8, 0.4))
+
+
+## 단계·시각 골라 바로 이동 (RL14-5) — 새 하루를 06:00부터 그 시각까지 실제로 돌림 · 3D는 rewound로 다시 세움
+func debug_jump(stage: int, until: int) -> String:
+	_enter_debug()
+	close_menu()
+	list_open = false
+	radial_open = false
+	_cover.visible = false
+	_panel_box.visible = false
+	_day_box.visible = false
+	_cover.color = Color(0, 0, 0, 0.55)
+	overlay = ""
+	end_fx_stage = -1
+	ending_active = false
+	game = GameState.new()
+	game.mem["rail_stage"] = stage
+	_start_day()
+	var why: String = RailBot.fast_forward(sim, clampi(until, sim.day_start, sim.day_end))
+	sim.talk_auto = false
+	_barks_seen = sim.barks.size()  # 지나간 기록은 화면 기록에 쏟지 않음 (디버그 창 기록에 있음)
+	_talks_seen = sim.talks.size()
+	_reacts_seen = sim.trade.reacts.size()
+	_bubbles_seen = sim.overhear.bubbles.size()
+	_combat_seen = sim.combat.lines.size()
+	_notes_seen = sim.trade.notes.size()
+	_last_place = sim.phil.place
+	_acc = 0.0
+	_say("── ⏩ 바로 이동 · 단계 %d · %s · %s%s ──" % [stage, Sim.clock(sim.now), PlayNames.place(sim.phil.place), "" if why == "" else " (멈춤: %s)" % why], Color(0.6, 0.85, 1.0))
+	rewound.emit()  # 3D — 필·NPC를 새 자리에
+	if sim.now >= sim.day_end:
+		_end_day()
+	refresh()
+	return why
 
 
 func leave_to_title() -> void:

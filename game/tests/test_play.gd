@@ -33,6 +33,7 @@ func _ready() -> void:
 	_ending_flow()
 	_pause_menu()
 	_settings_keys()
+	_debug_window()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.path))
 	print("플레이 화면 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
@@ -833,4 +834,41 @@ func _settings_keys() -> void:
 	var j: String = " · ".join(got)
 	_check(j == "패널:true · J: · L:journal · 맞바꿈:K:L:true · 상단:true · 다시 읽기:K:L:40:true · 기본값:journal",
 		"설정 — 키 바꾸기 뒤 새 키로 동작 · 겹치면 맞바꿈 · 상단 글자 · 파일 저장·다시 읽기 · 음량 → 버스 · 기본값 (%s)" % j)
+	_close(play)
+
+
+## G6i 게임 디버그 창 — 같은 세상 · 봇 조종(입력 잠금·창 자동 넘김·레일 진행) · 디버그 세션은 저장 안 함 · 바로 이동
+func _debug_window() -> void:
+	var play: PlayText = _open(false)
+	play.profile = 9  # 저장하는 세션처럼 (저장 폴더는 쓰지 않게 바로 끔을 확인)
+	play.game.mem["rail_stage"] = 1
+	play._start_day()
+	play.open_debug()
+	var dp: GameDebugPanel = play.debug_panel
+	var same: bool = dp != null and dp.view.sim == play.sim and dp.view.row_count() == play.sim.actors.size() + 1 and dp.view.rail_text().contains("stage1")
+	dp.bot_box.select(2)  # ideal
+	dp.apply_bot()
+	var locked: bool = play.debug_bot != null and play.debug_bot.kind == "ideal" and play.debug_mode and play.profile == -1 and not play._acts.visible and not play._people.visible and play._loop_label.text.contains("봇 조종")
+	var saved: bool = play.save_now(true)
+	var guard: int = 0
+	while play.sim.now < 9 * 60 + 30 and guard < 3000 and not play.day_over:
+		guard += 1
+		if play.overlay in ["talk", "cut"]:
+			play._process(1.0)  # 봇이 0.6초 뒤 넘김
+		elif play.overlay != "":
+			break
+		else:
+			play.advance()
+		play.refresh()
+	var passed: int = play.sim.rail.passed.size()
+	var followed: bool = dp.view.sim == play.sim and dp.view.status_text().contains("속도")
+	_check(same and locked and not saved and passed >= 6 and play.sim.now >= 9 * 60 + 30 and followed,
+		"F12 디버그 창 — 같은 세상(표 %d줄) · ideal 봇 조종 → 입력 잠금·저장 안 함·대화 창 자동 넘김 · 09:30까지 레일 %d구간 넘김 (%s)" % [dp.view.row_count(), passed, play.sim.rail.where()])
+	var why: String = dp.jump(4, "20:00")
+	_check(why == "" and play.sim.now == 20 * 60 and int(play.game.mem.get("rail_stage", 0)) == 4 and play.sim.rail.rail_id == "stage4" and dp.view.sim == play.sim and play.overlay == "" and play.sim.phil_bot.is_valid(),
+		"디버그 창 바로 이동 단계 4 · 20:00 — 새 세상을 창이 따라감 · 봇 그대로 (%s)" % play.sim.rail.where())
+	dp.bot_box.select(0)
+	dp.apply_bot()
+	_check(play.debug_bot == null and not play.sim.phil_bot.is_valid() and play.debug_mode and play.profile == -1,
+		"봇 끔 → 다시 직접 조작 · 디버그 세션은 끝까지 저장 안 함")
 	_close(play)

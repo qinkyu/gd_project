@@ -30,6 +30,7 @@ func _ready() -> void:
 	await _combat_3d()
 	await _bubble_3d()
 	await _radial_3d()
+	await _debug_bot_3d()
 	print("3D 플레이 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -528,4 +529,31 @@ func _radial_3d() -> void:
 	p3.update_near()
 	p3.press_r()
 	_check(not p3.play.radial_open and p3.play.list_open, "가까운 대상이 없으면 [R] = 목록 창 (스스로 죽음도 여기)")
+	_close(p3)
+
+
+# ── G6i 3D 봇 조종 — ideal 봇이 필을 움직이면 3D 필이 따라감 · 직접 이동·[E]·[R] 잠금 ──
+func _debug_bot_3d() -> void:
+	print("9. 디버그 봇 (3D)")
+	var p3: Play3D = await _open(false)
+	p3.play.open_debug()
+	p3.play.set_debug_bot("ideal")
+	var start: Vector3 = p3.phil_body.position
+	var locked: bool = not p3.can_walk()
+	p3.press_r()
+	var no_r: bool = not p3.play.list_open and not p3.play.radial_open
+	var moved_3d: float = 0.0
+	var guard: int = 0
+	while p3.play.sim.now < 7 * 60 + 30 and guard < 4000:
+		guard += 1
+		if p3.play.overlay in ["talk", "cut"]:
+			p3.play._process(1.0)
+		elif p3.play.overlay != "":
+			break
+		else:
+			p3.play.advance()
+		p3._update_view(DT)
+		moved_3d = maxf(moved_3d, p3.phil_body.position.distance_to(start))
+	_check(locked and no_r and moved_3d > 5.0 and p3.play.sim.rail.passed.size() >= 3,
+		"봇 조종 중 직접 이동·[R] 잠금 · 3D 필이 봇 이동을 따라감 (최대 %.1fm · 레일 %d구간 · %s)" % [moved_3d, p3.play.sim.rail.passed.size(), p3.play.sim.phil.place])
 	_close(p3)

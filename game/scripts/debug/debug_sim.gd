@@ -14,18 +14,14 @@ var sim: Sim
 var _speed: int = 20
 var _paused: bool = true
 var _acc: float = 0.0
-var _log_shown: int = 0
 
 var _clock: Label
-var _status: Label
-var _table: Tree
-var _log: RichTextLabel
+var _view: DebugView  # 표·기록·레일 줄 (게임 디버그 창과 공용 · G6i)
 var _loop_box: SpinBox
 var _stage_box: SpinBox
 var _jump_edit: LineEdit  # 바로 이동 시각 (RL14-5 · G6g 뒤)
 var _phil_box: OptionButton
 var _mode_box: OptionButton  # 필: 가만히 / 따름 (G2c) / 레일 + idle 봇 / 레일 + ideal 봇 (G4a)
-var _rail_line: Label
 var _game: GameState
 var _bot: RailBot
 var _play_btn: Button
@@ -113,8 +109,7 @@ func _restart() -> void:
 		sim.setup(int(_loop_box.value), mem, place, "follow" if _mode_box.selected == 1 else "idle")
 	sim.talk_auto = OS.get_cmdline_user_args().has("--autoplay")  # 화면에서는 대화를 직접 고름
 	_talk_panel.visible = false
-	_log.clear()
-	_log_shown = 0
+	_view.attach(sim)
 	_acc = 0.0
 	_refresh()
 
@@ -136,10 +131,7 @@ func jump(hhmm: String) -> String:
 
 
 func _log_line(text: String, color: Color) -> void:
-	_append_log()
-	_log.push_color(color)
-	_log.add_text(text + "\n")
-	_log.pop()
+	_view.log_line(text, color)
 
 
 func _step(minutes: int) -> void:
@@ -153,103 +145,16 @@ func _step(minutes: int) -> void:
 
 ## 컷신 — 디버그 화면에서는 기록만 남기고 넘김 (텍스트 컷신 창은 G4b)
 func _finish_cut() -> void:
-	_log.push_color(Color(0.8, 0.7, 1.0))
-	_log.add_text("%s 🎬 컷신 %s (디버그 화면은 건너뜀)\n" % [Sim.clock(sim.now), sim.cut.id])
-	_log.pop()
+	_view.log_line("%s 🎬 컷신 %s (디버그 화면은 건너뜀)" % [Sim.clock(sim.now), sim.cut.id], Color(0.8, 0.7, 1.0))
 	sim.finish_cut()
 
 
 func _refresh() -> void:
 	_clock.text = Sim.clock(sim.now)
-	_status.text = "루프 %d · 필 %s%s · 속도 ×%d · 오류 %d · 경고 %d" % [
-		sim.loop, sim.phil.place, " (이동 중)" if sim.phil.moving or sim.phil.mirror_of != "" else "", _speed, sim.errors.size() + sim.eval.errors.size(), sim.warnings.size()]
-	_rail_line.visible = sim.phil_mode == "player"
-	if _rail_line.visible:
-		var r: Dictionary = sim.rail.cur()
-		var focus: PackedStringArray = sim.rail.focus_list()
-		_rail_line.text = "🛤 레일 %s%s%s · 필 %s%s%s" % [sim.rail.where(),
-			"" if not r.has("deadline") else " · 마감 " + Sim.clock(int(r["deadline"])),
-			"" if focus.is_empty() else " · 🎯 집중 모드 %s%s" % [",".join(focus), " (시간 정지)" if sim.rail.focus_waiting() else ""],
-			sim.phil.action, "" if sim.phil.busy_until < 0 else " ~" + Sim.clock(sim.phil.busy_until),
-			"" if sim.rail.hint() == "" else " · 💭 " + sim.rail.hint()]
-		var gate: String = sim.rail.gate_now()
-		var left: int = sim.rail.stuck_in()
-		if gate != "" or left >= 0 or not sim.rail.stuck.is_empty():
-			_rail_line.text += "\n    gate %s%s%s" % [gate if gate != "" else "-", "" if left < 0 else " · 막힘까지 %d분" % left,
-				"" if sim.rail.stuck.is_empty() else " · ⚠ 막힘 %d건 (마지막 %s)" % [sim.rail.stuck.size(), sim.rail.stuck[sim.rail.stuck.size() - 1].left(5)]]
-	_fill_table()
-	_append_log()
+	_view.refresh(" · 속도 ×%d" % _speed)
 	_fill_talk_bar()
 	if sim.talk != null and not _talk_panel.visible:
 		_open_talk_panel()
-
-
-func _fill_table() -> void:
-	_table.clear()
-	var root: TreeItem = _table.create_item()
-	var ph: TreeItem = _table.create_item(root)
-	ph.set_text(0, "phil")
-	ph.set_text(1, sim.phil.place if not sim.phil.moving else "%s → %s %d%%" % [sim.phil.leg_from(), sim.phil.leg_to(), sim.phil.progress(sim.now)])
-	ph.set_text(2, sim.rail.where() if sim.phil_mode == "player" else sim.phil_mode)
-	ph.set_text(3, "%s%s" % [sim.phil.action, " (잠)" if sim.phil.sleeping else ""])
-	ph.set_custom_color(0, Color(0.6, 1.0, 0.6))
-	for a: ActorState in sim.actors:
-		var item: TreeItem = _table.create_item(root)
-		item.set_text(0, a.id)
-		var where: String = a.place
-		if a.moving:
-			where = "%s → %s %d%%" % [a.leg_from(), a.leg_to(), a.progress(sim.now)]
-		item.set_text(1, where)
-		var node_text: String = a.node()
-		if a.in_handler():
-			node_text += "  ⚡%s·%d%s" % [a.handler if a.handler != "" else "goto", a.handler_prio, " ↩" if not a.rp.is_empty() else ""]
-		if not a.pending.is_empty():
-			node_text += "  보류 " + ",".join(a.pending)
-		item.set_text(2, node_text)
-		item.set_text(3, _doing(a))
-		item.set_text(4, "" if a.fail == "" else "%s %s" % [a.fail, Sim.clock(a.fail_time)])
-		if a.is_event:
-			item.set_custom_color(0, Color(0.6, 0.8, 1.0))
-		if a.fail != "":
-			item.set_custom_color(4, Color(1.0, 0.6, 0.4))
-
-
-func _doing(a: ActorState) -> String:
-	var line: String = str(a.rows[a.pc].get("_line", "")) if a.pc >= 0 and a.pc < a.rows.size() else ""
-	match a.phase:
-		ActorState.Phase.FRESH:
-			var next_act: String = str(a.rows[a.pc].get("action", "")) if line != "" else ""
-			return "→ %s · %s줄" % [next_act, line]
-		ActorState.Phase.DONE:
-			return "끝 (%s)" % a.action
-		ActorState.Phase.WAITING:
-			return "%s까지 대기 · %s줄" % [Sim.clock(a.wait_start), line]
-	if a.group_of != "":
-		return "%s 따라감 (공동 구간) · %s줄" % [a.group_of, line]
-	if a.join_wait != "":
-		return "%s 기다림 (join) · %s줄" % [a.join_wait, line]
-	if sim.groups.is_open(a.id):
-		line += " · 구간 %d명" % (sim.groups.groups[a.id]["members"] as Dictionary).size()
-	var left: String = ""
-	if a.busy_until >= 0 and a.busy_until < sim.day_end:
-		left = " · ~%s" % Sim.clock(a.busy_until)
-	return "%s%s%s · %s줄" % [a.action, " (잠)" if a.sleeping else "", left, line]
-
-
-func _append_log() -> void:
-	while _log_shown < sim.log_lines.size():
-		var line: String = sim.log_lines[_log_shown]
-		_log_shown += 1
-		if line.ends_with("[오류]"):
-			_log.push_color(Color(1.0, 0.45, 0.45))
-		elif line.ends_with("[경고]") or line.contains("실패"):
-			_log.push_color(Color(1.0, 0.8, 0.4))
-		else:
-			_log.push_color(Color(0.85, 0.85, 0.85))
-		_log.add_text(line + "\n")
-		_log.pop()
-	if _log.get_paragraph_count() > LOG_KEEP * 2:
-		_log.remove_paragraph(0)
 
 
 func _build_ui() -> void:
@@ -311,11 +216,6 @@ func _build_ui() -> void:
 	bar2.add_child(_jump_edit)
 	_button(bar2, "⏩ 바로 이동", func() -> void: jump(_jump_edit.text))
 
-	_status = _label("")
-	box.add_child(_status)
-	_rail_line = _label("")
-	_rail_line.add_theme_color_override("font_color", Color(0.6, 1.0, 0.7))
-	box.add_child(_rail_line)
 	_talk_bar = HBoxContainer.new()
 	box.add_child(_talk_bar)
 	_talk_panel = TalkPanel.new()
@@ -326,26 +226,9 @@ func _build_ui() -> void:
 		_refresh())
 	box.add_child(_talk_panel)
 
-	var split: VSplitContainer = VSplitContainer.new()
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(split)
-	_table = Tree.new()
-	_table.columns = 5
-	_table.column_titles_visible = true
-	_table.hide_root = true
-	_table.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	for i: int in 5:
-		_table.set_column_title(i, ["인물", "장소", "구간 (.node)", "하는 일", "실패"][i])
-	_table.set_column_expand_ratio(0, 1)
-	_table.set_column_expand_ratio(1, 3)
-	_table.set_column_expand_ratio(2, 2)
-	_table.set_column_expand_ratio(3, 4)
-	_table.set_column_expand_ratio(4, 2)
-	split.add_child(_table)
-	_log = RichTextLabel.new()
-	_log.scroll_following = true
-	_log.custom_minimum_size = Vector2(0, 180)
-	split.add_child(_log)
+	_view = DebugView.new()
+	_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(_view)
 
 
 # ── 대화 (G3b) ──
@@ -367,9 +250,7 @@ func _fill_talk_bar() -> void:
 func _on_player_talk(id: String) -> void:
 	var said: String = sim.player_talk(id)
 	if said != "":
-		_log.push_color(Color(0.7, 0.8, 1.0))
-		_log.add_text("%s %s: %s\n" % [Sim.clock(sim.now), id, said])
-		_log.pop()
+		_view.log_line("%s %s: %s" % [Sim.clock(sim.now), id, said], Color(0.7, 0.8, 1.0))
 	_refresh()
 
 
