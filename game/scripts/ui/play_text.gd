@@ -3,7 +3,7 @@ extends Control
 ## 텍스트 플레이 화면 (G4b) — 그래픽 없이 글자와 버튼으로 하루를 직접 함
 ## 규칙은 새로 만들지 않음: 버튼 = Sim의 필 입력 함수(phil_go·phil_wait·phil_sleep·phil_act·phil_talk) · 거르기는 레일(G4a)
 ## 시간: 실제 시간 + 속도(⏸ · ×1 = sec_per_min · ×4 · ×20) · 기다리기·잠은 fast_forward_mul배 · 대화·컷신·하루 끝 창과 집중 모드 대기 중에는 멈춤
-## 새 게임 = 컷신 opening → 루프 1, 06:00 숙소1 · 저장 없음(G6)
+## 새 게임 = 컷신 opening → 루프 1, 06:00 숙소1 · 저장 = SaveStore.profile이 정해졌을 때만 (6.4 SV · G6a — 시험·화면 확인은 저장 안 함)
 ## 시험(test_play)은 press_*()·advance()와 버튼(focus_buttons · panel.buttons())을 직접 누름
 ## 실행 인자 (화면 확인용): -- --skip-opening · --stage N · --to HH:MM
 ## 3D 모드 (G5b ⭐11 — Play3D가 겹쳐 씀): 왼쪽 반투명 패널 · 갈 곳 버튼 없음(필이 직접 걸음) · 사람·행동은 목록 창(list_open)에서만 ·
@@ -26,6 +26,12 @@ var mode_3d: bool = false  # 3D 위에 겹침 (add_child 전에 정함)
 var list_open: bool = false  # 3D — 사람·행동 목록 창 (떠 있는 동안 시간 멈춤 · 목록에서 행동을 하면 닫힘)
 var seat_near: bool = true  # 3D — 의자 근처인가 (텍스트 모드는 늘 참)
 var bed_near: bool = true  # 3D — 침대 근처인가
+var profile: int = -1  # 저장할 프로필 (-1 = 저장 안 함 · _ready에서 SaveStore.profile을 받음)
+var phil3d_get: Callable = Callable()  # 3D — () -> {x, z, r} (SV4 · Play3D가 정함)
+var loaded_phil3d: Dictionary = {}  # 이어하기 — 저장된 3D 위치 (Play3D가 읽고 세움)
+var load_notes: PackedStringArray = []  # 이어하기 결과 (재현 검사·데이터 바뀜 · 시험·화면)
+var _last_save_min: int = 0
+var _save_pending: bool = false  # 대화·컷신 중에는 미뤘다가 끝난 뒤 (SV5)
 
 var _acc: float = 0.0
 var _run_speed: int = 1  # 마지막으로 흐르던 속도 (⏸ 중에도 분 안 진행률을 그대로 두려고)
@@ -54,14 +60,20 @@ func _ready() -> void:
 	if args.has("--skip-opening"):
 		play_opening = false
 	_build_ui()
-	game = GameState.new()
-	var st: int = args.find("--stage")
-	if st >= 0 and st + 1 < args.size():
-		game.mem["rail_stage"] = int(args[st + 1])
-	_start_day()
-	if play_opening and Data.has_cutscene("opening"):
-		sim.play_cut("opening")  # 새 게임에서 한 번 (CS · G4 결정 9)
-	_check_overlay()
+	profile = SaveStore.profile
+	if profile >= 0 and SaveStore.load_request:
+		SaveStore.load_request = false
+		load_game(SaveStore.read(profile))
+	else:
+		game = GameState.new()
+		var st: int = args.find("--stage")
+		if st >= 0 and st + 1 < args.size():
+			game.mem["rail_stage"] = int(args[st + 1])
+		_start_day()
+		if play_opening and Data.has_cutscene("opening"):
+			sim.play_cut("opening")  # 새 게임에서 한 번 (CS · G4 결정 9)
+		_check_overlay()
+		save_now()  # 06:00 자동 저장 (SV1 — 컷신 중이면 닫은 뒤)
 	refresh()
 	# 화면 확인용: -- --skip-opening --to 09:05 = 그 시각까지 (--sleep = 그때 잠 시간 창) (창은 첫 버튼으로 넘김 · --stop-at-talk면 창에서 멈춤) · --stage N = 레일 단계 N부터
 	var to: int = args.find("--to")
@@ -92,7 +104,60 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	if sim != null:
+		save_now(true)  # 게임 종료 (SV1) — 대화·컷신 중이면 그 대화는 처음부터 다시 열림
 		sim.close()
+
+
+# ── 저장 (6.4 SV · G6a) ──
+
+## 자동 저장 — 프로필이 없으면 안 함 · 대화·컷신·상황 행동 중이면 끝난 뒤로 미룸 (SV5 · force = 게임 종료)
+func save_now(force: bool = false) -> bool:
+	if profile < 0 or sim == null or game == null:
+		return false
+	if not force and (overlay in ["talk", "cut"] or sim.talk != null or sim.cut != null or sim.phil.action == "execute"):
+		_save_pending = true
+		return false
+	_save_pending = false
+	_last_save_min = sim.now
+	var old: Dictionary = SaveStore.read(profile)
+	var d: Dictionary = {"mode": "3d" if mode_3d else "text", "game": game.to_dict(), "bookmarks": old.get("bookmarks", [])}
+	if not day_over:
+		d["day"] = {"steps": sim.step_count, "log": sim.replay_log.duplicate(true), "digest": sim.digest(), "now": sim.now}
+		if phil3d_get.is_valid():
+			d["phil3d"] = phil3d_get.call()
+	return SaveStore.write(profile, d)
+
+
+## 이어하기 (SV3) — ① 받기 → 06:00 하루 → 재실행 기록을 화면 없이 다시 넣음 → 세상 요약 비교 (G6a ⭐3)
+## 데이터 해시가 다르면 ②를 버리고 그 루프 06:00부터 (SV6)
+func load_game(d: Dictionary) -> void:
+	load_notes.clear()
+	var same: bool = SaveStore.same_data(d)
+	game = GameState.from_dict(d.get("game", {}), same, load_notes)
+	_start_day()
+	var day: Variant = d.get("day")
+	if not same:
+		if day is Dictionary:
+			load_notes.append("데이터가 바뀜 — 루프 %d 06:00부터 (SV6)" % game.loop)
+		save_now()  # 06:00 자동 저장 (SV1) — 지금 데이터 해시로 다시 씀
+	elif day is Dictionary:
+		var dd: Dictionary = day
+		var why: String = sim.replay(dd.get("log", []), int(dd.get("steps", 0)))
+		if why != "":
+			load_notes.append(why)
+		elif sim.digest() != str(dd.get("digest", "")):
+			load_notes.append("재현한 세상이 저장 때와 다름 — %s (SV3)" % Sim.clock(sim.now))
+		if not load_notes.is_empty():
+			push_error("이어하기: " + " · ".join(load_notes))
+		loaded_phil3d = d.get("phil3d", {}) if d.get("phil3d") is Dictionary else {}
+		_barks_seen = sim.barks.size()
+		_talks_seen = sim.talks.size()
+		_last_place = sim.phil.place
+		_last_save_min = sim.now
+		_say("── 이어하기 · %s · %s ──" % [Sim.clock(sim.now), PlayNames.place(sim.phil.place)], Color(0.7, 0.8, 1.0))
+	for n: String in load_notes:
+		_say("⚠ " + n, Color(1.0, 0.7, 0.4))
+	_check_overlay()
 
 
 ## 시간이 멈춰 있는가 — 창(대화·컷신·하루 끝) · ⏸ · 3D 목록 창
@@ -165,6 +230,8 @@ func advance() -> bool:
 	var before: int = sim.now
 	var going: bool = sim.step()
 	_collect()
+	if _save_pending or (profile >= 0 and sim.now - _last_save_min >= Data.cfg_int("save_interval_minutes")):
+		save_now()  # save_interval_minutes마다 (SV1)
 	if _check_overlay():
 		return false
 	if not going:
@@ -340,6 +407,8 @@ func _on_panel_closed() -> void:
 	_collect()
 	if not _check_overlay():  # 컷신 뒤 곧바로 대화가 이어질 수 있음
 		skip_blocked_time()
+		if _save_pending:
+			save_now()  # 미뤘던 자동 저장 (SV5)
 	refresh()
 
 
@@ -352,8 +421,7 @@ func skip_blocked_time() -> void:
 	var guard: int = 0
 	while (sim.phil.talk_until > sim.now or phil_sealed() or sim.phil.sleeping) and overlay == "" and not day_over and guard < Sim.DAY_LENGTH:
 		guard += 1
-		if sim.phil.sleeping and sim.phil.action == "sleep" and sim.now >= sim.phil.busy_until:
-			sim.phil_wake_up()  # 고른 시각 = 깨어 있는 첫 분 — Sim이 그 분 처리 맨 앞에서 하는 깨우기와 같은 기록 (화면 시계가 고른 시각에 멈춤)
+		if sim.phil_wake_due():  # 고른 시각 = 깨어 있는 첫 분 — Sim이 그 분 처리 맨 앞에서 하는 깨우기와 같은 기록 (화면 시계가 고른 시각에 멈춤)
 			break
 		if not advance():
 			break
@@ -390,6 +458,7 @@ func _end_day() -> void:
 	b.pressed.connect(next_day)
 	_day_box.add_child(b)
 	_say("── 하루 끝: %s ──" % why, Color(0.7, 0.8, 1.0))
+	save_now(true)  # 다음 루프 06:00부터 (② 없음)
 	refresh()
 
 
@@ -405,6 +474,7 @@ func next_day() -> void:
 	_panel_box.visible = false
 	_start_day()
 	_check_overlay()
+	save_now()  # 06:00 자동 저장 (SV1)
 	refresh()
 
 

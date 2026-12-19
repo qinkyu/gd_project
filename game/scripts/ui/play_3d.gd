@@ -53,6 +53,8 @@ func _ready() -> void:
 	add_child(ui)
 	play = PlayText.new()
 	play.mode_3d = true
+	play.phil3d_get = func() -> Dictionary:  # 저장할 3D 위치·방향 (SV4)
+		return {"x": phil_body.position.x, "z": phil_body.position.z, "r": (phil_body.get_node("Figure") as Node3D).rotation.y}
 	play.play_opening = play_opening
 	ui.add_child(play)
 	# CanvasLayer 아래 Control은 크기가 0으로 남음 — 화면 크기에 맞춤 (덮는 창·패널 배경)
@@ -72,6 +74,13 @@ func _ready() -> void:
 	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(prompt)
 	_snap_phil()
+	if not play.loaded_phil3d.is_empty() and play.sim != null and not play.sim.phil.moving:
+		var p: Dictionary = play.loaded_phil3d  # 이어하기 — 저장된 자리에 세움 (SV4) · 장소가 맞을 때만
+		var pos: Vector3 = Vector3(float(p["x"]), phil_body.position.y, float(p["z"]))
+		if town.layout.place_at_3d(pos) == play.sim.phil.place:
+			phil_body.position = pos
+			_last_ok = pos
+			(phil_body.get_node("Figure") as Node3D).rotation.y = float(p.get("r", 0.0))
 	_update_view(0.0)
 	if OS.get_cmdline_user_args().has("--list"):
 		toggle_list()  # 화면 확인용 — 목록 창을 연 채 시작

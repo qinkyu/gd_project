@@ -20,6 +20,7 @@ var effects: Array[Dictionary] = []  # 지나온 effect_x (끝날 때 적용)
 var gained: PackedStringArray = []  # 들은 순간 얻은 mem
 var journal: PackedStringArray = []
 var picked: PackedStringArray = []  # 고른 선택지 이름
+var path: PackedInt32Array = []  # 고른 선택지 번호 (회색 빼고 · 재실행 기록 SV3·BM9)
 var menu: Array[Dictionary] = []  # 지금 메뉴 [{row, text, gray, bark, pick}]
 var steps: int = 0  # 끝나지 않는 고리 감시
 var is_cut: bool = false  # 컷신 (G4a · CS4): 대사와 같은 흐름 · talked 기록 없음
@@ -105,6 +106,7 @@ func choose(index: int) -> Dictionary:
 	if bool(o["gray"]):
 		return {"kind": "gray", "who": "phil", "text": _bark_text(str(o["bark"]))}
 	var r: Dictionary = rows[int(o["row"])]
+	path.append(index)
 	if str(o["pick"]) != "":
 		var key: String = "%s|%s" % [id, str(o["pick"])]
 		sim.world.chosen_today[key] = true

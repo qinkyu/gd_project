@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## 루프를 넘어 남는 것 (system 6.2) — 필의 기억(mem) · 지난 루프 기록(ever_*·ends) · 필 스탯 기본값 · loop
 ## 06:00마다 start_day()가 새 Sim을 만들어 이어받게 하고, 하루가 끝나면 finish_day()가 LE6 순서로 정리
-## 저장(책갈피·세이브)은 G6 — 지금은 게임을 끄면 사라짐
+## 저장 = ① 루프를 넘는 데이터 (6.4) — to_dict()·from_dict() → SaveStore가 프로필 파일에 씀 (G6a)
 
 var loop: int = 1
 var mem: Dictionary[String, Variant] = {}  # 빈 사전 = 첫 루프 (variable.csv 처음 값)
@@ -79,3 +79,31 @@ func finish_day(sim: Sim, reason: String = "") -> Dictionary:
 		"" if str(end["ending"]) == "" else " · 엔딩 " + str(end["ending"])])
 	loop += 1
 	return end
+
+
+# ── 저장 ① (6.4 — 루프를 넘는 데이터 · G6a) ──
+
+func to_dict() -> Dictionary:
+	return {"loop": loop, "mem": mem.duplicate(true), "talked_ever": talked_ever.duplicate(), "chosen_ever": chosen_ever.duplicate(),
+		"ends": ends.duplicate(), "last_end": last_end.duplicate(true), "phil_stats": phil_stats.duplicate(true),
+		"endings_seen": endings_seen.duplicate(), "history": history.duplicate()}
+
+
+## same_data = 데이터 해시가 같은가 — 다르면 없어진 기억 변수는 버리고 경고 (SV6 — id 기준으로 유지)
+static func from_dict(d: Dictionary, same_data: bool = true, warnings: PackedStringArray = []) -> GameState:
+	var g: GameState = GameState.new()
+	g.loop = int(d.get("loop", 1))
+	var m: Dictionary = d.get("mem", {})
+	for k: Variant in m:
+		if not same_data and Data.row("variable", str(k)).is_empty():
+			warnings.append("없어진 기억 변수 %s — 버림 (SV6)" % str(k))
+			continue
+		g.mem[str(k)] = m[k]
+	g.talked_ever.assign(d.get("talked_ever", {}))
+	g.chosen_ever.assign(d.get("chosen_ever", {}))
+	g.ends.assign(d.get("ends", {}))
+	g.last_end = d.get("last_end", {})
+	g.phil_stats = d.get("phil_stats", {})
+	g.endings_seen = PackedStringArray(d.get("endings_seen", []))
+	g.history = PackedStringArray(d.get("history", []))
+	return g

@@ -41,6 +41,10 @@ var talk_auto: bool = true  # 자동 모드(시험·하루 검증): 메뉴에서
 var talk_choose: Callable = Callable()  # (메뉴: Array) -> 선택지 번호
 var talk_req: Dictionary = {}  # 열 대화 {owner, dlg, kind: interrupt|player, mode: absorb|pause, frozen, at}
 var talks: PackedStringArray = []  # 대화 기록 "HH:MM 대화 시작·끝 …" (시험·화면)
+var step_count: int = 0  # 분 처리 횟수 — 시간이 가지 않은 처리(집중 모드 대기 FO3)도 셈 · 대화·컷신으로 멈춘 호출은 안 셈 (SV3 재실행 기록의 자리)
+var replay_log: Array[Dictionary] = []  # 재실행 기록 (SV3) — 화면이 넣은 필 입력 {s: step_count, f: 함수, a: 인자} · 분 처리 안(봇·레일)에서 부른 것은 안 남김
+var replaying: bool = false  # 재현 중 — 기록하지 않음
+var _in_step: bool = false
 var _by_id: Dictionary[String, ActorState] = {}
 var _scheduled: Array[Dictionary] = []  # {time, place, state}
 
@@ -172,6 +176,14 @@ func step() -> bool:
 		return true  # 대화·컷신 중 — 세상이 멈춤 (PT4 · WK15) · 화면이 finish_talk()·finish_cut()을 부를 때까지
 	if now >= day_end:
 		return false
+	step_count += 1
+	_in_step = true
+	var going: bool = _step_body()
+	_in_step = false
+	return going
+
+
+func _step_body() -> bool:
 	# 1. 예약된 세계 변화 (seal 자동 해제 DL1) — 그 분의 시작 상태에 포함되도록 기록보다 먼저
 	_apply_scheduled()
 	# 0. 분 시작 기록
@@ -253,6 +265,7 @@ func _open_talk() -> void:
 func finish_talk() -> void:
 	if talk == null:
 		return
+	_rec("talk_done", [talk.path.duplicate()])
 	if talk.result == "":
 		talk.run_through(talk_choose)  # 화면에서 닫으면 남은 흐름을 자동으로
 	var n: int = talk.minutes()
@@ -501,6 +514,7 @@ func phil_block() -> String:
 
 ## 걸어가기 (입력) — 레일 밖이 길에 있으면 문 앞에서 돌아섬 turn_back (RL4)
 func phil_go(dest: String) -> String:
+	_rec("go", [dest])
 	var why: String = phil_block()
 	if why == "":
 		why = rail.move_block()
@@ -522,6 +536,7 @@ func phil_go(dest: String) -> String:
 
 ## 기다리기 그만 (3D에서 이동 키를 누름 — 텍스트의 phil_go처럼 기다리기를 멈춤)
 func phil_stop_wait() -> void:
+	_rec("stop_wait", [])
 	if phil.action == "wait":
 		_phil_idle("기다리기 멈춤 — 걸음")
 
@@ -529,6 +544,7 @@ func phil_stop_wait() -> void:
 ## 3D에서 필이 장소 경계를 넘음 (G5b · TL5 — 필은 실제로 걸으므로 이동 시간 없이 바로 도착) — "" = 넘음
 ## 레일 밖이면 turn_back + 혼잣말 (RL4 — 화면이 문턱에서 되돌림) · 조작을 받을 수 없거나 자동 이동·집중 모드면 거절
 func phil_cross(dest: String) -> String:
+	_rec("cross", [dest])
 	var why: String = phil_block()
 	if why == "":
 		why = rail.move_block()
@@ -573,6 +589,7 @@ func phil_walk(dest: String, kind: String) -> String:
 
 ## 기다리기 (TS4 · RL6) — 앉을 곳(seat_)이 있는 장소에서 그 시각까지
 func phil_wait(until: int) -> String:
+	_rec("wait", [until])
 	var why: String = phil_block()
 	if why != "":
 		return why
@@ -604,6 +621,7 @@ func phil_sleep_choices() -> PackedInt32Array:
 ## forced(레일 hurry 안전장치) = 시간 창을 거르지 않음 — 칸이 없으면 day_end까지
 func phil_sleep(until: int = -1, forced: bool = false) -> String:
 	if not forced:
+		_rec("sleep", [until])
 		var why: String = phil_block()
 		if why != "":
 			return why
@@ -636,6 +654,7 @@ func phil_wake_up() -> String:
 
 ## 상호작용 행동 (player_action interact) — 집중 모드 act: (FO1) · 효과는 시작할 때
 func phil_act(id: String, target: String = "") -> String:
+	_rec("act", [id, target])
 	var row: Dictionary = Data.row("player_action", id)
 	if row.is_empty():
 		return "없는 행동"
@@ -720,6 +739,7 @@ func _do_act(row: Dictionary, target: String, kind: String) -> void:
 
 ## 말 걸기 (입력) — 집중 모드면 talk:인물만 (FO1)
 func phil_talk(id: String) -> String:
+	_rec("talk", [id])
 	if not rail.talk_ok(id):
 		return "집중 모드 (FO1)"
 	if phil.sleeping:
@@ -807,6 +827,7 @@ func on_seal(place: String, sealed: bool) -> void:
 
 
 func play_cut(id: String) -> void:
+	_rec("cut", [id])
 	if not Data.has_cutscene(id):
 		return
 	cuts.append("%s 컷신 %s" % [clock(now), id])
@@ -821,5 +842,97 @@ func play_cut(id: String) -> void:
 
 func finish_cut() -> void:
 	if cut != null:
+		_rec("cut_done", [])
 		cut.sim = null
 	cut = null
+
+
+# ── 재실행 기록 (SV3 · G6a) — 화면이 넣은 필 입력만 남기고, 06:00부터 같은 순서로 다시 넣어 같은 세상을 만듦 ──
+
+func _rec(f: String, a: Array) -> void:
+	if _in_step or replaying or phil_mode != "player":
+		return  # 분 처리 안(봇·레일 안전장치·자동 대화)은 재현 때 저절로 다시 일어남
+	replay_log.append({"s": step_count, "f": f, "a": a})
+
+
+## 화면이 미리 깨움 (잠 SL4 — 고른 시각이 되면 그 분 처리 전에) · 기록에 남김
+func phil_wake_due() -> bool:
+	if phil.sleeping and phil.action == "sleep" and now >= phil.busy_until:
+		_rec("wake", [])
+		phil_wake_up()
+		return true
+	return false
+
+
+## 기록을 처음부터 다시 넣음 — steps = 저장 때 step_count (마지막 입력 뒤 분 처리까지) · 돌려줌 "" = 됨
+## 대화는 기록된 선택지 번호대로 끝까지 돌리고 닫음 (화면이 닫을 때와 같은 자리) · 컷신은 흐름만 돌리고 닫음
+func replay(log: Array, steps: int) -> String:
+	replaying = true
+	var why: String = ""
+	for e: Variant in log:
+		var d: Dictionary = e
+		why = _replay_steps(int(d["s"]))
+		if why != "":
+			break
+		_replay_apply(d)
+	if why == "":
+		why = _replay_steps(steps)
+	replay_log.assign(log)
+	replaying = false
+	return why
+
+
+func _replay_steps(target: int) -> String:
+	while step_count < target:
+		var before: int = step_count
+		var going: bool = step()
+		if step_count == before:
+			return "재현 막힘 — %s %d번째 분 처리에서 %s" % [clock(now), step_count, "대화·컷신이 열려 있음" if going else "하루 끝"]
+	return ""
+
+
+func _replay_apply(d: Dictionary) -> void:
+	var a: Array = d["a"]
+	match str(d["f"]):
+		"go":
+			phil_go(str(a[0]))
+		"stop_wait":
+			phil_stop_wait()
+		"cross":
+			phil_cross(str(a[0]))
+		"wait":
+			phil_wait(int(a[0]))
+		"sleep":
+			phil_sleep(int(a[0]))
+		"wake":
+			phil_wake_due()
+		"act":
+			phil_act(str(a[0]), str(a[1]))
+		"talk":
+			phil_talk(str(a[0]))
+		"talk_done":
+			if talk != null:
+				var path: Array = Array(a[0])
+				talk.run_through(func(_menu: Array) -> int: return int(path.pop_front()) if not path.is_empty() else talk.first_open())
+				finish_talk()
+		"cut":
+			play_cut(str(a[0]))
+		"cut_done":
+			if cut != null:
+				cut.run_through()
+				finish_cut()
+		_:
+			error("재실행 기록 — 모르는 입력 %s" % str(d["f"]))
+
+
+## 세상 요약 (SV3 재현 검사 · G6a ⭐3) — 저장 때 값과 불러온 뒤 값이 같아야 함
+func digest() -> String:
+	var parts: PackedStringArray = ["%d|%d" % [now, step_count]]
+	for a: ActorState in [phil] + actors:
+		parts.append("%s:%s:%s:%d:%s:%d:%d:%s:%s" % [a.id, a.place, a.action, a.pc, a.moving, a.busy_until, a.talk_until, a.sleeping, a.road])
+	parts.append(JSON.stringify(JSON.from_native(world.vars), "", true))
+	parts.append(JSON.stringify(JSON.from_native(world.mem), "", true))
+	parts.append(JSON.stringify(JSON.from_native(world.doors), "", true))
+	parts.append(JSON.stringify(JSON.from_native(world.stats), "", true))
+	parts.append(rail.where())
+	return "|".join(parts).md5_text()
