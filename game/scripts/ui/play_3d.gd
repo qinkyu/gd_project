@@ -22,6 +22,9 @@ var town: Town
 var play: PlayText
 var phil_body: CharacterBody3D
 var cam: Camera3D
+const STACK_GAP: float = 1.2  # 같은 자리에 선 사람 사이 (전 0.7m — 이름표가 겹침 · 고침 2)
+const STACK_NAME_LIFT: float = 0.35  # n번째 사람의 이름표를 이만큼씩 위로
+const STACK_BUBBLE_LIFT: float = 0.8  # 말풍선은 이만큼씩
 var cam_dist: float = 14.0
 var cam_pitch: float = 55.0
 var prompt: Label
@@ -69,10 +72,8 @@ func _ready() -> void:
 	play.play_opening = play_opening
 	play.play_wake = play_wake
 	ui.add_child(play)
-	# CanvasLayer 아래 Control은 크기가 0으로 남음 — 화면 크기에 맞춤 (덮는 창·패널 배경)
+	# CanvasLayer 아래 — 앵커·오프셋으로 화면에 맞춤 (size를 직접 넣으면 "non-equal opposite anchors" 경고 · 고침 2)
 	play.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	play.size = get_viewport().get_visible_rect().size
-	get_viewport().size_changed.connect(func() -> void: play.size = get_viewport().get_visible_rect().size)
 	prompt = Label.new()
 	prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	prompt.anchor_left = 0.0
@@ -420,6 +421,7 @@ func _update_view(delta: float) -> void:
 			continue
 		if a.moving:
 			node.position = _leg_pos(a, node.position, frac)
+			_stack(node, 0)
 		else:
 			_legs.erase(a.id)
 			var target: Vector3 = _stay_pos(a)
@@ -427,7 +429,8 @@ func _update_view(delta: float) -> void:
 			var n: int = slot.get(key, 0)
 			slot[key] = n + 1
 			if n > 0:
-				target += Vector3(0.7, 0, 0).rotated(Vector3.UP, n * 2.1)
+				target += Vector3(STACK_GAP, 0, 0).rotated(Vector3.UP, n * 2.1)
+			_stack(node, n)
 			if node.position.distance_to(target) > 30.0 or delta == 0.0:
 				node.position = target
 			else:
@@ -438,6 +441,17 @@ func _update_view(delta: float) -> void:
 	var back: Vector3 = Vector3(0, sin(deg_to_rad(cam_pitch)), cos(deg_to_rad(cam_pitch))) * cam_dist
 	cam.position = phil_body.position + back
 	cam.look_at(phil_body.position + Vector3(0, 1.0, 0), Vector3.UP)
+
+
+## 같은 자리 n번째 사람 — 이름표·체력 바·말풍선을 조금씩 높여 겹치지 않게 (고침 2)
+func _stack(node: Node3D, n: int) -> void:
+	var lift: int = mini(n, 3)
+	var nm: Label3D = node.get_node_or_null("Name")
+	if nm == null:
+		return
+	nm.position.y = 2.1 + STACK_NAME_LIFT * lift
+	(node.get_node("Hp") as Label3D).position.y = 2.7 + STACK_NAME_LIFT * lift
+	(node.get_node("Bubble") as Label3D).position.y = 3.0 + STACK_BUBBLE_LIFT * lift
 
 
 func _npc_node(id: String) -> Node3D:
@@ -697,12 +711,54 @@ func view_center() -> Vector2:
 	return Vector2((play.panel_w + vp.x) * 0.5, (play.top_h + vp.y) * 0.5)
 
 
+## 원형 메뉴의 대상이 선 자리 (3D) — 사람·바닥 아이템은 그 노드 · 보관함은 spot (차 밖이면 필)
+func radial_anchor_world(subj: Dictionary) -> Vector3:
+	var id: String = str(subj.get("id", ""))
+	match str(subj.get("kind", "")):
+		"person":
+			if npc_nodes.has(id):
+				return (npc_nodes[id] as Node3D).position + Vector3(0, 1.1, 0)
+		"item":
+			for n: Node3D in item_nodes:
+				if str(n.get_meta("item")) == id and str(n.get_meta("place")) == play.sim.phil.place:
+					return n.position + Vector3(0, 0.4, 0)
+		"box":
+			var row: Dictionary = Data.row("container", id)
+			if str(row.get("place", "")) == play.sim.phil.place:
+				return town.spot_3d(str(row["place"]), str(row.get("spot", ""))) + Vector3(0, 0.6, 0)
+	return phil_body.position + Vector3(0, 1.1, 0)
+
+
+## 원형 메뉴 가운데 (화면) — 대상 둘레 · 버튼이 3D 영역(정보 칸 오른쪽 · 상단 줄 아래) 밖으로 나가지 않게
+func radial_center() -> Vector2:
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	if radial_subject_now.is_empty() or cam == null:
+		return view_center()
+	var p: Vector2 = cam.unproject_position(radial_anchor_world(radial_subject_now))
+	var r: float = _radial_radius()
+	var lo: Vector2 = Vector2(play.panel_w + r + 90.0, play.top_h + r + 30.0)
+	var hi: Vector2 = Vector2(vp.x - r - 90.0, vp.y - r - 60.0)
+	if lo.x > hi.x:
+		p.x = (lo.x + hi.x) * 0.5
+	else:
+		p.x = clampf(p.x, lo.x, hi.x)
+	if lo.y > hi.y:
+		p.y = (lo.y + hi.y) * 0.5
+	else:
+		p.y = clampf(p.y, lo.y, hi.y)
+	return p
+
+
+func _radial_radius() -> float:
+	return 120.0 + 12.0 * maxi(0, radial_opts.size() - 4)
+
+
 func _fit_overlays() -> void:
 	if prompt != null:
 		prompt.offset_left = play.panel_w
 	if _radial != null:
 		var vp: Vector2 = get_viewport().get_visible_rect().size
-		var c: Vector2 = view_center()
+		var c: Vector2 = radial_center()
 		_radial.anchor_left = c.x / vp.x
 		_radial.anchor_right = c.x / vp.x
 		_radial.anchor_top = c.y / vp.y
@@ -723,6 +779,7 @@ func _draw_radial() -> void:
 		c.queue_free()
 	_radial.visible = true
 	var subj: Dictionary = radial_subject_now
+	_fit_overlays()
 	var title: Label = Label.new()
 	title.text = PlayNames.person(str(subj["id"])) if str(subj["kind"]) == "person" else PlayNames.target(str(subj["id"]))
 	title.add_theme_font_size_override("font_size", 22)
@@ -733,7 +790,8 @@ func _draw_radial() -> void:
 	title.size = Vector2(240, 32)
 	_radial.add_child(title)
 	var n: int = radial_opts.size()
-	var radius: float = 120.0 + 12.0 * maxi(0, n - 4)
+	var radius: float = _radial_radius()
+	title.position = Vector2(-120, -radius - 62)  # 이름은 둥근 메뉴 위 (가운데는 대상이 보이게)
 	for i: int in n:
 		var o: Dictionary = radial_opts[i]
 		var b: Button = Button.new()
@@ -744,6 +802,7 @@ func _draw_radial() -> void:
 		var ang: float = -PI / 2.0 + TAU * float(i) / float(n)
 		b.position = Vector2(cos(ang), sin(ang)) * radius - Vector2(80, 18)
 		b.custom_minimum_size = Vector2(160, 36)
+		_solid_button(b)  # 불투명 배경 — 뒤 이름표와 겹쳐 보이지 않게 (고침 2)
 		var k: int = i
 		b.pressed.connect(func() -> void: radial_pick(k))
 		_radial.add_child(b)
@@ -756,6 +815,18 @@ func _draw_radial() -> void:
 	hint.position = Vector2(-200, radius + 30)
 	hint.size = Vector2(400, 24)
 	_radial.add_child(hint)
+
+
+func _solid_button(b: Button) -> void:
+	for st: Array in [["normal", Color(0.13, 0.14, 0.17)], ["hover", Color(0.22, 0.25, 0.32)], ["pressed", Color(0.3, 0.34, 0.45)], ["focus", Color(0.13, 0.14, 0.17)], ["disabled", Color(0.13, 0.14, 0.17)]]:
+		var sb: StyleBoxFlat = StyleBoxFlat.new()
+		sb.bg_color = st[1]
+		sb.set_corner_radius_all(8)
+		sb.border_color = Color(0.45, 0.5, 0.6)
+		sb.set_border_width_all(1)
+		sb.content_margin_left = 8
+		sb.content_margin_right = 8
+		b.add_theme_stylebox_override(str(st[0]), sb)
 
 
 ## 원형 메뉴가 떠 있으면 키를 먼저 받음 — 숫자 = 고르기 · [R]·[Esc] = 닫기 (메뉴 창이 열리지 않게)

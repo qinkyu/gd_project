@@ -621,7 +621,7 @@ func _overhear_screen() -> void:
 	s.phil.take_snapshot()
 	_run_to(play, 11 * 60 + 32)
 	play.refresh()
-	var whisper: bool = Array(play.said).any(func(t: String) -> bool: return t.begins_with("🗨") and t.contains("소곤소곤"))
+	var whisper: bool = Array(play.said).any(func(t: String) -> bool: return t.begins_with("👂") and t.contains("소곤소곤"))
 	var ob: Button = _people_button(play, "👂")
 	var red: bool = ob != null and ob.text.contains("🔴프랭크") and ob.text.contains("🟢브루스")
 	s.world.stats["phil"]["stealth"] = 50
@@ -648,7 +648,7 @@ func _overhear_screen() -> void:
 		else:
 			break
 	_check(whisper and red and green and opened and play.overlay == "" and bool(s.world.mem.get("frank_crush", false)) and s.now == s.phil.busy_until and s.now >= 11 * 60 + 39,
-		"🗨 소곤소곤 말풍선 · [👂 엿듣기 🟢브루스 🔴프랭크] → 은신 50이면 🟢 · 그래픽 노블 창(시간 멈춤) → 끝까지 → frank_crush · 노드 끝 %s까지 한 번에 (7.2·OH5)" % Sim.clock(s.now))
+		"👂 소곤소곤 말풍선 · [👂 엿듣기 🟢브루스 🔴프랭크] → 은신 50이면 🟢 · 그래픽 노블 창(시간 멈춤) → 끝까지 → frank_crush · 노드 끝 %s까지 한 번에 (7.2·OH5)" % Sim.clock(s.now))
 	_close(play)
 
 

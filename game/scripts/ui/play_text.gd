@@ -650,7 +650,7 @@ func _collect() -> void:
 	while _bubbles_seen < sim.overhear.bubbles.size():
 		var bb: Dictionary = sim.overhear.bubbles[_bubbles_seen]
 		_bubbles_seen += 1
-		_say("🗨 %s: %s" % [PlayNames.person(str(bb["who"])), bb["text"]], Color(0.65, 0.75, 0.65) if bool(bb["secret"]) else Color(0.8, 0.9, 0.8))  # 말풍선 (7.2)
+		_say("👂 %s: %s" % [PlayNames.person(str(bb["who"])), bb["text"]], Color(0.65, 0.75, 0.65) if bool(bb["secret"]) else Color(0.8, 0.9, 0.8))  # 말풍선 (7.2)
 	while _combat_seen < sim.combat.lines.size():
 		var cl: String = sim.combat.lines[_combat_seen]
 		_combat_seen += 1

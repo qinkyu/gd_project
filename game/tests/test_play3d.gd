@@ -32,6 +32,7 @@ func _ready() -> void:
 	await _radial_3d()
 	await _debug_bot_3d()
 	await _layout_3d()
+	await _marks_3d()
 	print("3D 플레이 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -603,4 +604,57 @@ func _layout_3d() -> void:
 	get_tree().root.content_scale_factor = 1.0  # 되돌리면 바로 다시 배치됨 — 값은 그 전에 읽음
 	_check(h2 > h1 + 20.0 and absf(w2 - PlayText.PANEL_MIN) < 0.5 and bool(r["below"]) and (r["over"] as PackedStringArray).is_empty(),
 		"좁은 화면 — 상단 줄이 두 줄로 넘어감(높이 %d→%d) · 정보 칸은 그 아래 · 폭 최소 %d · 넘침 %s" % [int(h1), int(h2), int(w2), str(r["over"])])
+	_close(p3)
+
+
+# ── 고침 2 3D 표시 — 원형 메뉴는 대상 둘레(3D 영역 안)·불투명 버튼 · 같은 자리 사람 간격·이름표 엇갈림 · 화면 크기 ──
+func _marks_3d() -> void:
+	print("11. 3D 표시")
+	var p3: Play3D = await _open(false)
+	var vp: Vector2 = p3.get_viewport().get_visible_rect().size
+	_check(p3.play.size.is_equal_approx(vp),
+		"PlayText가 크기 직접 지정 없이 화면에 맞음 (%s · 화면 %s) — 경고 없앰" % [p3.play.size, vp])
+	var rp: Vector3 = p3.npc_nodes["radio"].position
+	p3.phil_body.position = Vector3(rp.x + 0.9, p3.phil_body.position.y, rp.z)
+	p3._update_view(0.0)
+	var opened: bool = p3.open_radial()
+	await get_tree().process_frame
+	var anchor: Vector2 = p3.cam.unproject_position(p3.radial_anchor_world(p3.radial_subject_now))
+	var c: Vector2 = p3.radial_center()
+	var r: float = p3._radial_radius()
+	var inside: bool = c.x - r - 80.0 >= p3.play.panel_w and c.x + r + 80.0 <= vp.x and c.y - r >= p3.play.top_h
+	var near: bool = c.distance_to(anchor) <= r  # 대상이 둥근 메뉴 안쪽에 보임
+	var solid: bool = true
+	for b: Node in p3._radial.get_children():
+		if b is Button:
+			var sb: StyleBoxFlat = (b as Button).get_theme_stylebox("normal") as StyleBoxFlat
+			solid = solid and sb != null and is_equal_approx(sb.bg_color.a, 1.0)
+	_check(opened and inside and near and solid,
+		"원형 메뉴는 대상(라디오) 둘레 · 3D 영역 안 · 불투명 버튼 (가운데 %s · 대상 %s)" % [c.round(), anchor.round()])
+	p3.close_radial()
+	var s: Sim = p3.play.sim
+	var pair: Array[ActorState] = []
+	for a: ActorState in s.actors:
+		if not a.is_event and a.shown and not a.moving and a.place == "lodg_rm1" and pair.is_empty():
+			pair.append(a)
+	for a: ActorState in s.actors:
+		if not a.is_event and a.shown and not a.moving and pair.size() == 1 and a != pair[0] and a.id != "radio":
+			pair.append(a)
+	var ok: bool = pair.size() == 2
+	if ok:
+		for a: ActorState in pair:
+			a.place = "lodg_rm1"
+			a.pc = -1  # 둘 다 entry — 같은 자리
+		p3._update_view(0.0)
+		var n0: Node3D = p3.npc_nodes[pair[0].id]
+		var n1: Node3D = p3.npc_nodes[pair[1].id]
+		var gap: float = Vector2(n0.position.x, n0.position.z).distance_to(Vector2(n1.position.x, n1.position.z))
+		var y0: float = (n0.get_node("Name") as Label3D).position.y
+		var y1: float = (n1.get_node("Name") as Label3D).position.y
+		var b0: float = (n0.get_node("Bubble") as Label3D).position.y
+		var b1: float = (n1.get_node("Bubble") as Label3D).position.y
+		_check(gap >= Play3D.STACK_GAP - 0.05 and absf(y0 - y1) >= 0.3 and absf(b0 - b1) >= 0.7,
+			"같은 자리 두 사람(%s·%s) — 간격 %.2fm · 이름표 높이 %.2f/%.2f · 말풍선 %.2f/%.2f" % [pair[0].id, pair[1].id, gap, y0, y1, b0, b1])
+	else:
+		_check(false, "같은 자리 시험용 두 사람을 못 찾음")
 	_close(p3)
