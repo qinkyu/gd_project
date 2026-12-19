@@ -6,7 +6,8 @@ extends RefCounted
 ##   NPC는 매 합 공격하거나 방어(ai_guard_pct% + 민첩 차 ÷ 2) — 확률은 루프·인물·합 번호로 정한 고정 시드 (같은 입력 → 같은 결과)
 ## 맞은 반응은 NPC마다 덧붙인 내장 행(react_rows)으로 call (priority react_priority · 끝나면 return으로 복귀 TR9)
 
-const CHOICES: PackedStringArray = ["attack", "guard", "dodge", "idle"]  # 공격 · 방어 · 회피(구르기) · 가만히
+const CHOICES: PackedStringArray = ["attack", "guard", "dodge", "idle", "flee"]  # 공격 · 방어 · 회피(구르기) · 가만히 · 벗어남(3D flee_distance)
+const WORDS: Dictionary = {"attack": "공격", "guard": "방어", "dodge": "피하기", "idle": "가만히"}
 const REACTS: PackedStringArray = ["fight", "flee", "cower", "return", "ko"]  # 내장 행 순서 (react_rows)
 
 var sim: Sim
@@ -154,6 +155,10 @@ func phil_round(choice: String) -> String:
 		return "싸우는 중이 아님"
 	if not CHOICES.has(choice):
 		return "모르는 동작"
+	if choice == "flee":
+		result = "fled"  # 3D — 상대에게서 flee_distance m 넘게 떨어짐 (CB6)
+		_line("필이 %dm 넘게 벗어남 → fled" % Data.cfg_int("flee_distance"))
+		return ""
 	if round_in_min >= rounds_per_min():
 		return "이번 분 끝"
 	_round(choice)
@@ -187,7 +192,7 @@ func _round(choice: String) -> void:
 		_hurt(me, taken)
 	rounds += 1
 	round_in_min += 1
-	_line("합 %d — 필 %s%s · %s %s%s · 건강 필 %d / %s %d" % [rounds, choice, "" if dealt == 0 else " −%d" % dealt, foe,
+	_line("합 %d — 필 %s%s · %s %s%s · 건강 필 %d / %s %d" % [rounds, WORDS[choice], "" if dealt == 0 else " −%d" % dealt, foe,
 		"방어" if guard else "공격", "" if guard else " −%d" % taken, health(me), foe, health(foe)])
 	_check_end()
 
@@ -272,6 +277,8 @@ func strike(id: String, target: String) -> String:
 	sim.log_event(sim.phil, "타격 %s → %s%s (건강 %d)" % [id, target, "" if dealt == 0 else " −%d" % dealt, health(target)])
 	if was_asleep:
 		sim.trade.react(target, "woken")  # SL8 — 공격받으면 깸
+	if id == "punch":
+		sim.trade.react(target, "hit")  # PA8 내장 반응 bark bk{번호}_hit
 	if health(target) <= 0:
 		knock_out(a)
 		return ""

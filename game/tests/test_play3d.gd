@@ -27,6 +27,7 @@ func _ready() -> void:
 	await _list_pause()
 	await _sleep_e()
 	await _items_3d()
+	await _combat_3d()
 	print("3D 플레이 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -401,4 +402,41 @@ func _items_3d() -> void:
 	_check(trade_b != null and steal_b != null and play._people.visible and play.item_open == "trade:ned" and not p3.can_walk() and p3.rep_action().is_empty(),
 		"G6c-2 [R] 목록에 [💰 거래]·[🕶 훔치기] → 교환 화면 (걷기·[E] 잠금)")
 	play.close_items()
+	_close(p3)
+
+
+func _combat_3d() -> void:
+	print("6. 전투 — [F] 공격 · 머리 위 체력 바 · 15m 벗어나면 도망")
+	var p3: Play3D = await _open(false)
+	var play: PlayText = p3.play
+	play.game.mem["rail_stage"] = 7
+	play._start_day()
+	p3._snap_phil()
+	var s: Sim = play.sim
+	var frank: ActorState = s.actor("frank")
+	frank.place = s.phil.place
+	frank.moving = false
+	frank.road = ""
+	frank.shown = true
+	frank.take_snapshot()
+	p3._update_view(0.0)
+	play.press_strike("punch", "frank")
+	play.advance()
+	play.speed = 1
+	p3._update_view(0.016)
+	p3.update_near()
+	var bars: bool = (p3.npc_nodes["frank"].get_node("Hp") as Label3D).text.contains("█") and (p3.phil_body.get_node("Figure/Hp") as Label3D).text.contains("█")
+	var hint: bool = p3.prompt.text.contains("[F] 공격")
+	var n0: int = s.combat.rounds
+	play.combat_key("attack")
+	var round_sec: float = Data.cfg_float("sec_per_min") * 100.0 / Data.cfg_float("combat_clock_pct") / Combat.rounds_per_min()
+	play._fight_3d(round_sec + 0.001)
+	var hit: bool = s.combat.rounds == n0 + 1 and s.combat.lines[s.combat.lines.size() - 1].contains("필 공격")
+	_check(s.combat.foe == "frank" and bars and hint and hit,
+		"[👊 주먹] → 프랭크와 전투 · 머리 위 체력 바 둘 · 안내 [F]·[G]·[Space] · [F] → 다음 합에 공격 (한 합 %.2f초 · 시계 %d%%)" % [round_sec, Data.cfg_int("combat_clock_pct")])
+	p3.phil_body.position = p3.npc_nodes["frank"].position + Vector3(float(Data.cfg_int("flee_distance")) + 2.0, 0, 0)
+	p3._check_flee()
+	var fled: bool = Array(s.combat.lines).any(func(l: String) -> bool: return l.contains("fled"))
+	_check(fled and s.combat.foe == "" and frank.node() != "on__fight", "%dm 넘게 떨어짐 → 벗어남(fled) → 프랭크 노드 fail (CB6)" % Data.cfg_int("flee_distance"))
+	play.speed = 0
 	_close(p3)

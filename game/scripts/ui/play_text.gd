@@ -29,6 +29,10 @@ var xc_moves: Array[Dictionary] = []  # 거래 이동 목록 [{item, n, dir: buy
 var xc_preview: Dictionary = {}  # 마지막 게이지·목격자 미리 보기 (시험용 · WT6)
 var _reopen_trade: String = ""  # 협상 대화가 끝나면 다시 열 거래 상대 (SH10)
 var _reacts_seen: int = 0
+var _combat_seen: int = 0  # 화면에 옮긴 전투 합 기록 수
+var combat_buttons: Dictionary = {}  # 시험용 — 전투 창 "attack"·"guard"·"dodge"·"idle" → Button
+var _round_acc: float = 0.0  # 3D 전투 — 이번 합 안에서 흐른 실제 초
+var combat_pending: String = ""  # 3D 전투 — 다음 합에 쓸 입력 ([F] attack · [Space] dodge · 없으면 [G] 누르는 중 guard · 아니면 idle)
 var _notes_seen: int = 0
 var item_buttons: Dictionary = {}  # 시험용 — "equip:아이템"·"use:…"·"drop:…"·"put:…"·"take:…"·"unlock:key|pick|code"·"confirm"·"close" → Button
 var box_take: Dictionary = {}  # 보관함 창 — 꺼낼 것 {아이템: 개수}
@@ -155,6 +159,20 @@ func _ready() -> void:
 					var first: String = str(_holding(who.id).keys()[0]) if not _holding(who.id).is_empty() else ""
 					if first != "":
 						_box_pick(box_take, first)  # 게이지가 보이게 하나 담음
+	var fi: int = args.find("--fight")
+	if fi >= 0 and fi + 1 < args.size() and sim.actor(args[fi + 1]) != null:  # 화면 확인용: 그 사람 곁에서 주먹 → 전투 창 (G6d-2)
+		var foe: ActorState = sim.actor(args[fi + 1])
+		sim.phil.place = foe.place
+		sim.phil.take_snapshot()
+		foe.take_snapshot()
+		press_strike("punch", foe.id)
+		advance()
+		if sim.combat.active():
+			press_combat("guard")
+	var ei: int = args.find("--end")
+	if ei >= 0 and ei + 1 < args.size():  # 화면 확인용: 스스로 죽음 확인 창 (SD2)
+		sim.items.add("phil", "medicine", 3)
+		open_end(args[ei + 1])
 	if args.has("--rewind"):
 		_start_montage()  # 화면 확인용: 되감기 연출 (BM6)
 		_montage_step(Data.cfg_float("bookmark_montage_sec") * 0.5)
@@ -227,7 +245,12 @@ func load_game(d: Dictionary) -> void:
 
 ## 시간이 멈춰 있는가 — 창(대화·컷신·하루 끝) · ⏸ · 3D 목록 창
 func paused() -> bool:
-	return overlay != "" or speed == 0 or day_over or sim == null or (mode_3d and list_open) or bookmark_open or item_open != ""
+	return overlay != "" or speed == 0 or day_over or sim == null or (mode_3d and list_open) or bookmark_open or item_open != "" or fight_waiting()
+
+
+## 텍스트 전투 — 필의 합 입력을 기다림 (버튼 한 번 = 한 합 · G6d ⭐3) · 걷기 시작하면(벗어남) 시간이 흐름
+func fight_waiting() -> bool:
+	return not mode_3d and sim != null and sim.combat.active() and not sim.phil.moving
 
 
 ## 실제 몇 초에 1분인가 (지금 속도 · ⏸면 마지막 속도 · 기다리기는 fast_forward_mul배 TS3 — 잠은 한 번에 SL4)
@@ -242,6 +265,8 @@ func _per_min() -> float:
 func minute_frac() -> float:
 	if sim == null or day_over or overlay != "":
 		return 0.0
+	if sim.combat.active():
+		return float(sim.combat.round_in_min) / float(Combat.rounds_per_min())
 	return clampf(_acc / _per_min(), 0.0, 1.0)
 
 
@@ -260,6 +285,9 @@ func _start_day(base: GameState = null, wake: bool = true) -> void:
 	_talks_seen = 0
 	_reacts_seen = 0
 	_notes_seen = 0
+	_combat_seen = 0
+	_round_acc = 0.0
+	combat_pending = ""
 	_last_place = sim.phil.place
 	_acc = 0.0
 	_say("── 루프 %d · %s · %s ──" % [game.loop, Sim.clock(sim.now), PlayNames.place(sim.phil.place)], Color(0.7, 0.8, 1.0))
@@ -272,6 +300,9 @@ func _process(delta: float) -> void:
 		_montage_step(delta)
 		return
 	if paused():
+		return
+	if mode_3d and sim.combat.active():
+		_fight_3d(delta)
 		return
 	if phil_sealed() or sim.phil.sleeping:
 		skip_blocked_time()  # 컷신 없이 봉인된 곳 (VH3) · 레일 안전장치가 재운 잠 (SL4)
@@ -412,6 +443,54 @@ func press_talk(id: String) -> void:
 	_result(r, "말 걸기")
 
 
+## 타격 (PA4) — 전투 밖이면 맞은 반응 · 싸우는 상대면 공격 한 합
+func press_strike(id: String, target: String) -> void:
+	var r: String = sim.phil_strike(id, target)
+	_result(r, "%s → %s" % [str(Data.row("player_action", id).get("name", id)), PlayNames.person(target)])
+	_after_round()
+
+
+## 전투 창 버튼 (CB3) — 한 합 · 이번 분의 합을 다 쓰거나 승부가 나면 1분 진행
+func press_combat(choice: String) -> void:
+	if sim == null or not sim.combat.active():
+		return
+	var r: String = sim.phil_combat(choice)
+	if r != "" and r != "이번 분 끝":
+		_result(r, "전투")
+	_after_round()
+
+
+func _after_round() -> void:
+	_collect()
+	if sim.combat.foe != "" and (sim.combat.result != "" or sim.combat.round_in_min >= Combat.rounds_per_min()):
+		advance()  # 노드가 결과를 읽음 · 다음 분
+	refresh()
+
+
+## 3D 전투 (CB7) — 시계 combat_clock_pct% · 합마다 그때의 입력 ([F]·[Space]는 한 번 · [G]는 누르는 동안)
+func _fight_3d(delta: float) -> void:
+	var round_sec: float = Data.cfg_float("sec_per_min") / float(speed) * 100.0 / float(maxi(1, Data.cfg_int("combat_clock_pct"))) / float(Combat.rounds_per_min())
+	_round_acc += delta
+	var n: int = 0
+	while _round_acc >= round_sec and n < MAX_STEPS_PER_FRAME and sim.combat.active():
+		_round_acc -= round_sec
+		n += 1
+		var choice: String = combat_pending
+		if choice == "":
+			choice = "guard" if Input.is_physical_key_pressed(KEY_G) else "idle"
+		combat_pending = ""
+		sim.phil_combat(choice)
+		_after_round()
+	if not sim.combat.active():
+		_round_acc = 0.0
+
+
+## 3D 키 — 다음 합에 쓸 입력
+func combat_key(choice: String) -> void:
+	if sim != null and sim.combat.active() and overlay == "" and not list_open:
+		combat_pending = choice
+
+
 func press_act(id: String, target: String) -> void:
 	_result(sim.phil_act(id, target), str(Data.row("player_action", id).get("name", id)))
 
@@ -453,6 +532,14 @@ func _collect() -> void:
 		var rc: String = sim.trade.reacts[_reacts_seen]
 		_reacts_seen += 1
 		_say("❗ %s: %s" % [PlayNames.person(rc.get_slice(" ", 1)), rc.get_slice(" — ", 1)], Color(1.0, 0.65, 0.45))  # 내장 반응 bark (ST8·WT7·WT11)
+	while _combat_seen < sim.combat.lines.size():
+		var cl: String = sim.combat.lines[_combat_seen]
+		_combat_seen += 1
+		if cl.contains("−") or not cl.contains(" 합 "):
+			for w: String in cl.split(" "):
+				if Data.row("character", w).has("id"):
+					cl = cl.replace(" %s " % w, " %s " % PlayNames.person(w))  # 기록은 id — 화면은 이름
+			_say("⚔ " + cl, Color(1.0, 0.55, 0.45))  # 피해가 난 합과 끝만 (빈 합은 생략)
 	while _notes_seen < sim.trade.notes.size():
 		_say("💭 " + sim.trade.notes[_notes_seen].get_slice(" — ", 1), Color(0.75, 0.85, 1.0))  # 성장 한도 힌트 (GR2·GR4)
 		_notes_seen += 1
@@ -534,7 +621,7 @@ func _end_day() -> void:
 	head.add_theme_font_size_override("font_size", 24)
 	head.text = "하루 끝 — 루프 %d" % (game.loop - 1)
 	_day_box.add_child(head)
-	var why: String = {"slept": "잠든 채 아침이 옴", "stayed_up": "깨어 있는 채 아침이 옴"}.get(str(last_end["reason"]), str(last_end["reason"]))
+	var why: String = {"slept": "잠든 채 아침이 옴", "stayed_up": "깨어 있는 채 아침이 옴", "suicide": "스스로 끝냄 — 화면이 끊기고 아침이 옴", "died": "죽음 — 화면이 끊기고 아침이 옴"}.get(str(last_end["reason"]), str(last_end["reason"]))
 	var lines: PackedStringArray = [why, "레일 단계 %s → %s" % [str(sim.stage_at_start), str(game.mem.get("rail_stage", "?"))]]
 	if str(last_end.get("ending", "")) != "":
 		lines.append("엔딩: %s (연출은 G6)" % str(Data.row("ending", str(last_end["ending"])).get("name", last_end["ending"])))
@@ -652,15 +739,24 @@ func _fill_people(people: PackedStringArray, focus: PackedStringArray) -> void:
 	_clear(_people)
 	_people.visible = not people.is_empty()
 	_people.add_child(_tag("사람"))
+	var strikes: Array[Dictionary] = sim.phil_strikes() if focus.is_empty() else ([] as Array[Dictionary])
 	for p: String in people:
 		var id: String = p
 		var b: Button = _btn(_people, "💬 " + PlayNames.person(id), func() -> void: press_talk(id))
-		var off: bool = sim.phil_block() != "" or sim.phil.moving
+		var off: bool = sim.phil_block() != "" or sim.phil.moving or sim.combat.active()  # 전투 중 말 걸기·거래 금지 (CB2)
 		b.disabled = off
 		_mark(b, focus.has("talk:" + id))
 		if str(Data.row("character", id).get("kind", "")) == "npc" and focus.is_empty():
 			_btn(_people, "💰 거래", func() -> void: open_trade(id)).disabled = off  # XC1 내장 인터랙션 (순위 말 걸기 > 거래 > 훔치기)
 			_btn(_people, "🕶 훔치기", func() -> void: open_steal(id)).disabled = off
+		for st: Dictionary in strikes:
+			if str(st["target"]) != id:
+				continue
+			var sid: String = str(st["id"])
+			var sb: Button = _btn(_people, "%s %s" % ["👊" if sid == "punch" else "✋", st["name"]], func() -> void: press_strike(sid, id))
+			sb.disabled = sim.phil_block() != "" or sim.phil.moving or (sim.combat.active() and sim.combat.foe != id)
+			sb.set_meta("strike", sid)
+			sb.set_meta("target", id)
 
 
 func _fill_acts(o: Dictionary, focus: PackedStringArray) -> void:
@@ -668,6 +764,10 @@ func _fill_acts(o: Dictionary, focus: PackedStringArray) -> void:
 	_acts.add_child(_tag("행동"))
 	var p: ActorState = sim.phil
 	var blocked: bool = str(o["block"]) != "" or p.moving
+	combat_buttons.clear()
+	if sim.combat.active():
+		_fill_fight()
+		return  # 전투 중에는 전투 버튼만 (기다리기·잠·행동 금지)
 	# 기다리기 (G4b 결정 5)
 	var wait: int = int(o["wait"])
 	if wait != -1:
@@ -712,6 +812,35 @@ func _fill_acts(o: Dictionary, focus: PackedStringArray) -> void:
 		if gray:
 			b.modulate = Color(0.65, 0.65, 0.65)
 		_mark(b, focus.has("act:" + id))
+	# 스스로 고르는 끝 (SD · 원형 메뉴는 G6f — 지금은 행동 줄 끝 + 확인 창)
+	if focus.is_empty() and not sim.combat.active():
+		for e: Dictionary in sim.phil_end_options():
+			var eid: String = str(e["id"])
+			var eb: Button = _btn(_acts, "⚠ " + str(e["name"]), func() -> void: open_end(eid))
+			eb.disabled = blocked
+			eb.modulate = Color(1.0, 0.7, 0.7)
+
+
+## 전투 창 (CB3·G6d ⭐3) — 체력 바 + [공격]·[방어]·[피하기]·[가만히] · 이번 분의 남은 합
+func _fill_fight() -> void:
+	var c: Combat = sim.combat
+	var head: Label = Label.new()
+	head.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
+	head.text = "⚔ %s와(과) 싸우는 중   필 %s   %s %s   (이번 분 %d/%d합)" % [PlayNames.person(c.foe), hp_bar("phil"), PlayNames.person(c.foe), hp_bar(c.foe), c.round_in_min, Combat.rounds_per_min()]
+	_acts.add_child(head)
+	if mode_3d:
+		return  # 3D는 키로 ([F]·[G]·[Space]) — 체력 바는 머리 위
+	for pair: Array in [["attack", "👊 공격"], ["guard", "🛡 방어"], ["dodge", "💨 피하기"], ["idle", "… 가만히"]]:
+		var ch: String = pair[0]
+		combat_buttons[ch] = _btn(_acts, pair[1], func() -> void: press_combat(ch))
+
+
+## 체력 바 "████░░░░░░ 40" (CB5 · 최대 = stat 시트 max)
+func hp_bar(who: String) -> String:
+	var hp: int = sim.stat(who, "health")
+	var mx: int = maxi(1, int(Data.row("stat", "health").get("max", 100)))
+	var n: int = clampi(int(ceil(10.0 * hp / mx)), 0, 10)
+	return "%s%s %d" % ["█".repeat(n), "░".repeat(10 - n), hp]
 
 
 ## 집중 모드에서 허용된 버튼 — 강조하고 목록에 넣음 (나머지 버튼은 눌러도 거절 문구, G4b 결정 7)
@@ -936,6 +1065,8 @@ func bookmark_save_block() -> String:
 		return "컷신 중 (BM11)"
 	if sim.phil.action == "execute":
 		return "상황 행동 중 (BM11)"
+	if sim.combat.active():
+		return "싸우는 중"
 	return ""
 
 
@@ -1213,6 +1344,8 @@ func _render_items() -> void:
 		_render_trade(item_open.substr(6))
 	elif item_open.begins_with("steal:"):
 		_render_steal(item_open.substr(6))
+	elif item_open.begins_with("end:"):
+		_render_end(item_open.substr(4))
 	else:
 		_render_box(item_open)
 	var close: Button = _btn(_it_box, "닫기 [I]" if item_open == "bag" else "닫기", func() -> void: close_items())
@@ -1457,6 +1590,35 @@ func _box_unlock(box: String, how: String) -> void:
 # ── 교환 화면 — 거래·훔치기 (5.4 XC·TD·ST·SH9 · 5.5 WT6 · G6c-2) ──
 
 ## 거래 열기 — 열 수 없으면 이유 · 신뢰가 낮으면 거절 bark (TD6)
+# ── 스스로 고르는 끝 (SD1~SD6 · G6d-2) ──
+
+## 확인 창 한 번 (SD2) — 떠 있는 동안 시간 멈춤
+func open_end(id: String) -> void:
+	if sim == null or overlay != "" or day_over:
+		return
+	item_open = "end:" + id
+	_render_items()
+
+
+func _render_end(id: String) -> void:
+	var row: Dictionary = Data.row("player_action", id)
+	_it_head("⚠ " + str(row.get("name", id)))
+	_it_note(_it_box, "이 하루가 지금 끝납니다. 남은 시간은 흐르지 않고 다음 루프의 06:00으로 돌아갑니다.", Color(1.0, 0.8, 0.7))
+	var b: Button = _btn(_it_box, "정말 한다", func() -> void: confirm_end(id))
+	b.add_theme_color_override("font_color", Color(1.0, 0.5, 0.45))
+	item_buttons["confirm"] = b
+
+
+func confirm_end(id: String) -> void:
+	close_items()
+	var r: String = sim.phil_end(id)
+	if r != "":
+		_result(r, str(Data.row("player_action", id).get("name", id)))
+		return
+	_say("…… %s" % str(Data.row("player_action", id).get("journal", "")), Color(1.0, 0.6, 0.55))
+	_end_day()
+
+
 func open_trade(npc: String) -> void:
 	if sim == null or overlay != "" or day_over:
 		return

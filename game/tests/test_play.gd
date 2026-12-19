@@ -22,6 +22,8 @@ func _ready() -> void:
 	_stage4_sleep()
 	_items_screen()
 	_trade_screen()
+	_combat_screen()
+	_end_screen()
 	print("플레이 화면 시험: 통과 %d · 실패 %d" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -508,3 +510,75 @@ func _trade_screen() -> void:
 	_check(neg != null and talking and play.item_open == "trade:fred" and not s.trade.negotiated.is_empty(),
 		"영업 외 [💬 협상하기] → 대화 → 끝나면 거래 창이 다시 열림 (SH9·SH10 · 결과 %s)" % str(s.trade.negotiated.get("ok", "?")))
 	_close(play)
+
+
+## G6d-2 전투 창 — 사람 [👊 주먹] → 프랭크 맞섬 → 전투 창(시간 멈춤 · 버튼 넷 · 체력 바) → 버튼 한 번 = 한 합 → 필 기절
+func _combat_screen() -> void:
+	var play: PlayText = _open(false)
+	play.set_speed(0)
+	play.game.mem["rail_stage"] = 7
+	play._start_day()
+	var s: Sim = play.sim
+	_put(play, "church", "frank", 10 * 60)
+	var pb: Button = null
+	for c: Node in play._people.get_children():
+		if c is Button and str(c.get_meta("strike", "")) == "punch" and str(c.get_meta("target", "")) == "frank":
+			pb = c
+	if pb == null:
+		_check(false, "[👊 주먹] 버튼 없음 — %s" % _btn_texts(play))
+		_close(play)
+		return
+	pb.pressed.emit()
+	play.advance()
+	play.refresh()
+	var heads: String = ""
+	for c: Node in play._acts.get_children():
+		if c is Label:
+			heads += (c as Label).text
+	play.set_speed(1)  # ⏸이 아니어도 전투 창이 시간을 멈춤
+	var waiting: bool = play.paused() and play.combat_buttons.size() == 4 and heads.contains("█")
+	play.set_speed(0)
+	var t0: int = s.now
+	var r0: int = s.combat.round_in_min
+	(play.combat_buttons["guard"] as Button).pressed.emit()
+	var one: bool = s.combat.round_in_min == r0 + 1 and s.now == t0
+	var guard: int = 0
+	while s.combat.active() and guard < 80:
+		guard += 1
+		(play.combat_buttons["guard"] as Button).pressed.emit()
+	var knocked: bool = Array(play.said).any(func(t: String) -> bool: return t.contains("필 기절"))
+	_check(waiting and one and s.combat.foe == "" and s.combat.health("phil") == Data.cfg_int("ko_wake_health") and knocked,
+		"[👊 주먹] → 프랭크 맞섬 → 전투 창(시간 멈춤 · [공격]·[방어]·[피하기]·[가만히] · 체력 바) · 버튼 한 번 = 한 합 · %d합 뒤 필 기절 (CB3·CB6)" % (guard + 1))
+	_close(play)
+
+
+## G6d-2 스스로 죽음 — 약 3개 → 행동 줄 끝 [⚠ …] → 확인 창(시간 멈춤) → 그 자리에서 하루 끝 (SD2·LE3)
+func _end_screen() -> void:
+	var play: PlayText = _open(false)
+	play.set_speed(0)
+	play.game.mem["rail_stage"] = 7
+	play._start_day()
+	var s: Sim = play.sim
+	play.refresh()
+	var none: bool = _act_button(play, "⚠") == null
+	s.items.add("phil", "medicine", 3)
+	play.refresh()
+	var eb: Button = _act_button(play, "⚠")
+	if eb != null:
+		eb.pressed.emit()
+	var asking: bool = play.item_open == "end:overdose" and play.paused()
+	var t: int = s.now
+	if play.item_buttons.has("confirm"):
+		(play.item_buttons["confirm"] as Button).pressed.emit()
+	var said: bool = Array(play.said).any(func(x: String) -> bool: return x.contains("약을 한꺼번에 삼켰다"))
+	_check(none and eb != null and asking and play.day_over and play.overlay == "day_end" and str(play.last_end.get("reason", "")) == "suicide"
+		and int(play.last_end.get("time", -1)) == t and said and int(play.game.ends.get("suicide", 0)) == 1,
+		"약 3개가 있을 때만 [⚠ 약을 한꺼번에 삼키기] → 확인 창 → 화면이 끊기고 그 자리에서 하루 끝 (suicide · %s)" % Sim.clock(t))
+	_close(play)
+
+
+func _act_button(play: PlayText, part: String) -> Button:
+	for c: Node in play._acts.get_children():
+		if c is Button and (c as Button).text.contains(part):
+			return c
+	return null

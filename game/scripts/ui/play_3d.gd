@@ -35,6 +35,8 @@ var play_wake: bool = true  # 06:00 기상 반응 (시험은 끔)
 
 var _last_ok: Vector3 = Vector3.ZERO
 var _turn_cool: float = 0.0
+var _shake: Dictionary[String, float] = {}  # 인물 id → 흔들림이 끝나는 실제 시각 (맞음 · G6d-2 회색 박스 연출)
+var _hp_seen: Dictionary[String, int] = {}  # 인물 id → 지난 프레임 건강 (줄면 흔듦)
 var _legs: Dictionary[String, Dictionary] = {}  # 인물 id → {key, path: PackedVector3Array, len}
 var _seat_near: bool = false
 var _bed_near: bool = false
@@ -153,6 +155,16 @@ func _figure(label: String, c: Color) -> Node3D:
 	l.outline_size = 10
 	l.no_depth_test = true
 	root.add_child(l)
+	var hp: Label3D = Label3D.new()  # 머리 위 체력 바 (싸우는 동안만 · CB5)
+	hp.name = "Hp"
+	hp.font_size = 48
+	hp.pixel_size = 0.006
+	hp.position.y = 2.7
+	hp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	hp.outline_size = 8
+	hp.no_depth_test = true
+	hp.modulate = Color(1.0, 0.45, 0.4)
+	root.add_child(hp)
 	return root
 
 
@@ -167,6 +179,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_sync_doors()
 	var dir: Vector2 = move_input if auto_input else _read_keys()
+	_check_flee()
 	if dir != Vector2.ZERO and can_walk():
 		walk_step(dir, delta)
 	elif dir != Vector2.ZERO and play.sim.phil.action == "wait" and play.overlay == "" and not play.list_open:
@@ -399,6 +412,7 @@ func _update_view(delta: float) -> void:
 				node.position = target
 			else:
 				node.position = node.position.move_toward(target, SETTLE_SPEED * maxf(delta, 0.016))
+	_update_fight()
 	# 카메라 (⭐6)
 	var back: Vector3 = Vector3(0, sin(deg_to_rad(cam_pitch)), cos(deg_to_rad(cam_pitch))) * cam_dist
 	cam.position = phil_body.position + back
@@ -503,6 +517,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				press_e()
 			KEY_R:
 				press_r()
+			KEY_F:
+				play.combat_key("attack")  # 전투 — 다음 합에 공격 (G6d ⭐4)
+			KEY_SPACE:
+				play.combat_key("dodge")  # 전투 — 다음 합에 구르기 (방어는 [G]를 누르는 동안)
 
 
 ## [R] — 목록 창 열기/닫기 (대화·컷신·하루 끝 창이 떠 있으면 무시)
@@ -604,8 +622,48 @@ func _update_prompt() -> void:
 	if play.overlay != "" or play.day_over:
 		prompt.text = ""
 		return
+	if s.combat.active():
+		prompt.text = "⚔ [F] 공격 · [G] 방어(누르는 동안) · [Space] 피하기 · %dm 벗어나면 도망   ·   [R] 목록" % Data.cfg_int("flee_distance")
+		return
 	var tail: String = "[R] 목록 %s" % ("닫기" if play.list_open else "")
 	prompt.text = ("[E] %s   ·   %s" % [r["label"], tail]) if not r.is_empty() else tail
+
+
+# ── 전투 (G6d-2 · CB6·CB7) ──
+
+## 싸우는 상대에게서 flee_distance m 넘게 떨어지면 벗어남 (CB6) — 재실행 기록에 남도록 입력으로
+func _check_flee() -> void:
+	var s: Sim = play.sim
+	if not s.combat.active() or not npc_nodes.has(s.combat.foe):
+		return
+	if npc_nodes[s.combat.foe].position.distance_to(phil_body.position) > float(Data.cfg_int("flee_distance")):
+		s.phil_combat("flee")
+		play._after_round()
+
+
+## 머리 위 체력 바 (싸우는 둘만) · 건강이 줄면 캡슐을 잠깐 흔듦
+func _update_fight() -> void:
+	var s: Sim = play.sim
+	var foe: String = s.combat.foe if s.combat.active() else ""
+	var now_t: float = Time.get_ticks_msec() / 1000.0
+	var who: Dictionary[String, Node3D] = {"phil": phil_body.get_node("Figure")}
+	for id: String in npc_nodes:
+		who[id] = npc_nodes[id]  # NPC 노드 = 인물 모양 그 자체
+	for id: String in who:
+		var root: Node3D = who[id]
+		var hp_l: Label3D = root.get_node_or_null("Hp")
+		if hp_l == null:
+			continue
+		var fighting: bool = foe != "" and (id == foe or id == "phil")
+		hp_l.text = play.hp_bar(id) if fighting else ""
+		var hp: int = s.stat(id, "health")
+		if hp < int(_hp_seen.get(id, hp)):
+			_shake[id] = now_t + 0.25
+		_hp_seen[id] = hp
+		var mesh: Node3D = root.get_child(0) as Node3D
+		if mesh != null:
+			var shaking: bool = float(_shake.get(id, 0.0)) > now_t
+			mesh.position.x = sin(now_t * 80.0) * 0.08 if shaking else 0.0
 
 
 ## 시험용: 근처 판정을 바로 갱신
