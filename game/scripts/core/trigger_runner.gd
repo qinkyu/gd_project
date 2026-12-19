@@ -122,6 +122,8 @@ func _fire(a: ActorState, t: Dictionary) -> void:
 		sim.groups.cancel(a, "주관자 jump %s — GC2" % t["id"])
 	if sim.phil.mirror_of == a.id:
 		sim.phil.mirror_of = ""  # 데려가던 필을 놓음
+	if a.fighting != "" and sim.combat != null:
+		sim.combat.stop()  # 다른 트리거가 전투를 끊음 (CB6 — 예: 프랭크 개입)
 	# 버려지는 처리 구간의 트리거는 발동 안 한 것으로 되돌려 보류 (TR10-5)
 	if was_handler and a.handler != "":
 		a.trig_used.erase(a.handler)

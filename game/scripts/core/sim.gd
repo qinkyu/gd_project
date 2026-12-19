@@ -15,6 +15,8 @@ var world: WorldState = WorldState.new()
 var travel: Travel = Travel.new()
 var items: Items  # 세상의 아이템 (5.4 · G6b)
 var trade: Trade  # 거래·훔치기·목격자·성장 한도 (5.4·5.5·GR · G6c)
+var combat: Combat  # 타격·맞은 반응·실시간 전투·기절 (5.2 · G6d)
+var end_reason: String = ""  # 그 자리에서 끝난 하루 — died · suicide (LE3 · 남은 시간은 진행하지 않음)
 var eval: ExprEval
 var runner: RoutineRunner
 var triggers: TriggerRunner
@@ -60,6 +62,7 @@ func _init() -> void:
 	items = Items.new(self)
 	world.items = items
 	trade = Trade.new(self)
+	combat = Combat.new(self)
 	runner = RoutineRunner.new(self)
 	triggers = TriggerRunner.new(self)
 	groups = GroupRunner.new(self)
@@ -116,6 +119,7 @@ func setup(loop_no: int = 1, mem_override: Dictionary = {}, phil_place: String =
 	stage_at_start = world.mem.get("rail_stage")
 	items.reset(null)  # 아이템 처음 배치 (IN2 — cond는 이때 한 번)
 	trade.reset()
+	combat.reset()
 
 
 ## 루프를 넘는 상태를 이어받아 하루 준비 (6.2) — 필은 06:00 숙소1 (LE2)
@@ -135,6 +139,7 @@ func setup_game(g: GameState, mode: String = "player") -> void:
 	stage_at_start = world.mem.get("rail_stage")
 	items.reset(g)  # 기억을 넣은 뒤 다시 (item_init cond가 mem을 볼 수 있음) · persist 보관함은 ①에서 (PB1)
 	trade.reset()
+	combat.reset()
 
 
 func _make(id: String, sheet_name: String, start_place: String) -> ActorState:
@@ -143,7 +148,10 @@ func _make(id: String, sheet_name: String, start_place: String) -> ActorState:
 	a.home = start_place
 	a.place = start_place
 	if Data.sheet_names().has(sheet_name):
-		a.setup_rows(sheet_name)
+		var rows: Array[Dictionary] = Data.sheet(sheet_name).duplicate()
+		if not id.begins_with("event_"):
+			rows.append_array(Combat.react_rows(rows.size(), start_place))  # 맞은 반응 내장 행 (CB1 · G6d)
+		a.use_rows(sheet_name, rows)
 		triggers.load_for(a)
 	else:
 		a.phase = ActorState.Phase.DONE
@@ -170,6 +178,8 @@ func close() -> void:
 	world.items = null
 	if trade != null:
 		trade.sim = null
+	if combat != null:
+		combat.sim = null
 	runner.sim = null
 	triggers.sim = null
 	groups.sim = null
@@ -191,8 +201,8 @@ func actor(id: String) -> ActorState:
 func step() -> bool:
 	if talk != null or cut != null:
 		return true  # 대화·컷신 중 — 세상이 멈춤 (PT4 · WK15) · 화면이 finish_talk()·finish_cut()을 부를 때까지
-	if now >= day_end:
-		return false
+	if now >= day_end or end_reason != "":
+		return false  # 사망·스스로 죽음은 그 자리에서 끝 (LE3)
 	step_count += 1
 	_in_step = true
 	var going: bool = _step_body()
@@ -231,6 +241,7 @@ func _step_body() -> bool:
 			_tick_phil()
 		elif phil.mirror_of == "":
 			runner.advance_move(phil)
+	combat.fill_minute()  # 이번 분의 남은 합 (CB3 · G6d) — 노드가 결과를 읽기 전에
 	for a: ActorState in actors:
 		runner.run(a)
 	groups.sync()
@@ -618,6 +629,8 @@ func phil_walk(dest: String, kind: String) -> String:
 func phil_wait(until: int) -> String:
 	_rec("wait", [until])
 	var why: String = phil_block()
+	if why == "" and combat.active():
+		why = "싸우는 중"
 	if why != "":
 		return why
 	if phil.moving:
@@ -747,6 +760,8 @@ func phil_execute(id: String) -> void:
 	if phil.sleeping:
 		phil.sleeping = false
 	_do_act(row, "", "execute")
+	if str(row.get("ends_loop", "none")) == "died":
+		_end_now("died", row)  # 사고 사망 (LE3)
 
 
 func _do_act(row: Dictionary, target: String, kind: String) -> void:
@@ -758,14 +773,7 @@ func _do_act(row: Dictionary, target: String, kind: String) -> void:
 		world.acted_today[key] = true
 	match str(row.get("witness", "")):
 		"always":
-			for who: String in people_near():  # 그 자리 깨어 있는 모두가 봄 (WT1·WT8) · 자는 사람은 깸 (WT10)
-				if str(Data.row("character", who).get("kind", "")) != "npc":
-					continue
-				if actor(who).sleeping:
-					trade.react(who, "woken")
-					continue
-				world.saw_today["%s|%s|%s" % [who, id, target]] = true
-				world.saw_today["%s|%s|" % [who, id]] = true
+			saw_always(id, target)
 		"stealth":
 			trade.act_judge(id, target)  # 은신 판정 (WT3 — pick_witness_cost)
 	if id == "wake_npc" and target != "":
@@ -776,6 +784,18 @@ func _do_act(row: Dictionary, target: String, kind: String) -> void:
 		phil.busy_until = now + m
 
 
+## 시끄러운 행동 — 같은 공간의 깨어 있는 NPC가 모두 봄 (WT1·WT8) · 자는 사람은 깸 (WT10)
+func saw_always(id: String, target: String) -> void:
+	for who: String in people_near():
+		if str(Data.row("character", who).get("kind", "")) != "npc":
+			continue
+		if actor(who).sleeping:
+			trade.react(who, "woken")
+			continue
+		world.saw_today["%s|%s|%s" % [who, id, target]] = true
+		world.saw_today["%s|%s|" % [who, id]] = true
+
+
 ## 말 걸기 (입력) — 집중 모드면 talk:인물만 (FO1)
 func phil_talk(id: String) -> String:
 	_rec("talk", [id])
@@ -783,6 +803,8 @@ func phil_talk(id: String) -> String:
 		return "집중 모드 (FO1)"
 	if phil.sleeping:
 		return "자는 중"
+	if combat.active():
+		return "싸우는 중"
 	var r: String = player_talk(id)
 	if r == "":
 		rail.note_action("talk:" + id)
@@ -884,6 +906,8 @@ func _item_block() -> String:
 		return why
 	if phil.moving:
 		return "걷는 중"
+	if combat.active():
+		return "싸우는 중"  # 소지품 화면은 전투 중 금지 (PI2)
 	return ""
 
 
@@ -1154,6 +1178,84 @@ func _negotiate_done() -> void:
 	log_event(phil, "협상 %s · %s — %s" % [n["npc"], shop, "성공" if ok else "실패"])
 
 
+# ── 전투·죽음 (5.2 CB · 6.1 LE3·SD · G6d) — 재실행 기록 ──
+
+## 타격 (punch·shove — strike) — 맞히면 효과·피해 → 맞은 반응 (CB1)
+func phil_strike(id: String, target: String) -> String:
+	_rec("strike", [id, target])
+	var why: String = phil_block()
+	if why == "" and phil.moving:
+		why = "걷는 중"
+	if why == "" and phil.sleeping:
+		why = "자는 중"
+	if why == "" and rail.focus_active():
+		why = "집중 모드 (FO1)"
+	if why != "":
+		return why
+	return combat.strike(id, target)
+
+
+## 전투 한 합 (CB3) — attack · guard · dodge · idle
+func phil_combat(choice: String) -> String:
+	_rec("combat", [choice])
+	return combat.phil_round(choice)
+
+
+## 화면에 보일 타격 — 곁의 인물(NPC·동물) × strike 행 (cond = 효과가 있는가 PA4)
+func phil_strikes() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if phil.moving or phil.sleeping:
+		return out
+	for row: Dictionary in Data.sheet("player_action"):
+		if str(row.get("kind", "")) != "strike":
+			continue
+		for t: String in people_near():
+			if str(Data.row("character", t).get("kind", "")) not in ["npc", "animal"]:
+				continue
+			if eval.test(str(row.get("cond_x", "")), "phil", t, "player_action:%s cond" % row["id"]):
+				out.append({"id": str(row["id"]), "target": t, "name": str(row.get("name", row["id"]))})
+	return out
+
+
+## 스스로 고르는 끝 (SD1~SD4) — interact + ends_loop suicide · cond·item이 맞을 때만 보임 (SD3)
+func phil_end_options() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for row: Dictionary in Data.sheet("player_action"):
+		if str(row.get("kind", "")) != "interact" or str(row.get("ends_loop", "none")) != "suicide":
+			continue
+		if str(row.get("item", "")) != "" and items.count(phil.id, str(row["item"])) < 1:
+			continue
+		if eval.test(str(row.get("cond_x", "")), "phil", "", "player_action:%s cond" % row["id"]):
+			out.append({"id": str(row["id"]), "name": str(row.get("name", row["id"]))})
+	return out
+
+
+## 스스로 죽음 확정 (확인 창 뒤 · SD2) — 그 자리에서 하루가 끝남 (LE3·SD6)
+func phil_end(id: String) -> String:
+	_rec("end", [id])
+	var why: String = phil_block()
+	if why == "" and phil.moving:
+		why = "걷는 중"
+	if why != "":
+		return why
+	var ok: bool = false
+	for o: Dictionary in phil_end_options():
+		ok = ok or str(o["id"]) == id
+	if not ok:
+		return "할 수 없음"
+	_end_now("suicide", Data.row("player_action", id))
+	return ""
+
+
+func _end_now(reason: String, row: Dictionary) -> void:
+	if end_reason != "":
+		return
+	end_reason = reason
+	combat.stop()
+	log_event(phil, "하루가 끝남 — %s (%s)" % [reason, str(row.get("id", ""))])
+	world.acted_today["%s|" % str(row.get("id", ""))] = true
+
+
 # ── 차 컷신 (VH4) ──
 
 ## 봉인·해제 — 필이 그 안에 있으면 {차 id}_leave · _return
@@ -1281,6 +1383,12 @@ func _replay_apply(d: Dictionary) -> void:
 			phil_steal(str(a[0]), a[1], a[2])
 		"negotiate":
 			phil_negotiate(str(a[0]), str(a[1]))
+		"strike":
+			phil_strike(str(a[0]), str(a[1]))
+		"combat":
+			phil_combat(str(a[0]))
+		"end":
+			phil_end(str(a[0]))
 		"rewind":
 			rewind_to(GameState.from_dict(a[0]))
 		_:
@@ -1298,6 +1406,7 @@ func digest() -> String:
 	parts.append(JSON.stringify(JSON.from_native(world.stats), "", true))
 	parts.append(JSON.stringify(JSON.from_native(items.to_dict()), "", true))
 	parts.append(JSON.stringify(JSON.from_native(trade.to_dict()), "", true))
+	parts.append(JSON.stringify(JSON.from_native(combat.to_dict()), "", true) + end_reason)
 	parts.append(JSON.stringify(JSON.from_native(world.rels), "", true))
 	parts.append(rail.where())
 	return "|".join(parts).md5_text()

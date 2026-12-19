@@ -158,6 +158,8 @@ func target_block(npc: String, steal: bool) -> String:
 		return "걷는 중"
 	if sim.phil_busy() or a.talk_until > sim.now:
 		return "대화 중"
+	if sim.combat != null and sim.combat.active():
+		return "싸우는 중"
 	if not sim.near(npc, sim.phil.id, sim.phil.id):
 		return "곁에 없음"
 	if a.sleeping and not steal:

@@ -13,6 +13,9 @@ fight_min,combat,int,60,,CB1 최종 호전성 이상이면 맞서 싸움
 flee_min,combat,int,30,,CB1 최종 호전성 이상이면 도망 (미만 = 웅크림)
 cower_minutes,combat,int,10,분,CB1 웅크림 시간
 react_priority,combat,int,50,,CB1 내장 반응의 priority
+fight_minutes,combat,int,5,분,CB2 내장 반응 fight 노드의 duration = 최대 전투 시간 (넘으면 timeout · G6d 임시값)
+ko_wake_health,combat,int,10,,CB6 기절(필 punched · NPC 쓰러짐) 뒤 깨어날 때 건강 (G6d 임시값)
+npc_knockout_minutes,combat,int,30,분,CB6 NPC 건강 0 → 내장 반응 쓰러짐 시간 (G6d 임시값)
 def_div,combat,int,2,,CB5 피해 = max(1 · 공격력 − 방어력 ÷ def_div)
 guard_div,combat,int,4,,CB5 방어 중 피해 ÷ guard_div
 surrender_health,combat,int,30,,CB6 항복 건강 기준 (이하)

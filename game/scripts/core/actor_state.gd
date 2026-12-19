@@ -33,6 +33,7 @@ var road: String = ""  # 길 위에서 끊겨 멈춤 (TR4-4) — 다시 걸을 �
 var action: String = ""
 var sleeping: bool = false
 var talking: bool = false
+var fighting: String = ""  # 싸우는 상대 (.fighting · CB2 — 필은 NPC id · NPC는 "phil")
 var shown: bool = true
 var fail: String = ""
 var fail_node: String = ""
@@ -123,7 +124,7 @@ func public_state() -> Dictionary:
 		"dest": path[path.size() - 1] if moving else place,
 		"node": node(), "action": action, "talking": talking, "sleeping": sleeping,
 		"shown": shown, "fail": fail, "fail_node": fail_node, "fail_time": fail_time,
-		"fail_who": fail_who, "joined": group_of, "join_wait": join_wait, "fighting": "", "road": road,
+		"fail_who": fail_who, "joined": group_of, "join_wait": join_wait, "fighting": fighting, "road": road,
 		"active": phase != Phase.DONE,
 	}
 

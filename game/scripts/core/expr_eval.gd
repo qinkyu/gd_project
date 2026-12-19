@@ -156,8 +156,10 @@ func gifted(item: String, target: String = "") -> bool:
 	return sim.trade.gifted.has("%s|%s" % [item, target])
 
 
-func fighting(_who: String) -> bool:
-	return false
+## 지금 싸우는 중인가 (CB2·CB9) — 필이면 상대가 있음 · NPC면 필과
+func fighting(who: String) -> bool:
+	var a: ActorState = sim.actor(who)
+	return a != null and str((a.public_state() if who == _me else a.snap).get("fighting", "")) != ""
 
 
 func asleep(who: String) -> bool:

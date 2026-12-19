@@ -1,7 +1,7 @@
 # Godot 프로젝트 진행
 
 > 큰 순서: **① Godot 프로젝트 진행 → ② CSV 구조 확정 → ③ 시트 시스템(구글 시트) 만들기**
-> 지금 단계: **G6c 끝 (교환·훔치기·목격자 2026-12-19) → 다음 G6d 전투·죽음**
+> 지금 단계: **G6d-1 끝 (전투·죽음 로직 2026-12-19) → 다음 G6d-2 전투 화면**
 > Godot 작업을 시작할 때 이 파일부터 읽는다. 게임 규칙은 `md/system.md`에 있고, 여기서는 **규칙 번호만 가리킨다** (같은 내용을 두 곳에 쓰지 않음).
 
 ---
@@ -30,9 +30,11 @@
 | G6b-2 | 아이템 화면 — 소지품 창 [I] · 보관함 창(교환 화면 뼈대) · 텍스트 "놓인 것" · 3D 바닥 상자·[E] 줍기·보관함 열기 · 발밑에 버리기 · 말 없는 기상 반응은 창 안 엶 | ✅ 2026-12-19 | `6670f93` |
 | G6c-1 | 교환 로직 — 상점(영업·재고·협상) · 거래(사기·팔기·장착품) · 선물 `gifted()` · 훔치기·몰래 넣기(경계 게이지) · 목격자 판정 · 내장 반응(들킴·봄·깨움) · 보관함 주인 앞(BX9)·자물쇠 따기 목격 · 주인 있는 바닥 아이템 = 훔치기(돈가방 털기) · 은신 +3 · 성장 한도(GR1~GR3) · 관계 기본값 · `test_trade` | ✅ 2026-12-19 | `22e2558` |
 | G6c-2 | 교환 화면 — 거래·훔치기 모드 · 경계 게이지 · 목격자 🟢🔴 · [협상하기] → 대화 → 다시 열림 · 사람 [💰 거래]·[🕶 훔치기] (3D는 [R] 목록) · 보관함 창·자물쇠 따기에도 목격자 · 내장 반응 bark·성장 힌트를 기록 창에 | ✅ 2026-12-19 | `58fac1a` |
-| G6d~g | 전투·죽음 · 엿듣기·일지·스탯 · 화면 정리(원형 메뉴·일시정지·설정·엔딩) · chaos 봇 (3장 G6 나누기) | ⬜ | |
+| G6d-1 | 전투·죽음 로직 — 타격(punch·shove) · 맞은 반응(맞섬·도망·웅크림 · 내장 행 call) · 합 단위 실시간 전투(피해·방어·회피·고정 시드) · 기절(필 punched·NPC 쓰러짐)·항복·벗어남 · `fighting()` · 전투 중 제약 · 스스로 죽음·사고 사망 → 그 자리에서 끝 · `test_combat` | ✅ 2026-12-19 | (이 커밋) |
+| G6d-2 | 전투 화면 — 텍스트 전투 창 [공격]·[방어]·[피하기]·[가만히] · 3D 조작 [F]·[G]·[Space] · 체력 바 · 전투 중 시계 20% · 타격 버튼 · 스스로 죽음 확인 창·사망 연출 | ⬜ | |
+| G6e~g | 엿듣기·일지·스탯 · 화면 정리(원형 메뉴·일시정지·설정·엔딩) · chaos 봇 (3장 G6 나누기) | ⬜ | |
 
-**다음 할 일**: G6d 전투·죽음 → G6e … (사용자 결정 2026-12-19: G6를 먼저 끝내고, 해 보며 나온 고칠 점·버그는 그 뒤 한 번에 — 그동안 나온 것은 3장 "해 보고 나온 것"에 모으기만 함)
+**다음 할 일**: G6d-2 전투 화면 → G6e … (사용자 결정 2026-12-19: G6를 먼저 끝내고, 해 보며 나온 고칠 점·버그는 그 뒤 한 번에 — 그동안 나온 것은 3장 "해 보고 나온 것"에 모으기만 함)
 
 ---
 
@@ -440,6 +442,36 @@ gd_project/
 | 1 | 레슨 성장 `lesson_piano_gain`·`lesson_sculpt_gain` 5가 루프당 한도 `grow_cap_per_loop` 3에 잘림 (GR2는 모든 combat·skill 증가에 적용) — 레슨 한 번 = 3, 그 뒤 연습은 0 | 둘 다 임시값이라 코드는 GR2 그대로 두고 밸런스 때(②) 정함 — 고칠 점 모음에만 올림 |
 | 2 | 돈가방 털기 판정 여유 0 (목격 수치 30 = 은신 30) — 처음 은신으로 딱 성공 | 의도로 둠 (토미 틈 + 카드 두 겹을 맞추면 성공 · plan 8.3) · 값은 ②에서 |
 
+**G6d 정할 점 ⭐12** (2026-12-19 사용자 "추천한 대로 진행해줘")
+1. 범위: 때리기·밀치기 · 맞은 반응 · 실시간 전투(피해·방어·회피·항복) · 기절(필·NPC) · `fighting()` · 전투 중 시계 20% · 스스로 죽음·사고 사망 → 06:00 — 취해 쓰러짐(`passed_out`)은 제외
+2. 전투 모델 = 합 단위 (한 합 = `ai_attack_sec`초 · 1분 = 30합) · 필 입력 한 합씩 · NPC 공격/방어는 고정 시드 · 합 선택을 재실행 기록에
+3. 텍스트: 전투 창 [공격]·[방어]·[피하기]·[가만히] · 체력 바
+4. 3D: 같은 합을 실제 시간으로(시계 20%) · [F] 공격 · [G] 방어 · [Space] 회피 · 머리 위 체력 바
+5. 맞은 반응 = 내장 행을 트리거 call로 (priority 50) · 맞섬 fight · 도망 집 · 웅크림 10분 → return
+6. 전투 끝(CB6) lost·fled·timeout · 항복 · 필 건강 0 → punched · 벗어나면 fled
+7. 기절 뒤 건강 10 (임시) · NPC 쓰러짐 30분 · config 추가 · `{id}_knocked_out`
+8. 전투 중 소지품·잠·거래·말 걸기 막음 · `fighting()` 실제 값
+9. 스스로 죽음 = 행동 줄 끝 [⚠ …] + 확인 창 (원형 메뉴는 G6f) · 화면을 끊고 소리 → 06:00 · suicide / 사고 died · 남은 시간 진행 없음
+10. 전투 목격 = 기존 `saw` (always) 그대로
+11. `test_combat` · 하루 비교·레일 봇·끈 복사본
+12. 둘로: G6d-1 로직 → G6d-2 화면
+
+**G6d-1 기록** (2026-12-19)
+- 새 파일 `scripts/core/combat.gd` (`Combat`, `Sim.combat`) · 필 입력 `Sim.phil_strike`·`phil_combat`·`phil_end` · 화면용 `phil_strikes`·`phil_end_options`
+- 내장 반응 행: NPC마다 루틴 복사본 끝에 5행 (`on__fight` fight phil · `on__flee` move 집 · `on__cower` stay · `return` · `on__ko` sleep) — `Combat.react`가 트리거 `_fire`로 call (priority `react_priority` · 쓰러짐은 +1·force) · 이벤트 시트에는 안 붙임
+  - 도망 목적지 = 집 · 이미 집이면 첫 이웃 장소 (임시 CB1)
+- 전투: fight 노드가 `combat.start` → 노드는 `combat.result`(won·lost·fled)나 duration(`fight_minutes`) 끝(timeout)을 읽음 · 합은 필 입력(`phil_round`)이 하나씩 · 분 처리 `fill_minute`이 남은 합을 가만히로(노드 실행 전) · 필이 장소를 벗어나면 fled
+  - 합: NPC 방어 확률 = `ai_guard_pct` + (NPC 민첩 − 필 민첩) ÷ 2 (0~90) · 시드 = 루프·인물·합 번호 문자열 해시 · 공격 = 피해(CB5) · 방어 = ÷ `guard_div` · 회피 = 받는 피해 0(필은 공격 안 함)
+  - **판단**: 연타는 피해만 매번, 행 효과(`punch` effect)·`acted`·`saw`는 분마다 한 번 (PA6)
+  - 끝: NPC 건강 0 → 쓰러짐 · 건강 ≤ 30 + 용기 < 50 → 항복 · 필 건강 0 → `punched` (건강 `ko_wake_health`)
+  - **판단**: NPC는 쓰러지는 순간 건강을 `ko_wake_health`로 (누워 있는 동안 다시 맞아도 또 쓰러지지 않게) · 다른 트리거가 싸우는 NPC를 끊으면 전투도 끝 (CB6 프랭크 개입)
+- 전투 밖 타격 `strike`: 효과·피해 → 자던 NPC면 깸 → 건강 0이면 쓰러짐 · 아니면 맞은 반응 (이미 반응 중이면 그대로) · 싸우는 상대를 치면 공격 한 합
+- 전투 중 막힘: 말 걸기·소지품(아이템 조작)·거래·훔치기·기다리기 (잠은 데이터 cond `!fighting(phil)`)
+- 죽음: `Sim.end_reason` — 스스로 죽음(SD · cond·item이 맞을 때만 보임) · 사고 situation `ends_loop died` · 그 자리에서 `step()`이 멈춤 → `finish_day`가 그 이유를 씀 (`ends()` 셈)
+- `ActorState.fighting` · 조건식 `fighting(a)` (분 시작 기록) · `saw_always` 함수로 뺌 (전투·행동이 같이 씀)
+- **알려 둘 것**: 프랭크를 때리면 프랭크도 `saw(frank, punch)`가 됨(맞은 사람도 그 자리) → 싸움이 끝난 뒤 `stop_fight` 연행 — 경찰을 친 결과로 자연스러워 그대로 둠
+- 시험 `test_combat` 19 · 끈 복사본(맞섬 · 분 채우기 · 방어 · 그 자리 끝 · 항복) 각각 실패 · 기존 13종 그대로 · 하루 비교 117/0
+
 ---
 
 ## 4. 구현 설계
@@ -491,6 +523,8 @@ gd_project/
 | 아이템 화면 | `PlayText` 놓인 것·소지품 창(`open_bag`)·보관함 창(`open_box`) · `Play3D.sync_items`·`nearest_item`·`nearest_box` | 5.4 PI2·BX7 · EQ6 | G6b-2 |
 | 거래·훔치기 | `scripts/core/trade.gd` (`Trade`) — 상점·거래·선물·훔치기·목격자·내장 반응·성장 한도 · `Sim.trade_open`·`phil_trade`·`phil_steal`·`phil_negotiate` | 5.4 XC·TD·SH·ST·BX9 · 5.5 WT · 5.2 GR | G6c-1 |
 | 거래 시험 | `tests/test_trade.tscn` | 위 + 실제 돈가방 털기 | G6c-1 |
+| 전투·죽음 | `scripts/core/combat.gd` (`Combat`) — 타격·맞은 반응 내장 행·합 단위 전투·기절 · `Sim.phil_strike`·`phil_combat`·`phil_end`·`end_reason` | 5.2 CB1~CB10 · PA4~PA8 · 6.1 LE3·SD | G6d-1 |
+| 전투 시험 | `tests/test_combat.tscn` | 위 | G6d-1 |
 | 교환 화면 | `PlayText` 사람 [💰 거래]·[🕶 훔치기] · `open_trade`·`open_steal` · `_render_trade`·`_render_steal`·`_gauge`·`_witness_line` | 5.4 XC·SH9·ST5 · 5.5 WT6 | G6c-2 |
 | 책갈피 | `scripts/core/bookmarks.gd` (`Bookmarks` — make·label·usable·rewind) · `Sim.bookmark_save`·`rewind_to`·`talk_restore`·`begin_day` · `RailRunner.start_after_rewind` · `PlayText` 책갈피 창·되감기 연출 | 6.4 BM · WK1 | G6a-2 |
 
@@ -599,7 +633,7 @@ gd_project/
 
 | 날짜 | 시트·칸 | 바꾼 내용 | 이유 | 커밋 |
 |---|---|---|---|---|
-| | | | | |
+| 2026-12-19 | `config.csv` | 행 3개 추가 — `fight_minutes` 5 (내장 fight duration) · `ko_wake_health` 10 (기절 뒤 건강) · `npc_knockout_minutes` 30 (NPC 쓰러짐) | G6d ⭐7 — 내장 반응에 쓸 값이 없었음 (임시값) | (이 커밋) |
 
 ---
 
@@ -674,6 +708,7 @@ gd_project/
 | 2026-12-19 | 06:00 기상 반응 `mo001_wake`를 대화로 엶 (시간 안 흐름) | WK1·WK3 · 단계 5 책갈피 해금 줄이 여기 있음 |
 | 2026-12-19 | G6b 정할 점 ⭐14 (3장) · 아이템 상태는 `Items` 한 곳 · 열쇠 = 몸에 지닌 것 · 최종 스탯 함수 하나 | 거래·훔치기(G6c)·전투(G6d)가 같은 자리를 씀 |
 | 2026-12-19 | 차 안 보관함은 열린 차 문 앞에서도 — system BX6 예외 (G6b 결정 대기 1 ⭐대로) | 브루스가 수송차 밖에서 돈가방 칸을 씀 |
+| 2026-12-19 | G6d 정할 점 ⭐12 (3장) · 전투 = 합 단위 로직 (1합 = ai_attack_sec초) · 맞은 반응 = 내장 행 call | 텍스트·3D·재현·봇이 같은 로직 · 기존 트리거 call 구조 재사용 |
 | 2026-12-19 | G6c 정할 점 ⭐14 (3장) · 돈가방 털기 = 주인 있는 바닥 아이템 줍기 = 훔치기 · 성장 한도는 모든 필 성장에 | plan 8.3 "토미 틈 + 카드로 시선 돌리기 → 훔치기 판정"을 npc_011 drop/take 흐름 그대로 |
 
 ---

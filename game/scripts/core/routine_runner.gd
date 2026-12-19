@@ -158,6 +158,17 @@ func _tick(a: ActorState, r: Dictionary) -> bool:
 	if a.action in ITEM_ACTS:
 		return _finish_item(a, r) if sim.now >= a.busy_until else false
 	match a.action:
+		"fight":
+			var res: String = sim.combat.result if sim.combat.foe == a.id else "fled"
+			if res != "" or sim.now >= a.busy_until:
+				sim.combat.stop()
+				match res:
+					"won":
+						return _success(a, r)  # 필 기절 → next (CB6)
+					"lost", "fled":
+						return _fail(a, r, res)
+				return _fail(a, r, "timeout")
+			return false
 		"return_move":
 			return tick_return(a)
 		"gather":
@@ -339,6 +350,11 @@ func _player_act(a: ActorState, r: Dictionary, act: String) -> bool:
 			return _begin_escort(a, r)
 		"command":
 			return _begin_command(a, r)
+		"fight":
+			var dur: int = int(r.get("duration", -1))
+			a.busy_until = sim.now + dur if dur >= 0 else sim.day_end  # duration = 최대 전투 시간 (CB2)
+			sim.combat.start(a.id)
+			return false
 	if act == "execute":
 		sim.phil_execute(str(r.get("param", "")))  # 필의 상황 행동 (G4a)
 	elif str(r.get("talk_id", "")) == "":
